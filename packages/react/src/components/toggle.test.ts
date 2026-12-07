@@ -108,6 +108,11 @@ describe("the switch", () => {
     expect(container.querySelector("label")!.hasAttribute("tabindex")).toBe(
       false,
     );
+    // Nor can the wrapper take focus from a mouse press, as a `tabindex` of
+    // -1 would let it
+    const wrapper = container.firstElementChild!;
+    expect(wrapper.contains(input)).toBe(true);
+    expect(wrapper.hasAttribute("tabindex")).toBe(false);
     // The track exposes no role or state, and keeps the state its styles
     // key off
     expect(track.tagName).toBe("SPAN");

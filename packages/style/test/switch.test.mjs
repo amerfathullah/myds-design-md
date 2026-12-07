@@ -4,8 +4,11 @@
 // doesn't submit the form around it. Inside a `<fieldset disabled>`, a Switch
 // without its own `disabled` is disabled as it looks: Tab skips it, and no
 // key, click on its track or click on its Label changes it, whether the
-// fieldset was disabled before it mounted or after it had focus. Each holds
-// in a Switch rendered on the client and in one hydrated from server HTML.
+// fieldset was disabled before it mounted or after it had focus. Nothing but
+// the checkbox takes focus from a mouse press, so a click on a disabled
+// Switch or on the blank part of its Toggle focuses and outlines nothing,
+// with or without forced colours. Each holds in a Switch rendered on the
+// client and in one hydrated from server HTML.
 // Apart from focus, the track looks as it did before the checkbox became the
 // switch.
 //
@@ -62,9 +65,11 @@ const modes = ["csr", "ssr"];
 
 // Opens the page and runs `use` on it, once React has rendered and hydrated
 // it. Nothing logs an error, and hydration keeps the server's inputs.
-async function withPage(use) {
+// `forcedColors` is Playwright's context option.
+async function withPage(use, { forcedColors = "none" } = {}) {
   const context = await browser.newContext({
     viewport: { width: 800, height: 1200 },
+    forcedColors,
   });
   try {
     const page = await context.newPage();
@@ -164,6 +169,185 @@ async function clickMiddle(page, selector) {
   const { x, y, width, height } = await page.locator(selector).boundingBox();
   await page.mouse.click(x + width / 2, y + height / 2);
 }
+
+// Runs in the page: what the mouse would press at `x`, `y` in the Toggle
+// around the checkbox `id`, what has focus, whether the checkbox is
+// checked, and which elements of the Toggle compute an outline or match
+// `:focus-visible`. The checkbox's own outline isn't read: `sr-only` clips
+// it from view.
+function readToggle({ id, x, y }) {
+  const input = document.getElementById(id);
+  const wrapper = input.closest("label").parentElement;
+  const parts = [wrapper, ...wrapper.querySelectorAll("*")];
+  const name = (element) =>
+    element === wrapper
+      ? "wrapper"
+      : element === input
+        ? "checkbox"
+        : element === input.nextElementSibling
+          ? "track"
+          : element.tagName;
+  const pressed = document.elementFromPoint(x, y);
+  return {
+    pressed: pressed && wrapper.contains(pressed) ? name(pressed) : null,
+    focused: wrapper.contains(document.activeElement)
+      ? name(document.activeElement)
+      : document.activeElement.tagName,
+    checked: input.checked,
+    outlined: parts
+      .filter(
+        (element) =>
+          element !== input &&
+          getComputedStyle(element).outlineStyle !== "none",
+      )
+      .map(name),
+    focusVisible: parts
+      .filter((element) => element.matches(":focus-visible"))
+      .map(name),
+  };
+}
+
+// A point in the Toggle around the checkbox `id`, scrolled into view: the
+// middle of its track, or a point in the blank part of the wrapper, past the
+// track at its right end
+async function pointIn(page, id, where) {
+  const track = page.locator(`#${id} + span`);
+  await track.scrollIntoViewIfNeeded();
+  if (where === "track") {
+    const { x, y, width, height } = await track.boundingBox();
+    return { id, x: x + width / 2, y: y + height / 2 };
+  }
+  const { x, y, width, height } = await page
+    .locator(`#${id}`)
+    .evaluate((input) =>
+      input.closest("label").parentElement.getBoundingClientRect().toJSON(),
+    );
+  return { id, x: x + width - 8, y: y + height / 2 };
+}
+
+const themes = ["light", "dark"];
+const forcedColourModes = ["none", "active"];
+
+// The key for what a test reads in `theme`, in normal or forced colours
+const keyOf = (theme, forcedColors) =>
+  `${theme}, ${forcedColors === "active" ? "forced" : "normal"} colours`;
+
+// Runs `use` on the page in both themes, in normal and in forced colours,
+// and returns what it returns for each, by keyOf
+async function inBothThemesAndColours(use) {
+  const actual = {};
+  for (const forcedColors of forcedColourModes)
+    await withPage(
+      async (page) => {
+        for (const theme of themes) {
+          await page.evaluate(
+            (dark) => document.documentElement.classList.toggle("dark", dark),
+            theme === "dark",
+          );
+          actual[keyOf(theme, forcedColors)] = await use(page);
+        }
+      },
+      { forcedColors },
+    );
+  return actual;
+}
+
+// `value` for each key inBothThemesAndColours gives
+const sameInEach = (value) =>
+  Object.fromEntries(
+    forcedColourModes.flatMap((forcedColors) =>
+      themes.map((theme) => [keyOf(theme, forcedColors), value]),
+    ),
+  );
+
+test("a click on a disabled switch, or on the blank part of a Toggle, focuses and outlines nothing in it, even after a key press, in both themes, in normal and forced colours", async () => {
+  // The track of a switch disabled by `disabled`, of one disabled by its
+  // fieldset, and the blank part of a Toggle in block flow, with what the
+  // mouse presses there
+  const clicks = {
+    "disabled track": { id: "disabled", where: "track", pressed: "track" },
+    "track in a disabled fieldset": {
+      id: "in-fieldset",
+      where: "track",
+      pressed: "track",
+    },
+    "blank part of a Toggle in block flow": {
+      id: "block",
+      where: "blank",
+      pressed: "wrapper",
+    },
+  };
+  const actual = await inBothThemesAndColours(async (page) => {
+    const result = {};
+    for (const mode of modes)
+      for (const [click, { id, where }] of Object.entries(clicks)) {
+        const point = await pointIn(page, `${mode}-${id}`, where);
+        await page.evaluate(() => document.activeElement?.blur());
+        await page.mouse.click(point.x, point.y);
+        const clicked = await page.evaluate(readToggle, point);
+        // Shift is enough to make a focused element `:focus-visible`
+        await page.keyboard.press("Shift");
+        result[`${mode}, ${click}`] = {
+          clicked,
+          shifted: await page.evaluate(readToggle, point),
+        };
+      }
+    return result;
+  });
+  const expected = {};
+  for (const mode of modes)
+    for (const [click, { pressed }] of Object.entries(clicks)) {
+      const untouched = {
+        pressed,
+        focused: "BODY",
+        checked: false,
+        outlined: [],
+        focusVisible: [],
+      };
+      expected[`${mode}, ${click}`] = {
+        clicked: untouched,
+        shifted: untouched,
+      };
+    }
+  assert.deepEqual(actual, sameInEach(expected));
+});
+
+test("while the mouse button is held on a switch's track, nothing in its Toggle has focus; on release the switch toggles once and has focus, in both themes, in normal and forced colours", async () => {
+  const actual = await inBothThemesAndColours(async (page) => {
+    const result = {};
+    for (const mode of modes) {
+      const id = `${mode}-switch`;
+      const point = await pointIn(page, id, "track");
+      await page.evaluate(() => document.activeElement?.blur());
+      const before = await stateOf(page, id);
+      await page.mouse.move(point.x, point.y);
+      await page.mouse.down();
+      const { checked, ...held } = await page.evaluate(readToggle, point);
+      await page.mouse.up();
+      const after = await stateOf(page, id);
+      result[mode] = {
+        held: { ...held, unchanged: checked === before.checked },
+        released: {
+          focused: after.focused,
+          toggled: after.checked !== before.checked,
+          changes: after.changes.length - before.changes.length,
+        },
+      };
+    }
+    return result;
+  });
+  const expected = {
+    held: {
+      pressed: "track",
+      focused: "BODY",
+      outlined: [],
+      focusVisible: [],
+      unchanged: true,
+    },
+    released: { focused: true, toggled: true, changes: 1 },
+  };
+  assert.deepEqual(actual, sameInEach({ csr: expected, ssr: expected }));
+});
 
 test("Tab reaches the switch, the native checkbox, in one press from the field before it, and the next press leaves it", () =>
   withPage(async (page) => {

@@ -610,7 +610,7 @@ test("a sortable or expandable header's border turns otl-primary-300 on hover, a
           await page.mouse.move(away.x, away.y);
         }
       },
-      options,
+      { theme },
     );
   assert.deepEqual(actual, expected);
 });

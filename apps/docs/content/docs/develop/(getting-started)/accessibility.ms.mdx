@@ -532,13 +532,17 @@ const Acronym = ({ acronym, definition }) => (
 
 **Keperluan**
 
-- Penampilan Fokus (2.4.11, AAA): Pastikan penunjuk fokus mempunyai kawasan minimum, kontras, dan tidak terhalang
-- Pergerakan Seret (2.5.7, AA): Fungsi yang menggunakan seret mesti mempunyai kaedah alternatif
-- Saiz Sasaran (2.5.8, AA): Saiz sasaran sekurang-kurangnya 24x24 piksel CSS (44x44 disyorkan)
-- Bantuan Konsisten (3.2.6, A): Mekanisme bantuan seperti maklumat hubungan mesti konsisten
-- Pengesahan Boleh Diakses (3.3.7, A): Ujian kognitif mesti mempunyai alternatif
-- Kemasukan Berulang (3.3.8, A): Kurangkan kemasukan data yang berulang
-- Kawalan Kelihatan (2.4.13, AA): Komponen antara muka pengguna yang didedahkan pada hover/fokus mesti boleh ditutup, boleh dihover, dan berterusan
+- Fokus Tidak Terhalang (Minimum) (2.4.11, AA): Komponen yang menerima fokus papan kekunci tidak tersembunyi sepenuhnya oleh kandungan yang dicipta oleh pengarang, seperti pengepala melekit atau banner
+- Fokus Tidak Terhalang (Dipertingkat) (2.4.12, AAA): Tiada bahagian komponen yang menerima fokus papan kekunci tersembunyi oleh kandungan yang dicipta oleh pengarang
+- Penampilan Fokus (2.4.13, AAA): Penunjuk fokus sekurang-kurangnya sebesar perimeter setebal 2 piksel CSS bagi komponen yang tidak difokuskan, dan mempunyai kontras sekurang-kurangnya 3:1 antara keadaan difokuskan dan tidak difokuskan, kecuali jika pelayar melukis penunjuk itu dan pengarang tidak mengubahnya atau latar belakangnya
+- Pergerakan Seret (2.5.7, AA): Apa-apa yang dilakukan dengan seret juga boleh dilakukan dengan satu penuding tanpa seret, kecuali jika seret adalah penting atau seret itu disediakan oleh pelayar
+- Saiz Sasaran (Minimum) (2.5.8, AA): Sasaran penuding sekurang-kurangnya 24x24 piksel CSS, dengan pengecualian seperti sasaran lebih kecil yang cukup berjarak, kawalan setara yang memenuhi saiz itu, sasaran sebaris dalam teks, atau saiz yang ditetapkan oleh pelayar
+- Bantuan Konsisten (3.2.6, A): Mekanisme bantuan yang berulang merentas halaman, seperti maklumat hubungan atau pautan bantuan kendiri, muncul dalam susunan relatif yang sama pada setiap halaman
+- Kemasukan Berulang (3.3.7, A): Maklumat yang telah dimasukkan oleh pengguna, atau diberikan kepada mereka, lebih awal dalam proses yang sama diisi untuk mereka atau tersedia untuk dipilih, supaya mereka tidak perlu memasukkannya semula, kecuali jika kemasukan semula adalah penting, diperlukan untuk keselamatan, atau nilai terdahulu tidak lagi sah
+- Pengesahan Boleh Diakses (Minimum) (3.3.8, AA): Tiada langkah dalam proses pengesahan, seperti log masuk, yang memerlukan ujian fungsi kognitif, seperti mengingat kata laluan atau menyelesaikan teka-teki, kecuali jika alternatif atau mekanisme bantuan (seperti membenarkan pengurus kata laluan dan tampal) disediakan, atau ujian itu adalah untuk mengecam objek atau mengenal pasti kandungan bukan teks yang diberikan oleh pengguna
+- Pengesahan Boleh Diakses (Dipertingkat) (3.3.9, AAA): Seperti 3.3.8, tetapi tanpa pengecualian pengecaman objek dan kandungan peribadi
+
+Saiz sasaran 44x44 piksel CSS yang sering disyorkan datang daripada 2.5.5 Saiz Sasaran (Dipertingkat), kriteria AAA sejak WCAG 2.1, bukan daripada WCAG 2.2.
 
 **Petua Pelaksanaan**
 

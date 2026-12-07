@@ -1,13 +1,15 @@
-// A SelectItem shows one of two looks. At rest it has no fill and
+// A SelectItem shows one of two looks. At rest it has no fill, no ring and
 // `txt-black-700` text. Highlighted, it looks like a focused default
-// DropdownItem: a `bg-washed-active` fill and `txt-black-900` text. The
+// DropdownItem: a `bg-washed-active` fill, `txt-black-900` text and the same
+// box-shadow, which is the 3px inset `fr-primary` ring (#270). The
 // highlighted option is the one the arrow keys or a mouse pointer move to,
 // which holds focus, and Radix marks it `data-highlighted`, whether it's
 // selected or not, in a single select and a `multiple` one. So, in both
 // themes, its fill differs from the `bg-dialog` panel's and its text from a
 // resting option's (#158). Every colour comes from the compiled stylesheet:
 // the reference is a focused DropdownItem, and the resting look is read from
-// the token utilities. Contrast isn't measured.
+// the token utilities. Contrast isn't measured; menu-item-ring.test.mjs
+// measures the ring's.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
@@ -80,20 +82,25 @@ const html = (css) =>
     .map(([token, utility]) => `<span id="${token}" class="${utility}"></span>`)
     .join("")}</body></html>`;
 
-// Runs in the page: the fill and text colour of each element with an id
+// Runs in the page: the fill, text colour and box-shadow of each element
+// with an id
 function readColours() {
   return Object.fromEntries(
     [...document.querySelectorAll("[id]")].map((element) => {
       const style = getComputedStyle(element);
       return [
         element.id,
-        { background: style.backgroundColor, colour: style.color },
+        {
+          background: style.backgroundColor,
+          colour: style.color,
+          shadow: style.boxShadow,
+        },
       ];
     }),
   );
 }
 
-test("a highlighted SelectItem looks like a focused DropdownItem, set apart from its panel and from resting options, in both themes", async () => {
+test("a highlighted SelectItem looks like a focused DropdownItem, its ring included, set apart from its panel and from resting options, in both themes", async () => {
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage();
@@ -121,12 +128,14 @@ test("a highlighted SelectItem looks like a focused DropdownItem, set apart from
           expected[key("resting")] = {
             background: colours.transparent.background,
             colour: colours["txt-black-700"].colour,
+            shadow: "none",
           };
           for (const state of highlighted) {
-            const { background, colour } = colours[id(kind, state)];
+            const { background, colour, shadow } = colours[id(kind, state)];
             actual[key(state)] = {
               background,
               colour,
+              shadow,
               "fill differs from the panel's": background !== panel.background,
               "text differs from a resting option's": colour !== resting.colour,
             };

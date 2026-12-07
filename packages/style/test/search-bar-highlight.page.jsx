@@ -14,8 +14,8 @@
 //   matches.
 // Hidden elements have the `bg-bg-washed` class and the ring classes a
 // highlighted result takes, and `fr-primary` as a fill, so the test can read
-// that background, that box-shadow and the ring's colour. Each result chosen is pushed to
-// `window.chosen`. `render` renders a composition, and pushes its name to
+// that background, that box-shadow and the ring's colour. Each result
+// chosen is pushed to `window.chosen`. `render` renders a composition, and pushes its name to
 // `window.ready` once React has committed it. The test bundles this file
 // with esbuild, for the browser as `searchBarHighlight`.
 import { useEffect, useState, version } from "react";
@@ -336,7 +336,7 @@ export function backgrounds() {
  * @param {string} highlighted
  * @param {string} resting
  */
-export function ringLook(highlighted, resting) {
+export function resultLooks(highlighted, resting) {
   const result = (name) =>
     getComputedStyle(
       document.querySelector(`[cmdk-item][data-value="${name}"]`),
@@ -348,8 +348,7 @@ export function ringLook(highlighted, resting) {
   return {
     highlighted: look(result(highlighted)),
     resting: look(result(resting)),
-    panel: getComputedStyle(document.querySelector("[cmdk-list]").parentElement)
-      .backgroundColor,
+    panel: backgrounds().panel,
     frPrimary: getComputedStyle(
       document.querySelector("[data-probe=fr-primary]"),
     ).backgroundColor,

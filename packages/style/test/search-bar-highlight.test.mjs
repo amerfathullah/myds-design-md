@@ -271,11 +271,10 @@ test("in both themes, the highlighted result draws a 3px inset fr-primary ring t
       await settle(page);
       const look = await page.evaluate(
         ([highlighted, resting]) =>
-          window.searchBarHighlight.ringLook(highlighted, resting),
+          window.searchBarHighlight.resultLooks(highlighted, resting),
         [A, B],
       );
-      const ratio = (colour) =>
-        Math.round(contrast(look.frPrimary, colour) * 100) / 100;
+      const ratio = (colour) => contrast(look.frPrimary, colour);
       seen[theme] = {
         highlighted: layers(look.highlighted.shadow),
         resting: layers(look.resting.shadow),

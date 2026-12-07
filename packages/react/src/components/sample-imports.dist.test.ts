@@ -49,12 +49,12 @@ function pageSamples(): Sample[] {
 }
 
 // The story files whose doc comments are checked
-const stories = ["announce-bar.stories.tsx", "breadcrumb.stories.tsx"];
+const checkedStories = ["announce-bar.stories.tsx", "breadcrumb.stories.tsx"];
 
 // Every fenced code block in any doc comment of those story files. Most sit
 // in the JSDoc on `meta`, which Storybook shows as the story's docs page.
 function storySamples(): Sample[] {
-  return stories.flatMap((name) => {
+  return checkedStories.flatMap((name) => {
     const file = resolve(storiesDir, name);
     const text = read(file);
     return [...text.matchAll(/\/\*\*[\s\S]*?\*\//g)].flatMap((comment) => {
@@ -156,6 +156,9 @@ function exportedNames(): Map<string, Set<string>> {
 /*========================================================================================================================*/
 // The tests
 
+// Built once: it doesn't depend on the samples
+const exported = exportedNames();
+
 describe.each([
   // Fewer imports than this means the scan missed the samples (there are
   // about 480 on the pages and one in each story's Usage block today), not
@@ -177,7 +180,6 @@ describe.each([
   });
 
   test("each import only names its entry exports", () => {
-    const exported = exportedNames();
     const unexported = imports.flatMap(({ where, specifier, names }) =>
       names
         .filter((name) => !exported.get(specifier)?.has(name))

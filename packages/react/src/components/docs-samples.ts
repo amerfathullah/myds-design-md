@@ -1,5 +1,6 @@
 // Reads the code samples the docs pages and the stories' doc comments show,
-// for the tests that check them (`toast.dist.test.ts`, `radio-docs.test.ts`).
+// for the tests that check them (`toast.dist.test.ts`, `radio-docs.test.ts`,
+// `sample-imports.dist.test.ts`).
 // It's a `.ts` file, so the build, which takes `src/components/**/*.tsx` as
 // entries, leaves it out.
 

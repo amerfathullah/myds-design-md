@@ -7,20 +7,26 @@ export type Block = { info: string; code: string; line: number };
 
 // The fenced code blocks in `text`: each one's info string, its code as a
 // reader copies it, with the fence's indent removed from each line as
-// Markdown removes it, and the line its opening fence is on
+// Markdown removes it, and the line its opening fence is on. A fence is
+// three or more backticks or tildes, and only a run of the same character,
+// at least as long and with nothing after it, closes it, so a ```` fence can
+// hold ``` lines.
 export function codeBlocks(text: string): Block[] {
   const lines = text.split("\n");
   const blocks: Block[] = [];
   for (let start = 0; start < lines.length; start++) {
-    const open = /^( *)```(.*)$/.exec(lines[start]!);
+    const open = /^( *)(`{3,}|~{3,})(.*)$/.exec(lines[start]!);
     if (!open) continue;
-    const indent = new RegExp(`^ {0,${open[1]!.length}}`);
+    const spaces = open[1]!;
+    const marker = open[2]!;
+    const indent = new RegExp(`^ {0,${spaces.length}}`);
+    const close = new RegExp(`^ *\\${marker[0]}{${marker.length},}\\s*$`);
     let end = start + 1;
-    while (end < lines.length && !/^ *```\s*$/.test(lines[end]!)) end++;
+    while (end < lines.length && !close.test(lines[end]!)) end++;
     if (end === lines.length)
       throw new Error(`The fence on line ${start + 1} isn't closed`);
     blocks.push({
-      info: open[2]!.trim(),
+      info: open[3]!.trim(),
       code: lines
         .slice(start + 1, end)
         .map((line) => line.replace(indent, ""))

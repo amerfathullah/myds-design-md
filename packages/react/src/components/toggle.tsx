@@ -101,8 +101,10 @@ const Toggle: React.FC<ToggleProps> = ({
         id: id || generatedId,
       }}
     >
+      {/* Not focusable: a mouse press on a disabled switch, or on the blank
+          part of this row, focuses nothing, as on any other text. The
+          checkbox takes focus when a click on the track completes. */}
       <div
-        tabIndex={-1}
         className={clx("flex items-start justify-between gap-2.5", className)}
       >
         {children}

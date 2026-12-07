@@ -1,7 +1,7 @@
 // The page switch.test.mjs renders in Chromium: Switches (Toggle and
 // ToggleThumb) in a form with a submit button, in a disabled fieldset without
 // their own `disabled`, in a fieldset the test disables later, and with
-// `disabled`. It renders them twice: in `#csr` on the client, and in `#ssr`
+// `disabled`, and one laid out in block flow. It renders them twice: in `#csr` on the client, and in `#ssr`
 // from server HTML that React hydrates. Each Switch logs what it reports to
 // `window.changes`, and each form the ids of its submits to `window.submits`.
 // `#looks` holds a Switch of each size and state, for the test of their look.
@@ -89,6 +89,21 @@ function Fixtures({ mode }) {
       <InFieldset id={`${mode}-late`} label="Pemberitahuan e-mel" />
 
       <Switch id={`${mode}-disabled`} label="Locked" disabled />
+
+      {/* As the docs' Code tab and Anatomy snippet lay it out: the Label and
+          the Toggle side by side with no flex row of their own, so the
+          Toggle's wrapper, a block box, spans the row */}
+      <div>
+        <Label htmlFor={`${mode}-block`}>Email notifications</Label>
+        <Toggle
+          id={`${mode}-block`}
+          onCheckedChange={(checked) =>
+            window.changes.push({ id: `${mode}-block`, checked })
+          }
+        >
+          <ToggleThumb />
+        </Toggle>
+      </div>
     </section>
   );
 }

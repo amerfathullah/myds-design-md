@@ -492,9 +492,17 @@ const NavbarMobileMenu: FunctionComponent<NavbarMobileMenuProps> = ({
               aria-hidden
               onClick={() => setShow(false)}
             />
+            {/* The list starts at the header's bottom, which a Masthead
+                above the header pushes down, so 80dvh alone ran past the
+                window's bottom. Radix measures the space below the header,
+                and the list takes the smaller of the two. Where that space
+                isn't measured yet, as before Popper places the panel, the
+                list keeps 80dvh, rather than no cap (#282). Its scroll
+                padding, as wide as its padding, stops an item that Tab
+                scrolls to clear of its edges, so the item's ring shows. */}
             <ul
               className={clx(
-                "absolute max-h-[80dvh] w-[var(--radix-popper-anchor-width)] overflow-y-auto p-3",
+                "absolute max-h-[min(80dvh,var(--radix-popover-content-available-height,80dvh))] w-[var(--radix-popper-anchor-width)] scroll-py-3 overflow-y-auto p-3",
                 "border-otl-gray-200 rounded-md rounded-t-none border border-t-0",
                 "bg-bg-dialog text-txt-black-900 shadow-context-menu",
                 "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-top-2",

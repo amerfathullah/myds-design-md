@@ -496,7 +496,7 @@ const NavbarMobileMenu: FunctionComponent<NavbarMobileMenuProps> = ({
                 above the header pushes down, so 80dvh alone ran past the
                 window's bottom. Radix measures the space below the header,
                 and the list takes the smaller of the two. Where that space
-                isn't measured yet, as before Popper places the panel, the
+                isn't measured yet, in the frames before Popper places the panel, the
                 list keeps 80dvh, rather than no cap (#282). Its scroll
                 padding, as wide as its padding, stops an item that Tab
                 scrolls to clear of its edges, so the item's ring shows. */}

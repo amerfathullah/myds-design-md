@@ -1173,7 +1173,7 @@ test("at 390×500, a Dialog opened from the menu scrolls its own content, and on
 // Playwright's `page.click` would scroll the sticky toggle into view first,
 // which moves the page.
 
-const masthead = { masthead: true, menu: "items25" };
+const mastheadMenu = { masthead: true, menu: "items25" };
 const tablet = { width: 1024, height: 768 };
 const smallLandscape = { width: 667, height: 375 };
 
@@ -1210,7 +1210,7 @@ async function openMobileDropdown(page, title) {
 // Runs in the page: the header's bottom, the window's height, and the
 // list's top, bottom and height; then, with the list scrolled to its end by
 // script, the bottom of its last item. The wheel and a swipe reach the same
-// end once #281's fix is in.
+// end (#281).
 function readListEnd(selector) {
   const element = document.querySelector(selector);
   const rect = element.getBoundingClientRect();
@@ -1220,6 +1220,7 @@ function readListEnd(selector) {
     top: rect.top,
     bottom: rect.bottom,
     height: rect.height,
+    overflows: element.scrollHeight > element.clientHeight,
   };
   element.scrollTop = element.scrollHeight;
   const items = element.querySelectorAll("a, button");
@@ -1233,6 +1234,7 @@ const listEnd = (page) => page.evaluate(readListEnd, list);
 // end. Returns the measures.
 async function assertEndsAtWindow(page) {
   const end = await listEnd(page);
+  assert.ok(end.overflows, `the list doesn't overflow: ${JSON.stringify(end)}`);
   assert.ok(
     Math.abs(end.bottom - end.window) <= 1,
     `the list ends at ${end.bottom}, not at the window's bottom, ${end.window}: ${JSON.stringify(end)}`,
@@ -1252,7 +1254,7 @@ for (const id of [undefined, "site-header"])
         const { header } = await assertEndsAtWindow(page);
         assert.equal(header, 100);
       },
-      { ...masthead, id, viewport: landscape },
+      { ...mastheadMenu, id, viewport: landscape },
     ));
 
 test("at 667×375, at the page's top below a Masthead, the docs' menu with its dropdown open ends at the window's bottom and Menu 3 scrolls into view", () =>
@@ -1274,7 +1276,7 @@ test("at 390×844, with the Masthead's explainer open, the 25-item list ends at 
       const { header } = await assertEndsAtWindow(page);
       assert.ok(header > 200, `the header ends at ${header}`);
     },
-    { ...masthead, viewport: phone },
+    { ...mastheadMenu, viewport: phone },
   ));
 
 // Runs in the page: the box of the focused element
@@ -1296,7 +1298,7 @@ test("at 844×390, at the page's top below a Masthead, Tab from Item 1 to Item 2
       }
       assert.deepEqual(outside, []);
     },
-    { ...masthead, viewport: landscape },
+    { ...mastheadMenu, viewport: landscape },
   ));
 
 // Runs in the page: the focused item's ring, its box grown by `ring` on each
@@ -1373,7 +1375,7 @@ for (const [where, options, open] of [
           );
           assert.deepEqual(cuts, []);
         },
-        { ...masthead, ...options, forcedColors },
+        { ...mastheadMenu, ...options, forcedColors },
       ));
 
 // Where 80dvh measured from the header's bottom fits, the list keeps it
@@ -1391,14 +1393,29 @@ for (const [where, viewport, open, height] of [
           `the list is ${end.height}px tall`,
         );
       },
-      { ...masthead, viewport },
+      { ...mastheadMenu, viewport },
     ));
 
 // Resizes the window to `viewport`, waits for Radix to measure the space
-// below the header again, then returns `listEnd`
+// below the header again, for up to a second, then returns `listEnd`
 async function listAfterResize(page, viewport) {
   await page.setViewportSize(viewport);
-  await frames(page);
+  await page
+    .waitForFunction(
+      (selector) => {
+        const element = document.querySelector(selector);
+        const space = getComputedStyle(element).getPropertyValue(
+          "--radix-popover-content-available-height",
+        );
+        const below =
+          innerHeight -
+          document.querySelector("header").getBoundingClientRect().bottom;
+        return Math.abs(parseFloat(space) - below) <= 1;
+      },
+      list,
+      { timeout: 1000 },
+    )
+    .catch(() => {});
   await frames(page);
   return listEnd(page);
 }
@@ -1422,7 +1439,7 @@ test("opened at 390×844 below a Masthead, the 25-item list stays inside the win
         [675.2, 675.2],
       );
     },
-    { ...masthead, viewport: phone },
+    { ...mastheadMenu, viewport: phone },
   ));
 
 // Where the space below the header isn't measured, the cap falls back to
@@ -1441,5 +1458,5 @@ test("at 844×390, below a Masthead, with the space below the header unmeasured,
       const { height } = await listEnd(page);
       assert.ok(Math.abs(height - 312) < 0.5, `the list is ${height}px tall`);
     },
-    { ...masthead, viewport: landscape },
+    { ...mastheadMenu, viewport: landscape },
   ));

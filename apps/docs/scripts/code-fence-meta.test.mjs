@@ -75,6 +75,27 @@ test("no code fence under the docs content sets a meta attribute twice", async (
   assert.deepEqual(repeated, []);
 });
 
+// The meta attributes fumadocs-core 16's rehypeCode reads by default; it
+// drops the rest of the meta unread.
+const fumadocsAttributes = ["title", "tab", "noCopy", "lineNumbers"];
+// `copy` isn't read either, but the copy button is on by default, so many
+// fences carry it harmlessly.
+const allowedAttributes = [...fumadocsAttributes, "copy"];
+
+test("no code fence under the docs content has meta that Fumadocs doesn't read", async () => {
+  const unread = [];
+  for (const page of await pages()) {
+    for (const { line, meta } of fences(await read(page))) {
+      // Code written on the fence's opening line, as in
+      // ```tsx import { X } from "…";
+      // lands here and is dropped from the rendered and copied snippet.
+      const { rest } = parseCodeBlockAttributes(meta, allowedAttributes);
+      if (rest.trim()) unread.push(`${page}:${line} ${rest.trim()}`);
+    }
+  }
+  assert.deepEqual(unread, []);
+});
+
 // Fewer than this many Anatomy blocks means the scan missed the pages (39
 // English develop pages have one today), not that they're all right.
 const minAnatomyBlocks = 30;

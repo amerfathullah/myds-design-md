@@ -25,12 +25,16 @@ function render(
   );
 }
 
-// The `title` on the element a crumb renders: `undefined` if it has none,
-// and `""` if it has an empty one
-function titleOf(html: string) {
+// The attribute `name` on the element a crumb renders: `undefined` if it
+// has none, and `""` if it has an empty one
+function attributeOf(html: string, name: string) {
   const element = html.match(/^<[a-z]+(?:\s[^>]*)?>/)?.[0];
   expect(element).toBeDefined();
-  return element?.match(/\stitle="([^"]*)"/)?.[1];
+  return element?.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1];
+}
+
+function titleOf(html: string) {
+  return attributeOf(html, "title");
 }
 
 const title = "Go to the home page";
@@ -154,7 +158,7 @@ describe("BreadcrumbLink asChild", () => {
 
 // BreadcrumbPage marks the current page with `role="link"`,
 // `aria-disabled="true"` and `aria-current="page"`. Like the other
-// Breadcrumb parts (ADR-0008, ADR-0010), a value you pass for any of them
+// Breadcrumb parts and Callout (ADR-0010), a value you pass for any of them
 // replaces the built-in one, and `undefined` removes it
 describe("BreadcrumbPage's built-in attributes", () => {
   type PageProps = Pick<
@@ -168,15 +172,7 @@ describe("BreadcrumbPage's built-in attributes", () => {
     );
   }
 
-  // The value of `name` on the element BreadcrumbPage renders, or
-  // `undefined` if it has none
-  function attributeOf(html: string, name: string) {
-    const element = html.match(/^<span(?:\s[^>]*)?>/)?.[0];
-    expect(element).toBeDefined();
-    return element?.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1];
-  }
-
-  test("with no props, the markup is unchanged", () => {
+  test("with none of them passed, renders a disabled link to the current page", () => {
     expect(renderPage()).toBe(
       '<span role="link" aria-disabled="true" aria-current="page" class="text-txt-black-900 line-clamp-1 max-w-[200px]" title="Your Page">Your Page</span>',
     );

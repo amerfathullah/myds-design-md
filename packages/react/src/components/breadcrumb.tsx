@@ -70,7 +70,8 @@ const BreadcrumbPage: ForwardRefExoticComponent<ComponentProps<"span">> =
     <span
       ref={ref}
       // Built-in values, before `{...props}`, so a `role`, `aria-disabled`
-      // or `aria-current` you pass replaces them (ADR-0008, ADR-0010)
+      // or `aria-current` you pass replaces them, as Callout's `role` does
+      // (ADR-0010)
       role="link"
       aria-disabled="true"
       aria-current="page"

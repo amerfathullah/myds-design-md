@@ -13,7 +13,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
 
 const Table: ForwardRefExoticComponent<ComponentProps<"table">> = forwardRef(
   ({ className, ...props }, ref) => (
-    <div className={clx("relative w-full overflow-auto", className)}>
+    <div className={clx("relative isolate w-full overflow-auto", className)}>
       <table
         ref={ref}
         className="w-full caption-bottom border-separate border-spacing-0 text-sm"
@@ -26,7 +26,7 @@ Table.displayName = "Table";
 
 const TableHeader: ForwardRefExoticComponent<ComponentProps<"thead">> =
   forwardRef(({ className, ...props }, ref) => (
-    <thead ref={ref} className={clx("sticky top-0", className)} {...props} />
+    <thead ref={ref} className={clx("sticky top-0 z-20", className)} {...props} />
   ));
 TableHeader.displayName = "TableHeader";
 

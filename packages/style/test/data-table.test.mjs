@@ -10,8 +10,16 @@
 // tooltip trigger inside it. No id repeats on a page with two tables that
 // share column ids, so neither do the ids those names use.
 //
-// The page is data-table.page.jsx: the React components themselves, bundled
-// with esbuild, on the stylesheet the Tailwind import compiles for full.css's
+// With pinned columns and a height limit, the sticky header stays above every
+// body cell while the table scrolls, its cells and controls take their own
+// hit tests and clicks, and each body cell stays on its row. Scrolled
+// sideways, pinned cells stay above the unpinned cells that pass under them.
+// The table's stacking stays inside it, so an app's own sticky bar at `z-10`
+// stays above the whole table.
+//
+// The pages are data-table.page.jsx and, for pinned columns,
+// data-table-pin.page.jsx: the React components themselves, bundled with
+// esbuild, on the stylesheet the Tailwind import compiles for full.css's
 // sources.
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
@@ -26,6 +34,9 @@ import { colours, shadowButton } from "./field-looks.mjs";
 
 const pageSource = fileURLToPath(
   new URL("./data-table.page.jsx", import.meta.url),
+);
+const pinPageSource = fileURLToPath(
+  new URL("./data-table-pin.page.jsx", import.meta.url),
 );
 // The page imports React and the components' dependencies from where the
 // components resolve them, so the bundle has one copy of React
@@ -55,10 +66,14 @@ const allButtons = tables.flatMap((table) =>
 
 let browser;
 let html;
-before(async () => {
+let pinHtml;
+
+// The page bundled from `source`, on the stylesheet compiled for full.css's
+// sources and `source`
+async function pageHtml(source) {
   const [bundle, css] = await Promise.all([
     build({
-      entryPoints: [pageSource],
+      entryPoints: [source],
       bundle: true,
       write: false,
       format: "iife",
@@ -67,14 +82,21 @@ before(async () => {
       define: { ...registryDefine, "process.env.NODE_ENV": '"production"' },
       logLevel: "silent",
     }),
-    compile(`${fullCssSources()}\n@source "${pageSource}";`),
+    compile(`${fullCssSources()}\n@source "${source}";`),
   ]);
   const script = bundle.outputFiles[0].text.replaceAll(
     "</script",
     "<\\/script",
   );
   // Transitions and animations off, so each state reads as it ends
-  html = `<!doctype html><html><head><style>${css}</style><style>*,::before,::after{transition:none!important;animation:none!important}</style></head><body class="bg-bg-white"><div id="root"></div><script>${script}</script></body></html>`;
+  return `<!doctype html><html><head><style>${css}</style><style>*,::before,::after{transition:none!important;animation:none!important}</style></head><body class="bg-bg-white"><div id="root"></div><script>${script}</script></body></html>`;
+}
+
+before(async () => {
+  [html, pinHtml] = await Promise.all([
+    pageHtml(pageSource),
+    pageHtml(pinPageSource),
+  ]);
   browser = await chromium.launch();
 });
 after(() => browser?.close());
@@ -590,5 +612,314 @@ test("a sortable or expandable header's border turns otl-primary-300 on hover, a
       },
       { theme },
     );
+  assert.deepEqual(actual, expected);
+});
+
+// Opens data-table-pin.page.jsx, 1100px wide, in `theme` ("light", "dark" or
+// "forced" colours), and runs `use` on it once React has rendered it, with
+// the pointer away from the tables. Nothing logs an error.
+async function withPinPage(use, { theme = "light" } = {}) {
+  const context = await browser.newContext({
+    viewport: { width: 1100, height },
+    forcedColors: theme === "forced" ? "active" : "none",
+  });
+  try {
+    const page = await context.newPage();
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("console", (message) => {
+      if (["error", "warning"].includes(message.type()))
+        errors.push(message.text());
+    });
+    await page.setContent(pinHtml);
+    await page.waitForFunction(() => window.ready.length === 1);
+    if (theme === "dark")
+      await page.evaluate(() => document.documentElement.classList.add("dark"));
+    await page.mouse.move(away.x, away.y);
+    const result = await use(page);
+    assert.deepEqual(errors, []);
+    return result;
+  } finally {
+    await context.close();
+  }
+}
+
+// Scrolls the table `table`'s box by a real mouse wheel over it, `dx` px
+// sideways and `dy` px down, and waits until it has
+async function wheel(page, table, dx, dy) {
+  const box = page.locator(`[data-test=${table}] table`).locator("..");
+  const start = await box.evaluate((box) => [box.scrollLeft, box.scrollTop]);
+  const rect = await box.boundingBox();
+  await page.mouse.move(rect.x + rect.width / 2, rect.y + rect.height / 2);
+  await page.mouse.wheel(dx, dy);
+  await box.evaluate(
+    (box, [left, top]) =>
+      new Promise((resolve, reject) => {
+        const until = performance.now() + 2000;
+        const check = () => {
+          if (box.scrollLeft === left && box.scrollTop === top) resolve();
+          else if (performance.now() > until)
+            reject(
+              new Error(
+                `scrolled to ${box.scrollLeft}, ${box.scrollTop}, not ${left}, ${top}`,
+              ),
+            );
+          else requestAnimationFrame(check);
+        };
+        check();
+      }),
+    [start[0] + dx, start[1] + dy],
+  );
+}
+
+// Runs in the page: for the table in `[data-test=<table>]`, each header cell
+// and header control whose own hit test, at the centre of its part inside the
+// table's box, doesn't land in it. A cell is named by its text, a control by
+// its accessible name, and each names the cell its hit landed in.
+function headerMisses(table) {
+  const root = document.querySelector(`[data-test=${table}] table`);
+  const box = root.parentElement.getBoundingClientRect();
+  const misses = [];
+  const probe = (element, name) => {
+    const rect = element.getBoundingClientRect();
+    const left = Math.max(rect.left, box.left);
+    const right = Math.min(rect.right, box.right);
+    if (right - left < 1) return;
+    const hit = document.elementFromPoint(
+      (left + right) / 2,
+      (rect.top + rect.bottom) / 2,
+    );
+    if (!element.contains(hit))
+      misses.push(
+        `${name} (hit ${hit?.closest("td,th")?.textContent ?? hit?.tagName})`,
+      );
+  };
+  for (const cell of root.querySelectorAll("thead th"))
+    probe(cell, `${cell.textContent} header`);
+  // Not a control that isn't shown, such as Clear selection while no row is
+  // selected
+  for (const control of root.querySelectorAll(
+    "thead button, thead [role=checkbox]",
+  ))
+    if (control.checkVisibility({ visibilityProperty: true }))
+      probe(control, control.getAttribute("aria-label"));
+  return misses;
+}
+
+// Runs in the page: how many body cells of the table in
+// `[data-test=<table>]` don't sit on their row
+function cellsOffTheirRows(table) {
+  const root = document.querySelector(`[data-test=${table}] table`);
+  return [...root.querySelectorAll("tbody td")].filter(
+    (cell) =>
+      Math.abs(
+        cell.getBoundingClientRect().top -
+          cell.parentElement.getBoundingClientRect().top,
+      ) > 0.5,
+  ).length;
+}
+
+test("with pinned columns and a height limit, the sticky header and its controls stay on top while the table scrolls down, and every body cell stays on its row, in light, dark and forced colours", async () => {
+  const actual = {};
+  const expected = {};
+  for (const theme of ["light", "dark", "forced"])
+    await withPinPage(
+      async (page) => {
+        // A row selected, so the radio table's header shows Clear selection
+        await page
+          .locator("[data-test=radio] tbody")
+          .getByRole("radio")
+          .first()
+          .check();
+        await page.mouse.move(away.x, away.y);
+        let scrolled = 0;
+        for (const to of [40, 100, 400]) {
+          for (const table of ["tall", "radio"]) {
+            await wheel(page, table, 0, to - scrolled);
+            actual[`${theme}, ${table}, ${to}px`] = {
+              headerMisses: await page.evaluate(headerMisses, table),
+              cellsOffTheirRows: await page.evaluate(cellsOffTheirRows, table),
+            };
+            expected[`${theme}, ${table}, ${to}px`] = {
+              headerMisses: [],
+              cellsOffTheirRows: 0,
+            };
+          }
+          scrolled = to;
+        }
+      },
+      { theme },
+    );
+  assert.deepEqual(actual, expected);
+});
+
+test("with pinned columns and a height limit, scrolled 100px, a click on Widen Name widens it and one on Select all rows selects all 14", async () => {
+  const actual = await withPinPage(async (page) => {
+    await wheel(page, "tall", 0, 100);
+    const click = async (name) => {
+      const box = await page
+        .locator("[data-test=tall] thead")
+        .getByRole("button", { name, exact: true })
+        .or(
+          page
+            .locator("[data-test=tall] thead")
+            .getByRole("checkbox", { name, exact: true }),
+        )
+        .boundingBox();
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    };
+    await click("Widen Name");
+    await click("Select all rows");
+    return {
+      widened: await page
+        .locator("[data-test=tall] thead")
+        .getByRole("button", { name: "Widen Name", exact: true })
+        .getAttribute("aria-pressed"),
+      selected: await page.evaluate(() => window.selected.length),
+    };
+  });
+  assert.deepEqual(actual, { widened: "true", selected: 14 });
+});
+
+// Runs in the page: in the table in `[data-test=<table>]`, wherever an
+// unpinned cell passes under a pinned cell of the same row, whether the
+// pinned cell wins the hit test at the centre of their overlap, inside the
+// table's box. Body rows are probed only below the header.
+function pinnedOverlaps(table) {
+  const root = document.querySelector(`[data-test=${table}] table`);
+  const box = root.parentElement.getBoundingClientRect();
+  const headerBottom = root.querySelector("thead").getBoundingClientRect()
+    .bottom;
+  const overlaps = { header: [], body: [] };
+  for (const row of root.querySelectorAll("tr")) {
+    const part = row.closest("thead") ? "header" : "body";
+    const cells = [...row.children];
+    const pinned = cells.filter((cell) =>
+      ["left", "right"].includes(cell.dataset.pinned),
+    );
+    const unpinned = cells.filter((cell) => !pinned.includes(cell));
+    for (const over of pinned)
+      for (const under of unpinned) {
+        const a = over.getBoundingClientRect();
+        const b = under.getBoundingClientRect();
+        const left = Math.max(a.left, b.left, box.left);
+        const right = Math.min(a.right, b.right, box.right);
+        const top = Math.max(
+          a.top,
+          b.top,
+          box.top,
+          part === "body" ? headerBottom : -Infinity,
+        );
+        const bottom = Math.min(a.bottom, b.bottom, box.bottom);
+        if (right - left < 4 || bottom - top < 4) continue;
+        const hit = document.elementFromPoint(
+          (left + right) / 2,
+          (top + bottom) / 2,
+        );
+        overlaps[part].push(over.contains(hit));
+      }
+  }
+  return overlaps;
+}
+
+test("with pinned columns and a height limit, scrolled down and then sideways, pinned header and body cells stay above the unpinned cells passing under them", async () => {
+  const actual = {};
+  const expected = {};
+  for (const theme of ["light", "dark", "forced"])
+    await withPinPage(
+      async (page) => {
+        await wheel(page, "narrow", 0, 100);
+        // The box scrolls 226px sideways
+        for (const [dx, to] of [
+          [100, 100],
+          [100, 200],
+        ]) {
+          await wheel(page, "narrow", dx, 0);
+          const overlaps = await page.evaluate(pinnedOverlaps, "narrow");
+          actual[`${theme}, ${to}px sideways`] = {
+            headerOverlaps: overlaps.header.length > 0,
+            bodyOverlaps: overlaps.body.length > 0,
+            headerPinnedOnTop: overlaps.header.every(Boolean),
+            bodyPinnedOnTop: overlaps.body.every(Boolean),
+            cellsOffTheirRows: await page.evaluate(
+              cellsOffTheirRows,
+              "narrow",
+            ),
+          };
+          expected[`${theme}, ${to}px sideways`] = {
+            headerOverlaps: true,
+            bodyOverlaps: true,
+            headerPinnedOnTop: true,
+            bodyPinnedOnTop: true,
+            cellsOffTheirRows: 0,
+          };
+        }
+      },
+      { theme },
+    );
+  assert.deepEqual(actual, expected);
+});
+
+// Runs in the page: in the table in `[data-test=<table>]`, whether the app's
+// sticky bar wins the hit test at its middle line, above the centre of each
+// header cell and each body cell of the first row, where they pass under it
+function barWins(table) {
+  const bar = document.querySelector("[data-test=bar]");
+  const { top, bottom } = bar.getBoundingClientRect();
+  const root = document.querySelector(`[data-test=${table}] table`);
+  const cells = [
+    ...root.querySelectorAll("thead th"),
+    ...root.querySelector("tbody tr").children,
+  ];
+  const wins = {};
+  for (const cell of cells) {
+    const rect = cell.getBoundingClientRect();
+    if (rect.bottom <= top || rect.top >= bottom) continue;
+    const name = `${cell.closest("thead") ? "header" : "body"} ${cell.dataset.pinned === "false" ? "unpinned" : cell.dataset.pinned} ${cell.textContent}`;
+    wins[name] = bar.contains(
+      document.elementFromPoint(
+        (rect.left + rect.right) / 2,
+        (top + bottom) / 2,
+      ),
+    );
+  }
+  return wins;
+}
+
+test("an app's sticky bar at z-10 stays above a pinned table that the page scrolls under it, its header and pinned cells included, with and without a height limit", async () => {
+  const actual = {};
+  const expected = {};
+  await withPinPage(async (page) => {
+    for (const table of ["tall", "free"])
+      // The bar over the table's header, then over its first body row
+      for (const [part, below] of [
+        ["header", 24],
+        ["body", 70],
+      ]) {
+        await page.evaluate(
+          ([table, below]) => {
+            const bar = document.querySelector("[data-test=bar]");
+            const root = document.querySelector(`[data-test=${table}] table`);
+            const top = root.getBoundingClientRect().top + window.scrollY;
+            window.scrollTo({
+              top: top - bar.offsetHeight + below,
+              behavior: "instant",
+            });
+          },
+          [table, below],
+        );
+        const wins = await page.evaluate(barWins, table);
+        const key = `${table}, the bar over its ${part}`;
+        actual[key] = wins;
+        expected[key] = Object.fromEntries(
+          Object.keys(wins).map((name) => [name, true]),
+        );
+        // The bar covers some of the table's pinned cells
+        assert.ok(
+          Object.keys(wins).some((name) => / (left|right) /.test(name)),
+          `${key}: ${JSON.stringify(wins)}`,
+        );
+      }
+  });
   assert.deepEqual(actual, expected);
 });

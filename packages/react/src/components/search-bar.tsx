@@ -756,6 +756,11 @@ SearchBarResultsGroup.displayName = "SearchBarResultsGroup";
 
 /**
  * Uses cmdk's Command.Item API.
+ *
+ * DOM focus stays in the input, so the highlighted result, the one Enter
+ * chooses, shows the guideline's `bg-washed` fill and a 3px inset
+ * `fr-primary` ring. The fill alone is 1.055:1 against the panel in dark
+ * (#269).
  * @see https://github.com/pacocoursey/cmdk#item-cmdk-item-data-disabled-data-selected
  */
 export const SearchBarResultsItem: ForwardRefExoticComponent<
@@ -765,7 +770,7 @@ export const SearchBarResultsItem: ForwardRefExoticComponent<
     <Command.Item
       ref={ref}
       className={clx(
-        "data-[selected=true]:bg-bg-washed text-txt-black-900 flex cursor-pointer items-center gap-2 rounded px-3 py-2",
+        "data-[selected=true]:bg-bg-washed data-[selected=true]:ring-fr-primary text-txt-black-900 flex cursor-pointer items-center gap-2 rounded px-3 py-2 data-[selected=true]:ring-3 data-[selected=true]:ring-inset",
         className,
       )}
       {...props}

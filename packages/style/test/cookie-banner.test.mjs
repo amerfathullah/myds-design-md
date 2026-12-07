@@ -15,7 +15,9 @@
 // slides out before it leaves the document. Its section takes focus when the
 // keyboard opens it. Under forced colours the section draws an outline only
 // while it holds focus (#159), and in normal colours it draws none, not even
-// the browser's.
+// the browser's. Opened by the keyboard, the section draws the inset focus
+// ring while it holds focus, in both themes, on a phone and on desktop;
+// opened on load or by a click, it draws none (#272).
 //
 // The page is cookie-banner.page.jsx: the React components themselves,
 // bundled with esbuild, on the stylesheet the Tailwind import compiles for
@@ -496,6 +498,23 @@ test('a close control leaves the banner in the document with `data-state="closed
     { animate: true },
   ));
 
+// Closes the banner with Accept all and opens it again from the page's
+// Cookie settings button, with `input`: "keyboard" presses Enter on each,
+// "click" clicks each
+async function reopen(page, input) {
+  assert.ok(["keyboard", "click"].includes(input));
+  const acceptAll = page.getByRole("button", { name: "Accept all" });
+  const settings = page.locator("#settings");
+  if (input === "keyboard") await acceptAll.press("Enter");
+  else await acceptAll.click();
+  await page.waitForFunction(() => !document.querySelector("section"));
+  if (input === "keyboard") {
+    await settings.focus();
+    await page.keyboard.press("Enter");
+  } else await settings.click();
+  await page.waitForSelector("section[data-state=open]");
+}
+
 // Runs in the page: whether the banner's section has focus, and the outline
 // it draws, as "<style> <width>", or "none" when it draws none: when its
 // computed outline-style is `none` or its outline-width 0
@@ -517,11 +536,7 @@ function readSection() {
 // it; and after Tab moves focus on to its close cross
 async function readSectionStates(page) {
   const states = { "opened on load": await page.evaluate(readSection) };
-  await page.getByRole("button", { name: "Accept all" }).press("Enter");
-  await page.waitForFunction(() => !document.querySelector("section"));
-  await page.focus("#settings");
-  await page.keyboard.press("Enter");
-  await page.waitForSelector("section[data-state=open]");
+  await reopen(page, "keyboard");
   states["opened by keyboard"] = await page.evaluate(readSection);
   await page.keyboard.press("Tab");
   states["after Tab"] = await page.evaluate(readSection);
@@ -549,3 +564,131 @@ test("in normal colours, the banner's section draws no outline, even while it ho
       "after Tab": { focused: false, outline: "none" },
     });
   }));
+
+// Runs in the page: whether the banner's section has focus, whether that
+// focus matches `:focus-visible`, and whether it draws the focus ring, the
+// only inset layer in its box-shadow
+function readRing() {
+  const section = document.querySelector("section");
+  return {
+    focused: document.activeElement === section,
+    focusVisible: section.matches(":focus-visible"),
+    ring: getComputedStyle(section).boxShadow.includes("inset"),
+  };
+}
+
+// Screenshots the banner and 6px around it, blurs its section, screenshots
+// it again, and returns how many pixels differ between the two
+async function blurAndCountChangedPixels(page) {
+  const clip = await page.evaluate(() => {
+    const { left, top, right, bottom } = document
+      .querySelector("section")
+      .getBoundingClientRect();
+    const x = Math.max(0, Math.floor(left) - 6);
+    const y = Math.max(0, Math.floor(top) - 6);
+    return {
+      x,
+      y,
+      width: Math.min(innerWidth, Math.ceil(right) + 6) - x,
+      height: Math.min(innerHeight, Math.ceil(bottom) + 6) - y,
+    };
+  });
+  const before = await page.screenshot({ clip });
+  await page.evaluate(() => document.querySelector("section").blur());
+  const after = await page.screenshot({ clip });
+  return page.evaluate(
+    async (sources) => {
+      const [a, b] = await Promise.all(
+        sources.map(async (src) => {
+          const image = new Image();
+          image.src = src;
+          await image.decode();
+          const canvas = new OffscreenCanvas(image.width, image.height);
+          const context = canvas.getContext("2d");
+          context.drawImage(image, 0, 0);
+          return context.getImageData(0, 0, image.width, image.height).data;
+        }),
+      );
+      let changed = 0;
+      for (let i = 0; i < a.length; i += 4)
+        if (a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 2] !== b[i + 2])
+          changed++;
+      return changed;
+    },
+    [before, after].map(
+      (png) => `data:image/png;base64,${png.toString("base64")}`,
+    ),
+  );
+}
+
+// Each theme, on a phone and on desktop
+const ringCases = [
+  ["light, on a phone", "light", phone],
+  ["light, on desktop", "light", desktop],
+  ["dark, on a phone", "dark", phone],
+  ["dark, on desktop", "dark", desktop],
+];
+
+const setTheme = (page, theme) =>
+  page.evaluate(
+    (dark) => document.documentElement.classList.toggle("dark", dark),
+    theme === "dark",
+  );
+
+// The 3px inset ring changes about 4,000 pixels of the banner at each size
+// (#272), so a stray pixel or two wouldn't pass for it
+const ringPixels = 1000;
+
+test("opened by the keyboard, the banner's section draws the focus ring, inset, while it holds focus, in both themes, on a phone and on desktop, and not once Tab moves focus on", async () => {
+  const actual = {};
+  const expected = {};
+  for (const [label, theme, viewport] of ringCases) {
+    actual[label] = await withPage(viewport, async (page) => {
+      await setTheme(page, theme);
+      await reopen(page, "keyboard");
+      const opened = await page.evaluate(readRing);
+      await page.keyboard.press("Tab");
+      const afterTab = await page.evaluate(readRing);
+      // Back on the section, as the keyboard left it, to compare its pixels
+      // focused and blurred, with the close cross's ring gone
+      await page.evaluate(() =>
+        document.querySelector("section").focus({ focusVisible: true }),
+      );
+      const changed = await blurAndCountChangedPixels(page);
+      return {
+        opened,
+        "after Tab": afterTab,
+        [`over ${ringPixels} pixels change on blur`]: changed > ringPixels,
+      };
+    });
+    expected[label] = {
+      opened: { focused: true, focusVisible: true, ring: true },
+      "after Tab": { focused: false, focusVisible: false, ring: false },
+      [`over ${ringPixels} pixels change on blur`]: true,
+    };
+  }
+  assert.deepEqual(actual, expected);
+});
+
+test("opened on the page's load or by a click, the banner's section draws no focus ring, in both themes, on a phone and on desktop", async () => {
+  const actual = {};
+  const expected = {};
+  for (const [label, theme, viewport] of ringCases) {
+    actual[label] = await withPage(viewport, async (page) => {
+      await setTheme(page, theme);
+      const onLoad = await page.evaluate(readRing);
+      await reopen(page, "click");
+      return {
+        "opened on load": onLoad,
+        "opened by a click": await page.evaluate(readRing),
+        "pixels that change on blur": await blurAndCountChangedPixels(page),
+      };
+    });
+    expected[label] = {
+      "opened on load": { focused: false, focusVisible: false, ring: false },
+      "opened by a click": { focused: true, focusVisible: false, ring: false },
+      "pixels that change on blur": 0,
+    };
+  }
+  assert.deepEqual(actual, expected);
+});

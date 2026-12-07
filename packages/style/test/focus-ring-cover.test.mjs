@@ -255,6 +255,7 @@ function readRing() {
   const ks = Array.from({ length: Math.max(0, to - from) }, (_, i) => from + i);
   return {
     colour,
+    box: { top: box.top, bottom: box.bottom, left: box.left, right: box.right },
     width: to - from,
     sides: {
       top: ks.map((k) => ({ x, y: edge.top - 1 - k })),
@@ -318,9 +319,11 @@ function hideRing(hidden) {
 // Which sides of the focused element's ring, or outline, show whole: every
 // pixel across it in the middle of the side is its colour laid over the
 // pixel there without it, within 8 in each channel. A neighbour painted
-// over it, or a layer at half opacity over it, leaves a side out.
+// over it, or a layer at half opacity over it, leaves a side out. A side
+// left out is followed by its first wrong pixel and the element's edge on
+// that side, so a failure says what was painted there.
 async function shownSides(page) {
-  const { colour, width, sides } = await page.evaluate(readRing);
+  const { colour, box, width, sides } = await page.evaluate(readRing);
   if (!colour || width <= 0) return "no ring";
   const names = Object.keys(sides);
   const points = names.flatMap((side) => sides[side]);
@@ -328,19 +331,23 @@ async function shownSides(page) {
   await page.evaluate(hideRing, true);
   const under = await sample(page, points);
   await page.evaluate(hideRing, false);
-  return names
-    .filter((_, i) =>
-      points
-        .slice(i * width, (i + 1) * width)
-        .every(
-          (_, j) =>
-            distance(
-              shown[i * width + j],
-              over(colour, under[i * width + j]),
-            ) <= 8,
-        ),
-    )
-    .join(" ");
+  const wrong = names.map((side, i) => {
+    const j = points
+      .slice(i * width, (i + 1) * width)
+      .findIndex(
+        (_, k) =>
+          distance(shown[i * width + k], over(colour, under[i * width + k])) >
+          8,
+      );
+    if (j === -1) return null;
+    const at = i * width + j;
+    return `${side} at ${points[at].x},${points[at].y} (edge ${box[side]}): ${shown[at]}, not ${over(colour, under[at])} over ${under[at]}`;
+  });
+  const missing = wrong.filter(Boolean);
+  return [
+    names.filter((_, i) => !wrong[i]).join(" "),
+    ...(missing.length ? [`; missing ${missing.join("; ")}`] : []),
+  ].join("");
 }
 
 const allSides = "top bottom left right";

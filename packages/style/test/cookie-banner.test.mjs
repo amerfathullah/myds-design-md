@@ -498,6 +498,23 @@ test('a close control leaves the banner in the document with `data-state="closed
     { animate: true },
   ));
 
+// Closes the banner with Accept all and opens it again from the page's
+// Cookie settings button, with `input`: "keyboard" presses Enter on each,
+// "click" clicks each
+async function reopen(page, input) {
+  assert.ok(["keyboard", "click"].includes(input));
+  const acceptAll = page.getByRole("button", { name: "Accept all" });
+  const settings = page.locator("#settings");
+  if (input === "keyboard") await acceptAll.press("Enter");
+  else await acceptAll.click();
+  await page.waitForFunction(() => !document.querySelector("section"));
+  if (input === "keyboard") {
+    await settings.focus();
+    await page.keyboard.press("Enter");
+  } else await settings.click();
+  await page.waitForSelector("section[data-state=open]");
+}
+
 // Runs in the page: whether the banner's section has focus, and the outline
 // it draws, as "<style> <width>", or "none" when it draws none: when its
 // computed outline-style is `none` or its outline-width 0
@@ -519,11 +536,7 @@ function readSection() {
 // it; and after Tab moves focus on to its close cross
 async function readSectionStates(page) {
   const states = { "opened on load": await page.evaluate(readSection) };
-  await page.getByRole("button", { name: "Accept all" }).press("Enter");
-  await page.waitForFunction(() => !document.querySelector("section"));
-  await page.focus("#settings");
-  await page.keyboard.press("Enter");
-  await page.waitForSelector("section[data-state=open]");
+  await reopen(page, "keyboard");
   states["opened by keyboard"] = await page.evaluate(readSection);
   await page.keyboard.press("Tab");
   states["after Tab"] = await page.evaluate(readSection);
@@ -564,27 +577,9 @@ function readRing() {
   };
 }
 
-// Closes the banner with Accept all and opens it again from the page's
-// Cookie settings button: with Enter on each, or with a click on each
-async function reopen(page, input) {
-  const acceptAll = page.getByRole("button", { name: "Accept all" });
-  const settings = page.locator("#settings");
-  if (input === "keyboard") {
-    await acceptAll.press("Enter");
-    await page.waitForFunction(() => !document.querySelector("section"));
-    await settings.focus();
-    await page.keyboard.press("Enter");
-  } else {
-    await acceptAll.click();
-    await page.waitForFunction(() => !document.querySelector("section"));
-    await settings.click();
-  }
-  await page.waitForSelector("section[data-state=open]");
-}
-
-// How many pixels of the banner and 6px around it change when its section
-// loses focus: a screenshot as it is, then one after blurring the section
-async function pixelsBlurChanges(page) {
+// Screenshots the banner and 6px around it, blurs its section, screenshots
+// it again, and returns how many pixels differ between the two
+async function blurAndCountChangedPixels(page) {
   const clip = await page.evaluate(() => {
     const { left, top, right, bottom } = document
       .querySelector("section")
@@ -598,12 +593,12 @@ async function pixelsBlurChanges(page) {
       height: Math.min(innerHeight, Math.ceil(bottom) + 6) - y,
     };
   });
-  const focusedShot = await page.screenshot({ clip });
+  const before = await page.screenshot({ clip });
   await page.evaluate(() => document.querySelector("section").blur());
-  const blurredShot = await page.screenshot({ clip });
+  const after = await page.screenshot({ clip });
   return page.evaluate(
     async (sources) => {
-      const pixels = await Promise.all(
+      const [a, b] = await Promise.all(
         sources.map(async (src) => {
           const image = new Image();
           image.src = src;
@@ -615,95 +610,84 @@ async function pixelsBlurChanges(page) {
         }),
       );
       let changed = 0;
-      for (let i = 0; i < pixels[0].length; i += 4)
-        if (
-          pixels[0][i] !== pixels[1][i] ||
-          pixels[0][i + 1] !== pixels[1][i + 1] ||
-          pixels[0][i + 2] !== pixels[1][i + 2]
-        )
+      for (let i = 0; i < a.length; i += 4)
+        if (a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 2] !== b[i + 2])
           changed++;
       return changed;
     },
-    [focusedShot, blurredShot].map(
+    [before, after].map(
       (png) => `data:image/png;base64,${png.toString("base64")}`,
     ),
   );
 }
 
+// Each theme, on a phone and on desktop
 const ringCases = [
-  ["light", "on a phone", phone],
-  ["light", "on desktop", desktop],
-  ["dark", "on a phone", phone],
-  ["dark", "on desktop", desktop],
+  ["light, on a phone", "light", phone],
+  ["light, on desktop", "light", desktop],
+  ["dark, on a phone", "dark", phone],
+  ["dark, on desktop", "dark", desktop],
 ];
 
-// Opens the page at `viewport` in `theme`, then reopens the banner with
-// `input` and runs `use` on the page
-const withReopened = (theme, viewport, input, use) =>
-  withPage(viewport, async (page) => {
-    await page.evaluate(
-      (dark) => document.documentElement.classList.toggle("dark", dark),
-      theme === "dark",
-    );
-    await reopen(page, input);
-    return use(page);
-  });
+const setTheme = (page, theme) =>
+  page.evaluate(
+    (dark) => document.documentElement.classList.toggle("dark", dark),
+    theme === "dark",
+  );
 
-test("opened by the keyboard, the banner's section draws the focus ring while it holds focus, inset, in both themes, on a phone and on desktop, and not once Tab moves focus on (#272)", async () => {
+// The 3px inset ring changes about 4,000 pixels of the banner at each size
+// (#272), so a stray pixel or two wouldn't pass for it
+const ringPixels = 1000;
+
+test("opened by the keyboard, the banner's section draws the focus ring, inset, while it holds focus, in both themes, on a phone and on desktop, and not once Tab moves focus on", async () => {
   const actual = {};
   const expected = {};
-  for (const [theme, width, viewport] of ringCases) {
-    const name = `${theme}, ${width}`;
-    actual[name] = await withReopened(
-      theme,
-      viewport,
-      "keyboard",
-      async (page) => {
-        const opened = await page.evaluate(readRing);
-        const changed = await pixelsBlurChanges(page);
-        // Back to the section, as the keyboard left it, then on to the cross
-        await page.evaluate(() =>
-          document.querySelector("section").focus({ focusVisible: true }),
-        );
-        await page.keyboard.press("Tab");
-        return {
-          opened,
-          "pixels blurring changes": changed > 0,
-          "after Tab": await page.evaluate(readRing),
-        };
-      },
-    );
-    expected[name] = {
+  for (const [label, theme, viewport] of ringCases) {
+    actual[label] = await withPage(viewport, async (page) => {
+      await setTheme(page, theme);
+      await reopen(page, "keyboard");
+      const opened = await page.evaluate(readRing);
+      await page.keyboard.press("Tab");
+      const afterTab = await page.evaluate(readRing);
+      // Back on the section, as the keyboard left it, to compare its pixels
+      // focused and blurred, with the close cross's ring gone
+      await page.evaluate(() =>
+        document.querySelector("section").focus({ focusVisible: true }),
+      );
+      const changed = await blurAndCountChangedPixels(page);
+      return {
+        opened,
+        "after Tab": afterTab,
+        [`over ${ringPixels} pixels change on blur`]: changed > ringPixels,
+      };
+    });
+    expected[label] = {
       opened: { focused: true, focusVisible: true, ring: true },
-      "pixels blurring changes": true,
       "after Tab": { focused: false, focusVisible: false, ring: false },
+      [`over ${ringPixels} pixels change on blur`]: true,
     };
   }
   assert.deepEqual(actual, expected);
 });
 
-test("opened on the page's load or by a click, the banner's section draws no focus ring, in both themes, on a phone and on desktop (#272)", async () => {
+test("opened on the page's load or by a click, the banner's section draws no focus ring, in both themes, on a phone and on desktop", async () => {
   const actual = {};
   const expected = {};
-  for (const [theme, width, viewport] of ringCases) {
-    const name = `${theme}, ${width}`;
-    actual[name] = await withPage(viewport, async (page) => {
-      await page.evaluate(
-        (dark) => document.documentElement.classList.toggle("dark", dark),
-        theme === "dark",
-      );
+  for (const [label, theme, viewport] of ringCases) {
+    actual[label] = await withPage(viewport, async (page) => {
+      await setTheme(page, theme);
       const onLoad = await page.evaluate(readRing);
       await reopen(page, "click");
       return {
         "opened on load": onLoad,
         "opened by a click": await page.evaluate(readRing),
-        "pixels blurring changes": await pixelsBlurChanges(page),
+        "pixels that change on blur": await blurAndCountChangedPixels(page),
       };
     });
-    expected[name] = {
+    expected[label] = {
       "opened on load": { focused: false, focusVisible: false, ring: false },
       "opened by a click": { focused: true, focusVisible: false, ring: false },
-      "pixels blurring changes": 0,
+      "pixels that change on blur": 0,
     };
   }
   assert.deepEqual(actual, expected);

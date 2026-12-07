@@ -290,7 +290,7 @@ const cookie_content_cva = cva([
   "space-y-1 rounded-lg border transition-all",
   // The focus ring, on keyboard focus only, when the banner opens from a
   // control in the page and takes focus (ADR-0009). Inset, as on the toast
-  // viewport, the library's other `tabIndex={-1}` region that takes focus
+  // viewport and a table cell, which also take focus only by script
   "focus-visible:ring-fr-primary focus-visible:ring-3 focus-visible:ring-inset focus-visible:outline-hidden",
   "max-h-[calc(100dvh-1.125rem)] overflow-y-auto md:max-h-[calc(100dvh-1.5rem)]",
   "data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom-full data-[state=open]:fade-in data-[state=open]:duration-400",

@@ -26,7 +26,6 @@ import React from "react";
  *    BreadcrumbLink,
  *    BreadcrumbPage,
  *    BreadcrumbSeparator,
- *    BreadcrumbEllipsis,
  *  } from "@amerfathullah/myds-react/breadcrumb";
  *
  * <Breadcrumb>

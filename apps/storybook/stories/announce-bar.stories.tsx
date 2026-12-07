@@ -19,7 +19,7 @@ import { Link } from "@amerfathullah/myds-react/link";
  *
  * ### Usage
  * ```tsx
- * import { AnnounceBar, AnnounceBarDescription, AnnounceBarProps, AnnounceBarTag } from "@amerfathullah/myds-react/announce-bar";
+ * import { AnnounceBar, AnnounceBarDescription, AnnounceBarTag } from "@amerfathullah/myds-react/announce-bar";
  *
  * <AnnounceBar {...args}>
  *       <AnnounceBarTag variant="primary" mode="pill">

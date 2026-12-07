@@ -316,21 +316,36 @@ function hideRing(hidden) {
     else style.removeProperty(property);
 }
 
+// Runs in the page: hides the focused element's text, or shows it again, with
+// an inline style. A glyph that ends at a fractional edge can antialias into
+// the ring's first pixel, as a Link's text does with subpixel antialiasing in
+// CI, and the test checks what neighbours paint over the ring, not the
+// element's own content.
+function hideText(hidden) {
+  const { style } = document.activeElement;
+  for (const property of ["color", "-webkit-text-fill-color"])
+    if (hidden) style.setProperty(property, "transparent", "important");
+    else style.removeProperty(property);
+}
+
 // Which sides of the focused element's ring, or outline, show whole: every
 // pixel across it in the middle of the side is its colour laid over the
 // pixel there without it, within 8 in each channel. A neighbour painted
 // over it, or a layer at half opacity over it, leaves a side out. A side
 // left out is followed by its first wrong pixel and the element's edge on
-// that side, so a failure says what was painted there.
+// that side, so a failure says what was painted there. The element's text is
+// hidden while the pixels are read.
 async function shownSides(page) {
   const { colour, box, width, sides } = await page.evaluate(readRing);
   if (!colour || width <= 0) return "no ring";
   const names = Object.keys(sides);
   const points = names.flatMap((side) => sides[side]);
+  await page.evaluate(hideText, true);
   const shown = await sample(page, points);
   await page.evaluate(hideRing, true);
   const under = await sample(page, points);
   await page.evaluate(hideRing, false);
+  await page.evaluate(hideText, false);
   const wrong = names.map((side, i) => {
     const j = points
       .slice(i * width, (i + 1) * width)

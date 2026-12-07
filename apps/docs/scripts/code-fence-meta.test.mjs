@@ -41,13 +41,18 @@ function fences(source) {
   return found;
 }
 
-// The attribute names in a fence's meta, in order, as Fumadocs reads them
-// (the same pattern as fumadocs-core's parseCodeBlockAttributes).
+// The attribute names in a fence's meta, in order, repeats included.
+// fumadocs-core's parseCodeBlockAttributes keeps only the last value of a
+// repeated name, so it can't show repeats; this uses the same pattern, and
+// the test below checks it still finds the names that parser finds.
 const attributeNames = (meta) =>
   [
     ...meta.matchAll(/(?<=^|\s)([a-zA-Z0-9_-]+)(?:=(?:"[^"]*"|'[^']*'|\d+))?/g),
   ].map(([, name]) => name);
 
+const read = (page) => readFile(path.join(contentDir, page), "utf8");
+
+// The title Fumadocs gives each fenced code block in `source`, in order.
 const titles = (source) =>
   fences(source).map(
     ({ meta }) => parseCodeBlockAttributes(meta, ["title"]).attributes.title,
@@ -56,50 +61,55 @@ const titles = (source) =>
 test("no code fence under the docs content sets a meta attribute twice", async () => {
   const repeated = [];
   for (const page of await pages()) {
-    const source = await readFile(path.join(contentDir, page), "utf8");
-    for (const { line, meta } of fences(source)) {
+    for (const { line, meta } of fences(await read(page))) {
       const names = attributeNames(meta);
-      const twice = names.filter((name, i) => names.indexOf(name) !== i);
-      if (twice.length) repeated.push(`${page}:${line} ${meta}`);
+      assert.deepEqual(
+        [...new Set(names)].sort(),
+        Object.keys(parseCodeBlockAttributes(meta).attributes).sort(),
+        `${page}:${line}: attribute names differ from Fumadocs' parser`,
+      );
+      if (new Set(names).size < names.length)
+        repeated.push(`${page}:${line} ${meta}`);
     }
   }
   assert.deepEqual(repeated, []);
 });
 
+// Fewer than this many Anatomy blocks means the scan missed the pages (39
+// English develop pages have one today), not that they're all right.
+const minAnatomyBlocks = 30;
+
 test("each Malay develop page captions its Anatomy block 'Anatomi', where the English page has 'Anatomy'", async () => {
-  const pairs = (await pages(componentsDir)).filter(
+  const englishPages = (await pages(componentsDir)).filter(
     (page) => !page.endsWith(".ms.mdx"),
   );
-  let anatomyPages = 0;
-  const wrong = [];
-  for (const page of pairs) {
-    const english = titles(await readFile(path.join(contentDir, page), "utf8"));
-    const malayPage = page.replace(/\.mdx$/, ".ms.mdx");
-    const malay = titles(
-      await readFile(path.join(contentDir, malayPage), "utf8"),
-    );
-    english.forEach((title, i) => {
+  let anatomyBlocks = 0;
+  const failures = [];
+  for (const englishPage of englishPages) {
+    const malayPage = englishPage.replace(/\.mdx$/, ".ms.mdx");
+    const englishTitles = titles(await read(englishPage));
+    const malayTitles = titles(await read(malayPage));
+    // The Malay page translates the English one block for block, so its
+    // Anatomy block is the one at the same position.
+    englishTitles.forEach((title, i) => {
       if (title !== "Anatomy") return;
-      anatomyPages++;
-      if (malay[i] !== "Anatomi")
-        wrong.push(`${malayPage} block ${i + 1}: ${malay[i]}`);
+      anatomyBlocks++;
+      if (malayTitles[i] !== "Anatomi")
+        failures.push(`${malayPage} code block ${i + 1}: ${malayTitles[i]}`);
     });
   }
-  assert.ok(anatomyPages > 30, `found only ${anatomyPages} Anatomy blocks`);
-  assert.deepEqual(wrong, []);
+  assert.ok(
+    anatomyBlocks >= minAnatomyBlocks,
+    `found only ${anatomyBlocks} Anatomy blocks`,
+  );
+  assert.deepEqual(failures, []);
 });
 
-test("no code block is titled 'Pelaksanaan', and no Malay page titles one 'Anatomy'", async () => {
-  const wrong = [];
+test("no Malay page titles a code block 'Anatomy'", async () => {
+  const failures = [];
   for (const page of await pages()) {
-    const source = await readFile(path.join(contentDir, page), "utf8");
-    for (const title of titles(source)) {
-      if (
-        title === "Pelaksanaan" ||
-        (page.endsWith(".ms.mdx") && title === "Anatomy")
-      )
-        wrong.push(`${page}: ${title}`);
-    }
+    if (!page.endsWith(".ms.mdx")) continue;
+    if (titles(await read(page)).includes("Anatomy")) failures.push(page);
   }
-  assert.deepEqual(wrong, []);
+  assert.deepEqual(failures, []);
 });

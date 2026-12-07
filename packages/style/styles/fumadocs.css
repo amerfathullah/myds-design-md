@@ -27,7 +27,8 @@
   --color-fd-secondary-foreground: rgb(var(--_gray-700));
   --color-fd-accent: rgb(var(--_gray-50));
   --color-fd-accent-foreground: rgb(var(--_gray-950));
-  --color-fd-ring: rgb(var(--_primary-300));
+  /* The primitive of `fr-primary` in theme/light.css */
+  --color-fd-ring: rgb(var(--_primary-700));
 }
 
 /* `#nd-sidebar` overrides the dark sidebar colours of the neutral theme */
@@ -48,5 +49,6 @@
   --color-fd-secondary-foreground: rgb(var(--_gray-300));
   --color-fd-accent: rgb(var(--_gray-850));
   --color-fd-accent-foreground: rgb(var(--_white));
-  --color-fd-ring: rgb(var(--_primary-700));
+  /* The primitive of `fr-primary` in theme/dark.css */
+  --color-fd-ring: rgb(var(--_primary-300));
 }

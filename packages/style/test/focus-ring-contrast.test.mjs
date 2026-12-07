@@ -4,8 +4,11 @@
 // control has focus. Each ring is a 3px `ring-fr-*` box-shadow drawn on its
 // surface, over the page's `bg-white`, and the test reads the pixels Chromium
 // paints. So the colours come from the compiled theme, and a token given
-// alpha again is measured at the colour it composites to.
+// alpha again is measured at the colour it composites to. The same goes for
+// the 2px `ring-fd-ring` that the package's Fumadocs theme colours, against
+// the Fumadocs surfaces it sits on.
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import { after, before, test } from "node:test";
 
 import { chromium } from "playwright";
@@ -78,9 +81,39 @@ const fillPixel = ({ x, y }) => ({ x: x + 20, y: y + 20 });
 const bandPixel = ({ x, y }) => ({ x: x + 11, y: y + 20 });
 const bandRingPixel = ({ x, y }) => ({ x: x + 9, y: y + 20 });
 
+// The style package's Fumadocs theme, as a docs app imports it after the main
+// entry. Fumadocs UI 16 draws a 2px `ring-fd-ring` box-shadow, with the
+// outline removed, as the only focus cue on its buttons, which sit on the
+// page and sidebar (`fd-background`) and the collapsed sidebar's panel
+// (`fd-muted`). Fumadocs' neutral theme recolours the dark sidebar with
+// `.dark #nd-sidebar`, which the style package's theme overrides, so the
+// surfaces are measured outside and inside that sidebar, under a copy of
+// that rule from fumadocs-ui 16.17.8's `css/neutral.css`, which comes first as
+// a docs app imports it.
+const fdNeutralSidebar = `.dark #nd-sidebar {
+  --color-fd-muted: hsl(0, 0%, 16%);
+  --color-fd-secondary: hsl(0, 0%, 18%);
+  --color-fd-muted-foreground: hsl(0, 0%, 72%);
+}`;
+const fumadocsTheme = JSON.parse(
+  fs.readFileSync(new URL("../package.json", import.meta.url)),
+).exports["./fumadocs.css"].style;
+const fdSurfaces = ["fd-background", "fd-muted"];
+const fdCells = ["page", "sidebar"].flatMap((place, row) =>
+  fdSurfaces.map((surface, column) => ({
+    place,
+    surface,
+    x: column * cell,
+    y: row * cell,
+  })),
+);
+// A pixel of the 2px ring, from 10 to 12px in, mid-way down its left side
+const fdRingPixel = ({ x, y }) => ({ x: x + 11, y: y + 20 });
+
 let browser;
 let html;
 let bandHtml;
+let fdHtml;
 before(async () => {
   const classes = [
     "ring-3",
@@ -107,6 +140,25 @@ before(async () => {
     )
     .join("");
   bandHtml = `<!doctype html><html><head><style>${css}</style></head><body class="bg-bg-white" style="margin:0">${bandCells}</body></html>`;
+  const fdClasses = [
+    "ring-2",
+    "ring-fd-ring",
+    "ring-fr-primary",
+    ...fdSurfaces.map((surface) => `bg-${surface}`),
+  ];
+  const fdCss = await compile(
+    `@import "${fumadocsTheme}";
+@source inline("${fdClasses.join(" ")}");`,
+  );
+  const fdCell = ({ place, surface, x, y }) =>
+    `<div data-place="${place}" data-surface="${surface}" class="bg-${surface}" style="position:absolute;left:${x}px;top:${y}px;width:${cell}px;height:${cell}px"><div data-ring="fd-ring" class="ring-2 ring-fd-ring" style="position:absolute;left:12px;top:12px;width:16px;height:16px"></div></div>`;
+  const inPlace = (place) =>
+    fdCells
+      .filter((c) => c.place === place)
+      .map(fdCell)
+      .join("") +
+    `<div data-fr-primary="${place}" class="ring-2 ring-fr-primary"></div>`;
+  fdHtml = `<!doctype html><html><head><style>${fdNeutralSidebar}</style><style>${fdCss}</style></head><body class="bg-fd-background" style="margin:0">${inPlace("page")}<div id="nd-sidebar">${inPlace("sidebar")}</div></body></html>`;
   browser = await chromium.launch();
 });
 after(() => browser?.close());
@@ -234,4 +286,86 @@ test("fr-gap contrasts at least 3:1 with every fill a focus ring touches, and fr
     });
   }
   assert.deepEqual(below, {});
+});
+
+// Runs in the page: the Fumadocs surfaces their utility leaves unfilled and
+// the cells whose `ring-fd-ring` draws no 2px ring
+function fdUndrawn() {
+  const cellName = ({ parentElement: { dataset } }) =>
+    `${dataset.surface} (${dataset.place})`;
+  return {
+    surfaces: [...document.querySelectorAll("[data-surface]")]
+      .filter((e) => getComputedStyle(e).backgroundColor === "rgba(0, 0, 0, 0)")
+      .map((e) => `${e.dataset.surface} (${e.dataset.place})`),
+    rings: [...document.querySelectorAll("[data-ring]")]
+      .filter((e) => !/ 0px 0px 0px 2px/.test(getComputedStyle(e).boxShadow))
+      .map(cellName),
+  };
+}
+
+// Runs in the page: the cells whose `ring-fd-ring` isn't drawn like the
+// library's own `ring-fr-primary` in the same place
+function fdUnlikeFrPrimary() {
+  const cellName = ({ parentElement: { dataset } }) =>
+    `${dataset.surface} (${dataset.place})`;
+  const shadow = (e) => getComputedStyle(e).boxShadow;
+  const frPrimary = Object.fromEntries(
+    [...document.querySelectorAll("[data-fr-primary]")].map((e) => [
+      e.dataset.frPrimary,
+      shadow(e),
+    ]),
+  );
+  return [...document.querySelectorAll("[data-ring]")]
+    .filter((e) => shadow(e) !== frPrimary[e.parentElement.dataset.place])
+    .map(cellName);
+}
+
+// A page of the Fumadocs cells, and a function that sets its theme
+async function fdPage() {
+  const page = await browser.newPage({
+    viewport: { width: fdSurfaces.length * cell, height: 2 * cell },
+  });
+  await page.setContent(fdHtml);
+  return {
+    page,
+    setTheme: (theme) =>
+      page.evaluate(
+        (dark) => document.documentElement.classList.toggle("dark", dark),
+        theme === "dark",
+      ),
+  };
+}
+
+test("the Fumadocs theme's fd-ring contrasts at least 3:1 with fd-background and fd-muted, in both themes and in the sidebar", async () => {
+  const { page, setTheme } = await fdPage();
+  const below = {};
+  for (const theme of ["light", "dark"]) {
+    await setTheme(theme);
+    assert.deepEqual(await page.evaluate(fdUndrawn), {
+      surfaces: [],
+      rings: [],
+    });
+    const painted = await pixels(
+      page,
+      fdCells.flatMap((fdCell) => [fdRingPixel(fdCell), surfacePixel(fdCell)]),
+    );
+    fdCells.forEach(({ place, surface }, i) => {
+      const ratio = contrast(painted[2 * i], painted[2 * i + 1]);
+      if (ratio < 3)
+        below[`fd-ring on ${surface}, ${place} (${theme})`] =
+          `${ratio.toFixed(2)}:1`;
+    });
+  }
+  assert.deepEqual(below, {});
+});
+
+test("the Fumadocs theme's fd-ring is the colour of fr-primary, in both themes and in the sidebar", async () => {
+  const { page, setTheme } = await fdPage();
+  const unlike = {};
+  for (const theme of ["light", "dark"]) {
+    await setTheme(theme);
+    const cells = await page.evaluate(fdUnlikeFrPrimary);
+    if (cells.length) unlike[theme] = cells;
+  }
+  assert.deepEqual(unlike, {});
 });

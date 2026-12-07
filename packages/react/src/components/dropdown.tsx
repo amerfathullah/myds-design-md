@@ -113,6 +113,10 @@ const DropdownContent = forwardRef<
 );
 DropdownContent.displayName = "DropdownContent";
 
+// The focused item, the one the arrow keys or the pointer move to, takes a
+// fill that is under 3:1 against the panel, so it also draws a 3px inset
+// ring: `fr-primary` on a `default` item, `fr-danger` on a `danger` one
+// (#270). It's inset, so the panel's `overflow-hidden` can't clip it.
 const dropdown_item_cva = cva(
   [
     "rounded-xs relative flex cursor-default select-none items-center gap-2 px-2.5 py-1.5 focus:outline-hidden transition-colors [&>svg]:size-4 [&>svg]:shrink-0",
@@ -123,8 +127,9 @@ const dropdown_item_cva = cva(
     variants: {
       variant: {
         default:
-          "text-txt-black-700 focus:text-txt-black-900 focus:bg-bg-washed-active ",
-        danger: "text-txt-danger focus:bg-bg-danger-50 ",
+          "text-txt-black-700 focus:text-txt-black-900 focus:bg-bg-washed-active focus:ring-3 focus:ring-inset focus:ring-fr-primary",
+        danger:
+          "text-txt-danger focus:bg-bg-danger-50 focus:ring-3 focus:ring-inset focus:ring-fr-danger",
       },
     },
     defaultVariants: {

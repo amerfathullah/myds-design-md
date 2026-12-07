@@ -287,7 +287,11 @@ interface CookieBannerProps extends ComponentPropsWithoutRef<"section"> {
 const cookie_content_cva = cva([
   "bg-bg-white p-4.5 shadow-card border-otl-gray-200 fixed bottom-0 left-0 right-0 z-30 mx-4.5 mb-4.5",
   "md:right-auto md:mb-6 md:ml-6 md:w-[500px] md:p-6",
-  "space-y-1 rounded-lg border transition-all focus:outline-hidden",
+  "space-y-1 rounded-lg border transition-all",
+  // The focus ring, on keyboard focus only, when the banner opens from a
+  // control in the page and takes focus (ADR-0009). Inset, as on the toast
+  // viewport, the library's other `tabIndex={-1}` region that takes focus
+  "focus-visible:ring-fr-primary focus-visible:ring-3 focus-visible:ring-inset focus-visible:outline-hidden",
   "max-h-[calc(100dvh-1.125rem)] overflow-y-auto md:max-h-[calc(100dvh-1.5rem)]",
   "data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom-full data-[state=open]:fade-in data-[state=open]:duration-400",
   "data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom-full data-[state=closed]:fade-out data-[state=closed]:duration-200",

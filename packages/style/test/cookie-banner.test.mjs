@@ -15,7 +15,9 @@
 // slides out before it leaves the document. Its section takes focus when the
 // keyboard opens it. Under forced colours the section draws an outline only
 // while it holds focus (#159), and in normal colours it draws none, not even
-// the browser's.
+// the browser's. Opened by the keyboard, the section draws the inset focus
+// ring while it holds focus, in both themes, on a phone and on desktop;
+// opened on load or by a click, it draws none (#272).
 //
 // The page is cookie-banner.page.jsx: the React components themselves,
 // bundled with esbuild, on the stylesheet the Tailwind import compiles for
@@ -549,3 +551,160 @@ test("in normal colours, the banner's section draws no outline, even while it ho
       "after Tab": { focused: false, outline: "none" },
     });
   }));
+
+// Runs in the page: whether the banner's section has focus, whether that
+// focus matches `:focus-visible`, and whether it draws the focus ring, the
+// only inset layer in its box-shadow
+function readRing() {
+  const section = document.querySelector("section");
+  return {
+    focused: document.activeElement === section,
+    focusVisible: section.matches(":focus-visible"),
+    ring: getComputedStyle(section).boxShadow.includes("inset"),
+  };
+}
+
+// Closes the banner with Accept all and opens it again from the page's
+// Cookie settings button: with Enter on each, or with a click on each
+async function reopen(page, input) {
+  const acceptAll = page.getByRole("button", { name: "Accept all" });
+  const settings = page.locator("#settings");
+  if (input === "keyboard") {
+    await acceptAll.press("Enter");
+    await page.waitForFunction(() => !document.querySelector("section"));
+    await settings.focus();
+    await page.keyboard.press("Enter");
+  } else {
+    await acceptAll.click();
+    await page.waitForFunction(() => !document.querySelector("section"));
+    await settings.click();
+  }
+  await page.waitForSelector("section[data-state=open]");
+}
+
+// How many pixels of the banner and 6px around it change when its section
+// loses focus: a screenshot as it is, then one after blurring the section
+async function pixelsBlurChanges(page) {
+  const clip = await page.evaluate(() => {
+    const { left, top, right, bottom } = document
+      .querySelector("section")
+      .getBoundingClientRect();
+    const x = Math.max(0, Math.floor(left) - 6);
+    const y = Math.max(0, Math.floor(top) - 6);
+    return {
+      x,
+      y,
+      width: Math.min(innerWidth, Math.ceil(right) + 6) - x,
+      height: Math.min(innerHeight, Math.ceil(bottom) + 6) - y,
+    };
+  });
+  const focusedShot = await page.screenshot({ clip });
+  await page.evaluate(() => document.querySelector("section").blur());
+  const blurredShot = await page.screenshot({ clip });
+  return page.evaluate(
+    async (sources) => {
+      const pixels = await Promise.all(
+        sources.map(async (src) => {
+          const image = new Image();
+          image.src = src;
+          await image.decode();
+          const canvas = new OffscreenCanvas(image.width, image.height);
+          const context = canvas.getContext("2d");
+          context.drawImage(image, 0, 0);
+          return context.getImageData(0, 0, image.width, image.height).data;
+        }),
+      );
+      let changed = 0;
+      for (let i = 0; i < pixels[0].length; i += 4)
+        if (
+          pixels[0][i] !== pixels[1][i] ||
+          pixels[0][i + 1] !== pixels[1][i + 1] ||
+          pixels[0][i + 2] !== pixels[1][i + 2]
+        )
+          changed++;
+      return changed;
+    },
+    [focusedShot, blurredShot].map(
+      (png) => `data:image/png;base64,${png.toString("base64")}`,
+    ),
+  );
+}
+
+const ringCases = [
+  ["light", "on a phone", phone],
+  ["light", "on desktop", desktop],
+  ["dark", "on a phone", phone],
+  ["dark", "on desktop", desktop],
+];
+
+// Opens the page at `viewport` in `theme`, then reopens the banner with
+// `input` and runs `use` on the page
+const withReopened = (theme, viewport, input, use) =>
+  withPage(viewport, async (page) => {
+    await page.evaluate(
+      (dark) => document.documentElement.classList.toggle("dark", dark),
+      theme === "dark",
+    );
+    await reopen(page, input);
+    return use(page);
+  });
+
+test("opened by the keyboard, the banner's section draws the focus ring while it holds focus, inset, in both themes, on a phone and on desktop, and not once Tab moves focus on (#272)", async () => {
+  const actual = {};
+  const expected = {};
+  for (const [theme, width, viewport] of ringCases) {
+    const name = `${theme}, ${width}`;
+    actual[name] = await withReopened(
+      theme,
+      viewport,
+      "keyboard",
+      async (page) => {
+        const opened = await page.evaluate(readRing);
+        const changed = await pixelsBlurChanges(page);
+        // Back to the section, as the keyboard left it, then on to the cross
+        await page.evaluate(() =>
+          document.querySelector("section").focus({ focusVisible: true }),
+        );
+        await page.keyboard.press("Tab");
+        return {
+          opened,
+          "pixels blurring changes": changed > 0,
+          "after Tab": await page.evaluate(readRing),
+        };
+      },
+    );
+    expected[name] = {
+      opened: { focused: true, focusVisible: true, ring: true },
+      "pixels blurring changes": true,
+      "after Tab": { focused: false, focusVisible: false, ring: false },
+    };
+  }
+  assert.deepEqual(actual, expected);
+});
+
+test("opened on the page's load or by a click, the banner's section draws no focus ring, in both themes, on a phone and on desktop (#272)", async () => {
+  const actual = {};
+  const expected = {};
+  for (const [theme, width, viewport] of ringCases) {
+    const name = `${theme}, ${width}`;
+    actual[name] = await withPage(viewport, async (page) => {
+      await page.evaluate(
+        (dark) => document.documentElement.classList.toggle("dark", dark),
+        theme === "dark",
+      );
+      const onLoad = await page.evaluate(readRing);
+      await reopen(page, "click");
+      return {
+        "opened on load": onLoad,
+        "opened by a click": await page.evaluate(readRing),
+        "pixels blurring changes": await pixelsBlurChanges(page),
+      };
+    });
+    expected[name] = {
+      "opened on load": { focused: false, focusVisible: false, ring: false },
+      "opened by a click": { focused: true, focusVisible: false, ring: false },
+      "pixels blurring changes": 0,
+    };
+  }
+  assert.deepEqual(actual, expected);
+});

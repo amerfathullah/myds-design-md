@@ -75,10 +75,12 @@ test("no code fence under the docs content sets a meta attribute twice", async (
   assert.deepEqual(repeated, []);
 });
 
-// The meta attributes Fumadocs reads: fumadocs-core 16's rehypeCode keeps
-// only these four by default and drops the rest of the meta unread. `copy`
-// isn't read either, but the copy button is on by default, so it's harmless.
-const readAttributes = ["title", "tab", "noCopy", "lineNumbers", "copy"];
+// The meta attributes fumadocs-core 16's rehypeCode reads by default; it
+// drops the rest of the meta unread.
+const fumadocsAttributes = ["title", "tab", "noCopy", "lineNumbers"];
+// `copy` isn't read either, but the copy button is on by default, so many
+// fences carry it harmlessly.
+const allowedAttributes = [...fumadocsAttributes, "copy"];
 
 test("no code fence under the docs content has meta that Fumadocs doesn't read", async () => {
   const unread = [];
@@ -87,7 +89,7 @@ test("no code fence under the docs content has meta that Fumadocs doesn't read",
       // Code written on the fence's opening line, as in
       // ```tsx import { X } from "…";
       // lands here and is dropped from the rendered and copied snippet.
-      const { rest } = parseCodeBlockAttributes(meta, readAttributes);
+      const { rest } = parseCodeBlockAttributes(meta, allowedAttributes);
       if (rest.trim()) unread.push(`${page}:${line} ${rest.trim()}`);
     }
   }

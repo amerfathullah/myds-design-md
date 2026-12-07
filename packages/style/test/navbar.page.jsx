@@ -3,7 +3,10 @@
 // NavbarAction's toggle, then a main column of controls. The `menu` query
 // parameter picks the menu's items, from `menus` below. `label`, when given,
 // is the toggle's `aria-label`, and `id`, when given, even empty, is the
-// Navbar's `id`. `data-test` names what the test focuses or scrolls.
+// Navbar's `id`. `masthead`, when given, puts a Masthead, with its header
+// and explainer, in place of the button before the Navbar, as templates B
+// and C compose the page frame (#282). `data-test` names what the test
+// focuses or scrolls.
 // NavbarMenu renders its items in the desktop list while the mobile menu is
 // closed, and in the mobile menu while it's open (#214), so the test names
 // them by where they are. The main column is taller than the window, so the
@@ -23,6 +26,14 @@ import {
   DialogTrigger,
 } from "../../react/src/components/dialog";
 import {
+  Masthead,
+  MastheadContent,
+  MastheadHeader,
+  MastheadSection,
+  MastheadTitle,
+  MastheadTrigger,
+} from "../../react/src/components/masthead";
+import {
   Navbar,
   NavbarAction,
   NavbarLogo,
@@ -30,6 +41,8 @@ import {
   NavbarMenuDropdown,
   NavbarMenuItem,
 } from "../../react/src/components/navbar";
+import { Lock2Icon } from "../../react/src/icons/lock-2";
+import { PutrajayaIcon } from "../../react/src/icons/putrajaya";
 
 window.ready = [];
 
@@ -148,6 +161,17 @@ const menus = {
   dialogScroll: [scrollingDialog, ...items(30)],
   // Taller than the list's 80dvh cap at 390×500
   long: items(30),
+  // Taller than the list's 80dvh cap at 390×844 and 1024×768
+  items25: items(25),
+  // The menu the develop docs' first example and templates B and C use
+  docs: [
+    item("Menu 1"),
+    item("Menu 2"),
+    <NavbarMenuDropdown key="Menu Dropdown" title="Menu Dropdown">
+      {items(4, "Submenu")}
+    </NavbarMenuDropdown>,
+    item("Menu 3"),
+  ],
   // Taller than the list's cap at 844×390 once More, the dropdown, is open
   landscape: [
     item("Menu A"),
@@ -167,12 +191,42 @@ function Page() {
   // Only a given id reaches Navbar, which generates one for the `<header>`
   // otherwise
   const id = params.get("id");
+  const masthead = params.has("masthead");
   useEffect(() => void window.ready.push("page"), []);
   return (
     <>
-      <button type="button" data-test="before">
-        Before
-      </button>
+      {masthead ? (
+        <Masthead role="region" aria-labelledby="masthead-title">
+          <MastheadHeader>
+            <MastheadTitle id="masthead-title">
+              Official Malaysian Government Website
+            </MastheadTitle>
+            <MastheadTrigger data-test="masthead-trigger">
+              Here's how you know
+            </MastheadTrigger>
+          </MastheadHeader>
+          <MastheadContent>
+            <MastheadSection
+              icon={<PutrajayaIcon />}
+              title="Official government websites end with .gov.my"
+            >
+              If the link does not end with <b>.gov.my</b>, exit the website
+              immediately even if it looks similar.
+            </MastheadSection>
+            <MastheadSection
+              icon={<Lock2Icon className="inline-block size-3.5" />}
+              title="Secure websites use HTTPS"
+            >
+              Look for a lock or https:// as an added precaution. If not
+              present, do not share any sensitive information.
+            </MastheadSection>
+          </MastheadContent>
+        </Masthead>
+      ) : (
+        <button type="button" data-test="before">
+          Before
+        </button>
+      )}
       <Navbar {...(id === null ? {} : { id })}>
         <NavbarLogo src={logo} alt="" href="#logo">
           Agency

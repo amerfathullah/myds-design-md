@@ -34,7 +34,7 @@ import { registryDefine } from "../../react/registry-define.mjs";
 import { compile, fullCssSources } from "./compile.mjs";
 
 const pageSources = {
-  page: fileURLToPath(new URL("./focus-ring-cover.page.jsx", import.meta.url)),
+  cover: fileURLToPath(new URL("./focus-ring-cover.page.jsx", import.meta.url)),
   navbar: fileURLToPath(new URL("./navbar.page.jsx", import.meta.url)),
 };
 // The pages import React and the components' dependencies from where the
@@ -48,7 +48,7 @@ const themes = ["light", "dark"];
 const away = { x: 5, y: 5 };
 // Each page's window. The Navbar's menu is the mobile one below `xl:`
 const viewports = {
-  page: { width: 1100, height: 1400 },
+  cover: { width: 1100, height: 1400 },
   navbar: { width: 390, height: 844 },
 };
 
@@ -113,14 +113,16 @@ async function withPage(name, theme, use, { forcedColors = "none" } = {}) {
     const page = await context.newPage();
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
-    // navbar.page.jsx reads its menu from the query
     await page.route("http://cover.test/*", (route) =>
       route.fulfill({
         contentType: "text/html; charset=utf-8",
         body: html[name],
       }),
     );
-    await page.goto(`http://cover.test/?menu=b`);
+    // navbar.page.jsx reads its menu from the query
+    await page.goto(
+      name === "navbar" ? "http://cover.test/?menu=b" : "http://cover.test/",
+    );
     await page.waitForSelector(
       name === "navbar" ? "[data-test=toggle]" : "[data-test=single] table",
     );
@@ -462,13 +464,18 @@ const navItem = (name) => `${list} a[href="#${name.replace(" ", "-")}"]`;
 const trigger = `${list} button[aria-expanded]`;
 
 // Opens the mobile menu from the keyboard, then Tabs to the dropdown's
-// trigger and opens the dropdown with Enter
-async function openMenuAndDropdown(page) {
+// trigger
+async function openMenuToTrigger(page) {
   await page.focus("[data-test=before]");
   await tabTo(page, "[data-test=toggle]");
   await page.keyboard.press("Enter");
   await page.waitForSelector(list);
   await tabTo(page, trigger);
+}
+
+// Opens the mobile menu, then the dropdown with Enter on its trigger
+async function openMenuAndDropdown(page) {
+  await openMenuToTrigger(page);
   await page.keyboard.press("Enter");
   await page.waitForSelector(navItem("Sub D"));
   await frames(page);
@@ -510,11 +517,7 @@ const navbarCases = [
     name: "Navbar mobile menu, the dropdown's trigger, with the item below it hovered",
     focus: trigger,
     async reach(page) {
-      await page.focus("[data-test=before]");
-      await tabTo(page, "[data-test=toggle]");
-      await page.keyboard.press("Enter");
-      await page.waitForSelector(list);
-      await tabTo(page, trigger);
+      await openMenuToTrigger(page);
       await hover(page, navItem("Menu B"));
     },
   },
@@ -529,7 +532,7 @@ async function readCases(forcedColors) {
   const cases = [
     ...pageCases.map((control) => ({
       ...control,
-      page: "page",
+      page: "cover",
       reach: (page) => focusCase(page, control),
     })),
     ...navbarCases.map((control) => ({ ...control, page: "navbar" })),
@@ -578,7 +581,7 @@ test("the lift stays inside the component: an overlay at z-index 5 stays above a
   const actual = {};
   const expected = {};
   for (const theme of themes)
-    await withPage("page", theme, async (page) => {
+    await withPage("cover", theme, async (page) => {
       // The overlay covers the selected day's week
       const selected = day("overlaid-calendar", "2026-10-14");
       await page.$eval(selected, (button) => {

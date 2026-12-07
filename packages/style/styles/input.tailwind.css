@@ -8,6 +8,9 @@
 @source not "../../react/src/**/*.test.ts";
 /* The whole type scale, which full.css has always shipped */
 @source inline("text-{heading-{xl,lg,md,sm,xs,2xs},body-{xl,lg,md,sm,xs}}");
+/* The inset the DataTable docs give a column whose cells start with a
+   focusable control, so the control's focus ring isn't cut off (#284) */
+@source inline("pl-1");
 
 /*
  * The only rules full.css adds to the Tailwind import, besides the fonts.

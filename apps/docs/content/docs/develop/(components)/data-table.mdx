@@ -1602,6 +1602,27 @@ You can pin columns to the left or right of the table by setting the `pin` prope
   </Tab>
 </Tabs>
 
+A cell has no left padding, so a Link, Button or other focusable control at the start of a cell sits against the cell's left edge, and the left side of its focus ring is cut off or covered there:
+
+- in the first column, by the table's scroll container
+- in a collapsed `expandable` column, which hides what overflows it
+- in the column after a left-pinned column, by the pinned column's cells
+
+Give such a column a 4px inset with `meta.className`, on its header too, so the header lines up with its cells:
+
+```tsx
+{
+  accessorKey: "name",
+  header: "Name",
+  cell: ({ row }) => (
+    <Link href={`/applicants/${row.original.id}`}>{row.original.name}</Link>
+  ),
+  meta: { className: { cell: "pl-1", header: "pl-1" } },
+}
+```
+
+A right-pinned column already has `pl-2`, which leaves its ring room, so leave it out there: `pl-1` would replace it.
+
 ### Table Footer
 
 You can add footer per column by setting the `footer` in **ColumnDef** object of the column definition. Here is an example of a table with footer:
@@ -1776,6 +1797,11 @@ You can add footer per column by setting the `footer` in **ColumnDef** object of
     cell: {
       description: "Custom cell renderer",
       type: "(context) => ReactNode",
+    },
+    "meta.className": {
+      description:
+        "Classes for the column's header cell and its body cells. A column whose cells start with a focusable control needs pl-1 on both, so its focus ring isn't cut off; see Pinned Columns.",
+      type: "{ header?: string; cell?: string }",
     },
     "meta.expandable": {
       description:

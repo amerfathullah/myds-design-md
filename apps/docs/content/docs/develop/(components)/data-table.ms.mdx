@@ -1602,6 +1602,27 @@ Anda boleh menyangkut lajur ke kiri atau kanan jadual dengan menetapkan sifat `p
   </Tab>
 </Tabs>
 
+Sel tidak mempunyai padding kiri, jadi Link, Button atau kawalan lain yang boleh difokus di awal sel terletak rapat pada tepi kiri sel, dan sisi kiri gelang fokusnya terpotong atau tertutup di situ:
+
+- dalam lajur pertama, oleh bekas tatal jadual
+- dalam lajur `expandable` yang belum dilebarkan, yang menyembunyikan kandungan yang melimpah
+- dalam lajur selepas lajur yang disangkut ke kiri, oleh sel lajur yang disangkut itu
+
+Beri lajur sebegini jarak 4px dengan `meta.className`, pada tajuknya juga, supaya tajuk sejajar dengan selnya:
+
+```tsx
+{
+  accessorKey: "name",
+  header: "Nama",
+  cell: ({ row }) => (
+    <Link href={`/pemohon/${row.original.id}`}>{row.original.name}</Link>
+  ),
+  meta: { className: { cell: "pl-1", header: "pl-1" } },
+}
+```
+
+Lajur yang disangkut ke kanan sudah mempunyai `pl-2`, yang memberi ruang yang cukup kepada gelangnya, jadi jangan tambahkannya di situ: `pl-1` akan menggantikannya.
+
 ### Kaki Jadual
 
 Anda boleh menambah kaki per lajur dengan menetapkan `footer` dalam objek **ColumnDef** definisi lajur. Berikut adalah contoh jadual dengan kaki:
@@ -1776,6 +1797,11 @@ Anda boleh menambah kaki per lajur dengan menetapkan `footer` dalam objek **Colu
     cell: {
       description: "Renderer sel khusus",
       type: "(context) => ReactNode",
+    },
+    "meta.className": {
+      description:
+        "Kelas untuk sel tajuk lajur dan sel badannya. Lajur yang selnya bermula dengan kawalan yang boleh difokus memerlukan pl-1 pada kedua-duanya, supaya gelang fokusnya tidak terpotong; lihat Lajur Tersangkut.",
+      type: "{ header?: string; cell?: string }",
     },
     "meta.expandable": {
       description:

@@ -1,11 +1,12 @@
 // The page data-table.test.mjs's pinned-column tests render in Chromium: an
-// app's own sticky bar at `z-10`, then pinned DataTables with 14 rows. Each
-// pins its selection column and Name on the left, and Action on the right.
-// "tall" is height-limited (`max-h-[260px]`), with checkbox selection, and
-// logs its selection to `window.selected`. "narrow" is the same in a 420px
-// box, so it scrolls sideways too. "radio" pins nothing and has radio
-// selection, whose native inputs are positioned. "free" is pinned and has no
-// height limit. The test bundles this file with esbuild.
+// app's own sticky bar at `z-10`, then four DataTables with 14 rows. "tall",
+// "narrow" and "unlimited" have checkbox selection and pin the selection
+// column and Name on the left, and Action on the right. "tall" is
+// height-limited (`max-h-[260px]`) and logs its selection to
+// `window.selected`. "narrow" is the same in a 420px box, so it scrolls
+// sideways too. "unlimited" has no height limit. "radio" is height-limited,
+// pins nothing and has radio selection, whose native inputs are positioned.
+// The test bundles this file with esbuild.
 import { useEffect } from "react";
 import { createRoot } from "react-dom/client";
 
@@ -103,7 +104,7 @@ function Page() {
             selection={{ id_by: "id", mode: "radio" }}
           />
         </div>
-        <div data-test="free" style={{ width: 760, marginTop: 24 }}>
+        <div data-test="unlimited" style={{ width: 760, marginTop: 24 }}>
           <DataTable
             columns={columns}
             data={people}

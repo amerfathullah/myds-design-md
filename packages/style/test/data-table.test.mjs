@@ -610,18 +610,22 @@ test("a sortable or expandable header's border turns otl-primary-300 on hover, a
           await page.mouse.move(away.x, away.y);
         }
       },
-      { theme },
+      options,
     );
   assert.deepEqual(actual, expected);
 });
 
-// Opens data-table-pin.page.jsx, 1100px wide, in `theme` ("light", "dark" or
-// "forced" colours), and runs `use` on it once React has rendered it, with
-// the pointer away from the tables. Nothing logs an error.
-async function withPinPage(use, { theme = "light" } = {}) {
+// Opens data-table-pin.page.jsx, 1100px wide, in `theme` ("light" or
+// "dark"), and runs `use` on it once React has rendered it, with the pointer
+// away from the tables. `forcedColors` is Playwright's option, "active" for
+// forced colours. Nothing logs an error.
+async function withPinPage(
+  use,
+  { theme = "light", forcedColors = "none" } = {},
+) {
   const context = await browser.newContext({
     viewport: { width: 1100, height },
-    forcedColors: theme === "forced" ? "active" : "none",
+    forcedColors,
   });
   try {
     const page = await context.newPage();
@@ -643,6 +647,13 @@ async function withPinPage(use, { theme = "light" } = {}) {
     await context.close();
   }
 }
+
+// The looks the pinned-column tests run in, as withPinPage's options
+const looks = {
+  light: {},
+  dark: { theme: "dark" },
+  forced: { forcedColors: "active" },
+};
 
 // Scrolls the table `table`'s box by a real mouse wheel over it, `dx` px
 // sideways and `dy` px down, and waits until it has
@@ -722,7 +733,7 @@ function cellsOffTheirRows(table) {
 test("with pinned columns and a height limit, the sticky header and its controls stay on top while the table scrolls down, and every body cell stays on its row, in light, dark and forced colours", async () => {
   const actual = {};
   const expected = {};
-  for (const theme of ["light", "dark", "forced"])
+  for (const [look, options] of Object.entries(looks))
     await withPinPage(
       async (page) => {
         // A row selected, so the radio table's header shows Clear selection
@@ -736,11 +747,11 @@ test("with pinned columns and a height limit, the sticky header and its controls
         for (const to of [40, 100, 400]) {
           for (const table of ["tall", "radio"]) {
             await wheel(page, table, 0, to - scrolled);
-            actual[`${theme}, ${table}, ${to}px`] = {
+            actual[`${look}, ${table}, ${to}px`] = {
               headerMisses: await page.evaluate(headerMisses, table),
               cellsOffTheirRows: await page.evaluate(cellsOffTheirRows, table),
             };
-            expected[`${theme}, ${table}, ${to}px`] = {
+            expected[`${look}, ${table}, ${to}px`] = {
               headerMisses: [],
               cellsOffTheirRows: 0,
             };
@@ -748,7 +759,7 @@ test("with pinned columns and a height limit, the sticky header and its controls
           scrolled = to;
         }
       },
-      { theme },
+      options,
     );
   assert.deepEqual(actual, expected);
 });
@@ -825,18 +836,18 @@ function pinnedOverlaps(table) {
 test("with pinned columns and a height limit, scrolled down and then sideways, pinned header and body cells stay above the unpinned cells passing under them", async () => {
   const actual = {};
   const expected = {};
-  for (const theme of ["light", "dark", "forced"])
+  for (const [look, options] of Object.entries(looks))
     await withPinPage(
       async (page) => {
         await wheel(page, "narrow", 0, 100);
         // The box scrolls 226px sideways
-        for (const [dx, to] of [
+        for (const [dx, sideways] of [
           [100, 100],
           [100, 200],
         ]) {
           await wheel(page, "narrow", dx, 0);
           const overlaps = await page.evaluate(pinnedOverlaps, "narrow");
-          actual[`${theme}, ${to}px sideways`] = {
+          actual[`${look}, ${sideways}px sideways`] = {
             headerOverlaps: overlaps.header.length > 0,
             bodyOverlaps: overlaps.body.length > 0,
             headerPinnedOnTop: overlaps.header.every(Boolean),
@@ -846,7 +857,7 @@ test("with pinned columns and a height limit, scrolled down and then sideways, p
               "narrow",
             ),
           };
-          expected[`${theme}, ${to}px sideways`] = {
+          expected[`${look}, ${sideways}px sideways`] = {
             headerOverlaps: true,
             bodyOverlaps: true,
             headerPinnedOnTop: true,
@@ -855,17 +866,18 @@ test("with pinned columns and a height limit, scrolled down and then sideways, p
           };
         }
       },
-      { theme },
+      options,
     );
   assert.deepEqual(actual, expected);
 });
 
 // Runs in the page: in the table in `[data-test=<table>]`, whether the app's
-// sticky bar wins the hit test at its middle line, above the centre of each
-// header cell and each body cell of the first row, where they pass under it
+// sticky bar wins the hit test on its middle line, at the centre of each
+// header cell and each body cell of the first row that crosses that line
 function barWins(table) {
   const bar = document.querySelector("[data-test=bar]");
   const { top, bottom } = bar.getBoundingClientRect();
+  const middle = (top + bottom) / 2;
   const root = document.querySelector(`[data-test=${table}] table`);
   const cells = [
     ...root.querySelectorAll("thead th"),
@@ -874,13 +886,10 @@ function barWins(table) {
   const wins = {};
   for (const cell of cells) {
     const rect = cell.getBoundingClientRect();
-    if (rect.bottom <= top || rect.top >= bottom) continue;
+    if (rect.bottom <= middle || rect.top > middle) continue;
     const name = `${cell.closest("thead") ? "header" : "body"} ${cell.dataset.pinned === "false" ? "unpinned" : cell.dataset.pinned} ${cell.textContent}`;
     wins[name] = bar.contains(
-      document.elementFromPoint(
-        (rect.left + rect.right) / 2,
-        (top + bottom) / 2,
-      ),
+      document.elementFromPoint((rect.left + rect.right) / 2, middle),
     );
   }
   return wins;
@@ -890,7 +899,7 @@ test("an app's sticky bar at z-10 stays above a pinned table that the page scrol
   const actual = {};
   const expected = {};
   await withPinPage(async (page) => {
-    for (const table of ["tall", "free"])
+    for (const table of ["tall", "unlimited"])
       // The bar over the table's header, then over its first body row
       for (const [part, below] of [
         ["header", 24],

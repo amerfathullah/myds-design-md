@@ -451,11 +451,18 @@ const NavbarMobileMenu: FunctionComponent<NavbarMobileMenuProps> = ({
     event.preventDefault();
   };
 
+  // The scroll lock keeps the page behind the menu still. It wraps the
+  // panel, whose element gets its ref and its capture handlers through the
+  // Slot, as Radix's modal Popover places its own. Wheels, swipes and
+  // pinches over the panel, its list and overlay, then count as inside the
+  // lock, so the list scrolls and pinch zoom works there. Around the
+  // Popover, which renders no element, the lock lost both, and cancelled
+  // every wheel, swipe and pinch on the page (#281).
   return (
-    <RemoveScroll as={Root} allowPinchZoom enabled>
-      <Popover open={show} onOpenChange={setShow}>
-        <PopoverAnchor virtualRef={virtualRef as RefObject<Measurable>} />
-        <PopoverPortal>
+    <Popover open={show} onOpenChange={setShow}>
+      <PopoverAnchor virtualRef={virtualRef as RefObject<Measurable>} />
+      <PopoverPortal>
+        <RemoveScroll as={Root} allowPinchZoom enabled>
           <PopoverContent
             ref={attachPanel}
             sideOffset={0}
@@ -497,9 +504,9 @@ const NavbarMobileMenu: FunctionComponent<NavbarMobileMenuProps> = ({
               {children}
             </ul>
           </PopoverContent>
-        </PopoverPortal>
-      </Popover>
-    </RemoveScroll>
+        </RemoveScroll>
+      </PopoverPortal>
+    </Popover>
   );
 };
 

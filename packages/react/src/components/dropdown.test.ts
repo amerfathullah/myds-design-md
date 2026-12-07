@@ -69,19 +69,23 @@ const itemClasses = () =>
 // inset ring, in `fr-primary` or `fr-danger`. happy-dom doesn't compute the
 // cascade, so the classes are what's checked; the style package's
 // menu-item-ring test renders them.
-const highlights = {
+const RING_COLOUR = {
+  default: "focus:ring-fr-primary",
+  danger: "focus:ring-fr-danger",
+} as const;
+const HIGHLIGHT = {
   default: [
     "focus:bg-bg-washed-active",
     "focus:text-txt-black-900",
     "focus:ring-3",
     "focus:ring-inset",
-    "focus:ring-fr-primary",
+    RING_COLOUR.default,
   ],
   danger: [
     "focus:bg-bg-danger-50",
     "focus:ring-3",
     "focus:ring-inset",
-    "focus:ring-fr-danger",
+    RING_COLOUR.danger,
   ],
 } as const;
 
@@ -94,15 +98,15 @@ describe.each(["default", "danger"] as const)(
       await mount(dropdown({ variant }));
       const classes = itemClasses();
 
-      expect(classes).toEqual(expect.arrayContaining([...highlights[variant]]));
-      expect(classes).not.toContain(highlights[other].at(-1));
+      expect(classes).toEqual(expect.arrayContaining([...HIGHLIGHT[variant]]));
+      expect(classes).not.toContain(RING_COLOUR[other]);
     });
 
     test("keeps its fill and ring with a className you pass", async () => {
       await mount(dropdown({ variant, className: "font-semibold" }));
 
       expect(itemClasses()).toEqual(
-        expect.arrayContaining([...highlights[variant], "font-semibold"]),
+        expect.arrayContaining([...HIGHLIGHT[variant], "font-semibold"]),
       );
     });
   },
@@ -111,7 +115,5 @@ describe.each(["default", "danger"] as const)(
 test("a DropdownItem without `variant` draws a `default` item's ring", async () => {
   await mount(dropdown({}));
 
-  expect(itemClasses()).toEqual(
-    expect.arrayContaining([...highlights.default]),
-  );
+  expect(itemClasses()).toEqual(expect.arrayContaining([...HIGHLIGHT.default]));
 });

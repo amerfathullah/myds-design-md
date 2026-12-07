@@ -1,13 +1,10 @@
-// The page menu-item-ring.test.mjs renders in Chromium: one composition,
-// which `render` names, of a Select or a Dropdown. Each Select, single or
-// `multiple`, at the size its name gives, holds Apple, picked by default,
-// Banana and Cherry. The Dropdown holds Edit and Copy, `default` items, and
-// Delete, a `danger` one. Every trigger is `[data-test=trigger]`, every open
-// panel `[data-test=panel]` and every item `[data-test=item]`. Hidden
-// elements have `fr-primary` and `fr-danger` as fills, so the test can read
-// the colour each ring should be. `render` sets `window.ready` once React has
-// committed the composition. The test bundles this file with esbuild, for the
-// browser as `menuItemRing`.
+// The page menu-item-ring.test.mjs renders in Chromium: one composition of
+// menu-item-ring.cases.mjs, which `render` names. Every trigger is
+// `[data-test=trigger]`, every open panel `[data-test=panel]` and every item
+// `[data-test=item]`. Hidden elements have `fr-primary` and `fr-danger` as
+// fills, so the test can read the colour each ring should be. `render` sets
+// `window.ready` once React has committed the composition. The test bundles
+// this file with esbuild, for the browser as `menuItemRing`.
 import { useEffect } from "react";
 import { createRoot } from "react-dom/client";
 
@@ -24,6 +21,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../../react/src/components/select";
+import { compositions } from "./menu-item-ring.cases.mjs";
 
 window.ready = false;
 
@@ -69,19 +67,8 @@ function Actions() {
   );
 }
 
-// Each composition, by the name the test gives it
-const compositions = {
-  ...Object.fromEntries(
-    ["small", "medium", "large"].flatMap((size) => [
-      [`single ${size}`, () => <FruitSelect multiple={false} size={size} />],
-      [`multiple ${size}`, () => <FruitSelect multiple size={size} />],
-    ]),
-  ),
-  dropdown: () => <Actions />,
-};
-
 function Page({ name }) {
-  const Composition = compositions[name];
+  const { select } = compositions[name];
   useEffect(() => {
     window.ready = true;
   }, []);
@@ -89,7 +76,7 @@ function Page({ name }) {
     <>
       <div data-probe="fr-primary" className="bg-fr-primary hidden" />
       <div data-probe="fr-danger" className="bg-fr-danger hidden" />
-      <Composition />
+      {select ? <FruitSelect {...select} /> : <Actions />}
     </>
   );
 }
@@ -103,8 +90,8 @@ export function render(name) {
 }
 
 /**
- * What the open menu looks like: the panel's fill, the colours `fr-primary`
- * and `fr-danger` give, and each item's text, fill, box-shadow, outline,
+ * What the open menu looks like: the panel's fill, the colour each of
+ * `fr-primary` and `fr-danger` gives, and each item's text, fill, box-shadow, outline,
  * whether it holds focus and whether Radix marks it `data-highlighted`
  */
 export function look() {
@@ -114,8 +101,10 @@ export function look() {
   return {
     panel: getComputedStyle(document.querySelector("[data-test=panel]"))
       .backgroundColor,
-    frPrimary: probe("fr-primary"),
-    frDanger: probe("fr-danger"),
+    tokens: {
+      "fr-primary": probe("fr-primary"),
+      "fr-danger": probe("fr-danger"),
+    },
     items: [...document.querySelectorAll("[data-test=item]")].map((item) => {
       const style = getComputedStyle(item);
       return {

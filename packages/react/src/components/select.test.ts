@@ -1400,9 +1400,7 @@ describe.each(kinds)("in %s Select's open list", (_, multiple) => {
       expect(highlightOf("Banana")).toEqual(marked(true));
     });
   });
-});
 
-describe.each(kinds)("in %s Select's open list", (_, multiple) => {
   test("a className you pass SelectItem keeps the highlight's fill and ring", async () => {
     await mount(
       createElement(

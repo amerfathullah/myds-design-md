@@ -27,6 +27,7 @@ import { chromium } from "playwright";
 
 import { registryDefine } from "../../react/registry-define.mjs";
 import { compile, fullCssSources } from "./compile.mjs";
+import { compositions, keys } from "./menu-item-ring.cases.mjs";
 
 const pageSource = fileURLToPath(
   new URL("./menu-item-ring.page.jsx", import.meta.url),
@@ -130,29 +131,35 @@ const draws = (outline) => {
   return style !== "none" && parseFloat(width) !== 0;
 };
 
-const selectItems = ["Apple", "Banana", "Cherry"];
-// Each composition, the item Enter highlights and the item each of the keys
-// after it moves the highlight to, and the token each item's ring takes
-const keys = ["ArrowDown", "ArrowDown", "ArrowUp"];
-const compositions = {
-  ...Object.fromEntries(
-    ["single", "multiple"].flatMap((kind) =>
-      ["small", "medium", "large"].map((size) => [
-        `${kind} ${size}`,
-        {
-          highlights: ["Apple", "Banana", "Cherry", "Banana"],
-          ring: Object.fromEntries(
-            selectItems.map((item) => [item, "frPrimary"]),
-          ),
-        },
-      ]),
-    ),
-  ),
-  dropdown: {
-    highlights: ["Edit", "Copy", "Delete", "Copy"],
-    ring: { Edit: "frPrimary", Copy: "frPrimary", Delete: "frDanger" },
-  },
-};
+// Opens the page's menu with Enter, then presses each of `keys`. After each
+// key, in each theme, calls `read` with the item the key should highlight,
+// and keeps the `{ actual, expected }` it returns under the row
+// "<step>: <key> (<theme>)". Returns the rows.
+async function walk(page, highlights, read) {
+  await page.focus("[data-test=trigger]");
+  const rows = {};
+  for (const [index, key] of ["Enter", ...keys].entries()) {
+    await page.keyboard.press(key);
+    await settle(page);
+    await page.waitForSelector("[data-test=panel]");
+    for (const theme of ["light", "dark"]) {
+      await page.evaluate(
+        (dark) => document.documentElement.classList.toggle("dark", dark),
+        theme === "dark",
+      );
+      await settle(page);
+      rows[`${index}: ${key} (${theme})`] = await read(highlights[index]);
+    }
+  }
+  return rows;
+}
+
+// Checks that each row's `actual` is its `expected`, all rows at once
+function assertRows(rows) {
+  const pick = (part) =>
+    Object.fromEntries(Object.entries(rows).map(([row, v]) => [row, v[part]]));
+  assert.deepEqual(pick("actual"), pick("expected"));
+}
 
 // What the open menu shows in the current theme: which item is highlighted,
 // which items draw a ring or an outline, the highlighted item's ring, and
@@ -165,7 +172,7 @@ async function seen(page, ring) {
     ({ focused, highlighted }) => focused && highlighted,
   );
   const [item] = highlighted;
-  const colour = item && look[ring[item.text]];
+  const colour = item && look.tokens[ring[item.text]];
   return {
     actual: {
       highlighted: names(highlighted),
@@ -185,24 +192,11 @@ async function seen(page, ring) {
 for (const [name, { highlights, ring }] of Object.entries(compositions)) {
   test(`${name}: the highlighted item, and only it, draws a 3px inset ring that contrasts at least 3:1 with its fill and the panel, in both themes, as the arrow keys move it`, () =>
     withPage(name, async (page) => {
-      await page.focus("[data-test=trigger]");
-      const actual = {};
-      const expected = {};
-      for (const [index, key] of ["Enter", ...keys].entries()) {
-        await page.keyboard.press(key);
-        await settle(page);
-        await page.waitForSelector("[data-test=panel]");
-        for (const theme of ["light", "dark"]) {
-          await page.evaluate(
-            (dark) => document.documentElement.classList.toggle("dark", dark),
-            theme === "dark",
-          );
-          await settle(page);
-          const row = `${index}: ${key} (${theme})`;
-          const { actual: state, colour } = await seen(page, ring);
-          const item = highlights[index];
-          actual[row] = state;
-          expected[row] = {
+      const rows = await walk(page, highlights, async (item) => {
+        const { actual, colour } = await seen(page, ring);
+        return {
+          actual,
+          expected: {
             highlighted: [item],
             ringed: [item],
             outlined: [],
@@ -210,37 +204,24 @@ for (const [name, { highlights, ring }] of Object.entries(compositions)) {
             "fills opaque": true,
             "against its fill": true,
             "against the panel": true,
-          };
-        }
-      }
-      assert.deepEqual(actual, expected);
+          },
+        };
+      });
+      assertRows(rows);
     }));
 
   test(`${name}: under forced colours, the highlighted item draws its solid 2px outline, and no other item draws one, in both themes`, () =>
     withPage(name, async (page) => {
       await page.emulateMedia({ forcedColors: "active" });
-      await page.focus("[data-test=trigger]");
-      const actual = {};
-      const expected = {};
-      for (const [index, key] of ["Enter", ...keys].entries()) {
-        await page.keyboard.press(key);
-        await settle(page);
-        await page.waitForSelector("[data-test=panel]");
-        for (const theme of ["light", "dark"]) {
-          await page.evaluate(
-            (dark) => document.documentElement.classList.toggle("dark", dark),
-            theme === "dark",
-          );
-          await settle(page);
-          const look = await page.evaluate(() => window.menuItemRing.look());
-          actual[`${index}: ${key} (${theme})`] = look.items
+      const rows = await walk(page, highlights, async (item) => {
+        const look = await page.evaluate(() => window.menuItemRing.look());
+        return {
+          actual: look.items
             .filter(({ outline }) => draws(outline))
-            .map(({ text, outline }) => `${text}: ${outline}`);
-          expected[`${index}: ${key} (${theme})`] = [
-            `${highlights[index]}: solid 2px`,
-          ];
-        }
-      }
-      assert.deepEqual(actual, expected);
+            .map(({ text, outline }) => `${text}: ${outline}`),
+          expected: [`${item}: solid 2px`],
+        };
+      });
+      assertRows(rows);
     }));
 }

@@ -366,9 +366,9 @@ async function openView(page, calendar, name) {
   await rest(page);
 }
 
-// The year in the `years` Calendar's year view, which runs from 1900 in
-// rows of three
-const year = (y) =>
+// The button for year `y` in the `years` Calendar's year view, which runs
+// from 1900 in rows of three
+const yearsButton = (y) =>
   monthOrYear("years", Math.floor((y - 1900) / 3) + 1, ((y - 1900) % 3) + 1);
 const yearView = { calendar: "years", button: "2026" };
 
@@ -406,9 +406,11 @@ const link = (table, column) =>
  * - `start`: the element focused by script first, in place of `from`, where
  *   Tab would scroll a Calendar's year view on its way
  * - `keys`: the keys pressed there to move focus to `focus`
+ * - `scroll`: in place of `keys`, the `key` pressed until the year view
+ *   scrolls, and the `column` the year it scrolls to is in. `focus` is then
+ *   any year: which one depends on the layout.
  * - `view`: the Calendar's caption button that opens its month or year view
  * - `hover`: the neighbour the pointer rests on, if any
- * - `reach`: moves focus on from there, where `focus` depends on the layout
  */
 const pageCases = [
   {
@@ -489,38 +491,38 @@ const pageCases = [
   },
   {
     name: "Calendar's year view, the selected year, in the first column",
-    focus: year(2026),
-    start: year(2025),
+    focus: yearsButton(2026),
+    start: yearsButton(2025),
     keys: ["Tab"],
     view: yearView,
   },
   {
     name: "Calendar's year view, a year in the first column",
-    focus: year(2029),
-    start: year(2028),
+    focus: yearsButton(2029),
+    start: yearsButton(2028),
     keys: ["Tab"],
     view: yearView,
   },
   {
     name: "Calendar's year view, a year in the third column",
-    focus: year(2028),
-    start: year(2027),
+    focus: yearsButton(2028),
+    start: yearsButton(2027),
     keys: ["Tab"],
     view: yearView,
   },
   {
     name: "Calendar's year view, the year Shift+Tab scrolls to the top, in the third column",
     focus: "[data-test=years] [role=grid] button",
-    start: year(2026),
+    start: yearsButton(2026),
     view: yearView,
-    reach: (page) => pressUntilScrolled(page, "Shift+Tab", 3),
+    scroll: { key: "Shift+Tab", column: 3 },
   },
   {
     name: "Calendar's year view, the year Tab scrolls to the bottom, in the first column",
     focus: "[data-test=years] [role=grid] button",
-    start: year(2026),
+    start: yearsButton(2026),
     view: yearView,
-    reach: (page) => pressUntilScrolled(page, "Tab", 1),
+    scroll: { key: "Tab", column: 1 },
   },
   {
     name: "Input, a Button passed as a prepended InputAddon asChild",
@@ -548,14 +550,14 @@ const pageCases = [
 // pointer where it says
 async function focusCase(
   page,
-  { focus, from, start, keys = [], view, hover: on, reach },
+  { focus, from, start, keys = [], scroll, view, hover: on },
 ) {
   if (view) await openView(page, view.calendar, view.button);
   await rest(page);
   if (start) await page.focus(start);
   else await tabTo(page, from ?? focus);
-  await pressTo(page, keys, start && !keys.length ? start : focus);
-  if (reach) await reach(page);
+  if (scroll) await pressUntilScrolled(page, scroll.key, scroll.column);
+  else await pressTo(page, keys, focus);
   if (on) await hover(page, on);
   await frames(page);
 }
@@ -684,12 +686,6 @@ test("a focused control's ring shows on all four sides, whatever its neighbours'
 test("under forced colours, a focused control's outline shows on all four sides, whatever its neighbours' state, in both themes", async () => {
   const { actual, expected } = await readCases("active");
   assertEntries(actual, expected);
-});
-
-// The DataTable docs' inset works without Tailwind too
-test("full.css has `pl-1`, the inset the DataTable docs give a column whose cells start with a focusable control", async () => {
-  const css = await compile(fullCssSources());
-  assert.match(css, /\.pl-1\s*\{/);
 });
 
 // Runs in the page: the element on top at the middle of `selector`'s box

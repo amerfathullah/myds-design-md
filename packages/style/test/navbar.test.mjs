@@ -40,6 +40,8 @@ const reactModules = fileURLToPath(
 );
 
 const phone = { width: 390, height: 844 };
+// A phone held in landscape
+const landscape = { width: 844, height: 390 };
 const desktop = { width: 1440, height: 900 };
 const themes = ["light", "dark"];
 const pageUrl = "http://navbar.test/";
@@ -396,7 +398,7 @@ function readItemEdges(names) {
 // border. They used to run 12px further, to the list's scrolling edge,
 // which clipped the right side of their links' rings (#284). The indent,
 // and so the text, stays where it was.
-for (const viewport of [phone, { width: 844, height: 390 }])
+for (const viewport of [phone, landscape])
   test(`at ${viewport.width}×${viewport.height}, an open dropdown's items in the mobile menu are indented 12px and end where the top-level items end`, () =>
     withPage(
       async (page) => {
@@ -853,9 +855,8 @@ for (const theme of themes) {
 // either way, so these tests use real input only. Closing the menu releases
 // the lock.
 
-// A phone window the 30-item menu overflows, and a phone held in landscape
+// A phone window the 30-item menu overflows (and see `landscape` above)
 const shortPhone = { width: 390, height: 500 };
-const landscape = { width: 844, height: 390 };
 // The 30-item menu in that window
 const longMenu = { menu: "long", viewport: shortPhone };
 // How far the page is scrolled before the menu opens

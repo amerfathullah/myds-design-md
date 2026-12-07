@@ -1605,7 +1605,7 @@ You can pin columns to the left or right of the table by setting the `pin` prope
 A cell has no left padding, so a Link, Button or other focusable control at the start of a cell sits against the cell's left edge, and the left side of its focus ring is cut off or covered there:
 
 - in the first column, by the table's scroll container
-- in a collapsed `expandable` column, which hides what overflows it
+- in a widenable column that isn't widened, which hides what overflows it
 - in the column after a left-pinned column, by the pinned column's cells
 
 Give such a column a 4px inset with `meta.className`, on its header too, so the header lines up with its cells:

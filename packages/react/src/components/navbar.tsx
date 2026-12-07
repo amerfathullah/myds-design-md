@@ -540,7 +540,8 @@ const navbar_menu_item_cva = cva(
       is_from_dropdown: {
         // Below `xl:`, `w-auto` in place of `w-full`, so the indented item
         // ends where the top-level items do, 12px inside the mobile list's
-        // scrolling edge, which would clip its link's ring (#284)
+        // scrolling edge. With `w-full` it ran to that edge, which clipped
+        // its link's ring (#284).
         true: "w-auto text-sm font-normal ml-3 mt-1 xl:ml-0 xl:w-full xl:mt-0 rounded-xs text-left",
         false: "font-medium rounded-md",
       },

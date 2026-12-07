@@ -228,9 +228,13 @@ async function pointIn(page, id, where) {
 const themes = ["light", "dark"];
 const forcedColourModes = ["none", "active"];
 
-// Runs `use` on the page with each colour mode and theme, and returns what
-// it returns for each, keyed by them
-async function inEachColourMode(use) {
+// The key for what a test reads in `theme`, in normal or forced colours
+const keyOf = (theme, forcedColors) =>
+  `${theme}, ${forcedColors === "active" ? "forced" : "normal"} colours`;
+
+// Runs `use` on the page in both themes, in normal and in forced colours,
+// and returns what it returns for each, by keyOf
+async function inBothThemesAndColours(use) {
   const actual = {};
   for (const forcedColors of forcedColourModes)
     await withPage(
@@ -240,7 +244,7 @@ async function inEachColourMode(use) {
             (dark) => document.documentElement.classList.toggle("dark", dark),
             theme === "dark",
           );
-          actual[`${theme}, forced colours ${forcedColors}`] = await use(page);
+          actual[keyOf(theme, forcedColors)] = await use(page);
         }
       },
       { forcedColors },
@@ -248,33 +252,36 @@ async function inEachColourMode(use) {
   return actual;
 }
 
-// The same `value` for each colour mode and theme
-const inEachMode = (value) =>
+// `value` for each key inBothThemesAndColours gives
+const sameInEach = (value) =>
   Object.fromEntries(
     forcedColourModes.flatMap((forcedColors) =>
-      themes.map((theme) => [
-        `${theme}, forced colours ${forcedColors}`,
-        value,
-      ]),
+      themes.map((theme) => [keyOf(theme, forcedColors), value]),
     ),
   );
 
-test("a click on a disabled switch, or on the blank part of a Toggle, focuses and outlines nothing in it, even after a key press, in light and dark, with and without forced colours", async () => {
+test("a click on a disabled switch, or on the blank part of a Toggle, focuses and outlines nothing in it, even after a key press, in both themes, in normal and forced colours", async () => {
   // The track of a switch disabled by `disabled`, of one disabled by its
-  // fieldset, and the blank part of a Toggle in block flow
+  // fieldset, and the blank part of a Toggle in block flow, with what the
+  // mouse presses there
   const clicks = {
-    "disabled track": (mode) => [`${mode}-disabled`, "track"],
-    "track in a disabled fieldset": (mode) => [`${mode}-in-fieldset`, "track"],
-    "blank part of a Toggle in block flow": (mode) => [
-      `${mode}-block`,
-      "blank",
-    ],
+    "disabled track": { id: "disabled", where: "track", pressed: "track" },
+    "track in a disabled fieldset": {
+      id: "in-fieldset",
+      where: "track",
+      pressed: "track",
+    },
+    "blank part of a Toggle in block flow": {
+      id: "block",
+      where: "blank",
+      pressed: "wrapper",
+    },
   };
-  const actual = await inEachColourMode(async (page) => {
+  const actual = await inBothThemesAndColours(async (page) => {
     const result = {};
     for (const mode of modes)
-      for (const [click, target] of Object.entries(clicks)) {
-        const point = await pointIn(page, ...target(mode));
+      for (const [click, { id, where }] of Object.entries(clicks)) {
+        const point = await pointIn(page, `${mode}-${id}`, where);
         await page.evaluate(() => document.activeElement?.blur());
         await page.mouse.click(point.x, point.y);
         const clicked = await page.evaluate(readToggle, point);
@@ -289,9 +296,9 @@ test("a click on a disabled switch, or on the blank part of a Toggle, focuses an
   });
   const expected = {};
   for (const mode of modes)
-    for (const click of Object.keys(clicks)) {
+    for (const [click, { pressed }] of Object.entries(clicks)) {
       const untouched = {
-        pressed: click.startsWith("blank") ? "wrapper" : "track",
+        pressed,
         focused: "BODY",
         checked: false,
         outlined: [],
@@ -302,11 +309,11 @@ test("a click on a disabled switch, or on the blank part of a Toggle, focuses an
         shifted: untouched,
       };
     }
-  assert.deepEqual(actual, inEachMode(expected));
+  assert.deepEqual(actual, sameInEach(expected));
 });
 
-test("while the mouse button is held on a switch's track, nothing in its Toggle has focus; on release the switch toggles once and has focus, in light and dark, with and without forced colours", async () => {
-  const actual = await inEachColourMode(async (page) => {
+test("while the mouse button is held on a switch's track, nothing in its Toggle has focus; on release the switch toggles once and has focus, in both themes, in normal and forced colours", async () => {
+  const actual = await inBothThemesAndColours(async (page) => {
     const result = {};
     for (const mode of modes) {
       const id = `${mode}-switch`;
@@ -315,15 +322,15 @@ test("while the mouse button is held on a switch's track, nothing in its Toggle 
       const before = await stateOf(page, id);
       await page.mouse.move(point.x, point.y);
       await page.mouse.down();
-      const held = await page.evaluate(readToggle, point);
+      const { checked, ...held } = await page.evaluate(readToggle, point);
       await page.mouse.up();
       const after = await stateOf(page, id);
       result[mode] = {
-        held: { ...held, checked: held.checked === before.checked },
+        held: { ...held, unchanged: checked === before.checked },
         released: {
           focused: after.focused,
           toggled: after.checked !== before.checked,
-          changes: after.changes.slice(before.changes.length).length,
+          changes: after.changes.length - before.changes.length,
         },
       };
     }
@@ -333,14 +340,13 @@ test("while the mouse button is held on a switch's track, nothing in its Toggle 
     held: {
       pressed: "track",
       focused: "BODY",
-      // Unchanged while held
-      checked: true,
       outlined: [],
       focusVisible: [],
+      unchanged: true,
     },
     released: { focused: true, toggled: true, changes: 1 },
   };
-  assert.deepEqual(actual, inEachMode({ csr: expected, ssr: expected }));
+  assert.deepEqual(actual, sameInEach({ csr: expected, ssr: expected }));
 });
 
 test("Tab reaches the switch, the native checkbox, in one press from the field before it, and the next press leaves it", () =>

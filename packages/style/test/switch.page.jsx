@@ -1,9 +1,10 @@
 // The page switch.test.mjs renders in Chromium: Switches (Toggle and
 // ToggleThumb) in a form with a submit button, in a disabled fieldset without
-// their own `disabled`, in a fieldset the test disables later, and with
-// `disabled`, and one laid out in block flow. It renders them twice: in `#csr` on the client, and in `#ssr`
-// from server HTML that React hydrates. Each Switch logs what it reports to
-// `window.changes`, and each form the ids of its submits to `window.submits`.
+// their own `disabled`, in a fieldset the test disables later, with
+// `disabled`, and laid out in block flow. It renders them twice: in `#csr` on
+// the client, and in `#ssr` from server HTML that React hydrates. Each Switch
+// logs what it reports to `window.changes`, and each form the ids of its
+// submits to `window.submits`.
 // `#looks` holds a Switch of each size and state, for the test of their look.
 // The test bundles this file with esbuild.
 import { useEffect } from "react";

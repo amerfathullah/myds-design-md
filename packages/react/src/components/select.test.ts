@@ -1316,13 +1316,18 @@ describe("ThemeSwitch as a select", () => {
 // keys or a mouse pointer move to, which holds focus. It takes a focused
 // default DropdownItem's look, a `bg-washed-active` fill with `txt-black-900`
 // text, in place of the `bg-washed` fill alone, which in dark is the panel's
-// own colour. happy-dom doesn't compute the cascade, so the classes are
-// what's checked; the style package's select-item-states test renders them.
+// own colour. Neither the fill nor the text reaches 3:1, so it also draws a
+// 3px inset `fr-primary` ring (#270). happy-dom doesn't compute the cascade,
+// so the classes are what's checked; the style package's select-item-states
+// and menu-item-ring tests render them.
 
 // The classes that mark the highlighted option, and the fill they replace
 const HIGHLIGHT = [
   "data-[highlighted]:bg-bg-washed-active",
   "data-[highlighted]:text-txt-black-900",
+  "data-[highlighted]:ring-3",
+  "data-[highlighted]:ring-inset",
+  "data-[highlighted]:ring-fr-primary",
 ];
 const OLD_HIGHLIGHT = "data-[highlighted]:bg-bg-washed";
 
@@ -1394,6 +1399,33 @@ describe.each(kinds)("in %s Select's open list", (_, multiple) => {
 
       expect(highlightOf("Banana")).toEqual(marked(true));
     });
+  });
+
+  test("a className you pass SelectItem keeps the highlight's fill and ring", async () => {
+    await mount(
+      createElement(
+        Select,
+        { multiple, open: true } as SelectProps,
+        createElement(
+          SelectTrigger,
+          { "aria-label": "Fruit" },
+          createElement(SelectValue, { placeholder: "Select a fruit" }),
+        ),
+        createElement(
+          SelectContent,
+          null,
+          createElement(
+            SelectItem,
+            { value: "apple", className: "font-semibold" },
+            "Apple",
+          ),
+        ),
+      ),
+    );
+
+    expect(option("Apple").className.split(" ")).toEqual(
+      expect.arrayContaining([...HIGHLIGHT, "font-semibold"]),
+    );
   });
 });
 

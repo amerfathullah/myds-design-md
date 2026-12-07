@@ -622,10 +622,15 @@ SelectGroupTitle.displayName = SelectPrimitive.Label.displayName;
 
 /*========================================================================================================================*/
 
+// The highlighted item, the one the arrow keys or the pointer move to, holds
+// focus. Its `bg-washed-active` fill and `txt-black-900` text are under 3:1
+// against the panel and a resting item, so it also draws a 3px inset
+// `fr-primary` ring, which the list's scroll box can't clip (#270).
 const select_item_cva = cva(
   [
     "flex items-center w-full cursor-default select-none py-1.5 gap-2 font-medium focus:outline-hidden text-txt-black-700 rounded-xs",
     "data-[highlighted]:bg-bg-washed-active data-[highlighted]:text-txt-black-900",
+    "data-[highlighted]:ring-3 data-[highlighted]:ring-inset data-[highlighted]:ring-fr-primary",
   ],
   {
     variants: {

@@ -23,7 +23,8 @@ const surfaces = [
   "bg-white",
   "bg-white-hover",
   "bg-gray-50",
-  // The Masthead, enclosed tabs, disabled fields, a selected pill tab
+  // The Masthead, enclosed tabs, disabled fields, a selected pill tab, a
+  // highlighted SearchBar result, Select item or Dropdown item
   "bg-washed",
   "bg-washed-active",
   // Menus, popovers, select content, dialogs and toasts
@@ -31,7 +32,7 @@ const surfaces = [
   "bg-dialog-active",
   // The calendar's range cells
   "bg-primary-100",
-  // Callouts
+  // Callouts, and a highlighted `danger` Dropdown item
   "bg-primary-50",
   "bg-danger-50",
   "bg-success-50",

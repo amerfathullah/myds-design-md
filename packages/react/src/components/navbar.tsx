@@ -600,13 +600,23 @@ const NavbarMenuDropdown: FunctionComponent<NavbarMenuDropdownProps> = ({
 }) => {
   return (
     <NavbarMenuDropdownContext.Provider value={true}>
-      <NavigationMenuItem key="desktop-dropdown" className="relative list-none">
+      {/* Positioned only for the desktop panel, which it places. In the
+        mobile menu, where the items touch, a positioned item would paint over
+        the rings of the items before it (#283) */}
+      <NavigationMenuItem
+        key="desktop-dropdown"
+        className="list-none xl:relative"
+      >
         <NavigationMenuTrigger
           className={clx(
             navbar_menu_item_cva({ is_from_dropdown: false }),
             navbar_menu_link_cva({ is_from_dropdown: false }),
             "data-[state=open]:bg-bg-washed group w-full select-none bg-transparent transition-colors xl:w-max",
             "focus-visible:ring-fr-primary focus-visible:ring-3 focus-visible:outline-hidden",
+            // Positioned while focused, so it paints after the items below
+            // it, whose hover fill would cover its ring, or its
+            // forced-colours outline, in the mobile menu (#283)
+            "focus:relative",
           )}
         >
           {title}

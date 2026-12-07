@@ -87,8 +87,10 @@ const Input: ForwardRefExoticComponent<InputProps> = forwardRef(
 
     return (
       <div
+        // `isolate` keeps a focused InputAddon's lift inside the Input, so it
+        // doesn't paint over a page's sticky header or a pinned column
         className={clx(
-          "border-otl-gray-200 relative rounded-md border",
+          "border-otl-gray-200 relative isolate rounded-md border",
           className,
         )}
       >
@@ -124,6 +126,11 @@ const input_addon_cva = cva(
     "flex items-center",
     "border border-transparent box-border",
     "[&:not(:last-child)]:border-r-otl-gray-200 [&:not(:first-child)]:border-l-otl-gray-200",
+    // Lifted while anything in it has focus, so the field, which is
+    // positioned and comes after a prepended addon, doesn't paint over the
+    // ring or forced-colours outline of a Button passed through `asChild`
+    // or a control nested in it (#283)
+    "focus-within:relative focus-within:z-10",
   ],
   {
     variants: {

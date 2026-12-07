@@ -78,9 +78,9 @@ const day = (calendar, date) =>
  *   it, and `list` opens the Select by keyboard, then focuses it by script,
  *   since Tab doesn't move through an open Select
  * - `view`: the Calendar's caption button that opens its month or year view
- * - `hidden`: sides that something hides, as it hides today's 3px ring: a
- *   neighbour that paints over them (#283) or a container that clips them
- *   (#284)
+ * - `hidden`: sides that a container clips, as it clips the 3px ring (#284).
+ *   A neighbour doesn't paint over a focused day, month or year, which is
+ *   lifted above it (#283)
  * - `resting`: whether it can rest unfocused where it is
  * - `measured`: the pixel inside the edge the band is measured against, if
  *   not 2px in, as on the SearchBar's button: its 1px `primary-600` border,
@@ -147,8 +147,6 @@ const controls = [
     name: "Calendar, range start",
     focus: day("calendar-range", "2026-10-06"),
     fills: ["primary-600", "primary-600"],
-    // The next day's range fill, `bg-primary-100`, paints over it (#283)
-    hidden: ["right"],
   },
   {
     name: "Calendar, range end",

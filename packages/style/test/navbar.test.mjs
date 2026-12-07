@@ -371,6 +371,93 @@ for (const id of [undefined, "site-header", ""]) {
     ));
 }
 
+// Runs in the page: the left and right edges of the `<li>` of the menu
+// item whose link is `#<name>`, in the list that's showing, and of its
+// link's text
+function readItemEdges(names) {
+  const edges = (element) => {
+    const { left, right } = element.getBoundingClientRect();
+    return { left, right };
+  };
+  return Object.fromEntries(
+    names.map((name) => {
+      const link = [...document.querySelectorAll(`a[href="#${name}"]`)].find(
+        (element) => element.checkVisibility(),
+      );
+      const text = document.createRange();
+      text.selectNodeContents(link);
+      return [name, { item: edges(link.closest("li")), text: edges(text) }];
+    }),
+  );
+}
+
+// Below `xl:`, an open dropdown's items are indented 12px from the
+// top-level items, and end where they do, 12px inside the mobile list's
+// border. They used to run 12px further, to the list's scrolling edge,
+// which clipped the right side of their links' rings (#284). The indent,
+// and so the text, stays where it was.
+for (const viewport of [phone, { width: 844, height: 390 }])
+  test(`at ${viewport.width}×${viewport.height}, an open dropdown's items in the mobile menu are indented 12px and end where the top-level items end`, () =>
+    withPage(
+      async (page) => {
+        await openWithEnter(page);
+        assert.equal(await openDropdown(page), "Dropdown");
+        await frames(page);
+        const listRight = await page.$eval(
+          list,
+          (element) =>
+            element.getBoundingClientRect().right -
+            parseFloat(getComputedStyle(element).borderRightWidth) -
+            parseFloat(getComputedStyle(element).paddingRight),
+        );
+        const { "Menu-A": menuA, ...subs } = await page.evaluate(
+          readItemEdges,
+          ["Menu-A", "Sub-C", "Sub-D"],
+        );
+        assert.equal(menuA.item.right, listRight);
+        for (const [name, { item, text }] of Object.entries(subs))
+          assert.deepEqual(
+            { name, left: item.left, right: item.right, text: text.left },
+            {
+              name,
+              left: menuA.item.left + 12,
+              right: menuA.item.right,
+              // The link's own padding, as Menu A's
+              text: menuA.text.left + 12,
+            },
+          );
+      },
+      { viewport },
+    ));
+
+// From `xl:` up, the desktop dropdown's items fill its panel's list, with
+// no indent
+test("at 1440px, the desktop dropdown's items fill its panel's list", () =>
+  withPage(
+    async (page) => {
+      await page.click('header nav button:has-text("Dropdown")');
+      await page.waitForSelector('header nav a[href="#Sub-C"]');
+      await frames(page);
+      const actual = await page.$$eval('header nav a[href^="#Sub-"]', (links) =>
+        links.map((link) => {
+          const item = link.closest("li").getBoundingClientRect();
+          const parent = link.closest("li").parentElement;
+          const style = getComputedStyle(parent);
+          const box = parent.getBoundingClientRect();
+          return {
+            left: item.left - box.left - parseFloat(style.paddingLeft),
+            right: box.right - parseFloat(style.paddingRight) - item.right,
+          };
+        }),
+      );
+      assert.deepEqual(actual, [
+        { left: 0, right: 0 },
+        { left: 0, right: 0 },
+      ]);
+    },
+    { viewport: desktop },
+  ));
+
 // A finger on Menu A's centre, where the header covered it (#216). Waits
 // for the link to be followed, for up to a second.
 test("with `id=\"site-header\"` on the Navbar, at 390px, a tap on Menu A's centre follows Menu A's link, rather than landing on the header", () =>

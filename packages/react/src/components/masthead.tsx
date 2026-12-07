@@ -110,7 +110,7 @@ const MastheadTrigger: ForwardRefExoticComponent<ComponentProps<"button">> =
     return (
       <CollapsibleTrigger
         ref={ref}
-        className="text-txt-primary focus:ring-fr-primary bg-otl-gray-200 group flex items-center gap-0.5 rounded-md p-1 px-1 focus:outline-hidden focus:ring-3 focus:ring-inset sm:bg-transparent sm:pl-1.5 xl:rounded-sm"
+        className="text-txt-primary focus-visible:ring-fr-primary bg-otl-gray-200 group flex items-center gap-0.5 rounded-md p-1 px-1 focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-inset sm:bg-transparent sm:pl-1.5 xl:rounded-sm"
         // Children name the button. With none, it shows only the chevron.
         aria-label={children ? undefined : "Toggle masthead"}
         tabIndex={0}

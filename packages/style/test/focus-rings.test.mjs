@@ -1,14 +1,13 @@
 // Keyboard focus shows MYDS's focus ring: a 3px ring in `fr-primary`, drawn
 // as a box-shadow, or `fr-danger` on an invalid InputOTP, in both themes. A
-// filled control, such as the Switch once a click checks it, draws a 2px
-// ring outside a 2px `fr-gap` band instead (#264); focus-ring-fill.test.mjs
-// checks those. These controls draw it on `:focus-visible`, so a mouse click
-// shows none:
+// filled control, such as a checked Switch, draws a 2px ring outside a 2px
+// `fr-gap` band instead (#264); focus-ring-fill.test.mjs checks those. These
+// controls draw it on `:focus-visible`, so a mouse click shows none:
 // the Link family (Link, SiteLink, NavbarMenuItem and NavbarLogo, with and
 // without `asChild`), BreadcrumbLink, the Accordion, the NavbarMenuDropdown
 // trigger, TooltipTrigger, TableCell, Radio, DataTable's radio column, the
-// Tabs panel, and the toast card, its close button and its viewport.
-// SearchBar, the active InputOTP slot and the Switch ring on a click too,
+// Tabs panel, the toast card, its close button and its viewport, and the
+// Switch (#265). SearchBar and the active InputOTP slot ring on a click too,
 // since they follow the input's focus. Some controls draw the ring on another
 // element, where it isn't clipped: the Accordion item for its trigger,
 // SearchBar's input container, the active InputOTP slot, the radio wrapper in
@@ -21,9 +20,10 @@
 // focus instead: each control draws none at rest and one on keyboard focus,
 // so focus shows as a change (#159). That covers controls the ring checks
 // leave out as well: Button, Input, Checkbox, TabsTrigger, SelectTrigger and
-// the CookieBanner's close cross, which ring on `focus:`, so a click rings
-// them too, and SelectItem and DropdownItem in an open list and
-// PopoverContent with nothing tabbable in it, which draw no ring.
+// the CookieBanner's close cross, whose rings focus-ring-pointer.test.mjs
+// checks (Input's on any focus, the rest's on keyboard focus only), and
+// SelectItem and DropdownItem in an open list and PopoverContent with nothing
+// tabbable in it, which draw no ring.
 // Outside forced colours, those draw no outline at rest, on keyboard focus or
 // on mouse focus: no browser `auto` outline either.
 //
@@ -86,8 +86,6 @@ const dataTableCell = (row, column) =>
  * - `from`: the control before it in the tab order, if keyboard focus starts
  *   there and must reach it in one Tab
  * - `click`: whether a mouse click shows the ring too
- * - `clickFills`: whether the click fills it, so it shows the 2px ring outside
- *   a 2px `fr-gap` band that a filled control shows (#264)
  * - `pointer`: the element the mouse presses, if not the focused one
  * - `press`: where the mouse presses it, from its top-left, if not its middle
  * - `release`: whether the mouse releases the button where it pressed, as a
@@ -148,9 +146,6 @@ const controls = [
     outline: "#switch + span",
     pointer: "#switch + span",
     release: true,
-    click: true,
-    // The click checks it, which fills its track
-    clickFills: true,
     pixels: true,
   },
   {
@@ -231,8 +226,8 @@ const layerTriggers = {
 
 /**
  * The controls only the outline tests check, in the page's order, as
- * `controls` describes them. Most ring on `focus:`, so a mouse click rings
- * them too, and the list items and PopoverContent draw no ring. Besides:
+ * `controls` describes them. focus-ring-pointer.test.mjs checks the rings of
+ * most, and the list items and PopoverContent draw no ring. Besides:
  * - `reach`: `list` opens the list `trigger` opens from the keyboard, unless
  *   it's open, then presses ArrowDown, which moves focus on from the item the
  *   list opens on to this one; `popover` closes the Popover if it's open,
@@ -475,13 +470,6 @@ function ringOf(control, theme) {
   return `${colours[theme][colour]} 0px 0px 0px ${width}px${inset ? " inset" : ""}`;
 }
 
-// The ring a filled control shows, in `theme`: 2px outside a 2px `fr-gap`
-// band, so its box-shadow's ring layer reaches 4px
-const filledRingOf = (theme) => [
-  `${colours[theme]["fr-gap"]} 0px 0px 0px 2px`,
-  `${colours[theme]["fr-primary"]} 0px 0px 0px 4px`,
-];
-
 const themes = ["light", "dark"];
 
 test("each control shows its focus ring on keyboard focus, in both themes", async () => {
@@ -507,7 +495,7 @@ test("each control shows its focus ring on keyboard focus, in both themes", asyn
   assertEntries(actual, expected);
 });
 
-test("a mouse click shows no ring, except on SearchBar, InputOTP and Switch", async () => {
+test("a mouse click shows no ring, except on SearchBar and InputOTP", async () => {
   const actual = {};
   const expected = {};
   for (const theme of themes)
@@ -554,11 +542,7 @@ test("a mouse click shows no ring, except on SearchBar, InputOTP and Switch", as
         expected[key] = {
           focused: true,
           outline: "none",
-          ring: !control.click
-            ? []
-            : control.clickFills
-              ? filledRingOf(theme)
-              : [ringOf(control, theme)],
+          ring: control.click ? [ringOf(control, theme)] : [],
         };
       }
     });

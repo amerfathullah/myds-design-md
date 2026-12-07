@@ -324,7 +324,7 @@ function Page() {
       </main>
 
       {/* Beside the main column, below the Navbar and above the pointer's
-          resting place: controls that ring on `focus:`, then a Dropdown, a
+          resting place: Buttons, an Input and a Checkbox, then a Dropdown, a
           Popover and a Select, whose lists and panel open below them. The
           Select's trigger comes last, as picking an option resizes it. */}
       <div style={{ position: "absolute", top: 96, left: 800, width: 560 }}>

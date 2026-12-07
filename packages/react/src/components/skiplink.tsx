@@ -32,6 +32,10 @@ const Skiplink = forwardRef<HTMLAnchorElement, SkiplinkProps>(
             "print:hidden",
             // Focus state (visible), fixed to the window's top left
             "focus:h-auto focus:w-auto",
+            // Its own ring, on any focus, as Button rings on keyboard focus
+            // only: a CookieBanner closed by a click moves focus here, which
+            // isn't `:focus-visible`, and the link shows whenever it has focus
+            "focus:ring-3 focus:ring-fr-primary focus:outline-hidden",
             "focus:left-4 focus:top-11",
             "focus:[clip-path:none]",
             // Only colours transition, overriding Button's `transition`, so

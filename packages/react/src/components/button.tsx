@@ -25,9 +25,10 @@ import { markButton } from "../utils/button-mark";
 const button_cva = cva(
   [
     "group flex select-none items-center gap-1.5 rounded-md w-fit",
-    "font-body font-medium focus:outline-hidden transition disabled:cursor-not-allowed",
+    "font-body font-medium focus-visible:outline-hidden transition disabled:cursor-not-allowed",
     "text-center active:translate-y-[0.5px]",
-    "focus:ring-3 focus:ring-fr-primary",
+    // Keyboard focus only, so a click or tap shows no ring (#265)
+    "focus-visible:ring-3 focus-visible:ring-fr-primary",
   ],
   {
     variants: {
@@ -47,7 +48,7 @@ const button_cva = cva(
           "hover:bg-danger-700",
           // Focused, a 2px ring outside a 2px fr-gap band, which separates
           // the ring from the fill. The ring stays fr-primary.
-          "focus:ring-2 focus:ring-offset-2 focus:ring-offset-fr-gap",
+          "focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-fr-gap",
           "disabled:bg-bg-danger-disabled disabled:text-white-disabled disabled:border-bg-danger-disabled",
         ],
         "danger-outline": [
@@ -66,7 +67,7 @@ const button_cva = cva(
           // Focused, a 2px ring outside a 2px fr-gap band, which separates
           // the ring from the fill, hovered too: the hover fill is the light
           // ring's own colour
-          "focus:ring-2 focus:ring-offset-2 focus:ring-offset-fr-gap",
+          "focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-fr-gap",
           "disabled:bg-bg-primary-disabled disabled:text-white-disabled disabled:border-bg-primary-disabled",
         ],
         "primary-outline": [

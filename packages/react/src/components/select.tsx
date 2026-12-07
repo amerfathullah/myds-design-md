@@ -386,8 +386,9 @@ SelectCounter.displayName = "SelectCounter";
 
 const select_trigger_cva = cva(
   [
-    "group inline-flex select-none items-center gap-1.5 focus:outline-hidden rounded-md w-fit text-txt-black-900",
-    "focus:ring-3 focus:ring-fr-primary",
+    "group inline-flex select-none items-center gap-1.5 focus-visible:outline-hidden rounded-md w-fit text-txt-black-900",
+    // Keyboard focus only, so a click or tap shows no ring (#265)
+    "focus-visible:ring-3 focus-visible:ring-fr-primary",
     "disabled:bg-bg-white-disabled disabled:text-txt-black-disabled disabled:border-transparent disabled:cursor-not-allowed",
   ],
   {

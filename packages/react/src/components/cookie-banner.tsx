@@ -486,7 +486,7 @@ const CookieBanner: ForwardRefExoticComponent<
           >
             <button
               type="button"
-              className="ring-fr-primary absolute top-0 right-0 mt-4 mr-4 rounded-md p-1.5 transition-all focus:ring-3 focus:outline-hidden"
+              className="ring-fr-primary absolute top-0 right-0 mt-4 mr-4 rounded-md p-1.5 transition-all focus-visible:ring-3 focus-visible:outline-hidden"
               aria-label={closeLabel}
               onClick={close}
             >

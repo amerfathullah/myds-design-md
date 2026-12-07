@@ -2335,3 +2335,58 @@ describe("server rendering an input's name", () => {
     },
   );
 });
+
+// #269: a highlighted result's `bg-washed` fill is 1.055:1 against the
+// panel in dark and 1.10:1 in light, so it also draws a 3px inset
+// `fr-primary` ring. The style package's search-bar-highlight test checks
+// how it renders.
+describe("the highlighted result's ring (#269)", () => {
+  const highlight = [
+    "data-[selected=true]:bg-bg-washed",
+    "data-[selected=true]:ring-3",
+    "data-[selected=true]:ring-inset",
+    "data-[selected=true]:ring-fr-primary",
+  ];
+  // The result named `name`, by its value
+  const result = (container: HTMLElement, name: string) =>
+    container.querySelector<HTMLElement>(`[cmdk-item][data-value="${name}"]`)!;
+
+  test("the result ArrowDown highlights carries the fill and the ring, and the others are unselected", async () => {
+    const { container } = await focused(keysBar());
+    await press("ArrowDown");
+    expect(selected(container)).toBe("A");
+    const a = result(container, "A");
+    expect(a.getAttribute("data-selected")).toBe("true");
+    expect(a.className.split(" ")).toEqual(expect.arrayContaining(highlight));
+    for (const name of ["B", "C"])
+      expect(result(container, name).getAttribute("data-selected")).toBe(
+        "false",
+      );
+  });
+
+  test("a className you pass SearchBarResultsItem keeps the ring", async () => {
+    const { container } = await mount(
+      createElement(
+        SearchBar,
+        null,
+        createElement(SearchBarInput, { "aria-label": "Search" }),
+        createElement(
+          SearchBarResults,
+          { open: true },
+          createElement(
+            SearchBarResultsList,
+            null,
+            createElement(
+              SearchBarResultsItem,
+              { value: "A", className: "font-medium" },
+              "A",
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(result(container, "A").className.split(" ")).toEqual(
+      expect.arrayContaining([...highlight, "font-medium"]),
+    );
+  });
+});

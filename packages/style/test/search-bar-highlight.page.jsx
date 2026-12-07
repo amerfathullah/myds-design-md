@@ -12,8 +12,9 @@
 //   search-bar-wiring.page.jsx renders it, with its 16 people: the panel open
 //   while the input has focus and a query, the list mounted while the query
 //   matches.
-// A hidden element has the `bg-bg-washed` class a highlighted result takes,
-// so the test can read that background. Each result chosen is pushed to
+// Hidden elements have the `bg-bg-washed` class and the ring classes a
+// highlighted result takes, and `fr-primary` as a fill, so the test can read
+// that background, that box-shadow and the ring's colour. Each result chosen is pushed to
 // `window.chosen`. `render` renders a composition, and pushes its name to
 // `window.ready` once React has committed it. The test bundles this file
 // with esbuild, for the browser as `searchBarHighlight`.
@@ -192,6 +193,11 @@ function Page({ name, options }) {
   return (
     <div className="p-4">
       <div data-probe="highlight" className="bg-bg-washed hidden" />
+      <div
+        data-probe="ring"
+        className="ring-fr-primary hidden ring-3 ring-inset"
+      />
+      <div data-probe="fr-primary" className="bg-fr-primary hidden" />
       <Composition {...options} />
     </div>
   );
@@ -224,6 +230,8 @@ const NOTHING = "data-nothing-highlighted";
  *   `checkVisibility`. Null with none;
  * - `washed`: the value of each displayed result whose background is the
  *   one `bg-bg-washed` gives;
+ * - `ringed`: the value of each displayed result whose box-shadow is the
+ *   one `ring-3 ring-inset ring-fr-primary` gives;
  * - `input` and `listbox`: the value of the option the input's and the
  *   listbox's `aria-activedescendant` name. Null for none, or with no
  *   listbox;
@@ -252,6 +260,12 @@ export function state() {
   const washed = getComputedStyle(
     document.querySelector("[data-probe=highlight]"),
   ).backgroundColor;
+  const ring = getComputedStyle(
+    document.querySelector("[data-probe=ring]"),
+  ).boxShadow;
+  const results = [
+    ...bar.querySelectorAll(`[cmdk-item]:not([${NOTHING}])`),
+  ].filter((option) => option.checkVisibility());
 
   const problems = [];
   // The value of the option `element` names, checking it
@@ -291,12 +305,11 @@ export function state() {
     selected: selected.map(value),
     highlighted,
     visible: highlight ? highlight.checkVisibility() : null,
-    washed: [...bar.querySelectorAll(`[cmdk-item]:not([${NOTHING}])`)]
-      .filter(
-        (option) =>
-          option.checkVisibility() &&
-          getComputedStyle(option).backgroundColor === washed,
-      )
+    washed: results
+      .filter((option) => getComputedStyle(option).backgroundColor === washed)
+      .map(value),
+    ringed: results
+      .filter((option) => getComputedStyle(option).boxShadow === ring)
       .map(value),
     input: fromInput,
     listbox: fromListbox,
@@ -313,5 +326,32 @@ export function backgrounds() {
     washed: getComputedStyle(document.querySelector("[data-probe=highlight]"))
       .backgroundColor,
     panel: getComputedStyle(panel).backgroundColor,
+  };
+}
+
+/**
+ * How the result `highlighted` and the result `resting` look: each one's
+ * box-shadow and background, the open panel's background, and the colour
+ * `fr-primary` gives, in the theme the page is in
+ * @param {string} highlighted
+ * @param {string} resting
+ */
+export function ringLook(highlighted, resting) {
+  const result = (name) =>
+    getComputedStyle(
+      document.querySelector(`[cmdk-item][data-value="${name}"]`),
+    );
+  const look = (style) => ({
+    shadow: style.boxShadow,
+    background: style.backgroundColor,
+  });
+  return {
+    highlighted: look(result(highlighted)),
+    resting: look(result(resting)),
+    panel: getComputedStyle(document.querySelector("[cmdk-list]").parentElement)
+      .backgroundColor,
+    frPrimary: getComputedStyle(
+      document.querySelector("[data-probe=fr-primary]"),
+    ).backgroundColor,
   };
 }

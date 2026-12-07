@@ -3,12 +3,11 @@
 // fills it, as on a `primary-fill` Button, or a state does, such as checked.
 // Without the band, the opaque `fr-primary` ring sits close to the fill:
 // 1.30:1 on `primary-600` in light, and 1.00:1 on a hovered `primary-700`
-// fill, the ring's own colour. The controls are `primary-fill`
-// and `danger-fill` Buttons, which ring on `focus:`, checked and
-// indeterminate Checkboxes, checked Radios and DataTable radios, which ring
-// on keyboard focus, checked Switches, which ring while their checkbox has
-// focus, and the Calendar's selected day, range start and end, and selected
-// month and year. Each reaches 4px out, as the 3px ring did plus 1px, so it
+// fill, the ring's own colour. The controls, which all ring on keyboard focus
+// only (#265), are `primary-fill` and `danger-fill` Buttons, checked and
+// indeterminate Checkboxes, checked Radios and DataTable radios, checked
+// Switches, which ring while their checkbox has keyboard focus, and the
+// Calendar's selected day, range start and end, and selected month and year. Each reaches 4px out, as the 3px ring did plus 1px, so it
 // fits the tight places: DataTable's selection cells, a Select's footer and
 // the large SearchBar's search button. A button in a Select's header loses
 // its top side to the Select's scroll box, as the 3px ring does (#284).

@@ -253,6 +253,78 @@ for (const [label, viewport] of viewports) {
   }
 }
 
+// Runs in the page: whether the skip link matches `:focus-visible`, and the
+// ring layers in its box-shadow: spread-only layers that aren't Tailwind's
+// empty, transparent ones
+function readRing() {
+  const link = document.querySelector("[data-test=skip]");
+  return {
+    focusVisible: link.matches(":focus-visible"),
+    ring: getComputedStyle(link)
+      .boxShadow.split(/,(?![^(]*\))/)
+      .map((layer) => layer.trim())
+      .filter(
+        (layer) =>
+          /^rgba?\([^)]*\) 0px 0px 0px [\d.]+px$/.test(layer) &&
+          !layer.startsWith("rgba(0, 0, 0, 0)"),
+      ),
+  };
+}
+
+// The 3px `fr-primary` ring, in each theme
+const rings = {
+  light: ["rgb(29, 78, 216) 0px 0px 0px 3px"],
+  dark: ["rgb(150, 183, 255) 0px 0px 0px 3px"],
+};
+
+// The skip link is revealed on any focus, so it shows its ring on any focus
+// too (#265): after Tab, and after a CookieBanner closed by keyboard or by a
+// mouse click moves focus to it, which isn't `:focus-visible`
+test("a revealed skip link shows its 3px fr-primary ring after Tab, and after a CookieBanner closed by Enter or a mouse click moves focus to it, in both themes", async () => {
+  const reveals = {
+    Tab: [false, (page) => page.keyboard.press("Tab")],
+    "Enter on Accept all": [
+      true,
+      (page) =>
+        page.getByRole("button", { name: "Accept all" }).press("Enter"),
+    ],
+    "a click on Accept all": [
+      true,
+      // Playwright's click waits for the button to stop moving, then
+      // presses and releases the mouse on it
+      (page) => page.getByRole("button", { name: "Accept all" }).click(),
+    ],
+  };
+  const actual = {};
+  const expected = {};
+  for (const theme of ["light", "dark"])
+    for (const [how, [banner, reveal]] of Object.entries(reveals))
+      await withPage(
+        desktop,
+        async (page) => {
+          await page.evaluate(
+            (dark) => document.documentElement.classList.toggle("dark", dark),
+            theme === "dark",
+          );
+          await reveal(page);
+          await page.waitForFunction(
+            () =>
+              document.activeElement ===
+              document.querySelector("[data-test=skip]"),
+          );
+          await frames(page);
+          actual[`${how} (${theme})`] = await page.evaluate(readRing);
+          // Only a mouse close leaves focus that isn't `:focus-visible`
+          expected[`${how} (${theme})`] = {
+            focusVisible: !how.includes("click"),
+            ring: rings[theme],
+          };
+        },
+        { banner },
+      );
+  assert.deepEqual(actual, expected);
+});
+
 test("in print media, a focused skip link isn't displayed", () =>
   withPage(desktop, async (page) => {
     await page.keyboard.press("Tab");

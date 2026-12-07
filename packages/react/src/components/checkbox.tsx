@@ -10,16 +10,16 @@ import { ComponentProps, forwardRef, ForwardRefExoticComponent } from "react";
 
 const checkbox_cva = cva(
   [
-    "focus:outline-hidden flex items-center justify-center",
+    "focus-visible:outline-hidden flex items-center justify-center",
     "border border-otl-gray-200 hover:border-otl-gray-300 shadow-button bg-bg-white",
     "data-[state=checked]:bg-primary-600 data-[state=checked]:border-none data-[state=checked]:hover:border-primary-700 data-[state=checked]:hover:bg-primary-700",
     "data-[state=indeterminate]:bg-primary-600 data-[state=indeterminate]:border-none data-[state=indeterminate]:hover:border-primary-700 data-[state=indeterminate]:hover:bg-primary-700",
+    // Keyboard focus only, so a click or tap shows no ring (#265)
     "focus-visible:ring-[3px] focus-visible:ring-fr-primary",
-    "focus:ring-[3px] focus:ring-fr-primary",
     // Checked or indeterminate, it's filled, so the ring is 2px, outside a
     // 2px fr-gap band that separates it from the fill
-    "data-[state=checked]:focus:ring-2 data-[state=checked]:focus:ring-offset-2 data-[state=checked]:focus:ring-offset-fr-gap",
-    "data-[state=indeterminate]:focus:ring-2 data-[state=indeterminate]:focus:ring-offset-2 data-[state=indeterminate]:focus:ring-offset-fr-gap",
+    "data-[state=checked]:focus-visible:ring-2 data-[state=checked]:focus-visible:ring-offset-2 data-[state=checked]:focus-visible:ring-offset-fr-gap",
+    "data-[state=indeterminate]:focus-visible:ring-2 data-[state=indeterminate]:focus-visible:ring-offset-2 data-[state=indeterminate]:focus-visible:ring-offset-fr-gap",
     "disabled:opacity-30 disabled:cursor-not-allowed disabled:bg-bg-washed data-[state=checked]:disabled:bg-primary-600",
   ],
   {

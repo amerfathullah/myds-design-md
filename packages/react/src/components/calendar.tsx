@@ -146,7 +146,7 @@ const Calendar: FC<CalendarProps> = ({
           "[.selected:not(.in-range)_&]:bg-primary-600 [.selected:not(.in-range)_&]:text-white",
           // The selected day and a range's ends are filled, so their ring is
           // 2px, outside a 2px fr-gap band that separates it from the fill
-          "[.selected:not(.in-range)_&]:focus:ring-2 [.selected:not(.in-range)_&]:focus:ring-offset-2 [.selected:not(.in-range)_&]:focus:ring-offset-fr-gap",
+          "[.selected:not(.in-range)_&]:focus-visible:ring-2 [.selected:not(.in-range)_&]:focus-visible:ring-offset-2 [.selected:not(.in-range)_&]:focus-visible:ring-offset-fr-gap",
           "[.today:not(.selected)_&]:text-txt-primary [.today:selected)_&]:text-white",
         ),
         selected: clx(
@@ -181,7 +181,7 @@ const Calendar: FC<CalendarProps> = ({
               className={clx(
                 "px-1.5 py-1 text-base font-semibold",
                 view === monthOrYear
-                  ? "text-txt-primary bg-bg-primary-50 ring-fr-primary focus:ring-3"
+                  ? "text-txt-primary bg-bg-primary-50 ring-fr-primary focus-visible:ring-3"
                   : "border-none",
               )}
               onClick={() =>

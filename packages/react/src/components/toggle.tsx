@@ -4,18 +4,19 @@ import { clx } from "../utils";
 import { sharedContext } from "../utils/registry";
 
 // The visual track. The native checkbox before it, marked `peer`, is the
-// switch, so the track follows its state: its focus (`peer-focus:`), which a
-// click on the track gives it too, and its disabled state (`peer-disabled:`),
-// which a disabled `<fieldset>` sets as well as the `disabled` prop.
+// switch, so the track follows its state: its keyboard focus
+// (`peer-focus-visible:`), so a click or tap on the track shows no ring
+// (#265), and its disabled state (`peer-disabled:`), which a disabled
+// `<fieldset>` sets as well as the `disabled` prop.
 const thumbVariants = cva(
   [
     "block bg-otl-gray-200 hover:bg-otl-gray-300 data-[state=checked]:bg-bg-primary-600 cursor-pointer rounded-full transition-color duration-200 z-10",
     // Under forced colours, which drop the ring, `outline-hidden` draws an
     // outline instead
-    "peer-focus:ring-3 peer-focus:ring-fr-primary peer-focus:outline-hidden",
+    "peer-focus-visible:ring-3 peer-focus-visible:ring-fr-primary peer-focus-visible:outline-hidden",
     // Checked, the track is filled, so the ring is 2px, outside a 2px fr-gap
     // band that separates it from the fill
-    "peer-focus:data-[state=checked]:ring-2 peer-focus:data-[state=checked]:ring-offset-2 peer-focus:data-[state=checked]:ring-offset-fr-gap",
+    "peer-focus-visible:data-[state=checked]:ring-2 peer-focus-visible:data-[state=checked]:ring-offset-2 peer-focus-visible:data-[state=checked]:ring-offset-fr-gap",
     "before:content-[''] before:left-[3px] before:bottom-[3px] before:bg-white before:absolute before:rounded-full before:transition-all before:duration-200",
     "peer-disabled:data-[state=checked]:bg-bg-primary-disabled peer-disabled:cursor-not-allowed peer-disabled:data-[state=checked]:before:bg-bg-white",
     "peer-disabled:data-[state=unchecked]:bg-bg-washed peer-disabled:data-[state=unchecked]:before:bg-bg-white",
@@ -113,8 +114,9 @@ Toggle.displayName = "Toggle";
 
 export interface ToggleThumbProps {
   /**
-   * Classes for the track. The track follows the switch's focus, so style
-   * its focus with `peer-focus:`, not `focus:`.
+   * Classes for the track. The track follows the switch's keyboard focus, so
+   * style its focus with `peer-focus-visible:`, not `focus:` or
+   * `peer-focus:`.
    */
   className?: string;
   /**
@@ -164,7 +166,7 @@ const ToggleThumb: React.FC<ToggleThumbProps> = ({
         id={context.id}
         type="checkbox"
         role="switch"
-        className="peer sr-only focus:outline-hidden"
+        className="peer sr-only focus-visible:outline-hidden"
         checked={context.checked}
         onChange={context.onChange}
         onKeyDown={handleKeyDown}

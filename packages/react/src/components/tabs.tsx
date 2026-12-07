@@ -11,6 +11,7 @@ import {
 } from "react";
 import * as TabsPrimitive from "@radix-ui/react-tabs";
 import { clx } from "../utils";
+import { composeEventHandlers } from "../utils/compose-event-handlers";
 import { cva } from "class-variance-authority";
 import { Slot } from "@radix-ui/react-slot";
 import { sharedContext } from "../utils/registry";
@@ -81,8 +82,8 @@ TabsList.displayName = TabsPrimitive.List.displayName;
 
 const tabs_trigger_cva = cva(
   [
-    "relative flex gap-1 items-center text-txt-black-500 hover:text-txt-black-900 data-[state=active]:text-txt-black-900 focus:outline-hidden border border-transparent",
-    "focus:ring-2 focus:ring-fr-primary space",
+    "relative flex gap-1 items-center text-txt-black-500 hover:text-txt-black-900 data-[state=active]:text-txt-black-900 focus-visible:outline-hidden border border-transparent",
+    "focus-visible:ring-2 focus-visible:ring-fr-primary space",
   ],
   {
     variants: {
@@ -132,13 +133,23 @@ const tabs_trigger_cva = cva(
 
 const TabsTrigger: ForwardRefExoticComponent<
   ComponentProps<typeof TabsPrimitive.TabsTrigger>
-> = forwardRef(({ className, ...props }, ref) => {
+> = forwardRef(({ className, onMouseDown, ...props }, ref) => {
   const { variant, size } = useContext(TabsContext);
   return (
     <TabsPrimitive.Trigger
       ref={ref}
       className={tabs_trigger_cva({ variant, size, className })}
       {...props}
+      // Radix focuses a pressed trigger by script, which browsers match with
+      // `:focus-visible` unless the last focus came from the mouse, so a
+      // click would ring it. On the press Radix focuses on, the trigger
+      // focuses itself first, without `:focus-visible` (#265). The author's
+      // `onMouseDown` runs first; a `preventDefault()` in it skips this, as it
+      // skips Radix's own handler.
+      onMouseDown={composeEventHandlers(onMouseDown, (event) => {
+        if (!props.disabled && event.button === 0 && !event.ctrlKey)
+          event.currentTarget.focus({ focusVisible: false });
+      })}
     />
   );
 });

@@ -9,9 +9,10 @@
 // Ctrl+J and Alt+ArrowDown from C stay on C, and go to A with `loop`. Each
 // row runs with a controlled input and an uncontrolled one, with `loop` and
 // without. After it, the highlighted result is visible, by
-// `checkVisibility`, with the background `bg-bg-washed` gives, no other
-// result has that background, and Enter chooses that result, or nothing
-// while nothing is highlighted. Each step waits a frame before the next.
+// `checkVisibility`, with the background `bg-bg-washed` gives and the 3px
+// inset `fr-primary` ring (#269), no other result has that background or
+// that ring, and Enter chooses that result, or nothing while nothing is
+// highlighted. Each step waits a frame before the next.
 //
 // With a controlled input, keys pressed straight after typing, with no
 // pause, as Playwright sends them, act on the query typed. React 18.3 used
@@ -224,6 +225,72 @@ test("the highlight's background, `bg-bg-washed` in the library's stylesheet, di
     assert.notEqual(washed, panel);
   }));
 
+// The box-shadow's layers, without the empty ones Tailwind composes it from
+const layers = (shadow) =>
+  shadow === "none"
+    ? []
+    : shadow
+        .split(/,(?![^(]*\))/)
+        .map((layer) => layer.trim())
+        .filter((layer) => !/^rgba\(0, 0, 0, 0\)( 0px)+( inset)?$/.test(layer));
+
+// WCAG 2.x relative luminance of an `rgb(…)` colour
+function luminance(colour) {
+  const [r, g, b] = colour
+    .match(/\d+/g)
+    .slice(0, 3)
+    .map((channel) => {
+      const c = Number(channel) / 255;
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+// WCAG 2.x contrast ratio between two colours
+function contrast(a, b) {
+  const [lighter, darker] = [luminance(a), luminance(b)].sort((p, q) => q - p);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+// #269: the `bg-washed` fill alone sets the highlighted result apart from
+// the panel by 1.055:1 in dark and 1.10:1 in light, so it also draws a 3px
+// inset `fr-primary` ring, which contrasts at least 3:1 with that fill and
+// with the panel, as WCAG's SC 1.4.11 asks of a focus indicator. A resting
+// result draws no ring.
+test("in both themes, the highlighted result draws a 3px inset fr-primary ring that contrasts at least 3:1 with its fill and the panel, and a resting result draws none", () =>
+  withPage("keys", {}, async (page) => {
+    await focus(page);
+    await press(page, "ArrowDown");
+    const seen = {};
+    const expected = {};
+    for (const theme of ["light", "dark"]) {
+      await page.evaluate(
+        (dark) => document.documentElement.classList.toggle("dark", dark),
+        theme === "dark",
+      );
+      await settle(page);
+      const look = await page.evaluate(
+        ([highlighted, resting]) =>
+          window.searchBarHighlight.resultLooks(highlighted, resting),
+        [A, B],
+      );
+      const ratio = (colour) => contrast(look.frPrimary, colour);
+      seen[theme] = {
+        highlighted: layers(look.highlighted.shadow),
+        resting: layers(look.resting.shadow),
+        "against its fill": ratio(look.highlighted.background) >= 3,
+        "against the panel": ratio(look.panel) >= 3,
+      };
+      expected[theme] = {
+        highlighted: [`${look.frPrimary} 0px 0px 0px 3px inset`],
+        resting: [],
+        "against its fill": true,
+        "against the panel": true,
+      };
+    }
+    assert.deepEqual(seen, expected);
+  }));
+
 // Each key, as Playwright presses it and as the rows name it
 const keys = {
   ArrowDown: "ArrowDown",
@@ -294,6 +361,7 @@ const showing = (highlighted) => ({
   highlighted,
   visible: highlighted ? true : null,
   washed: highlighted ? [highlighted] : [],
+  ringed: highlighted ? [highlighted] : [],
   input: highlighted,
   listbox: highlighted,
   chosen: highlighted ? [highlighted] : [],

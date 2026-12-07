@@ -486,6 +486,8 @@ describe("each Toast sample", () => {
     ]);
   });
 
+  // Each builds a TypeScript program over the published declarations, which
+  // took up to 4.5s on CI's runners and once 5.1s, past Vitest's 5s default
   test.each(["nodenext", "bundler"] as const)(
     "compiles with no errors in a consumer's file of its own, resolving modules as `%s`",
     (resolution) => {
@@ -495,6 +497,7 @@ describe("each Toast sample", () => {
         Object.fromEntries(Object.keys(named).map((name) => [name, []])),
       );
     },
+    30_000,
   );
 
   test('that calls a hook or renders AutoToast or ToastProvider opens with "use client"', () => {

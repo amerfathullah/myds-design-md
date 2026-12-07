@@ -111,8 +111,10 @@ const Calendar: FC<CalendarProps> = ({
       showOutsideDays={showOutsideDays}
       month={month}
       onMonthChange={setMonth}
+      // `isolate` keeps a focused day, month or year's lift inside the
+      // Calendar, so it doesn't paint over a page's sticky header
       className={clx(
-        "pb-4.5 w-full p-3",
+        "pb-4.5 w-full p-3 isolate",
         view === "day" ? "sm:w-fit" : "h-[342px]",
         className,
       )}
@@ -141,6 +143,10 @@ const Calendar: FC<CalendarProps> = ({
         day_button: clx(
           buttonVariants({ variant: "default-ghost" }),
           "aspect-square h-full w-full font-normal justify-center disabled:bg-transparent",
+          // Lifted while focused, by keyboard or not, so a later or filled
+          // neighbour doesn't paint over its ring, or its forced-colours
+          // outline (#283)
+          "focus:relative focus:z-10",
           // A focused day that is disabled gets aria-disabled, not disabled, so it keeps focus
           "aria-disabled:cursor-not-allowed aria-disabled:bg-transparent aria-disabled:text-txt-black-disabled",
           "[.selected:not(.in-range)_&]:bg-primary-600 [.selected:not(.in-range)_&]:text-white",
@@ -243,7 +249,8 @@ const Calendar: FC<CalendarProps> = ({
                                 ? dateMatchers("month", date, props.disabled)
                                 : false
                             }
-                            className="h-full w-full justify-center disabled:data-[selected=false]:bg-transparent"
+                            // Lifted while focused, as a day is
+                            className="h-full w-full justify-center focus:relative focus:z-10 disabled:data-[selected=false]:bg-transparent"
                             onClick={(e) => {
                               setMonth(date);
                               setView("day");
@@ -317,7 +324,8 @@ const Calendar: FC<CalendarProps> = ({
                               variant={
                                 isSelected ? "primary-fill" : "default-ghost"
                               }
-                              className="h-full min-h-11 w-full justify-center disabled:data-[selected=false]:bg-transparent"
+                              // Lifted while focused, as a day is
+                              className="h-full min-h-11 w-full justify-center focus:relative focus:z-10 disabled:data-[selected=false]:bg-transparent"
                               disabled={
                                 props.disabled
                                   ? dateMatchers("year", date, props.disabled)

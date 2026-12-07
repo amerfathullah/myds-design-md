@@ -7,8 +7,9 @@
 // only (#265), are `primary-fill` and `danger-fill` Buttons, checked and
 // indeterminate Checkboxes, checked Radios and DataTable radios, checked
 // Switches, which ring while their checkbox has keyboard focus, and the
-// Calendar's selected day, range start and end, and selected month and year. Each reaches 4px out, as the 3px ring did plus 1px, so it
-// fits the tight places: DataTable's selection cells, a Select's footer and
+// Calendar's selected day, range start and end, and selected month and
+// year. Each reaches 4px out, as the 3px ring did plus 1px, so it fits the
+// tight places: DataTable's selection cells, a Select's footer and
 // the large SearchBar's search button. A button in a Select's header loses
 // its top side to the Select's scroll box, as the 3px ring does (#284).
 //

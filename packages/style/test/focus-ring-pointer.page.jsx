@@ -83,13 +83,16 @@ function Page() {
 
       <main style={{ padding: "0 32px", width: 720 }}>
         <div style={row}>
-          {["primary-fill", "danger-fill", "default-outline", "default-ghost"].map(
-            (variant) => (
-              <Button key={variant} variant={variant} data-test={variant}>
-                {variant}
-              </Button>
-            ),
-          )}
+          {[
+            "primary-fill",
+            "danger-fill",
+            "default-outline",
+            "default-ghost",
+          ].map((variant) => (
+            <Button key={variant} variant={variant} data-test={variant}>
+              {variant}
+            </Button>
+          ))}
         </div>
 
         <div style={row} data-test="pagination">

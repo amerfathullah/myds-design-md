@@ -22,6 +22,7 @@ import { chromium } from "playwright";
 
 import { registryDefine } from "../../react/registry-define.mjs";
 import { compile, fullCssSources } from "./compile.mjs";
+import { colours } from "./field-looks.mjs";
 
 const pageSource = fileURLToPath(
   new URL("./skip-link.page.jsx", import.meta.url),
@@ -271,34 +272,32 @@ function readRing() {
   };
 }
 
-// The 3px `fr-primary` ring, in each theme
-const rings = {
-  light: ["rgb(29, 78, 216) 0px 0px 0px 3px"],
-  dark: ["rgb(150, 183, 255) 0px 0px 0px 3px"],
-};
+// The 3px `fr-primary` ring, in `theme`
+const ringOf = (theme) => [`${colours[theme]["fr-primary"]} 0px 0px 0px 3px`];
 
 // The skip link is revealed on any focus, so it shows its ring on any focus
 // too (#265): after Tab, and after a CookieBanner closed by keyboard or by a
 // mouse click moves focus to it, which isn't `:focus-visible`
 test("a revealed skip link shows its 3px fr-primary ring after Tab, and after a CookieBanner closed by Enter or a mouse click moves focus to it, in both themes", async () => {
+  // Each way to reveal the link, and whether the page shows a CookieBanner
+  const accept = (page) => page.getByRole("button", { name: "Accept all" });
   const reveals = {
-    Tab: [false, (page) => page.keyboard.press("Tab")],
-    "Enter on Accept all": [
-      true,
-      (page) =>
-        page.getByRole("button", { name: "Accept all" }).press("Enter"),
-    ],
-    "a click on Accept all": [
-      true,
+    Tab: { banner: false, reveal: (page) => page.keyboard.press("Tab") },
+    "Enter on Accept all": {
+      banner: true,
+      reveal: (page) => accept(page).press("Enter"),
+    },
+    "a click on Accept all": {
+      banner: true,
       // Playwright's click waits for the button to stop moving, then
       // presses and releases the mouse on it
-      (page) => page.getByRole("button", { name: "Accept all" }).click(),
-    ],
+      reveal: (page) => accept(page).click(),
+    },
   };
   const actual = {};
   const expected = {};
   for (const theme of ["light", "dark"])
-    for (const [how, [banner, reveal]] of Object.entries(reveals))
+    for (const [how, { banner, reveal }] of Object.entries(reveals))
       await withPage(
         desktop,
         async (page) => {
@@ -317,7 +316,7 @@ test("a revealed skip link shows its 3px fr-primary ring after Tab, and after a 
           // Only a mouse close leaves focus that isn't `:focus-visible`
           expected[`${how} (${theme})`] = {
             focusVisible: !how.includes("click"),
-            ring: rings[theme],
+            ring: ringOf(theme),
           };
         },
         { banner },

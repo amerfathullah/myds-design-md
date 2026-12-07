@@ -137,10 +137,10 @@ section{padding:40px 0;border-top:1px solid var(--otl-gray-200)}
 .btn-ghost:hover:not(:disabled){background:var(--bg-primary-50)}
 .btn-default-ghost{background:transparent;color:var(--txt-black-700)}
 .btn-default-ghost:hover:not(:disabled){background:var(--bg-white-hover)}
-.btn:focus{box-shadow:0 0 0 3px var(--fr-primary)}
-.btn-outline:is(:focus,.specimen-focus),.btn-default:is(:focus,.specimen-focus){box-shadow:0 0 0 3px var(--fr-primary),var(--shadow-button)}
+.btn:focus-visible{box-shadow:0 0 0 3px var(--fr-primary)}
+.btn-outline:is(:focus-visible,.specimen-focus),.btn-default:is(:focus-visible,.specimen-focus){box-shadow:0 0 0 3px var(--fr-primary),var(--shadow-button)}
 /* A fill draws its ring 2px wide, outside a 2px fr-gap band that separates it from the fill, hovered too */
-.btn-primary:is(:focus,.specimen-focus),.btn-danger:is(:focus,.specimen-focus){box-shadow:0 0 0 2px var(--fr-gap),0 0 0 4px var(--fr-primary),var(--shadow-button)}
+.btn-primary:is(:focus-visible,.specimen-focus),.btn-danger:is(:focus-visible,.specimen-focus){box-shadow:0 0 0 2px var(--fr-gap),0 0 0 4px var(--fr-primary),var(--shadow-button)}
 .btn-primary:disabled{background:var(--bg-primary-disabled);border-color:var(--bg-primary-disabled);color:var(--white-disabled)}
 .btn-danger:disabled{background:var(--bg-danger-disabled);border-color:var(--bg-danger-disabled);color:var(--white-disabled)}
 .btn-outline:disabled{background:var(--bg-white-disabled);border-color:transparent;color:var(--txt-primary-disabled)}
@@ -181,7 +181,7 @@ section{padding:40px 0;border-top:1px solid var(--otl-gray-200)}
 .select{position:relative;display:inline-flex;align-items:center;width:fit-content;color:var(--txt-black-900)}
 .select select{appearance:none;padding:6px 32px 6px 10px;border:1px solid var(--otl-gray-200);border-radius:8px;background:var(--bg-white);color:var(--txt-black-900);font-size:14px;line-height:20px;box-shadow:var(--shadow-button);outline:none;cursor:pointer}
 .select select:hover{background:var(--bg-white-hover);border-color:var(--otl-gray-300)}
-.select select:focus{box-shadow:0 0 0 3px var(--fr-primary),var(--shadow-button)}
+.select select:focus-visible{box-shadow:0 0 0 3px var(--fr-primary),var(--shadow-button)}
 .select svg{position:absolute;right:10px;width:16px;height:16px;pointer-events:none}
 
 /* Checkbox, Radio, Switch */
@@ -193,8 +193,8 @@ section{padding:40px 0;border-top:1px solid var(--otl-gray-200)}
 .checkbox:checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M4 11.4608L6.71103 14.5373C7.36204 15.276 8.53625 15.1978 9.08347 14.3792L16 4.0322' stroke='white' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
 .checkbox:indeterminate{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M16 10H4' stroke='white' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
 .checkbox:checked:hover,.checkbox:indeterminate:hover{background-color:var(--primary-700)}
-.checkbox:focus{box-shadow:0 0 0 3px var(--fr-primary),var(--shadow-button)}
-.checkbox:checked:focus,.checkbox:indeterminate:focus{box-shadow:0 0 0 2px var(--fr-gap),0 0 0 4px var(--fr-primary),var(--shadow-button)}
+.checkbox:focus-visible{box-shadow:0 0 0 3px var(--fr-primary),var(--shadow-button)}
+.checkbox:checked:focus-visible,.checkbox:indeterminate:focus-visible{box-shadow:0 0 0 2px var(--fr-gap),0 0 0 4px var(--fr-primary),var(--shadow-button)}
 .radio-group{display:grid;gap:12px;margin-top:24px}
 .radio-group legend{margin-bottom:12px}
 .radio-item{display:flex;align-items:center;gap:12px}
@@ -211,8 +211,8 @@ section{padding:40px 0;border-top:1px solid var(--otl-gray-200)}
 .switch:hover{background:var(--otl-gray-300)}
 .switch[aria-checked=true]{background:var(--bg-primary-600)}
 .switch[aria-checked=true]::before{transform:translateX(10px)}
-.switch:focus{box-shadow:0 0 0 3px var(--fr-primary)}
-.switch[aria-checked=true]:focus{box-shadow:0 0 0 2px var(--fr-gap),0 0 0 4px var(--fr-primary)}
+.switch:focus-visible{box-shadow:0 0 0 3px var(--fr-primary)}
+.switch[aria-checked=true]:focus-visible{box-shadow:0 0 0 2px var(--fr-gap),0 0 0 4px var(--fr-primary)}
 
 /* Date field and Time field (small, the default) */
 .datetime-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 16px}
@@ -259,7 +259,7 @@ section{padding:40px 0;border-top:1px solid var(--otl-gray-200)}
 .tabs.line::before{content:"";position:absolute;left:0;right:0;bottom:-9px;height:1px;background:var(--otl-gray-200)}
 .tab{position:relative;display:flex;align-items:center;gap:4px;padding:6px 10px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--txt-black-500);font-size:14px;line-height:20px;font-weight:500;outline:none}
 .tab:hover,.tab.active{color:var(--txt-black-900)}
-.tab:focus{box-shadow:0 0 0 2px var(--fr-primary)}
+.tab:focus-visible{box-shadow:0 0 0 2px var(--fr-primary)}
 .tabs.enclosed .tab{transition:border-color .15s var(--ease)}
 .tabs.enclosed .tab.active{background:var(--bg-dialog-active);border-color:var(--otl-gray-200)}
 .tabs.line .tab::before{content:"";position:absolute;left:0;right:0;bottom:-10px;height:2px;margin:0 10px;transition:all .2s var(--ease)}
@@ -330,7 +330,7 @@ section{padding:40px 0;border-top:1px solid var(--otl-gray-200)}
 .masthead-trigger span{letter-spacing:-.01em}
 @media (max-width:639px){.masthead-trigger span{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}}
 .masthead-trigger svg{width:16px;height:16px}
-.masthead-trigger:focus{box-shadow:inset 0 0 0 3px var(--fr-primary)}
+.masthead-trigger:focus-visible{box-shadow:inset 0 0 0 3px var(--fr-primary)}
 @media (min-width:640px){.masthead-trigger{padding-left:6px;background:transparent}}
 @media (min-width:1280px){.masthead-trigger{border-radius:6px}}
 .navbar{position:relative;z-index:1;height:56px;border-bottom:1px solid var(--otl-gray-200);background:var(--bg-white);box-shadow:var(--shadow-button)}
@@ -381,7 +381,7 @@ section{padding:40px 0;border-top:1px solid var(--otl-gray-200)}
 .toast.show{display:flex}
 
 /* Forced colours: outline-hidden keeps a 2px transparent outline, which the system colour paints, only in the focus state each ring is on, so nothing is outlined at rest */
-@media (forced-colors:active){.btn:focus,.input input:focus,.select select:focus,.checkbox:focus,.tab:focus,.menuitem:focus,.textarea:focus,.radio:focus,.switch:focus,.masthead-trigger:focus,.datefield input:focus,.accordion summary:focus-visible,.accordion-item:has(>summary:focus-visible),.navbar-logo:focus-visible,.navbar-item:focus-visible,.site-link:focus-visible{outline:2px solid transparent;outline-offset:2px}.swatch:focus-visible,.token:focus-visible{outline:2px solid transparent;outline-offset:-2px}}
+@media (forced-colors:active){.btn:focus-visible,.skiplink:focus,.input input:focus,.select select:focus-visible,.checkbox:focus-visible,.tab:focus-visible,.menuitem:focus,.textarea:focus,.radio:focus,.switch:focus-visible,.masthead-trigger:focus-visible,.datefield input:focus,.accordion summary:focus-visible,.accordion-item:has(>summary:focus-visible),.navbar-logo:focus-visible,.navbar-item:focus-visible,.site-link:focus-visible{outline:2px solid transparent;outline-offset:2px}.swatch:focus-visible,.token:focus-visible{outline:2px solid transparent;outline-offset:-2px}}
 </style>
 </head>
 <body>

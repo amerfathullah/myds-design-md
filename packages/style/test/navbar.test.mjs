@@ -752,3 +752,392 @@ for (const theme of themes) {
       { ...options, viewport: desktop },
     ));
 }
+
+// The mobile menu's scroll lock, with real wheel, touch and pinch input
+// (#281). While the menu is open, the page behind it doesn't scroll: wheels
+// and swipes over the overlay and the header are cancelled, and so is a
+// wheel past the list's end. The list itself scrolls with the wheel and a
+// swipe, and a pinch over the list or the overlay zooms. The lock used to
+// sit around the Popover, which renders no element, so it took every event
+// for one from outside it and cancelled them all, the list's and pinches
+// included. Setting `scrollTop` from a script works either way, so these
+// tests use real input only. Closing the menu releases the lock.
+
+// A phone window the 30-item menu overflows, and a phone held in landscape
+const short = { width: 390, height: 500 };
+const landscape = { width: 844, height: 390 };
+// How far the page is scrolled before the menu opens
+const pageScroll = 200;
+
+// Runs in the page: records each wheel and touchmove the window sees, after
+// the lock's own listener on the document, and whether it was cancelled
+function recordCancels() {
+  window.seen = [];
+  for (const type of ["wheel", "touchmove"])
+    window.addEventListener(
+      type,
+      (event) => window.seen.push({ type, cancelled: event.defaultPrevented }),
+      { passive: true },
+    );
+}
+
+// The wheels and touchmoves seen since the last call, and whether each was
+// cancelled
+const cancels = (page) =>
+  page.evaluate(() => window.seen.splice(0).map(({ cancelled }) => cancelled));
+
+// Scrolls the page down by `pageScroll`, then opens the menu with a mouse
+// click at the toggle's centre. Playwright's `page.click` would scroll the
+// toggle into view first, which moves the page.
+async function openScrolled(page) {
+  await page.evaluate(recordCancels);
+  await page.evaluate(
+    (top) => window.scrollTo({ top, behavior: "instant" }),
+    pageScroll,
+  );
+  await page.mouse.click(...(await centre(page, toggle)));
+  await page.waitForSelector(list);
+  await frames(page);
+  assert.deepEqual(
+    {
+      scrollY: await page.evaluate(() => window.scrollY),
+      locked: await page.evaluate(() =>
+        document.body.hasAttribute("data-scroll-locked"),
+      ),
+    },
+    { scrollY: pageScroll, locked: true },
+  );
+}
+
+// The centre of the first element `selector` matches, as `[x, y]`
+async function centre(page, selector) {
+  const { x, y, width, height } = await page
+    .locator(selector)
+    .first()
+    .boundingBox();
+  return [x + width / 2, y + height / 2];
+}
+
+// Points on the overlay below the list, on the header's middle, and on the
+// list's middle
+const overlayAt = async (page) => {
+  const { x, y } = await overlayPoint(page);
+  return [x, Math.min(y, (await page.viewportSize()).height - 20)];
+};
+const headerAt = (page) => centre(page, "header nav");
+const listAt = (page) => centre(page, list);
+
+// How far down the list and the page are, and the page's zoom
+const scrollState = (page) =>
+  page.evaluate((selector) => {
+    const element = document.querySelector(selector);
+    return {
+      list: element ? element.scrollTop : null,
+      page: window.scrollY,
+      scale: visualViewport.scale,
+    };
+  }, list);
+
+// Waits until the list, the page and the zoom have held still for five
+// frames, for up to two seconds, then returns `scrollState`
+async function settled(page) {
+  await page.evaluate(
+    (selector) =>
+      new Promise((resolve) => {
+        const element = document.querySelector(selector);
+        let last;
+        let same = 0;
+        const start = performance.now();
+        const tick = () => {
+          const now = `${element?.scrollTop} ${window.scrollY} ${visualViewport.scale}`;
+          same = now === last ? same + 1 : 0;
+          last = now;
+          if (same >= 5 || performance.now() - start > 2000) resolve();
+          else requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }),
+    list,
+  );
+  return scrollState(page);
+}
+
+// Waits for the list to scroll down, for up to a second, and returns how far
+// down it is. Read right after the gesture: an open dropdown may close soon
+// after, once the pointer is no longer over it.
+async function listScrolled(page) {
+  await page
+    .waitForFunction(
+      (selector) => document.querySelector(selector)?.scrollTop > 0,
+      list,
+      { timeout: 1000 },
+    )
+    .catch(() => {});
+  return (await scrollState(page)).list;
+}
+
+// Turns the mouse wheel by `deltaY` at `[x, y]`, with Control held when
+// `ctrl`
+async function wheel(page, [x, y], deltaY, { ctrl = false } = {}) {
+  await page.mouse.move(x, y);
+  if (ctrl) await page.keyboard.down("Control");
+  await page.mouse.wheel(0, deltaY);
+  if (ctrl) await page.keyboard.up("Control");
+}
+
+// Sends raw touch events through the Chrome DevTools Protocol. Each of
+// `steps` is a list of touch points; the first touches down, the rest move,
+// and then every finger lifts. `Input.synthesizeScrollGesture` sends no
+// touchmove in headless Chromium, and `Input.synthesizePinchGesture`
+// doesn't zoom there, so the tests send the touches themselves.
+async function touches(page, steps) {
+  const client = await page.context().newCDPSession(page);
+  try {
+    const points = (step) =>
+      step.map(([x, y], id) => ({ x, y, id, radiusX: 1, radiusY: 1 }));
+    await client.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: points(steps[0]),
+    });
+    for (const step of steps.slice(1))
+      await client.send("Input.dispatchTouchEvent", {
+        type: "touchMove",
+        touchPoints: points(step),
+      });
+    await client.send("Input.dispatchTouchEvent", {
+      type: "touchEnd",
+      touchPoints: [],
+    });
+  } finally {
+    await client.detach();
+  }
+}
+
+// One finger from `[x, y]`, moved by `deltaY` in ten steps: up, which
+// scrolls content down, for a negative `deltaY`
+const swipe = (page, [x, y], deltaY) =>
+  touches(
+    page,
+    Array.from({ length: 11 }, (_, step) => [[x, y + (deltaY * step) / 10]]),
+  );
+
+// Two fingers either side of `[x, y]`, spread from 40px to 280px apart
+const pinch = (page, [x, y]) =>
+  touches(
+    page,
+    Array.from({ length: 13 }, (_, step) => {
+      const half = 20 + step * 10;
+      return [
+        [x - half, y],
+        [x + half, y],
+      ];
+    }),
+  );
+
+test("at 390×500, with the page scrolled, the mouse wheel scrolls the 30-item list, and the page stays put", () =>
+  withPage(
+    async (page) => {
+      await openScrolled(page);
+      await wheel(page, await listAt(page), 300);
+      assert.ok((await listScrolled(page)) > 0, "the list didn't scroll");
+      assert.equal((await settled(page)).page, pageScroll);
+    },
+    { menu: "long", viewport: short },
+  ));
+
+test("at 390×500, a swipe up over the 30-item list scrolls it, and the page stays put", () =>
+  withPage(
+    async (page) => {
+      await openScrolled(page);
+      await swipe(page, await listAt(page), -150);
+      assert.ok((await listScrolled(page)) > 0, "the list didn't scroll");
+      assert.equal((await settled(page)).page, pageScroll);
+    },
+    { menu: "long", viewport: short, hasTouch: true },
+  ));
+
+// Each place the page mustn't scroll from, and the gesture tried there.
+// Over the header the finger moves down, as the header is at the top.
+for (const [where, at, deltaY] of [
+  ["the overlay", overlayAt, 150],
+  ["the header", headerAt, 150],
+])
+  for (const gesture of ["wheel", "swipe"])
+    test(`at 390×500, a ${gesture} over ${where} is cancelled, and neither the page nor the list scrolls`, () =>
+      withPage(
+        async (page) => {
+          await openScrolled(page);
+          const point = await at(page);
+          if (gesture === "wheel") await wheel(page, point, deltaY);
+          else await swipe(page, point, deltaY);
+          const { list: listTop, page: pageTop } = await settled(page);
+          const seen = await cancels(page);
+          assert.deepEqual(
+            {
+              listTop,
+              pageTop,
+              seen: seen.length > 0,
+              cancelled: seen.every(Boolean),
+              open: await page.getAttribute(toggle, "aria-expanded"),
+            },
+            {
+              listTop: 0,
+              pageTop: pageScroll,
+              seen: true,
+              cancelled: true,
+              open: "true",
+            },
+          );
+        },
+        { menu: "long", viewport: short, hasTouch: gesture === "swipe" },
+      ));
+
+test("at 390×500, the wheel scrolls the list to its end, and a further wheel there is cancelled and doesn't scroll the page", () =>
+  withPage(
+    async (page) => {
+      await openScrolled(page);
+      const point = await listAt(page);
+      const end = await page.$eval(
+        list,
+        (element) => element.scrollHeight - element.clientHeight,
+      );
+      assert.ok(end > 0, "the list doesn't overflow");
+      for (let turned = 0; turned < 10; turned++) {
+        await wheel(page, point, 1000);
+        if ((await settled(page)).list >= end - 1) break;
+      }
+      assert.ok((await scrollState(page)).list >= end - 1, "not at the end");
+      await cancels(page);
+      await wheel(page, point, 300);
+      const { page: pageTop } = await settled(page);
+      assert.deepEqual(
+        { pageTop, cancelled: await cancels(page) },
+        { pageTop: pageScroll, cancelled: [true] },
+      );
+    },
+    { menu: "long", viewport: short },
+  ));
+
+for (const [where, at] of [
+  ["the list", listAt],
+  ["the overlay", overlayAt],
+])
+  test(`at 390×500, a two-finger pinch over ${where} zooms the page in`, () =>
+    withPage(
+      async (page) => {
+        await openScrolled(page);
+        await pinch(page, await at(page));
+        assert.ok(
+          (await settled(page)).scale > 1,
+          "the pinch didn't zoom the page",
+        );
+      },
+      { menu: "long", viewport: short, hasTouch: true },
+    ));
+
+test("at 390×500, a ctrl+wheel over the list isn't cancelled", () =>
+  withPage(
+    async (page) => {
+      await openScrolled(page);
+      await wheel(page, await listAt(page), -100, { ctrl: true });
+      await settled(page);
+      assert.deepEqual(await cancels(page), [false]);
+    },
+    { menu: "long", viewport: short },
+  ));
+
+// At 844×390 the landscape menu fits until More opens. Every gesture starts
+// inside More's content: a touch outside it would close it, and so would a
+// pointer that ends up outside it, about 150ms later.
+for (const gesture of ["wheel", "swipe"])
+  test(`at 844×390, with More open, a ${gesture} that starts in More's content scrolls the list`, () =>
+    withPage(
+      async (page) => {
+        await openScrolled(page);
+        const trigger = `${list} button:has-text("More")`;
+        if (gesture === "wheel")
+          await page.mouse.click(...(await centre(page, trigger)));
+        else await page.touchscreen.tap(...(await centre(page, trigger)));
+        await page.waitForSelector(`${list} a[href="#Sub-8"]`);
+        await frames(page);
+        const overflow = await page.$eval(
+          list,
+          (element) => element.scrollHeight - element.clientHeight,
+        );
+        assert.ok(overflow > 0, "the list doesn't overflow with More open");
+        const point = await centre(page, `${list} a[href="#Sub-2"]`);
+        if (gesture === "wheel") await wheel(page, point, 100);
+        else await swipe(page, point, -100);
+        assert.ok((await listScrolled(page)) > 0, "the list didn't scroll");
+      },
+      { menu: "landscape", viewport: landscape, hasTouch: gesture === "swipe" },
+    ));
+
+for (const [name, close] of [
+  [
+    "a click on the toggle",
+    async (page) => page.mouse.click(...(await centre(page, toggle))),
+  ],
+  ["Escape", (page) => page.keyboard.press("Escape")],
+])
+  test(`at 390×500, closing the menu with ${name} releases the lock, and the wheel scrolls the page again`, () =>
+    withPage(
+      async (page) => {
+        await openScrolled(page);
+        await close(page);
+        await closed(page);
+        assert.equal(
+          await page.evaluate(() =>
+            document.body.hasAttribute("data-scroll-locked"),
+          ),
+          false,
+        );
+        await wheel(page, [short.width / 2, short.height / 2], 300);
+        await page
+          .waitForFunction((top) => window.scrollY > top, pageScroll, {
+            timeout: 1000,
+          })
+          .catch(() => {});
+        assert.ok(
+          (await page.evaluate(() => window.scrollY)) > pageScroll,
+          "the page didn't scroll",
+        );
+      },
+      { menu: "long", viewport: short },
+    ));
+
+test("at 390×500, a Dialog opened from the menu scrolls its own content, and once it closes the list scrolls", () =>
+  withPage(
+    async (page) => {
+      await openScrolled(page);
+      await page.mouse.click(
+        ...(await centre(page, "[data-test=open-dialog]")),
+      );
+      await page.waitForSelector("[data-test=dialog][data-state=open]");
+      await frames(page);
+      await wheel(page, await centre(page, "[data-test=dialog-scroll]"), 200);
+      await page
+        .waitForFunction(
+          () =>
+            document.querySelector("[data-test=dialog-scroll]").scrollTop > 0,
+          null,
+          { timeout: 1000 },
+        )
+        .catch(() => {});
+      assert.ok(
+        await page.$eval(
+          "[data-test=dialog-scroll]",
+          (box) => box.scrollTop > 0,
+        ),
+        "the Dialog's content didn't scroll",
+      );
+      await page.keyboard.press("Escape");
+      await page.waitForSelector("[data-test=dialog]", { state: "detached" });
+      await frames(page);
+      assert.equal(await page.getAttribute(toggle, "aria-expanded"), "true");
+      await wheel(page, await listAt(page), 300);
+      assert.ok((await listScrolled(page)) > 0, "the list didn't scroll");
+      assert.equal((await settled(page)).page, pageScroll);
+    },
+    { menu: "dialogScroll", viewport: short },
+  ));

@@ -529,13 +529,15 @@ const Acronym = ({ acronym, definition }) => (
 
 **Requirements**
 
-- Focus Appearance (2.4.11, AAA): Ensure focus indicators have minimum area, contrast, and are not obscured
-- Dragging Movements (2.5.7, AA): Functions that use dragging must have alternative methods
-- Target Size (2.5.8, AA): Target size of at least 24x24 CSS pixels (44x44 recommended)
-- Consistent Help (3.2.6, A): Help mechanisms like contact information must be consistent
-- Accessible Authentication (3.3.7, A): Cognitive tests must have alternatives
-- Redundant Entry (3.3.8, A): Minimize repetitive data entry
-- Visible Controls (2.4.13, AA): User interface components revealed on hover/focus must be dismissible, hoverable, and persistent
+- Focus Not Obscured (Minimum) (2.4.11, AA): A component that receives keyboard focus is not entirely hidden by author-created content, such as sticky headers or banners
+- Focus Not Obscured (Enhanced) (2.4.12, AAA): No part of a component that receives keyboard focus is hidden by author-created content
+- Focus Appearance (2.4.13, AAA): The focus indicator is at least as large as a 2 CSS pixel thick perimeter of the unfocused component, and has at least 3:1 contrast between its focused and unfocused states
+- Dragging Movements (2.5.7, AA): Anything done by dragging can also be done with a single pointer without dragging, unless dragging is essential
+- Target Size (Minimum) (2.5.8, AA): Pointer targets are at least 24x24 CSS pixels, with exceptions such as smaller targets spaced far enough apart, an equivalent control that meets the size, targets inline in text, or sizes set by the browser (2.5.5 Target Size (Enhanced), AAA since WCAG 2.1, asks for 44x44)
+- Consistent Help (3.2.6, A): Help mechanisms repeated across pages, such as contact details or a self-help link, appear in the same relative order on each page
+- Redundant Entry (3.3.7, A): Information the user already entered, or was given, earlier in the same process is filled in for them or available to select, so they don't have to enter it again
+- Accessible Authentication (Minimum) (3.3.8, AA): No step of logging in requires a cognitive function test, such as remembering a password or solving a puzzle, unless an alternative or a helping mechanism (such as allowing password managers and paste) is provided, or the test is to recognize objects or to identify non-text content the user provided
+- Accessible Authentication (Enhanced) (3.3.9, AAA): As 3.3.8, but without the object-recognition and personal-content exceptions
 
 **Implementation Tips**
 

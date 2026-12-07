@@ -297,6 +297,14 @@ test("the Tailwind import sets color-scheme only in the theme files' rules, in @
   );
 });
 
+// full.css has every class the React library uses, and the inset the
+// DataTable docs give a column whose cells start with a focusable control,
+// so that recipe works without Tailwind too (#284)
+test("full.css has `pl-1`, the DataTable docs' inset for a focusable control at the start of a cell", async () => {
+  const full = await compileFull();
+  assert.match(full, /\.pl-1\s*\{/);
+});
+
 test("full.css sets color-scheme only in the theme files' rules, in @layer base, and keeps their tokens unlayered", async () => {
   const full = await compileFull();
   assert.deepEqual(declarations(full, "color-scheme"), themeSchemes);

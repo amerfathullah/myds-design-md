@@ -1,5 +1,6 @@
 // A focused control shows its whole focus ring, or its forced-colours
-// outline, on all four sides, whatever state its neighbours are in (#283).
+// outline, on all four sides, whatever state its neighbours are in (#283),
+// and wherever it sits in a box that clips its overflow (#284).
 // The ring is a box-shadow drawn outside the control, so it paints with the
 // control's background; a neighbour that paints later paints over it: one
 // later in the tree, as the Calendar's day cells are, a positioned one, as
@@ -11,6 +12,15 @@
 // slot already are. Each lift stays inside its component: an overlay at
 // `z-index: 5`, as a sticky header would be, stays above a focused day and a
 // focused addon.
+//
+// A box that clips its overflow cuts off the side of a ring at its edge, and
+// no z-index helps: the ring needs room inside it. So below `xl:`, a mobile
+// menu's dropdown item ends 12px inside the list's scrolling edge, as the
+// top-level items do; the Calendar's year view keeps 4px of room on each
+// side of its grid and above and below a year the keyboard scrolls to; and a
+// Link at the start of a DataTable cell takes the 4px inset the DataTable
+// docs give it, in the first column, in a collapsed widenable column, and
+// after a left-pinned column, whose sticky cell would paint over it.
 //
 // The test moves focus with Tab and the arrow keys, as a keyboard user does,
 // puts each neighbour in its filled state, a selected day, a range, an open
@@ -48,9 +58,11 @@ const themes = ["light", "dark"];
 const away = { x: 5, y: 5 };
 // Each page's window. The Navbar's menu is the mobile one below `xl:`
 const viewports = {
-  cover: { width: 1100, height: 1400 },
+  cover: { width: 1100, height: 1800 },
   navbar: { width: 390, height: 844 },
 };
+// A phone turned on its side, also below `xl:`
+const landscape = { width: 844, height: 390 };
 
 let browser;
 let decoder;
@@ -103,9 +115,15 @@ function assertEntries(actual, expected) {
 
 // Opens `name`'s page in a context of its own, in `theme`, and runs `use` on
 // it. `forcedColors` is Playwright's option, "active" for forced colours.
-async function withPage(name, theme, use, { forcedColors = "none" } = {}) {
+// `viewport` replaces the page's own window.
+async function withPage(
+  name,
+  theme,
+  use,
+  { forcedColors = "none", viewport = viewports[name] } = {},
+) {
   const context = await browser.newContext({
-    viewport: viewports[name],
+    viewport,
     forcedColors,
     reducedMotion: "reduce",
   });
@@ -237,6 +255,7 @@ function readRing() {
   const ks = Array.from({ length: Math.max(0, to - from) }, (_, i) => from + i);
   return {
     colour,
+    box: { top: box.top, bottom: box.bottom, left: box.left, right: box.right },
     width: to - from,
     sides: {
       top: ks.map((k) => ({ x, y: edge.top - 1 - k })),
@@ -297,32 +316,53 @@ function hideRing(hidden) {
     else style.removeProperty(property);
 }
 
+// Runs in the page: hides the focused element's text, or shows it again, with
+// an inline style. A glyph that ends at a fractional edge can antialias into
+// the ring's first pixel, as a Link's text does with subpixel antialiasing in
+// CI, and the test checks what neighbours paint over the ring, not the
+// element's own content.
+function hideText(hidden) {
+  const { style } = document.activeElement;
+  for (const property of ["color", "-webkit-text-fill-color"])
+    if (hidden) style.setProperty(property, "transparent", "important");
+    else style.removeProperty(property);
+}
+
 // Which sides of the focused element's ring, or outline, show whole: every
 // pixel across it in the middle of the side is its colour laid over the
 // pixel there without it, within 8 in each channel. A neighbour painted
-// over it, or a layer at half opacity over it, leaves a side out.
+// over it, or a layer at half opacity over it, leaves a side out. A side
+// left out is followed by its first wrong pixel and the element's edge on
+// that side, so a failure says what was painted there. The element's text is
+// hidden while the pixels are read.
 async function shownSides(page) {
-  const { colour, width, sides } = await page.evaluate(readRing);
+  const { colour, box, width, sides } = await page.evaluate(readRing);
   if (!colour || width <= 0) return "no ring";
   const names = Object.keys(sides);
   const points = names.flatMap((side) => sides[side]);
+  await page.evaluate(hideText, true);
   const shown = await sample(page, points);
   await page.evaluate(hideRing, true);
   const under = await sample(page, points);
   await page.evaluate(hideRing, false);
-  return names
-    .filter((_, i) =>
-      points
-        .slice(i * width, (i + 1) * width)
-        .every(
-          (_, j) =>
-            distance(
-              shown[i * width + j],
-              over(colour, under[i * width + j]),
-            ) <= 8,
-        ),
-    )
-    .join(" ");
+  await page.evaluate(hideText, false);
+  const wrong = names.map((side, i) => {
+    const j = points
+      .slice(i * width, (i + 1) * width)
+      .findIndex(
+        (_, k) =>
+          distance(shown[i * width + k], over(colour, under[i * width + k])) >
+          8,
+      );
+    if (j === -1) return null;
+    const at = i * width + j;
+    return `${side} at ${points[at].x},${points[at].y} (edge ${box[side]}): ${shown[at]}, not ${over(colour, under[at])} over ${under[at]}`;
+  });
+  const missing = wrong.filter(Boolean);
+  return [
+    names.filter((_, i) => !wrong[i]).join(" "),
+    ...(missing.length ? [`; missing ${missing.join("; ")}`] : []),
+  ].join("");
 }
 
 const allSides = "top bottom left right";
@@ -348,12 +388,49 @@ async function openView(page, calendar, name) {
   await rest(page);
 }
 
+// The button for year `y` in the `years` Calendar's year view, which runs
+// from 1900 in rows of three
+const yearsButton = (y) =>
+  monthOrYear("years", Math.floor((y - 1900) / 3) + 1, ((y - 1900) % 3) + 1);
+const yearView = { calendar: "years", button: "2026" };
+
+// Runs in the page: how far the focused year's scroll box has scrolled
+const scrolled = () =>
+  document.activeElement.closest(".overflow-y-auto").scrollTop;
+
+// Presses `key` until the focused year's scroll box scrolls, then checks the
+// year focused last is in `column` of its row, counted from 1
+async function pressUntilScrolled(page, key, column) {
+  const start = await page.evaluate(scrolled);
+  for (let presses = 0; presses < 30; presses++) {
+    await page.keyboard.press(key);
+    if ((await page.evaluate(scrolled)) !== start) {
+      const at = await page.evaluate(
+        () => document.activeElement.parentElement.cellIndex + 1,
+      );
+      if (at !== column)
+        throw new Error(`${key} scrolled to a year in column ${at}`);
+      return;
+    }
+  }
+  throw new Error(`${key} never scrolls the year view`);
+}
+
+// The Link to `#<column>-a`, in the first row of the DataTable `table`
+const link = (table, column) =>
+  `[data-test=${table}] tbody a[href="#${column}-a"]`;
+
 /**
  * Each case on focus-ring-cover.page.jsx:
  * - `name`: what the test calls it
  * - `focus`: the element that takes focus
  * - `from`: the element Tab reaches first, if not `focus`
+ * - `start`: the element focused by script first, in place of `from`, where
+ *   Tab would scroll a Calendar's year view on its way
  * - `keys`: the keys pressed there to move focus to `focus`
+ * - `scroll`: in place of `keys`, the `key` pressed until the year view
+ *   scrolls, and the `column` the year it scrolls to is in. `focus` is then
+ *   any year: which one depends on the layout.
  * - `view`: the Calendar's caption button that opens its month or year view
  * - `hover`: the neighbour the pointer rests on, if any
  */
@@ -435,6 +512,41 @@ const pageCases = [
     view: { calendar: "year", button: "2027" },
   },
   {
+    name: "Calendar's year view, the selected year, in the first column",
+    focus: yearsButton(2026),
+    start: yearsButton(2025),
+    keys: ["Tab"],
+    view: yearView,
+  },
+  {
+    name: "Calendar's year view, a year in the first column",
+    focus: yearsButton(2029),
+    start: yearsButton(2028),
+    keys: ["Tab"],
+    view: yearView,
+  },
+  {
+    name: "Calendar's year view, a year in the third column",
+    focus: yearsButton(2028),
+    start: yearsButton(2027),
+    keys: ["Tab"],
+    view: yearView,
+  },
+  {
+    name: "Calendar's year view, the year Shift+Tab scrolls to the top, in the third column",
+    focus: "[data-test=years] [role=grid] button",
+    start: yearsButton(2026),
+    view: yearView,
+    scroll: { key: "Shift+Tab", column: 3 },
+  },
+  {
+    name: "Calendar's year view, the year Tab scrolls to the bottom, in the first column",
+    focus: "[data-test=years] [role=grid] button",
+    start: yearsButton(2026),
+    view: yearView,
+    scroll: { key: "Tab", column: 1 },
+  },
+  {
     name: "Input, a Button passed as a prepended InputAddon asChild",
     focus: "[data-test=input-prepend]",
   },
@@ -442,15 +554,32 @@ const pageCases = [
     name: "Input, a Button passed as an appended InputAddon asChild",
     focus: "[data-test=input-append]",
   },
+  {
+    name: "DataTable, a Link at the start of the first column, with the docs' inset",
+    focus: link("table", "name"),
+  },
+  {
+    name: "DataTable, a Link at the start of a collapsed widenable column, with the docs' inset",
+    focus: link("table", "unit"),
+  },
+  {
+    name: "DataTable, a Link at the start of the column after a left-pinned column, with the docs' inset",
+    focus: link("pinned", "name"),
+  },
 ];
 
 // Gives a case on focus-ring-cover.page.jsx keyboard focus, and rests the
 // pointer where it says
-async function focusCase(page, { focus, from, keys = [], view, hover: on }) {
+async function focusCase(
+  page,
+  { focus, from, start, keys = [], scroll, view, hover: on },
+) {
   if (view) await openView(page, view.calendar, view.button);
   await rest(page);
-  await tabTo(page, from ?? focus);
-  await pressTo(page, keys, focus);
+  if (start) await page.focus(start);
+  else await tabTo(page, from ?? focus);
+  if (scroll) await pressUntilScrolled(page, scroll.key, scroll.column);
+  else await pressTo(page, keys, focus);
   if (on) await hover(page, on);
   await frames(page);
 }
@@ -485,8 +614,21 @@ async function openMenuAndDropdown(page) {
  * Each case in the Navbar's mobile menu:
  * - `name`: what the test calls it
  * - `reach`: moves keyboard focus to `focus` and rests the pointer
+ * - `viewport`: the window, if not the page's own
  */
 const navbarCases = [
+  ...[
+    ["", undefined],
+    [", on a phone on its side", landscape],
+  ].map(([where, viewport]) => ({
+    name: `Navbar mobile menu, an open dropdown's first sub-item${where}`,
+    focus: navItem("Sub C"),
+    viewport,
+    async reach(page) {
+      await openMenuAndDropdown(page);
+      await pressTo(page, ["Tab"], navItem("Sub C"));
+    },
+  })),
   {
     name: "Navbar mobile menu, the item above an open dropdown's trigger, reached by Shift+Tab",
     focus: navItem("Menu A"),
@@ -553,7 +695,7 @@ async function readCases(forcedColors) {
           actual[key] = await shownSides(page);
           expected[key] = allSides;
         },
-        { forcedColors },
+        { forcedColors, viewport: control.viewport },
       );
   return { actual, expected };
 }

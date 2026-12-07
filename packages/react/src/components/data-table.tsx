@@ -70,6 +70,14 @@ import { sharedContext } from "../utils/registry";
  * @see https://tanstack.com/table/latest/docs/guide/table-and-column-meta
  */
 interface DataTableColumnMeta {
+  /**
+   * Classes for the column's header cell and its body cells. A cell has no
+   * left padding, so a column whose cells start with a link, button or other
+   * focusable control needs `{ cell: "pl-1", header: "pl-1" }`, or its focus
+   * ring loses its left side: in the first column, in a collapsed widenable
+   * column, and after a left-pinned column. A right-pinned
+   * column's own `pl-2` already leaves room.
+   */
   className?: {
     header?: string;
     cell?: string;

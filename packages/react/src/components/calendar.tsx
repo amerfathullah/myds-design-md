@@ -292,7 +292,10 @@ const Calendar: FC<CalendarProps> = ({
               </tbody>
             </table>
           ) : (
-            <div className="overflow-y-auto">
+            // 4px of room on each side of the grid, so the scroll box
+            // doesn't clip the rings of the years along its sides. The
+            // negative margin keeps the grid where it was (#284).
+            <div className="-mx-1 overflow-y-auto px-1">
               <table
                 role="grid"
                 aria-label={labels.labelYearDropdown()}
@@ -324,8 +327,11 @@ const Calendar: FC<CalendarProps> = ({
                               variant={
                                 isSelected ? "primary-fill" : "default-ghost"
                               }
-                              // Lifted while focused, as a day is
-                              className="h-full min-h-11 w-full justify-center focus:relative focus:z-10 disabled:data-[selected=false]:bg-transparent"
+                              // Lifted while focused, as a day is. The
+                              // keyboard scrolls it 4px clear of the scroll
+                              // box's top or bottom, room for the selected
+                              // year's band and ring (#284).
+                              className="h-full min-h-11 w-full scroll-my-1 justify-center focus:relative focus:z-10 disabled:data-[selected=false]:bg-transparent"
                               disabled={
                                 props.disabled
                                   ? dateMatchers("year", date, props.disabled)

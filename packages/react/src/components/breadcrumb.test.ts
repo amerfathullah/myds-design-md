@@ -151,3 +151,84 @@ describe("BreadcrumbLink asChild", () => {
       expect(renderAsChild(props)).not.toContain("[object Object]");
   });
 });
+
+// BreadcrumbPage marks the current page with `role="link"`,
+// `aria-disabled="true"` and `aria-current="page"`. Like the other
+// Breadcrumb parts (ADR-0008, ADR-0010), a value you pass for any of them
+// replaces the built-in one, and `undefined` removes it
+describe("BreadcrumbPage's built-in attributes", () => {
+  type PageProps = Pick<
+    ComponentProps<typeof BreadcrumbPage>,
+    "role" | "aria-disabled" | "aria-current"
+  >;
+
+  function renderPage(props: PageProps = {}) {
+    return renderToStaticMarkup(
+      createElement(BreadcrumbPage, props, "Your Page"),
+    );
+  }
+
+  // The value of `name` on the element BreadcrumbPage renders, or
+  // `undefined` if it has none
+  function attributeOf(html: string, name: string) {
+    const element = html.match(/^<span(?:\s[^>]*)?>/)?.[0];
+    expect(element).toBeDefined();
+    return element?.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1];
+  }
+
+  test("with no props, the markup is unchanged", () => {
+    expect(renderPage()).toBe(
+      '<span role="link" aria-disabled="true" aria-current="page" class="text-txt-black-900 line-clamp-1 max-w-[200px]" title="Your Page">Your Page</span>',
+    );
+  });
+
+  test.each<[string, PageProps, string, string | undefined]>([
+    ['`role="none"`', { role: "none" }, "role", "none"],
+    ["`role={undefined}`", { role: undefined }, "role", undefined],
+    [
+      "`aria-disabled={false}`",
+      { "aria-disabled": false },
+      "aria-disabled",
+      "false",
+    ],
+    [
+      "`aria-disabled={undefined}`",
+      { "aria-disabled": undefined },
+      "aria-disabled",
+      undefined,
+    ],
+    [
+      '`aria-current="location"`',
+      { "aria-current": "location" },
+      "aria-current",
+      "location",
+    ],
+    [
+      "`aria-current={false}`",
+      { "aria-current": false },
+      "aria-current",
+      "false",
+    ],
+    [
+      "`aria-current={undefined}`",
+      { "aria-current": undefined },
+      "aria-current",
+      undefined,
+    ],
+  ])("%s renders as passed", (_, props, name, value) => {
+    expect(attributeOf(renderPage(props), name)).toBe(value);
+  });
+
+  test("`role` and `aria-disabled` of `undefined` leave only `aria-current`", () => {
+    const html = renderPage({ role: undefined, "aria-disabled": undefined });
+    expect(attributeOf(html, "role")).toBeUndefined();
+    expect(attributeOf(html, "aria-disabled")).toBeUndefined();
+    expect(attributeOf(html, "aria-current")).toBe("page");
+  });
+
+  test("passing one attribute keeps the other two built-in values", () => {
+    const html = renderPage({ role: "none" });
+    expect(attributeOf(html, "aria-disabled")).toBe("true");
+    expect(attributeOf(html, "aria-current")).toBe("page");
+  });
+});

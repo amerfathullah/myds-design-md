@@ -15,7 +15,9 @@
 // again (#214). An `id` on the Navbar leaves the menu where it opens: below
 // the header, as wide as it, over its overlay (#216). While the menu is
 // open, the wheel, a swipe and Tab scroll its list, and pinch zoom works
-// over it, but the page behind it doesn't scroll (#281).
+// over it, but the page behind it doesn't scroll (#281). The list ends inside
+// the window wherever the header sits, below a Masthead too, and Tab leaves a
+// focused item's whole ring inside it (#282).
 //
 // The page is navbar.page.jsx: the React components themselves, bundled with
 // esbuild, on the stylesheet the Tailwind import compiles for full.css's
@@ -72,7 +74,8 @@ const still =
 
 // Opens the page with the menu `menu` (see navbar.page.jsx) at `viewport`,
 // in `theme`, and runs `use` on it once React has rendered it. `label` and
-// `id`, when given, are the toggle's `aria-label` and the Navbar's `id`.
+// `id`, when given, are the toggle's `aria-label` and the Navbar's `id`, and
+// `masthead` puts a Masthead above the Navbar.
 // `hasTouch` gives the page a touchscreen, and `forcedColors` is
 // Playwright's option, "active" for forced colours. Nothing logs an error
 // or a warning.
@@ -82,6 +85,7 @@ async function withPage(
     menu = "a",
     label,
     id,
+    masthead = false,
     viewport = phone,
     theme = "light",
     hasTouch = false,
@@ -112,6 +116,7 @@ async function withPage(
     const query = new URLSearchParams({ menu });
     if (label !== undefined) query.set("label", label);
     if (id !== undefined) query.set("id", id);
+    if (masthead) query.set("masthead", "");
     await page.goto(`${pageUrl}?${query}`);
     await page.waitForFunction(() => window.ready.length === 1);
     const result = await use(page);
@@ -1151,4 +1156,290 @@ test("at 390×500, a Dialog opened from the menu scrolls its own content, and on
       assert.equal((await settled(page)).page, pageScroll);
     },
     { ...longMenu, menu: "dialogScroll" },
+  ));
+
+// The list's height (#282). Below `xl:` the list starts at the header's
+// bottom, and is at most 80% of the window's height. In the page frame a
+// Masthead sits above the sticky header, so at the page's top the header's
+// bottom is 92-100px down, and 226-342px with the Masthead's explainer open.
+// The list's cap now allows for that: it's the smaller of 80dvh and the space
+// Radix measures below the header, so wherever that space is the smaller, the
+// list ends at the window's bottom and its items scroll inside it. Before,
+// the list's end ran past the window's bottom, where nothing could bring it
+// into view, as the page is scroll-locked and the panel fixed. Where 80dvh
+// already fits, the list keeps it.
+//
+// These tests open the menu with a mouse click at the toggle's centre, as
+// Playwright's `page.click` would scroll the sticky toggle into view first,
+// which moves the page.
+
+const masthead = { masthead: true, menu: "items25" };
+const tablet = { width: 1024, height: 768 };
+const smallLandscape = { width: 667, height: 375 };
+
+// Opens the menu, at the page's top, with a mouse click at the toggle's
+// centre
+async function openAtTop(page) {
+  await page.mouse.click(...(await centre(page, toggle)));
+  await page.waitForSelector(list);
+  await frames(page);
+  assert.equal(await page.evaluate(() => window.scrollY), 0);
+}
+
+// Opens the Masthead's explainer with a mouse click at its trigger's centre,
+// and waits for the header to move down below it
+async function openExplainer(page) {
+  await page.mouse.click(
+    ...(await centre(page, "[data-test=masthead-trigger]")),
+  );
+  await page.waitForFunction(
+    () => document.querySelector("header").getBoundingClientRect().top > 100,
+  );
+  await frames(page);
+}
+
+// Opens the mobile menu's dropdown `title` with a mouse click at its
+// trigger's centre
+async function openMobileDropdown(page, title) {
+  const trigger = `${list} button:has-text("${title}")`;
+  await page.mouse.click(...(await centre(page, trigger)));
+  await page.waitForSelector(`${trigger}[aria-expanded=true]`);
+  await frames(page);
+}
+
+// Runs in the page: the header's bottom, the window's height, and the
+// list's top, bottom and height; then, with the list scrolled to its end by
+// script, the bottom of its last item. The wheel and a swipe reach the same
+// end once #281's fix is in.
+function readListEnd(selector) {
+  const element = document.querySelector(selector);
+  const rect = element.getBoundingClientRect();
+  const result = {
+    header: document.querySelector("header").getBoundingClientRect().bottom,
+    window: innerHeight,
+    top: rect.top,
+    bottom: rect.bottom,
+    height: rect.height,
+  };
+  element.scrollTop = element.scrollHeight;
+  const items = element.querySelectorAll("a, button");
+  result.lastItem = items[items.length - 1].getBoundingClientRect().bottom;
+  return result;
+}
+const listEnd = (page) => page.evaluate(readListEnd, list);
+
+// Checks that the list overflows the space below the header, ends at the
+// window's bottom, within 1px, and shows its last item once scrolled to its
+// end. Returns the measures.
+async function assertEndsAtWindow(page) {
+  const end = await listEnd(page);
+  assert.ok(
+    Math.abs(end.bottom - end.window) <= 1,
+    `the list ends at ${end.bottom}, not at the window's bottom, ${end.window}: ${JSON.stringify(end)}`,
+  );
+  assert.ok(
+    end.lastItem <= end.window,
+    `the last item ends at ${end.lastItem}, below the window: ${JSON.stringify(end)}`,
+  );
+  return end;
+}
+
+for (const id of [undefined, "site-header"])
+  test(`at 844×390, at the page's top below a Masthead, ${id === undefined ? "" : `with \`id="${id}"\` on the Navbar, `}the 25-item list ends at the window's bottom and its last item scrolls into view`, () =>
+    withPage(
+      async (page) => {
+        await openAtTop(page);
+        const { header } = await assertEndsAtWindow(page);
+        assert.equal(header, 100);
+      },
+      { ...masthead, id, viewport: landscape },
+    ));
+
+test("at 667×375, at the page's top below a Masthead, the docs' menu with its dropdown open ends at the window's bottom and Menu 3 scrolls into view", () =>
+  withPage(
+    async (page) => {
+      await openAtTop(page);
+      await openMobileDropdown(page, "Menu Dropdown");
+      const { header } = await assertEndsAtWindow(page);
+      assert.equal(header, 92);
+    },
+    { masthead: true, menu: "docs", viewport: smallLandscape },
+  ));
+
+test("at 390×844, with the Masthead's explainer open, the 25-item list ends at the window's bottom and its last item scrolls into view", () =>
+  withPage(
+    async (page) => {
+      await openExplainer(page);
+      await openAtTop(page);
+      const { header } = await assertEndsAtWindow(page);
+      assert.ok(header > 200, `the header ends at ${header}`);
+    },
+    { ...masthead, viewport: phone },
+  ));
+
+// Runs in the page: the box of the focused element
+function readFocusedBox() {
+  const { top, bottom } = document.activeElement.getBoundingClientRect();
+  return { name: document.activeElement.textContent.trim(), top, bottom };
+}
+
+test("at 844×390, at the page's top below a Masthead, Tab from Item 1 to Item 25 keeps each focused item inside the window", () =>
+  withPage(
+    async (page) => {
+      await openAtTop(page);
+      const outside = [];
+      for (let index = 1; index <= 25; index++) {
+        if (index > 1) await page.keyboard.press("Tab");
+        const box = await page.evaluate(readFocusedBox);
+        assert.equal(box.name, `Item ${index}`);
+        if (box.top < 0 || box.bottom > landscape.height) outside.push(box);
+      }
+      assert.deepEqual(outside, []);
+    },
+    { ...masthead, viewport: landscape },
+  ));
+
+// Runs in the page: the focused item's ring, its box grown by `ring` on each
+// side, and where it falls outside the list's scrolling box (its padding
+// box) or the window, as the pixels cut on each side
+function readRingCut(ring) {
+  const item = document.activeElement;
+  const element = item.closest("ul");
+  const box = item.getBoundingClientRect();
+  const outer = element.getBoundingClientRect();
+  const inner = {
+    left: outer.left + element.clientLeft,
+    top: outer.top + element.clientTop,
+    right: outer.left + element.clientLeft + element.clientWidth,
+    bottom: outer.top + element.clientTop + element.clientHeight,
+  };
+  const ringBox = {
+    left: box.left - ring,
+    top: box.top - ring,
+    right: box.right + ring,
+    bottom: box.bottom + ring,
+  };
+  const cut = {};
+  const round = (value) => Math.round(value * 100) / 100;
+  for (const [name, clip] of [
+    ["list", inner],
+    ["window", { left: 0, top: 0, right: innerWidth, bottom: innerHeight }],
+  ]) {
+    const sides = {
+      left: clip.left - ringBox.left,
+      top: clip.top - ringBox.top,
+      right: ringBox.right - clip.right,
+      bottom: ringBox.bottom - clip.bottom,
+    };
+    for (const [side, by] of Object.entries(sides))
+      if (by > 0.01) cut[`${name} ${side}`] = round(by);
+  }
+  return { name: item.textContent.trim(), cut };
+}
+
+// Tab forward from Item 1 to Item 25, then Shift+Tab back to Item 1. The
+// items that Tab scrolls to stop clear of the list's edges, so each focused
+// item's whole ring shows: the 3px ring, or in forced colours the 2px
+// outline 2px out. Not past Item 25: the wrap back to the first item is
+// #162's.
+for (const [where, options, open] of [
+  ["at 390×844, with the header stuck", { viewport: phone }, openScrolled],
+  ["at 844×390, at the page's top", { viewport: landscape }, openAtTop],
+])
+  for (const forcedColors of ["none", "active"])
+    test(`${where}, ${forcedColors === "active" ? "in forced colours, " : ""}Tab to Item 25 and Shift+Tab back to Item 1 show each focused item's whole ring inside the list and the window`, () =>
+      withPage(
+        async (page) => {
+          await open(page);
+          const ring = forcedColors === "active" ? 4 : 3;
+          const cuts = [];
+          const check = async () => {
+            const { name, cut } = await page.evaluate(readRingCut, ring);
+            if (Object.keys(cut).length > 0) cuts.push({ name, cut });
+            return name;
+          };
+          const seen = [await check()];
+          for (let pressed = 0; pressed < 24; pressed++) {
+            await page.keyboard.press("Tab");
+            seen.push(await check());
+          }
+          for (let pressed = 0; pressed < 24; pressed++) {
+            await page.keyboard.press("Shift+Tab");
+            seen.push(await check());
+          }
+          assert.deepEqual(
+            [seen[0], seen[24], seen[48]],
+            ["Item 1", "Item 25", "Item 1"],
+          );
+          assert.deepEqual(cuts, []);
+        },
+        { ...masthead, ...options, forcedColors },
+      ));
+
+// Where 80dvh measured from the header's bottom fits, the list keeps it
+for (const [where, viewport, open, height] of [
+  ["at 390×844, with the header stuck", phone, openScrolled, 675.2],
+  ["at 1024×768, at the page's top", tablet, openAtTop, 614.4],
+])
+  test(`${where} below a Masthead, the 25-item list keeps its 80dvh height, ${height}px`, () =>
+    withPage(
+      async (page) => {
+        await open(page);
+        const end = await listEnd(page);
+        assert.ok(
+          Math.abs(end.height - height) < 0.5,
+          `the list is ${end.height}px tall`,
+        );
+      },
+      { ...masthead, viewport },
+    ));
+
+// Resizes the window to `viewport`, waits for Radix to measure the space
+// below the header again, then returns `listEnd`
+async function listAfterResize(page, viewport) {
+  await page.setViewportSize(viewport);
+  await frames(page);
+  await frames(page);
+  return listEnd(page);
+}
+
+test("opened at 390×844 below a Masthead, the 25-item list stays inside the window as it turns to 844×390, and is 675.2px tall again once it turns back", () =>
+  withPage(
+    async (page) => {
+      await openAtTop(page);
+      const portrait = await listEnd(page);
+      const turned = await listAfterResize(page, landscape);
+      assert.ok(
+        turned.bottom <= landscape.height + 1 &&
+          turned.lastItem <= landscape.height,
+        `turned, the list ends at ${turned.bottom}, its last item at ${turned.lastItem}`,
+      );
+      const back = await listAfterResize(page, phone);
+      assert.deepEqual(
+        [portrait.height, back.height].map(
+          (height) => Math.round(height * 10) / 10,
+        ),
+        [675.2, 675.2],
+      );
+    },
+    { ...masthead, viewport: phone },
+  ));
+
+// Where the space below the header isn't measured, the cap falls back to
+// 80dvh, rather than none. Radix measures it once Popper has placed the
+// panel, so it's unset in the frames before that (React 18), and wherever
+// the menu finds no anchor (an author's `id` did that until #216). A
+// stylesheet that unsets the variable stands in for both here.
+test("at 844×390, below a Masthead, with the space below the header unmeasured, the 25-item list is capped at 80dvh, 312px", () =>
+  withPage(
+    async (page) => {
+      await page.addStyleTag({
+        content:
+          "[data-radix-popper-content-wrapper]>*{--radix-popover-content-available-height:initial!important}",
+      });
+      await openAtTop(page);
+      const { height } = await listEnd(page);
+      assert.ok(Math.abs(height - 312) < 0.5, `the list is ${height}px tall`);
+    },
+    { ...masthead, viewport: landscape },
   ));

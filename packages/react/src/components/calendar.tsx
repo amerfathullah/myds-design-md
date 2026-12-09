@@ -73,7 +73,9 @@ type View = "day" | "month" | "year";
 // state reaches them through this context, not through closures.
 type CalendarState = {
   view: View;
-  setView: Dispatch<SetStateAction<View>>;
+  // Switches to `view`, and has MonthGrid focus the new view's current
+  // button once it renders: the switch removes the button that was pressed
+  switchView: (view: View) => void;
   month: Date;
   setMonth: Dispatch<SetStateAction<Date>>;
   year: number;
@@ -88,11 +90,11 @@ type CalendarState = {
     formatStr: string,
     options?: FormatOptions,
   ) => string;
-  // The props Calendar was given
-  props: CalendarProps;
-  // Set by a press that switches the view, which removes the pressed button,
-  // so that MonthGrid focuses the new view's current button once it renders
-  focusView: { current: boolean };
+  // The props Calendar was given, before its defaults
+  calendarProps: CalendarProps;
+  // Set by `switchView`, and cleared by MonthGrid once it has moved focus.
+  // Typed by hand: React 18's and 19's types name a mutable ref differently.
+  pendingViewFocus: { current: boolean };
   // The caption, whose month toggle takes focus when the new view has no
   // button to take it: the day view of a Calendar with no `mode`
   captionRef: { current: HTMLSpanElement | null };
@@ -100,7 +102,8 @@ type CalendarState = {
 
 // Shared through the registry, as every context is. A Calendar's components
 // read only the value that same Calendar provides, so a copy of the library
-// never reads another copy's value, whatever its shape.
+// never reads another copy's value, whatever its shape. CONTRIBUTING.md
+// ("Contexts") records it as exempt from the optional-fields rule.
 const CalendarStateContext = sharedContext<CalendarState | null>(
   "CalendarStateContext",
   null,
@@ -151,7 +154,7 @@ const components: DayPickerProps["components"] = {
     return <ChevronRightIcon {...props} />;
   },
   CaptionLabel(props) {
-    const { view, setView, month, formatDate, focusView, captionRef } =
+    const { view, switchView, month, formatDate, captionRef } =
       useCalendarState();
 
     const toggle = (monthOrYear: "month" | "year", formatStr: string) => (
@@ -163,10 +166,7 @@ const components: DayPickerProps["components"] = {
             ? "text-txt-primary bg-bg-primary-50 ring-fr-primary focus-visible:ring-3"
             : "border-none",
         )}
-        onClick={() => {
-          focusView.current = true;
-          setView(view === monthOrYear ? "day" : monthOrYear);
-        }}
+        onClick={() => switchView(view === monthOrYear ? "day" : monthOrYear)}
       >
         {formatDate(month, formatStr)}
       </Button>
@@ -186,15 +186,15 @@ const components: DayPickerProps["components"] = {
     const { labels } = useDayPicker();
     const {
       view,
-      setView,
+      switchView,
       month,
       setMonth,
       year,
       setYear,
       yearRows,
       formatDate,
-      props,
-      focusView,
+      calendarProps,
+      pendingViewFocus,
       captionRef,
     } = useCalendarState();
 
@@ -218,8 +218,8 @@ const components: DayPickerProps["components"] = {
       // day; in the month and year views the shown month or year if it is
       // enabled, else the first enabled one. With no day buttons, the
       // caption's month toggle.
-      if (!focusView.current) return;
-      focusView.current = false;
+      if (!pendingViewFocus.current) return;
+      pendingViewFocus.current = false;
       const grid = gridRef.current;
       const target =
         view === "day"
@@ -230,7 +230,7 @@ const components: DayPickerProps["components"] = {
       (
         target ?? captionRef.current?.querySelector<HTMLElement>("button")
       )?.focus();
-    }, [view, focusView, captionRef]);
+    }, [view, pendingViewFocus, captionRef]);
 
     return view === "day" ? (
       <table ref={setGrid} {...tableProps} />
@@ -246,8 +246,11 @@ const components: DayPickerProps["components"] = {
             <tr key={row_index}>
               {[0, 1, 2].map((col_index) => {
                 const selected_date =
-                  props.mode !== undefined
-                    ? getSelectedDate(props.selected, props.daterange)
+                  calendarProps.mode !== undefined
+                    ? getSelectedDate(
+                        calendarProps.selected,
+                        calendarProps.daterange,
+                      )
                     : new Date();
 
                 const i = row_index * 3 + col_index;
@@ -263,17 +266,16 @@ const components: DayPickerProps["components"] = {
                       data-selected={isSelected}
                       variant={isSelected ? "primary-fill" : "default-ghost"}
                       disabled={
-                        props.disabled
-                          ? dateMatchers("month", date, props.disabled)
+                        calendarProps.disabled
+                          ? dateMatchers("month", date, calendarProps.disabled)
                           : false
                       }
                       // Lifted while focused, as a day is
                       className="h-full w-full justify-center focus:relative focus:z-10 disabled:data-[selected=false]:bg-transparent"
                       onClick={(e) => {
-                        focusView.current = true;
                         setMonth(date);
-                        setView("day");
-                        selectDate(props, date, e);
+                        switchView("day");
+                        selectDate(calendarProps, date, e);
                       }}
                     >
                       {formatDate(date, "MMM")}
@@ -302,8 +304,11 @@ const components: DayPickerProps["components"] = {
                   const isSelected = month.getFullYear() === displayYear;
 
                   const selected_date =
-                    props.mode !== undefined
-                      ? getSelectedDate(props.selected, props.daterange)
+                    calendarProps.mode !== undefined
+                      ? getSelectedDate(
+                          calendarProps.selected,
+                          calendarProps.daterange,
+                        )
                       : new Date();
 
                   const date = clampedDate(
@@ -325,20 +330,19 @@ const components: DayPickerProps["components"] = {
                         // year's band and ring (#284).
                         className="h-full min-h-11 w-full scroll-my-1 justify-center focus:relative focus:z-10 disabled:data-[selected=false]:bg-transparent"
                         disabled={
-                          props.disabled
-                            ? dateMatchers("year", date, props.disabled)
+                          calendarProps.disabled
+                            ? dateMatchers("year", date, calendarProps.disabled)
                             : false
                         }
                         onClick={(e) => {
-                          focusView.current = true;
                           setYear(displayYear);
                           // A new Date, cut to the month's length:
                           // `month` can be the author's own Date
                           setMonth(
                             addYears(month, displayYear - month.getFullYear()),
                           );
-                          setView("month");
-                          selectDate(props, date, e);
+                          switchView("month");
+                          selectDate(calendarProps, date, e);
                         }}
                       >
                         {displayYear}
@@ -453,7 +457,11 @@ const Calendar: FC<CalendarProps> = (calendarProps) => {
     (_, row_index) => years.slice(row_index * 3, row_index * 3 + 3),
   );
 
-  const focusView = useRef(false);
+  const pendingViewFocus = useRef(false);
+  const switchView = (next: View) => {
+    pendingViewFocus.current = true;
+    setView(next);
+  };
   const captionRef = useRef<HTMLSpanElement>(null);
 
   const formatDate = (date: Date, formatStr: string, options?: FormatOptions) =>
@@ -466,7 +474,7 @@ const Calendar: FC<CalendarProps> = (calendarProps) => {
     <CalendarStateContext.Provider
       value={{
         view,
-        setView,
+        switchView,
         month,
         setMonth,
         year,
@@ -477,8 +485,8 @@ const Calendar: FC<CalendarProps> = (calendarProps) => {
         nextYearLabel,
         previousYearLabel,
         formatDate,
-        props: calendarProps,
-        focusView,
+        calendarProps,
+        pendingViewFocus,
         captionRef,
       }}
     >

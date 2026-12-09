@@ -1,5 +1,6 @@
 import { QuestionCircleIcon } from "../icons";
 import { clx } from "../utils";
+import { setRef } from "../utils/set-ref";
 import {
   forwardRef,
   ForwardRefExoticComponent,
@@ -7,20 +8,166 @@ import {
   ComponentPropsWithoutRef,
   ReactNode,
   RefAttributes,
+  RefObject,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
 } from "react";
 import { Skeleton } from "./skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
 
+// Layout effects don't run on the server, and React 18 warns there, so the
+// server gets useEffect
+const useBeforePaint =
+  typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+// The custom properties Table sets on its scroll wrapper: how far its sticky
+// parts reach into the wrapper's scrollport from the top, the left and the
+// right. The wrapper's scroll padding adds 4px to each.
+const coverProperties = {
+  top: "--table-header-height",
+  left: "--table-pin-left",
+  right: "--table-pin-right",
+} as const;
+
+type Cover = Partial<Record<keyof typeof coverProperties, number>>;
+
+/**
+ * How far `table`'s sticky parts reach into its scroll wrapper once stuck:
+ * a sticky header from the top (its `top` offset and its height), and the
+ * last header row's cells that stick to the left or the right (each one's
+ * offset and its width, the furthest of them). Sides with nothing sticky are
+ * left out. Also returns the elements whose sizes these follow.
+ */
+function measureCover(table: HTMLTableElement) {
+  const cover: Cover = {};
+  const view = table.ownerDocument.defaultView;
+  // Not `tHead` or `rows`, which happy-dom doesn't have
+  const thead = Array.from(table.children).find(
+    (child) => child.tagName === "THEAD",
+  );
+  if (!view || !thead) return { cover, sized: [] };
+  const sticky = (element: Element) => {
+    const style = view.getComputedStyle(element);
+    return style.position === "sticky" ? style : undefined;
+  };
+  const reach = (offset: string, size: number) =>
+    offset === "auto" ? undefined : (parseFloat(offset) || 0) + size;
+  const furthest = (side: keyof Cover, value: number | undefined) => {
+    if (value !== undefined && value > 0)
+      cover[side] = Math.max(cover[side] ?? 0, value);
+  };
+
+  const header = sticky(thead);
+  if (header)
+    furthest("top", reach(header.top, thead.getBoundingClientRect().height));
+  // Every column has a cell in the header's last row, a grouped header's too
+  const cells = Array.from(thead.lastElementChild?.children ?? []);
+  for (const cell of cells) {
+    const style = sticky(cell);
+    if (!style) continue;
+    const { width } = cell.getBoundingClientRect();
+    furthest("left", reach(style.left, width));
+    if (style.left === "auto") furthest("right", reach(style.right, width));
+  }
+  return { cover, sized: [thead, ...cells] };
+}
+
+/**
+ * Pads the scroll wrapper `box` by how far `table`'s sticky header and pinned
+ * columns reach into it, and keeps the padding in step with their sizes, so
+ * focus, `focus()` and `scrollIntoView()` stop clear of them (WCAG 2.2 SC
+ * 2.4.11). Runs after every render, as pins or a header can change without
+ * any size changing.
+ */
+function useStickyScrollPadding(
+  box: RefObject<HTMLDivElement | null>,
+  table: RefObject<HTMLTableElement | null>,
+) {
+  const observer = useRef<ResizeObserver>(undefined);
+  const observed = useRef(new Set<Element>());
+
+  const pad = useCallback(() => {
+    if (!box.current || !table.current) return;
+    const { cover, sized } = measureCover(table.current);
+    const style = box.current.style;
+    for (const [side, property] of Object.entries(coverProperties)) {
+      const value = cover[side as keyof Cover];
+      const next = value === undefined ? "" : `${value}px`;
+      if (style.getPropertyValue(property) === next) continue;
+      if (next) style.setProperty(property, next);
+      else style.removeProperty(property);
+    }
+    // Follow the sizes of the header and its last row's cells, which change
+    // with their content, a widened column or the window, and the table's,
+    // which changes when a header is added or removed
+    const watch = observer.current;
+    if (!watch) return;
+    const next = new Set<Element>([table.current, ...sized]);
+    for (const element of observed.current)
+      if (!next.has(element)) watch.unobserve(element);
+    for (const element of next)
+      if (!observed.current.has(element)) watch.observe(element);
+    observed.current = next;
+  }, [box, table]);
+
+  useBeforePaint(() => {
+    if (typeof ResizeObserver !== "undefined")
+      observer.current = new ResizeObserver(pad);
+    const wrapper = box.current;
+    return () => {
+      observer.current?.disconnect();
+      observer.current = undefined;
+      observed.current = new Set();
+      for (const property of Object.values(coverProperties))
+        wrapper?.style.removeProperty(property);
+    };
+  }, [box, pad]);
+
+  useBeforePaint(pad);
+}
+
 const Table: ForwardRefExoticComponent<ComponentProps<"table">> = forwardRef(
-  ({ className, ...props }, ref) => (
-    <div className={clx("relative isolate w-full overflow-auto", className)}>
-      <table
-        ref={ref}
-        className="w-full caption-bottom border-separate border-spacing-0 text-sm"
-        {...props}
-      />
-    </div>
-  ),
+  ({ className, ...props }, ref) => {
+    const box = useRef<HTMLDivElement>(null);
+    const table = useRef<HTMLTableElement | null>(null);
+    // The `<table>` goes to the author's ref too. A cleanup it returns runs
+    // on unmount, in place of a call with `null`.
+    const tableRef = useCallback(
+      (node: HTMLTableElement | null) => {
+        table.current = node;
+        const cleanup = setRef(ref, node);
+        if (typeof cleanup === "function")
+          return () => {
+            table.current = null;
+            cleanup();
+          };
+      },
+      [ref],
+    );
+    useStickyScrollPadding(box, table);
+
+    return (
+      <div
+        ref={box}
+        className={clx(
+          "relative isolate w-full overflow-auto",
+          // The sticky header's and pinned columns' sizes, measured above,
+          // and 4px more, so a focused control's ring and forced-colours
+          // outline clear them too. An unset size leaves its side `auto`.
+          "scroll-pt-[calc(var(--table-header-height)+4px)] scroll-pr-[calc(var(--table-pin-right)+4px)] scroll-pb-1 scroll-pl-[calc(var(--table-pin-left)+4px)]",
+          className,
+        )}
+      >
+        <table
+          ref={tableRef}
+          className="w-full caption-bottom border-separate border-spacing-0 text-sm"
+          {...props}
+        />
+      </div>
+    );
+  },
 );
 Table.displayName = "Table";
 

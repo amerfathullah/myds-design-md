@@ -58,6 +58,8 @@ Make every React context with `sharedContext` from `packages/react/src/utils/reg
 - a field added to a context's value must be optional, and every reader must work without it;
 - a change an older copy can't handle needs a new name.
 
+One context is exempt from the second and third rules: `CalendarStateContext`, which carries Calendar's state to the custom components it hands react-day-picker (#286). Those components render only inside the Calendar that provides the value, and both come from the same copy, so no copy ever reads another copy's value. Its fields can change freely; its name is still frozen. A new context qualifies only if the same holds for it, and the exemption should be noted here.
+
 `registry.guard.test.ts` fails on a context or an emitter made any other way, and keeps each name and default value in a snapshot. Change the snapshot only as a reviewed decision.
 
 The registry's key takes the package's name and version from `package.json`, which whatever compiles `src` puts in with `define`. tsup, Vitest and the style package's page tests take them from `packages/react/registry-define.mjs`. Anything else that bundles `src` itself must do the same, or the page throws `__MYDS_REACT_NAME__ is not defined` as it loads.

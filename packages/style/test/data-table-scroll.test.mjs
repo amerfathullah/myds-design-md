@@ -106,7 +106,10 @@ const looks = {
 // - `centre`: whether the hit test at its centre does;
 // - `topInHeader`: for a body control, whether a point 1.5px above its top
 //   side, at a quarter, half or three quarters of its width, lands in the
-//   `<thead>`, which would cover that side of its focus ring.
+//   `<thead>`, which would cover that side of its focus ring;
+// - `straddle`: whether what covers its centre is a pinned cell of another
+//   column whose inner edge the control crosses, so it is partly in view
+//   beside the pinned column.
 function readStop(id) {
   const control = document.activeElement;
   const table = document.querySelector(`[data-test=${id}] table`);
@@ -131,12 +134,24 @@ function readStop(id) {
         document.elementFromPoint(rect.left + rect.width * at, rect.top - 1.5),
       ),
     );
+  const centre = [(rect.left + rect.right) / 2, (rect.top + rect.bottom) / 2];
+  const pinned = document
+    .elementFromPoint(...centre)
+    ?.closest("[data-pinned=left], [data-pinned=right]");
+  const edge = pinned?.getBoundingClientRect();
+  const straddle =
+    !!edge &&
+    !pinned.contains(control) &&
+    (pinned.dataset.pinned === "left"
+      ? rect.left < edge.right && rect.right > edge.right
+      : rect.left < edge.left && rect.right > edge.left);
   return {
     name:
       control.getAttribute("aria-label") || control.textContent.trim() || "",
     shown,
-    centre: hits((rect.left + rect.right) / 2, (rect.top + rect.bottom) / 2),
+    centre: hits(...centre),
     topInHeader,
+    straddle,
   };
 }
 
@@ -204,15 +219,18 @@ test("Shift+Tab up a height-limited DataTable, a grouped one, and a Table whose 
   assert.deepEqual(actual, expected);
 });
 
-// Stops that straddle a pinned column's edge, so their centre stays covered
-// with the padding too: Chromium doesn't scroll sideways for a control that
-// is partly in view (#287's "Limits", a trade-off accepted at triage). On Tab
-// down, the header's last control, Sort by Position, slides the box right,
-// and the first row's Profile link then sits half under the left-pinned
-// columns (10 of 25 points showing). It still isn't entirely hidden.
-const straddles = { down: ["Profile p1"], up: [] };
+// A control can straddle a pinned column's inner edge and keep its centre
+// covered with the padding too: Chromium doesn't scroll sideways for a
+// control that is partly in view (#287's "Limits", a trade-off accepted at
+// triage). Which stops do depends on the rendered widths. Locally (Chromium
+// 158), Tab down left the first row's Profile link half under the left-pinned
+// columns after the header's last control slid the box right; in CI, Shift+Tab
+// also left the last row's Message button half under the right-pinned
+// Action. So a covered centre is allowed only where a pinned cell that the
+// control crosses covers it, at most twice per walk, and no stop is hidden.
+const maxStraddles = 2;
 
-test("Tab down and Shift+Tab up across a narrow pinned DataTable stop on no hidden control, and every stop's centre shows but known straddles', in light, dark and forced colours", async () => {
+test("Tab down and Shift+Tab up across a narrow pinned DataTable stop on no hidden control, and every stop's centre shows unless it straddles a pinned column's edge, in light, dark and forced colours", async () => {
   const actual = {};
   const expected = {};
   for (const [look, options] of Object.entries(looks))
@@ -223,17 +241,20 @@ test("Tab down and Shift+Tab up across a narrow pinned DataTable stop on no hidd
       ]) {
         await scrollBox(page, "pinned", from);
         const stops = await walk(page, "pinned", direction);
+        const covered = stops.filter((s) => !s.centre);
         const key = `${look}, ${direction}`;
         actual[key] = {
           stops: stops.length,
           hidden: hidden(stops),
-          centreCovered: stops.filter((s) => !s.centre).map((s) => s.name),
+          centreCovered: covered.filter((s) => !s.straddle).map((s) => s.name),
+          fewStraddles: covered.length <= maxStraddles,
           topInHeader: stops.filter((s) => s.topInHeader).map((s) => s.name),
         };
         expected[key] = {
           stops: 62,
           hidden: [],
-          centreCovered: straddles[direction],
+          centreCovered: [],
+          fewStraddles: true,
           topInHeader: [],
         };
       }

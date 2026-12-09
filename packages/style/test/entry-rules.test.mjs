@@ -229,7 +229,14 @@ test("full.css has the Tailwind import's rules, in order, and adds only the font
 
 test("full.css sets each scroll, focus and underline rule once, with no underline shorthand", async () => {
   const full = await compileFull();
-  assert.equal(declarations(full, "scroll-padding-top").length, 1);
+  // The page's padding for the sticky Navbar, not a utility's such as
+  // Table's scroll wrapper's
+  assert.deepEqual(
+    declarations(full, "scroll-padding-top")
+      .filter(({ selector }) => !selector.startsWith("."))
+      .map(({ selector, value }) => `${selector} ${value}`),
+    ["html 65px"],
+  );
   assert.equal(declarations(full, "scroll-behavior").length, 1);
   assert.equal(bodies(full, ":focus:not(:focus-visible)").length, 1);
   // Tailwind's own `.underline` rule sets the line, a second the position

@@ -9,11 +9,11 @@ import {
   isSameYear,
   Locale,
   subMonths,
-  subYears,
 } from "date-fns";
 import {
   Dispatch,
   FC,
+  KeyboardEvent as ReactKeyboardEvent,
   MouseEvent as ReactMouseEvent,
   SetStateAction,
   useCallback,
@@ -67,6 +67,23 @@ type CalendarProps = DayPickerProps & {
 
 type View = "day" | "month" | "year";
 
+// A month or year view's cell: the month's index, or the year
+type ActiveCell = { view: "month" | "year"; value: number };
+
+// A cell of the month or year view's grid. The tab stop and the rows both
+// read one list of them, so they can't disagree.
+type GridCell = {
+  // The month's index, or the year
+  value: number;
+  // The date a pick of this cell gives
+  date: Date;
+  disabled: boolean;
+  // The month or year shown, which the cell's fill marks
+  filled: boolean;
+  // The picker's value's month or year, which `aria-selected` marks
+  isValue: boolean;
+};
+
 // What Calendar's custom components read from it. They're defined once, at
 // module scope, so each keeps its component type across renders and React
 // keeps their buttons' DOM nodes, and with them focus (#286). Calendar's
@@ -76,6 +93,10 @@ type CalendarState = {
   // Switches to `view`, and has MonthGrid focus the new view's current
   // button once it renders: the switch removes the button that was pressed
   switchView: (view: View) => void;
+  // The month or year view's cell the arrow keys last moved to, which is
+  // that view's tab stop. Cleared whenever the view changes.
+  activeCell: ActiveCell | null;
+  setActiveCell: Dispatch<SetStateAction<ActiveCell | null>>;
   month: Date;
   setMonth: Dispatch<SetStateAction<Date>>;
   year: number;
@@ -184,19 +205,17 @@ const components: DayPickerProps["components"] = {
   },
   MonthGrid(tableProps) {
     const { labels } = useDayPicker();
+    const state = useCalendarState();
     const {
       view,
       switchView,
-      month,
-      setMonth,
-      year,
-      setYear,
-      yearRows,
       formatDate,
       calendarProps,
       pendingViewFocus,
       captionRef,
-    } = useCalendarState();
+      activeCell,
+      setActiveCell,
+    } = state;
 
     // The open view's outer element: the day or month view's table, or the
     // year view's scroll box
@@ -205,6 +224,19 @@ const components: DayPickerProps["components"] = {
       gridRef.current = element;
     }, []);
     const yearRef = useRef<HTMLButtonElement>(null);
+    // Set by PageUp or PageDown in the month view, which change the year:
+    // the cells' disabled states, and with them the tab stop, render after
+    const pendingCellFocus = useRef(false);
+
+    // The month or year view's cells, and the one in the tab order: the
+    // cell the arrow keys last moved to in this view, else the filled one if
+    // it's enabled, else the first enabled one. With none enabled, the grid
+    // has no tab stop.
+    const cells = view === "day" ? [] : gridCells(view, state);
+    const tabStop = gridTabStop(
+      cells,
+      activeCell?.view === view ? activeCell.value : null,
+    );
 
     useEffect(() => {
       if (view === "year")
@@ -215,22 +247,67 @@ const components: DayPickerProps["components"] = {
       // A pick or a caption toggle switched the view and removed the button
       // that had focus. Focus the new view's current button: in the day view
       // react-day-picker's tab stop, which focusing also makes its focused
-      // day; in the month and year views the shown month or year if it is
-      // enabled, else the first enabled one. With no day buttons, the
-      // caption's month toggle.
+      // day; in the month and year views their tab stop, the shown month or
+      // year if it is enabled, else the first enabled one. With no such
+      // button, the caption's month toggle.
       if (!pendingViewFocus.current) return;
       pendingViewFocus.current = false;
-      const grid = gridRef.current;
-      const target =
-        view === "day"
-          ? grid?.querySelector<HTMLElement>("button[tabindex='0']")
-          : (grid?.querySelector<HTMLElement>(
-              'button[data-selected="true"]:not(:disabled)',
-            ) ?? grid?.querySelector<HTMLElement>("button:not(:disabled)"));
-      (
-        target ?? captionRef.current?.querySelector<HTMLElement>("button")
-      )?.focus();
+      tabStopOrToggle(gridRef.current, captionRef.current)?.focus();
     }, [view, pendingViewFocus, captionRef]);
+
+    useEffect(() => {
+      if (!pendingCellFocus.current) return;
+      pendingCellFocus.current = false;
+      focusCell(tabStopOrToggle(gridRef.current, captionRef.current));
+    });
+
+    // The arrow keys, Home, End, PageUp and PageDown in the month and year
+    // views, as react-day-picker handles them in the day view. Enter and
+    // Space press the focused button, and Escape is Calendar's.
+    const onKeyDown = (event: ReactKeyboardEvent<HTMLTableElement>) => {
+      if (view === "day" || event.altKey || event.metaKey || event.shiftKey)
+        return;
+      const buttons = Array.from(
+        event.currentTarget.querySelectorAll<HTMLButtonElement>("button"),
+      );
+      const from = buttons.indexOf(event.target as HTMLButtonElement);
+      const cell = cells[from];
+      if (!cell) return;
+
+      // In the month view, PageUp and PageDown go to the previous or next
+      // year, as its previous and next buttons do, and keep the month
+      if (
+        view === "month" &&
+        !event.ctrlKey &&
+        (event.key === "PageUp" || event.key === "PageDown")
+      ) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (moveYear(state, event.key === "PageUp" ? -1 : 1)) {
+          setActiveCell({ view, value: cell.value });
+          pendingCellFocus.current = true;
+        }
+        return;
+      }
+
+      const to = gridMove(
+        cells,
+        from,
+        event.key,
+        event.ctrlKey,
+        calendarProps.dir === "rtl",
+      );
+      if (to === undefined) return;
+      event.preventDefault();
+      event.stopPropagation();
+      setActiveCell({ view, value: cells[to]!.value });
+      if (to !== from) focusCell(buttons[to]);
+    };
+
+    // The cells in rows of three, the year view's short row last
+    const rows = Array.from({ length: Math.ceil(cells.length / 3) }, (_, i) =>
+      cells.slice(i * 3, i * 3 + 3),
+    );
 
     return view === "day" ? (
       <table ref={setGrid} {...tableProps} />
@@ -240,49 +317,36 @@ const components: DayPickerProps["components"] = {
         role="grid"
         aria-label={labels.labelMonthDropdown()}
         className="table h-full"
+        onKeyDown={onKeyDown}
       >
         <tbody>
-          {[0, 1, 2, 3].map((row_index) => (
+          {rows.map((row, row_index) => (
             <tr key={row_index}>
-              {[0, 1, 2].map((col_index) => {
-                const selected_date =
-                  calendarProps.mode !== undefined
-                    ? getSelectedDate(
-                        calendarProps.selected,
-                        calendarProps.daterange,
-                      )
-                    : new Date();
-
-                const i = row_index * 3 + col_index;
-
-                const date = clampedDate(year, i, selected_date.getDate());
-
-                const isSelected =
-                  month.getMonth() === i && month.getFullYear() === year;
-
-                return (
-                  <td key={col_index} role="gridcell">
-                    <Button
-                      data-selected={isSelected}
-                      variant={isSelected ? "primary-fill" : "default-ghost"}
-                      disabled={
-                        calendarProps.disabled
-                          ? dateMatchers("month", date, calendarProps.disabled)
-                          : false
-                      }
-                      // Lifted while focused, as a day is
-                      className="h-full w-full justify-center focus:relative focus:z-10 disabled:data-[selected=false]:bg-transparent"
-                      onClick={(e) => {
-                        setMonth(date);
-                        switchView("day");
-                        selectDate(calendarProps, date, e);
-                      }}
-                    >
-                      {formatDate(date, "MMM")}
-                    </Button>
-                  </td>
-                );
-              })}
+              {row.map((cell, col_index) => (
+                // `aria-selected` marks the value's month; the fill, the
+                // month shown
+                <td
+                  key={col_index}
+                  role="gridcell"
+                  aria-selected={cell.isValue || undefined}
+                >
+                  <Button
+                    data-selected={cell.filled}
+                    variant={cell.filled ? "primary-fill" : "default-ghost"}
+                    disabled={cell.disabled}
+                    tabIndex={cell.value === tabStop ? 0 : -1}
+                    // Lifted while focused, as a day is
+                    className="h-full w-full justify-center focus:relative focus:z-10 disabled:data-[selected=false]:bg-transparent"
+                    onClick={(e) => {
+                      state.setMonth(cell.date);
+                      switchView("day");
+                      selectDate(calendarProps, cell.date, e);
+                    }}
+                  >
+                    {formatDate(cell.date, "MMM")}
+                  </Button>
+                </td>
+              ))}
             </tr>
           ))}
         </tbody>
@@ -296,60 +360,49 @@ const components: DayPickerProps["components"] = {
           role="grid"
           aria-label={labels.labelYearDropdown()}
           className="w-full"
+          onKeyDown={onKeyDown}
         >
           <tbody>
-            {yearRows.map((row, row_index) => (
+            {rows.map((row, row_index) => (
               <tr key={row_index}>
-                {row.map((displayYear, col_index) => {
-                  const isSelected = month.getFullYear() === displayYear;
-
-                  const selected_date =
-                    calendarProps.mode !== undefined
-                      ? getSelectedDate(
-                          calendarProps.selected,
-                          calendarProps.daterange,
-                        )
-                      : new Date();
-
-                  const date = clampedDate(
-                    displayYear,
-                    selected_date.getMonth(),
-                    selected_date.getDate(),
-                  );
-
-                  return (
-                    <td key={col_index} role="gridcell">
-                      <Button
-                        ref={isSelected ? yearRef : null}
-                        data-selected-date={date}
-                        data-selected={isSelected}
-                        variant={isSelected ? "primary-fill" : "default-ghost"}
-                        // Lifted while focused, as a day is. The
-                        // keyboard scrolls it 4px clear of the scroll
-                        // box's top or bottom, room for the selected
-                        // year's band and ring (#284).
-                        className="h-full min-h-11 w-full scroll-my-1 justify-center focus:relative focus:z-10 disabled:data-[selected=false]:bg-transparent"
-                        disabled={
-                          calendarProps.disabled
-                            ? dateMatchers("year", date, calendarProps.disabled)
-                            : false
-                        }
-                        onClick={(e) => {
-                          setYear(displayYear);
-                          // A new Date, cut to the month's length:
-                          // `month` can be the author's own Date
-                          setMonth(
-                            addYears(month, displayYear - month.getFullYear()),
-                          );
-                          switchView("month");
-                          selectDate(calendarProps, date, e);
-                        }}
-                      >
-                        {displayYear}
-                      </Button>
-                    </td>
-                  );
-                })}
+                {row.map((cell, col_index) => (
+                  // `aria-selected` marks the value's year; the fill, the
+                  // year shown
+                  <td
+                    key={col_index}
+                    role="gridcell"
+                    aria-selected={cell.isValue || undefined}
+                  >
+                    <Button
+                      ref={cell.filled ? yearRef : null}
+                      data-selected-date={cell.date}
+                      data-selected={cell.filled}
+                      variant={cell.filled ? "primary-fill" : "default-ghost"}
+                      tabIndex={cell.value === tabStop ? 0 : -1}
+                      // Lifted while focused, as a day is. The
+                      // keyboard scrolls it 4px clear of the scroll
+                      // box's top or bottom, room for the selected
+                      // year's band and ring (#284).
+                      className="h-full min-h-11 w-full scroll-my-1 justify-center focus:relative focus:z-10 disabled:data-[selected=false]:bg-transparent"
+                      disabled={cell.disabled}
+                      onClick={(e) => {
+                        state.setYear(cell.value);
+                        // A new Date, cut to the month's length:
+                        // `month` can be the author's own Date
+                        state.setMonth(
+                          addYears(
+                            state.month,
+                            cell.value - state.month.getFullYear(),
+                          ),
+                        );
+                        switchView("month");
+                        selectDate(calendarProps, cell.date, e);
+                      }}
+                    >
+                      {cell.value}
+                    </Button>
+                  </td>
+                ))}
               </tr>
             ))}
           </tbody>
@@ -360,8 +413,9 @@ const components: DayPickerProps["components"] = {
   // Outlined: react-day-picker passes the outline variant's classes as
   // `className`, which leaves the default primary-fill's band on focus
   NextMonthButton(props) {
+    const state = useCalendarState();
     const { view, month, setMonth, year, setYear, maxYear, nextYearLabel } =
-      useCalendarState();
+      state;
     return view === "day" ? (
       <Button
         variant="default-outline"
@@ -378,11 +432,7 @@ const components: DayPickerProps["components"] = {
         variant="default-outline"
         {...props}
         aria-label={nextYearLabel}
-        onClick={() => {
-          const date = addYears(month, 1);
-          setMonth(date);
-          setYear(year + 1);
-        }}
+        onClick={() => moveYear(state, 1)}
         disabled={year >= maxYear}
       />
     ) : (
@@ -392,8 +442,9 @@ const components: DayPickerProps["components"] = {
   // Outlined: react-day-picker passes the outline variant's classes as
   // `className`, which leaves the default primary-fill's band on focus
   PreviousMonthButton(props) {
+    const state = useCalendarState();
     const { view, month, setMonth, year, setYear, minYear, previousYearLabel } =
-      useCalendarState();
+      state;
     return view === "day" ? (
       <Button
         variant="default-outline"
@@ -410,11 +461,7 @@ const components: DayPickerProps["components"] = {
         variant="default-outline"
         {...props}
         aria-label={previousYearLabel}
-        onClick={() => {
-          const date = subYears(month, 1);
-          setMonth(date);
-          setYear(year - 1);
-        }}
+        onClick={() => moveYear(state, -1)}
         disabled={year <= minYear}
       />
     ) : (
@@ -457,12 +504,40 @@ const Calendar: FC<CalendarProps> = (calendarProps) => {
     (_, row_index) => years.slice(row_index * 3, row_index * 3 + 3),
   );
 
+  const [activeCell, setActiveCell] = useState<ActiveCell | null>(null);
   const pendingViewFocus = useRef(false);
   const switchView = (next: View) => {
     pendingViewFocus.current = true;
+    setActiveCell(null);
     setView(next);
   };
   const captionRef = useRef<HTMLSpanElement>(null);
+
+  // Escape in the month or year view goes back to the day view, and focuses
+  // the caption toggle that opened the view, which keeps its DOM node. Radix
+  // closes a popover or dialog from a capture listener on the document,
+  // before any handler in the calendar, so this one listens on the window,
+  // which comes first. It prevents the key's default, which Radix respects,
+  // and doesn't stop it, so the page's own listeners still see it.
+  useEffect(() => {
+    if (view === "day") return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      const caption = captionRef.current;
+      // The calendar's root, which carries `lang`
+      const root = caption?.closest("[lang]");
+      if (!caption || !root?.contains(event.target as Node)) return;
+      event.preventDefault();
+      const [monthToggle, yearToggle] = Array.from(
+        caption.querySelectorAll("button"),
+      );
+      (view === "month" ? monthToggle : yearToggle)?.focus();
+      setActiveCell(null);
+      setView("day");
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, [view]);
 
   const formatDate = (date: Date, formatStr: string, options?: FormatOptions) =>
     format(date, formatStr, {
@@ -475,6 +550,8 @@ const Calendar: FC<CalendarProps> = (calendarProps) => {
       value={{
         view,
         switchView,
+        activeCell,
+        setActiveCell,
         month,
         setMonth,
         year,
@@ -675,4 +752,170 @@ function clampedDate(year: number, monthIndex: number, day: number): Date {
   date.setFullYear(year, monthIndex, Math.min(day, getDaysInMonth(date)));
   date.setHours(0, 0, 0, 0);
   return date;
+}
+
+// The picker's value, the date a pick in the month or year view replaces, as
+// `selectDate` sets it: single mode's `selected`, and in range mode the From
+// calendar's start and any other calendar's end. Without `mode`, or with
+// `mode="multiple"`, the views only navigate, and there is none.
+function getValueDate(props: CalendarProps): Date | undefined {
+  if (props.mode === "single") return props.selected;
+  if (props.mode === "range")
+    return props.daterange === "from"
+      ? props.selected?.from
+      : props.selected?.to;
+  return undefined;
+}
+
+// The month or year view's cells, in the order they render
+function gridCells(
+  view: "month" | "year",
+  { month, year, yearRows, calendarProps }: CalendarState,
+): GridCell[] {
+  // The day, and in the year view the month, a pick keeps: the value's, or
+  // today's
+  const kept =
+    calendarProps.mode !== undefined
+      ? getSelectedDate(calendarProps.selected, calendarProps.daterange)
+      : new Date();
+  const value = getValueDate(calendarProps);
+  const disabled = (date: Date) =>
+    calendarProps.disabled
+      ? dateMatchers(view, date, calendarProps.disabled)
+      : false;
+
+  if (view === "month")
+    return Array.from({ length: 12 }, (_, i) => {
+      const date = clampedDate(year, i, kept.getDate());
+      return {
+        value: i,
+        date,
+        disabled: disabled(date),
+        filled: month.getMonth() === i && month.getFullYear() === year,
+        isValue: value?.getFullYear() === year && value.getMonth() === i,
+      };
+    });
+
+  return yearRows.flat().map((displayYear) => {
+    const date = clampedDate(displayYear, kept.getMonth(), kept.getDate());
+    return {
+      value: displayYear,
+      date,
+      disabled: disabled(date),
+      filled: month.getFullYear() === displayYear,
+      isValue: value?.getFullYear() === displayYear,
+    };
+  });
+}
+
+// The value of the cell in the tab order: `remembered`, the cell the arrow
+// keys last moved to, else the filled cell, else the first, whichever is
+// enabled first. None when no cell is enabled.
+function gridTabStop(
+  cells: GridCell[],
+  remembered: number | null,
+): number | undefined {
+  const enabled = cells.filter((cell) => !cell.disabled);
+  return (
+    enabled.find((cell) => cell.value === remembered) ??
+    enabled.find((cell) => cell.filled) ??
+    enabled[0]
+  )?.value;
+}
+
+// The index of the cell `key` moves to from the cell at `from`, in a grid
+// of rows of three, or undefined if the grid doesn't handle the key.
+// - ArrowLeft and ArrowRight move one cell in reading order, across rows,
+//   mirrored right to left. ArrowUp and ArrowDown move one row.
+// - Home and End go to the start and end of the row; with Ctrl, of the grid.
+// - PageUp and PageDown move four rows (the year view's). Where that cell is
+//   past the grid's end, or disabled with no enabled cell four rows on, they
+//   stop at the furthest enabled cell in the column within those four rows.
+// Disabled cells are skipped, carrying on in the same direction, and focus
+// stays at the first and last enabled cell.
+function gridMove(
+  cells: GridCell[],
+  from: number,
+  key: string,
+  ctrlKey: boolean,
+  rtl: boolean,
+): number | undefined {
+  const last = cells.length - 1;
+  // The first enabled cell from `start` on, by `step`, or `from` if none is
+  const seek = (start: number, step: number) => {
+    for (let i = start; i >= 0 && i <= last; i += step)
+      if (!cells[i]!.disabled) return i;
+    return from;
+  };
+  const page = (step: number) => {
+    const to = seek(from + step, step);
+    if (to !== from) return to;
+    // The furthest enabled cell in the column, short of four rows
+    const back = -Math.sign(step) * 3;
+    for (let i = from + step + back; i !== from; i += back)
+      if (i >= 0 && i <= last && !cells[i]!.disabled) return i;
+    return from;
+  };
+  const rowStart = from - (from % 3);
+  const forward = rtl ? -1 : 1;
+
+  if (ctrlKey) {
+    if (key === "Home") return seek(0, 1);
+    if (key === "End") return seek(last, -1);
+    return undefined;
+  }
+  switch (key) {
+    case "ArrowRight":
+      return seek(from + forward, forward);
+    case "ArrowLeft":
+      return seek(from - forward, -forward);
+    case "ArrowDown":
+      return seek(from + 3, 3);
+    case "ArrowUp":
+      return seek(from - 3, -3);
+    case "Home":
+      return seek(rowStart, 1);
+    case "End":
+      return seek(Math.min(rowStart + 2, last), -1);
+    case "PageDown":
+      return page(12);
+    case "PageUp":
+      return page(-12);
+    default:
+      return undefined;
+  }
+}
+
+// The month or year view's tab stop in `grid`, or the day view's, else the
+// caption's month toggle: the button a view's focus falls back to
+function tabStopOrToggle(
+  grid: HTMLElement | null,
+  caption: HTMLElement | null,
+) {
+  return (
+    grid?.querySelector<HTMLElement>("button[tabindex='0']") ??
+    caption?.querySelector<HTMLElement>("button")
+  );
+}
+
+// Focuses a month or year the keys moved to. In the year view, scrolls it
+// only as far as its scroll box needs, as Tab does, which keeps its
+// `scroll-my-1` room for the ring (#284), rather than to the box's centre.
+function focusCell(element: HTMLElement | null | undefined) {
+  if (!element) return;
+  element.focus({ preventScroll: true });
+  element.scrollIntoView({ block: "nearest" });
+}
+
+// Goes back or forward `delta` years in the month view, as its previous and
+// next buttons do. Returns false, and does nothing, past `minYear` or
+// `maxYear`.
+function moveYear(
+  { month, setMonth, year, setYear, minYear, maxYear }: CalendarState,
+  delta: number,
+): boolean {
+  if (year + delta < minYear || year + delta > maxYear) return false;
+  setMonth(addYears(month, delta));
+  setYear(year + delta);
+  return true;
 }

@@ -426,7 +426,7 @@ const link = (table, column) =>
  * - `focus`: the element that takes focus
  * - `from`: the element Tab reaches first, if not `focus`
  * - `start`: the element focused by script first, in place of `from`, where
- *   Tab would scroll a Calendar's year view on its way
+ *   the keys would scroll a Calendar's year view on their way
  * - `keys`: the keys pressed there to move focus to `focus`
  * - `scroll`: in place of `keys`, the `key` pressed until the year view
  *   scrolls, and the `column` the year it scrolls to is in. `focus` is then
@@ -501,50 +501,56 @@ const pageCases = [
   },
   {
     name: "Calendar's month view, the month above the selected month",
-    // July, above October in the first column
+    // July, above October in the first column. October, the filled
+    // month, is the grid's one tab stop.
     focus: monthOrYear("month", 3, 1),
+    from: monthOrYear("month", 4, 1),
+    keys: ["ArrowUp"],
     view: { calendar: "month", button: "October" },
   },
   {
     name: "Calendar's year view, the year left of the selected year",
-    // 2026, in the middle of the second row, from 2022
+    // 2026, in the middle of the second row, from 2022, left of 2027, the
+    // filled year and the grid's one tab stop
     focus: monthOrYear("year", 2, 2),
+    from: monthOrYear("year", 2, 3),
+    keys: ["ArrowLeft"],
     view: { calendar: "year", button: "2027" },
   },
   {
     name: "Calendar's year view, the selected year, in the first column",
     focus: yearsButton(2026),
     start: yearsButton(2025),
-    keys: ["Tab"],
+    keys: ["ArrowRight"],
     view: yearView,
   },
   {
     name: "Calendar's year view, a year in the first column",
     focus: yearsButton(2029),
     start: yearsButton(2028),
-    keys: ["Tab"],
+    keys: ["ArrowRight"],
     view: yearView,
   },
   {
     name: "Calendar's year view, a year in the third column",
     focus: yearsButton(2028),
     start: yearsButton(2027),
-    keys: ["Tab"],
+    keys: ["ArrowRight"],
     view: yearView,
   },
   {
-    name: "Calendar's year view, the year Shift+Tab scrolls to the top, in the third column",
+    name: "Calendar's year view, the year ArrowLeft scrolls to the top, in the third column",
     focus: "[data-test=years] [role=grid] button",
     start: yearsButton(2026),
     view: yearView,
-    scroll: { key: "Shift+Tab", column: 3 },
+    scroll: { key: "ArrowLeft", column: 3 },
   },
   {
-    name: "Calendar's year view, the year Tab scrolls to the bottom, in the first column",
+    name: "Calendar's year view, the year ArrowRight scrolls to the bottom, in the first column",
     focus: "[data-test=years] [role=grid] button",
     start: yearsButton(2026),
     view: yearView,
-    scroll: { key: "Tab", column: 1 },
+    scroll: { key: "ArrowRight", column: 1 },
   },
   {
     name: "Input, a Button passed as a prepended InputAddon asChild",

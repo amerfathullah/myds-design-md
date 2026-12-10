@@ -252,19 +252,13 @@ const components: DayPickerProps["components"] = {
       // button, the caption's month toggle.
       if (!pendingViewFocus.current) return;
       pendingViewFocus.current = false;
-      (
-        gridRef.current?.querySelector<HTMLElement>("button[tabindex='0']") ??
-        captionRef.current?.querySelector<HTMLElement>("button")
-      )?.focus();
+      tabStopOrToggle(gridRef.current, captionRef.current)?.focus();
     }, [view, pendingViewFocus, captionRef]);
 
     useEffect(() => {
       if (!pendingCellFocus.current) return;
       pendingCellFocus.current = false;
-      focusCell(
-        gridRef.current?.querySelector<HTMLElement>("button[tabindex='0']") ??
-          captionRef.current?.querySelector<HTMLElement>("button"),
-      );
+      focusCell(tabStopOrToggle(gridRef.current, captionRef.current));
     });
 
     // The arrow keys, Home, End, PageUp and PageDown in the month and year
@@ -834,8 +828,9 @@ function gridTabStop(
 // - ArrowLeft and ArrowRight move one cell in reading order, across rows,
 //   mirrored right to left. ArrowUp and ArrowDown move one row.
 // - Home and End go to the start and end of the row; with Ctrl, of the grid.
-// - PageUp and PageDown move four rows (the year view's), or to the furthest
-//   row in the column there is.
+// - PageUp and PageDown move four rows (the year view's). Where that cell is
+//   past the grid's end, or disabled with no enabled cell four rows on, they
+//   stop at the furthest enabled cell in the column within those four rows.
 // Disabled cells are skipped, carrying on in the same direction, and focus
 // stays at the first and last enabled cell.
 function gridMove(
@@ -853,9 +848,13 @@ function gridMove(
     return from;
   };
   const page = (step: number) => {
-    let start = from + step;
-    while (start < 0 || start > last) start -= Math.sign(step) * 3;
-    return seek(start, step);
+    const to = seek(from + step, step);
+    if (to !== from) return to;
+    // The furthest enabled cell in the column, short of four rows
+    const back = -Math.sign(step) * 3;
+    for (let i = from + step + back; i !== from; i += back)
+      if (i >= 0 && i <= last && !cells[i]!.disabled) return i;
+    return from;
   };
   const rowStart = from - (from % 3);
   const forward = rtl ? -1 : 1;
@@ -885,6 +884,18 @@ function gridMove(
     default:
       return undefined;
   }
+}
+
+// The month or year view's tab stop in `grid`, or the day view's, else the
+// caption's month toggle: the button a view's focus falls back to
+function tabStopOrToggle(
+  grid: HTMLElement | null,
+  caption: HTMLElement | null,
+) {
+  return (
+    grid?.querySelector<HTMLElement>("button[tabindex='0']") ??
+    caption?.querySelector<HTMLElement>("button")
+  );
 }
 
 // Focuses a month or year the keys moved to. In the year view, scrolls it

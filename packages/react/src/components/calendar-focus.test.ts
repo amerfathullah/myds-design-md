@@ -12,7 +12,8 @@
 //   enabled, else the first enabled one;
 // - a Calendar with no `mode` has no day buttons, so there focus goes to the
 //   caption's month toggle.
-// A day keeps focus as before, and Escape still closes the popover or dialog.
+// A day keeps focus as before, and Escape in the day view still closes the
+// popover or dialog (#289 makes it leave a month or year view first).
 import { act, createElement, type ReactElement } from "react";
 import { createRoot } from "react-dom/client";
 import { computeAccessibleName } from "dom-accessibility-api";

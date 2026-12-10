@@ -155,11 +155,18 @@ function named(root: HTMLElement, name: string) {
   return button!;
 }
 
+// The element that has focus, which is never `<body>` or the open dialog
+function focused() {
+  const active = document.activeElement;
+  expect(active).not.toBe(document.body);
+  expect(active?.getAttribute("role")).not.toBe("dialog");
+  return active as HTMLElement;
+}
+
 // What has focus: a month or year view's cell, a caption toggle, a day, or
 // another control's name
 function describeFocus() {
-  const active = document.activeElement as HTMLElement | null;
-  if (!active || active === document.body) return "body";
+  const active = focused();
   const isoDate = active.closest("[data-day]")?.getAttribute("data-day");
   if (isoDate) return `day ${isoDate}`;
   if (active.closest('[role="grid"]')) return `cell ${active.textContent}`;
@@ -546,6 +553,29 @@ describe("DateRangePicker, with 12 to 28 May 2026 picked", () => {
     expect(describeFocus()).toBe("cell Jun");
   });
 
+  test.each([
+    ["From popover", fromPopover],
+    ["To popover", toPopover],
+    ["From dialog", 0],
+    ["To dialog", 1],
+  ])(
+    "Escape in the %s's year view goes back to the day view; a second Escape closes it",
+    async (_, trigger) => {
+      const { container, root } = await openRange(trigger);
+      await press(toggle(root, "year"));
+      await key("Escape");
+      expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+      expect(grid(root).getAttribute("aria-label")).toBe("May 2026");
+      expect(focused()).toBe(toggle(root, "year"));
+
+      await key("Escape");
+      expect(document.querySelector('[role="dialog"]')).toBeNull();
+      expect(document.activeElement).toBe(
+        container.querySelectorAll("button")[trigger],
+      );
+    },
+  );
+
   test("a click on the From calendar's March still picks 12 March to 28 May", async () => {
     const onValueChange = vi.fn();
     const { root } = await openRange(fromPopover, onValueChange);
@@ -649,6 +679,25 @@ describe("an inline Calendar", () => {
     expect(selected(root)).toEqual(["Feb"]);
   });
 
+  test("PageDown and PageUp stop at the furthest enabled year in the column, short of 12 years", async () => {
+    const { root } = await inline({
+      mode: "single",
+      selected: may15,
+      month: may15,
+      disabled: [
+        { after: new Date(2030, 11, 31) },
+        { before: new Date(2020, 0, 1) },
+      ],
+    });
+    await press(toggle(root, "year"));
+    await key("PageDown");
+    expect(describeFocus()).toBe("cell 2029");
+    await key("PageDown");
+    expect(describeFocus()).toBe("cell 2029");
+    await key("PageUp");
+    expect(describeFocus()).toBe("cell 2020");
+  });
+
   test("a view with no enabled cell has no tab stop", async () => {
     const { root } = await inline({
       mode: "single",
@@ -661,9 +710,3 @@ describe("an inline Calendar", () => {
     expect(describeFocus()).toBe("caption May");
   });
 });
-
-// The element that has focus, which is never `<body>`
-function focused() {
-  expect(document.activeElement).not.toBe(document.body);
-  return document.activeElement as HTMLElement;
-}

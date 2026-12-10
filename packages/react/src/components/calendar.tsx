@@ -481,8 +481,8 @@ const Calendar: FC<CalendarProps> = (calendarProps) => {
     minYear = 1900,
     modifiers,
     nextYearLabel = "Go to the Next Year",
-    previousYearLabel = "Go to the Previous Year",
     onDayFocus,
+    previousYearLabel = "Go to the Previous Year",
     showOutsideDays = true,
     yearOrder = "asc",
     ...props

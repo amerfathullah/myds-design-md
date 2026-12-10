@@ -74,7 +74,7 @@ function day(root: HTMLElement, isoDate: string) {
 }
 
 // The day that has focus, and every day in the tab order, by ISO date
-function tabStops(root: HTMLElement) {
+function focusAndTabStops(root: HTMLElement) {
   const isoDate = (element: Element | null) =>
     element?.closest("[data-day]")?.getAttribute("data-day");
   return {
@@ -86,7 +86,10 @@ function tabStops(root: HTMLElement) {
 }
 
 // The focused day `isoDate`, as the grid's only tab stop
-const only = (isoDate: string) => ({ focused: isoDate, tabStops: [isoDate] });
+const onlyTabStop = (isoDate: string) => ({
+  focused: isoDate,
+  tabStops: [isoDate],
+});
 
 beforeEach(() => {
   // Today is 11 November 2026
@@ -125,30 +128,30 @@ describe.each([
     const root = await openPicker();
     await focus(day(root, "2026-05-29"));
     await keyDown("ArrowDown");
-    expect(tabStops(root)).toEqual(only("2026-06-05"));
+    expect(focusAndTabStops(root)).toEqual(onlyTabStop("2026-06-05"));
   });
 
   test("PageDown from 15 May makes 15 June the tab stop, and Shift+PageUp 15 June 2025", async () => {
     const root = await openPicker();
     await focus(day(root, "2026-05-15"));
     await keyDown("PageDown");
-    expect(tabStops(root)).toEqual(only("2026-06-15"));
+    expect(focusAndTabStops(root)).toEqual(onlyTabStop("2026-06-15"));
     await keyDown("PageUp", { shiftKey: true });
-    expect(tabStops(root)).toEqual(only("2025-06-15"));
+    expect(focusAndTabStops(root)).toEqual(onlyTabStop("2025-06-15"));
   });
 
   test("Home from Friday 1 May makes Sunday 26 April the tab stop", async () => {
     const root = await openPicker();
     await focus(day(root, "2026-05-01"));
     await keyDown("Home");
-    expect(tabStops(root)).toEqual(only("2026-04-26"));
+    expect(focusAndTabStops(root)).toEqual(onlyTabStop("2026-04-26"));
   });
 
   test("ArrowRight from 15 May, within the month, makes 16 May the tab stop", async () => {
     const root = await openPicker();
     await focus(day(root, "2026-05-15"));
     await keyDown("ArrowRight");
-    expect(tabStops(root)).toEqual(only("2026-05-16"));
+    expect(focusAndTabStops(root)).toEqual(onlyTabStop("2026-05-16"));
   });
 
   test("a click on 20 May, after 15 May had focus, picks it and makes it the tab stop", async () => {
@@ -157,10 +160,10 @@ describe.each([
     const may20 = day(root, "2026-05-20");
     await focus(may20);
     await act(async () => may20.click());
-    expect(tabStops(root)).toEqual(only("2026-05-20"));
+    expect(focusAndTabStops(root)).toEqual(onlyTabStop("2026-05-20"));
     expect(
-      day(root, "2026-05-20")
-        .closest("[data-day]")!
+      root
+        .querySelector('[data-day="2026-05-20"]')!
         .hasAttribute("data-selected"),
     ).toBe(true);
   });
@@ -182,7 +185,7 @@ describe("DateRangePicker's To popover, with 12 to 28 May 2026 picked", () => {
     const root = await open(page, 3);
     await focus(day(root, "2026-05-26"));
     await keyDown("ArrowDown");
-    expect(tabStops(root)).toEqual(only("2026-06-02"));
+    expect(focusAndTabStops(root)).toEqual(onlyTabStop("2026-06-02"));
   });
 });
 
@@ -207,7 +210,7 @@ describe("an inline Calendar with a caller's own `modifiers` and `onDayFocus`", 
 
     await focus(day(root, "2026-05-29"));
     await keyDown("ArrowDown");
-    expect(tabStops(root)).toEqual(only("2026-06-05"));
+    expect(focusAndTabStops(root)).toEqual(onlyTabStop("2026-06-05"));
     expect(
       onDayFocus.mock.calls.map(([date]) => (date as Date).getDate()),
     ).toEqual([29, 5]);

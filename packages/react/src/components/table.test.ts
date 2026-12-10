@@ -154,6 +154,73 @@ describe("Table's scroll wrapper", () => {
     await act(async () => root.render(sticky({}, false)));
     expect(sizes()).toEqual(["", "", ""]);
   });
+
+  test("sets the offset of each header cell pinned to a side, from that side's edge, and removes those that stop sticking", async () => {
+    // happy-dom has no layout, so each header cell reports a width of its own
+    const widths: Record<string, number> = { A: 100, B: 120.5, D: 80, E: 60 };
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
+      function (this: HTMLElement) {
+        return DOMRect.fromRect({
+          width: widths[this.textContent ?? ""] ?? 0,
+          height: 44,
+        });
+      },
+    );
+    const left = { position: "sticky", left: "0px", right: "auto" };
+    const right = { position: "sticky", left: "auto", right: "0px" };
+    const head = (name: string, style?: object) =>
+      createElement(TableHead, { key: name, style }, name);
+    const pinned = (stuck: string[]) =>
+      createElement(
+        Table,
+        null,
+        createElement(
+          TableHeader,
+          null,
+          createElement(
+            TableRow,
+            null,
+            head("A", stuck.includes("A") ? left : undefined),
+            head("B", stuck.includes("B") ? left : undefined),
+            head("C"),
+            head("D", stuck.includes("D") ? right : undefined),
+            head("E", stuck.includes("E") ? right : undefined),
+          ),
+        ),
+      );
+    const container = document.body.appendChild(document.createElement("div"));
+    const root = createRoot(container);
+    unmounts.push(async () => {
+      await act(async () => root.unmount());
+      container.remove();
+    });
+    await act(async () => root.render(pinned(["A", "B", "D", "E"])));
+    const wrapper = container.firstElementChild as HTMLElement;
+    // happy-dom's style declaration can't be listed, so read the names
+    const offsets = () =>
+      Object.fromEntries(
+        ["left", "right"]
+          .flatMap((side) =>
+            [0, 1, 2, 3].map((n) => `--table-pin-${side}-${n}`),
+          )
+          .map((name) => [name, wrapper.style.getPropertyValue(name)])
+          .filter(([, value]) => value),
+      );
+    // Left cells count from the left edge, right cells from the right edge
+    expect(offsets()).toEqual({
+      "--table-pin-left-0": "0px",
+      "--table-pin-left-1": "100px",
+      "--table-pin-right-0": "0px",
+      "--table-pin-right-1": "60px",
+    });
+    await act(async () => root.render(pinned(["B", "E"])));
+    expect(offsets()).toEqual({
+      "--table-pin-left-0": "0px",
+      "--table-pin-right-0": "0px",
+    });
+    await act(async () => root.unmount());
+    expect(offsets()).toEqual({});
+  });
 });
 
 describe("Table's ref", () => {

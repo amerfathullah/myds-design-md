@@ -892,13 +892,39 @@ const getPinnedSide = <TData extends Record<string, any>>(
   return false;
 };
 
+/**
+ * A pinned column's offset on its side (#288). Table measures the widths its
+ * pinned header cells render, which the table's automatic layout can make
+ * wider or narrower than their TanStack sizes, and sets the offset each cell
+ * sticks at on its scroll wrapper as `--table-pin-<side>-<n>`: `n` counts that
+ * side's sticky cells in its header's last row from the outer edge. Those
+ * cells are DataTable's pinned leaf columns, in the order
+ * `getPinnedVisibleLeafColumns` gives. Until Table has measured them, on the
+ * server and before hydration, the offset falls back to the sum of TanStack's
+ * sizes. A group header cell isn't in the last row, so it keeps that sum.
+ */
+const getPinnedOffset = <TData extends Record<string, any>>(
+  column: Column<DataTableFeatures, TData>,
+  position: "start" | "end",
+) => {
+  const fallback = `${position === "start" ? column.getStart("start") : column.getAfter("end")}px`;
+  const leaves = column.table.getPinnedVisibleLeafColumns(position);
+  const index = leaves.findIndex((leaf) => leaf.id === column.id);
+  if (index < 0) return fallback;
+  const [side, n] =
+    position === "start"
+      ? ["left", index]
+      : ["right", leaves.length - 1 - index];
+  return `var(--table-pin-${side}-${n}, ${fallback})`;
+};
+
 const getCommonPinningStyles = <TData extends Record<string, any>>(
   column: Column<DataTableFeatures, TData>,
 ): CSSProperties => {
   const isPinned = column.getIsPinned();
   return {
-    left: isPinned === "start" ? `${column.getStart("start")}px` : undefined,
-    right: isPinned === "end" ? `${column.getAfter("end")}px` : undefined,
+    left: isPinned === "start" ? getPinnedOffset(column, "start") : undefined,
+    right: isPinned === "end" ? getPinnedOffset(column, "end") : undefined,
     width: isPinned ? column.getSize() : undefined,
   };
 };

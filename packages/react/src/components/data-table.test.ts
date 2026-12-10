@@ -660,6 +660,81 @@ describe("Server rendering a radio DataTable", () => {
   });
 });
 
+describe("Server rendering a pinned DataTable", () => {
+  type Row = Record<"a" | "b" | "c" | "d" | "e", string>;
+  const leaf = (id: keyof Row, size?: number): ColumnDef<Row> => ({
+    id,
+    accessorKey: id,
+    header: id.toUpperCase(),
+    ...(size === undefined ? {} : { size }),
+  });
+  const data: Row[] = [{ a: "1", b: "2", c: "3", d: "4", e: "5" }];
+  const pin = { left: ["a", "b"], right: ["d", "e"] };
+
+  // Each pinned cell of each row of `html`, by its header (the column's id
+  // for a body cell), as "<side>: <inline offset>"
+  const pinnedOffsets = (html: string) => {
+    const container = document.createElement("div");
+    container.innerHTML = html;
+    return [...container.querySelectorAll("tr")].map((row) =>
+      Object.fromEntries(
+        [...row.children]
+          .filter((cell) =>
+            ["left", "right"].includes(cell.getAttribute("data-pinned")!),
+          )
+          .map((cell, index) => {
+            const side = cell.getAttribute("data-pinned")!;
+            const offset = (cell.getAttribute("style") ?? "")
+              .split(";")
+              .find((declaration) => declaration.startsWith(`${side}:`));
+            return [cell.textContent?.trim() || `cell ${index}`, offset];
+          }),
+      ),
+    );
+  };
+
+  test("gives each pinned cell the offset Table measures, falling back to the sum of TanStack's sizes, in the header and the body", () => {
+    const columns = [
+      leaf("a", 100),
+      leaf("b", 120),
+      leaf("c"),
+      leaf("d", 80),
+      leaf("e", 60),
+    ];
+    const [header, body] = pinnedOffsets(
+      renderToString(createElement(DataTable<Row>, { columns, data, pin })),
+    );
+    expect(header).toEqual({
+      A: "left:var(--table-pin-left-0, 0px)",
+      B: "left:var(--table-pin-left-1, 100px)",
+      D: "right:var(--table-pin-right-1, 60px)",
+      E: "right:var(--table-pin-right-0, 0px)",
+    });
+    expect(Object.values(body!)).toEqual(Object.values(header!));
+  });
+
+  test("gives a pinned group's header cell TanStack's offset alone, as Table measures only the header's last row", () => {
+    const columns: ColumnDef<Row>[] = [
+      leaf("c"),
+      { id: "group", header: "Group", columns: [leaf("d", 80), leaf("e", 60)] },
+    ];
+    const [groups, leaves] = pinnedOffsets(
+      renderToString(
+        createElement(DataTable<Row>, {
+          columns,
+          data,
+          pin: { right: ["d", "e"] },
+        }),
+      ),
+    );
+    expect(groups).toEqual({ Group: "right:0px" });
+    expect(leaves).toEqual({
+      D: "right:var(--table-pin-right-1, 60px)",
+      E: "right:var(--table-pin-right-0, 0px)",
+    });
+  });
+});
+
 describe("DataTables on one page", () => {
   type Contact = {
     id: string;

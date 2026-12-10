@@ -5,6 +5,7 @@ import {
   FormatOptions,
   getDaysInMonth,
   isDate,
+  isSameDay,
   isSameMonth,
   isSameYear,
   Locale,
@@ -478,8 +479,10 @@ const Calendar: FC<CalendarProps> = (calendarProps) => {
     maxYear = 2099,
     month: _month,
     minYear = 1900,
+    modifiers,
     nextYearLabel = "Go to the Next Year",
     previousYearLabel = "Go to the Previous Year",
+    onDayFocus,
     showOutsideDays = true,
     yearOrder = "asc",
     ...props
@@ -512,6 +515,17 @@ const Calendar: FC<CalendarProps> = (calendarProps) => {
     setView(next);
   };
   const captionRef = useRef<HTMLSpanElement>(null);
+
+  // The day that last took focus, which Calendar makes the day grid's one
+  // tab stop (#290). react-day-picker makes it the day that last lost focus
+  // instead. A key into another month removes the focused day's button
+  // without a blur React sees, and a click blurs the old day before the new
+  // one takes focus, so the day with focus was left at tabIndex -1, and Tab
+  // from it closed the popover. react-day-picker ranks the `focused`
+  // modifier first when it picks the tab stop, so this day, passed as that
+  // modifier, wins. A ref, so focusing a day doesn't render Calendar again:
+  // react-day-picker renders itself on every day's focus, and reads it then.
+  const focusedDay = useRef<Date | undefined>(undefined);
 
   // Escape in the month or year view goes back to the day view, and focuses
   // the caption toggle that opened the view, which keeps its DOM node. Radix
@@ -644,6 +658,17 @@ const Calendar: FC<CalendarProps> = (calendarProps) => {
             formatDate(date, "ccc", options),
         }}
         {...props}
+        // A caller's own `focused` modifier is replaced; its others still apply
+        modifiers={{
+          ...modifiers,
+          focused: (date: Date) =>
+            focusedDay.current !== undefined &&
+            isSameDay(date, focusedDay.current),
+        }}
+        onDayFocus={(date, dayModifiers, event) => {
+          focusedDay.current = date;
+          onDayFocus?.(date, dayModifiers, event);
+        }}
       />
     </CalendarStateContext.Provider>
   );

@@ -42,6 +42,9 @@ type Cover = Partial<Record<keyof typeof coverProperties, number>>;
 const pinProperty = (side: "left" | "right", n: number) =>
   `--table-pin-${side}-${n}`;
 
+/** A header cell that sticks to a side, and the width it renders */
+type PinnedCell = { cell: Element; width: number };
+
 /**
  * The parts of `table` that stick in its scroll wrapper: its header, if it
  * sticks, and the last header row's cells that stick to the left or the
@@ -61,19 +64,17 @@ function findSticky(table: HTMLTableElement) {
   };
   // Every column has a cell in the header's last row, a grouped header's too
   const cells = Array.from(thead.lastElementChild?.children ?? []);
-  const pinned = { left: [] as Element[], right: [] as Element[] };
-  const widths = new Map<Element, number>();
+  const pinned = { left: [] as PinnedCell[], right: [] as PinnedCell[] };
   for (const cell of cells) {
     const style = sticky(cell);
     if (!style) continue;
     const side =
       style.left !== "auto" ? "left" : style.right !== "auto" ? "right" : "";
     if (!side) continue;
-    pinned[side].push(cell);
-    widths.set(cell, cell.getBoundingClientRect().width);
+    pinned[side].push({ cell, width: cell.getBoundingClientRect().width });
   }
   pinned.right.reverse();
-  return { view, thead, header: sticky(thead), cells, pinned, widths };
+  return { view, thead, header: sticky(thead), cells, pinned };
 }
 
 type Sticky = NonNullable<ReturnType<typeof findSticky>>;
@@ -82,13 +83,13 @@ type Sticky = NonNullable<ReturnType<typeof findSticky>>;
  * Each pinned cell's offset on its side, by its `pinProperty`: the summed
  * rendered widths of the cells before it on that side
  */
-function measureOffsets({ pinned, widths }: Sticky) {
+function measureOffsets({ pinned }: Sticky) {
   const offsets: Record<string, string> = {};
   for (const side of ["left", "right"] as const) {
     let offset = 0;
-    pinned[side].forEach((cell, n) => {
+    pinned[side].forEach(({ width }, n) => {
       offsets[pinProperty(side, n)] = `${offset}px`;
-      offset += widths.get(cell) ?? 0;
+      offset += width;
     });
   }
   return offsets;
@@ -101,7 +102,7 @@ function measureOffsets({ pinned, widths }: Sticky) {
  * offset, as it resolves now, and its width, the furthest of them). Sides
  * with nothing sticky are left out.
  */
-function measureCover({ view, thead, header, pinned, widths }: Sticky) {
+function measureCover({ view, thead, header, pinned }: Sticky) {
   const cover: Cover = {};
   const reach = (offset: string, size: number) =>
     offset === "auto" ? undefined : (parseFloat(offset) || 0) + size;
@@ -113,11 +114,8 @@ function measureCover({ view, thead, header, pinned, widths }: Sticky) {
   if (header)
     furthest("top", reach(header.top, thead.getBoundingClientRect().height));
   for (const side of ["left", "right"] as const)
-    for (const cell of pinned[side])
-      furthest(
-        side,
-        reach(view.getComputedStyle(cell)[side], widths.get(cell) ?? 0),
-      );
+    for (const { cell, width } of pinned[side])
+      furthest(side, reach(view.getComputedStyle(cell)[side], width));
   return cover;
 }
 
@@ -147,7 +145,7 @@ function setProperties(
  * is never a step behind the offsets. Runs after every render too, as pins
  * or a header can change without any size changing.
  */
-function useStickyScrollPadding(
+function useStickyMeasurements(
   box: RefObject<HTMLDivElement | null>,
   table: RefObject<HTMLTableElement | null>,
 ) {
@@ -222,7 +220,7 @@ const Table: ForwardRefExoticComponent<ComponentProps<"table">> = forwardRef(
       },
       [ref],
     );
-    useStickyScrollPadding(box, table);
+    useStickyMeasurements(box, table);
 
     return (
       <div

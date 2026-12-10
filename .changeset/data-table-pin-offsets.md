@@ -1,5 +1,6 @@
 ---
 "@amerfathullah/myds-react": patch
+"@govtechmy/myds-docs": patch
 ---
 
 DataTable's pinned columns no longer cover each other or leave gaps. With two or more columns pinned to one side, each one after the first stuck at the sum of the pinned columns' `size`s before it, but the table lays its columns out by their content, so a pinned column often renders wider or narrower than its `size` (a collapsed widenable column is at least 230px while its text is longer, a widened one stays on one line from `md:` up). Then the next pinned column covered the end of the one before it, where its header's sort, widen and tooltip buttons sit, so a click or a tap on them landed on the other column, or it left a gap that unpinned content scrolled through. On the right this happened at rest.
@@ -9,3 +10,5 @@ DataTable's pinned columns no longer cover each other or leave gaps. With two or
 - **Pins wider than the box** still overlap each other: both sides now take their true widths.
 
 A column's `size` is a preferred width: the table's width still adds up the sizes, but its columns render as wide as their content needs. Props and types don't change.
+
+The docs (EN/MS) describe a column's `size` as a preferred width: the table still lays columns out by their content, and pinned columns stick at the widths they render.

@@ -34,24 +34,75 @@ const coverProperties = {
 type Cover = Partial<Record<keyof typeof coverProperties, number>>;
 
 /**
- * How far `table`'s sticky parts reach into its scroll wrapper once stuck:
- * a sticky header from the top (its `top` offset and its height), and the
- * last header row's cells that stick to the left or the right (each one's
- * offset and its width, the furthest of them). Sides with nothing sticky are
- * left out. Also returns the elements whose sizes these follow.
+ * The custom property Table sets on its scroll wrapper for the `n`th cell of
+ * its header's last row that sticks to `side`, counted from that side's edge:
+ * the summed rendered widths of the cells before it on that side. DataTable's
+ * pinned cells stick at it, and spell the same name.
  */
-function measureCover(table: HTMLTableElement) {
-  const cover: Cover = {};
+const pinProperty = (side: "left" | "right", n: number) =>
+  `--table-pin-${side}-${n}`;
+
+/**
+ * The parts of `table` that stick in its scroll wrapper: its header, if it
+ * sticks, and the last header row's cells that stick to the left or the
+ * right, each with its side and rendered width. Left cells are in DOM order,
+ * right cells from the right edge in.
+ */
+function findSticky(table: HTMLTableElement) {
   const view = table.ownerDocument.defaultView;
   // Not `tHead` or `rows`, which happy-dom doesn't have
   const thead = Array.from(table.children).find(
     (child) => child.tagName === "THEAD",
   );
-  if (!view || !thead) return { cover, sized: [] };
+  if (!view || !thead) return undefined;
   const sticky = (element: Element) => {
     const style = view.getComputedStyle(element);
     return style.position === "sticky" ? style : undefined;
   };
+  // Every column has a cell in the header's last row, a grouped header's too
+  const cells = Array.from(thead.lastElementChild?.children ?? []);
+  const pinned = { left: [] as Element[], right: [] as Element[] };
+  const widths = new Map<Element, number>();
+  for (const cell of cells) {
+    const style = sticky(cell);
+    if (!style) continue;
+    const side =
+      style.left !== "auto" ? "left" : style.right !== "auto" ? "right" : "";
+    if (!side) continue;
+    pinned[side].push(cell);
+    widths.set(cell, cell.getBoundingClientRect().width);
+  }
+  pinned.right.reverse();
+  return { view, thead, header: sticky(thead), cells, pinned, widths };
+}
+
+type Sticky = NonNullable<ReturnType<typeof findSticky>>;
+
+/**
+ * Each pinned cell's offset on its side, by its `pinProperty`: the summed
+ * rendered widths of the cells before it on that side
+ */
+function measureOffsets({ pinned, widths }: Sticky) {
+  const offsets: Record<string, string> = {};
+  for (const side of ["left", "right"] as const) {
+    let offset = 0;
+    pinned[side].forEach((cell, n) => {
+      offsets[pinProperty(side, n)] = `${offset}px`;
+      offset += widths.get(cell) ?? 0;
+    });
+  }
+  return offsets;
+}
+
+/**
+ * How far `table`'s sticky parts reach into its scroll wrapper once stuck:
+ * a sticky header from the top (its `top` offset and its height), and the
+ * last header row's cells that stick to the left or the right (each one's
+ * offset, as it resolves now, and its width, the furthest of them). Sides
+ * with nothing sticky are left out.
+ */
+function measureCover({ view, thead, header, pinned, widths }: Sticky) {
+  const cover: Cover = {};
   const reach = (offset: string, size: number) =>
     offset === "auto" ? undefined : (parseFloat(offset) || 0) + size;
   const furthest = (side: keyof Cover, value: number | undefined) => {
@@ -59,27 +110,42 @@ function measureCover(table: HTMLTableElement) {
       cover[side] = Math.max(cover[side] ?? 0, value);
   };
 
-  const header = sticky(thead);
   if (header)
     furthest("top", reach(header.top, thead.getBoundingClientRect().height));
-  // Every column has a cell in the header's last row, a grouped header's too
-  const cells = Array.from(thead.lastElementChild?.children ?? []);
-  for (const cell of cells) {
-    const style = sticky(cell);
-    if (!style) continue;
-    const { width } = cell.getBoundingClientRect();
-    furthest("left", reach(style.left, width));
-    if (style.left === "auto") furthest("right", reach(style.right, width));
-  }
-  return { cover, sized: [thead, ...cells] };
+  for (const side of ["left", "right"] as const)
+    for (const cell of pinned[side])
+      furthest(
+        side,
+        reach(view.getComputedStyle(cell)[side], widths.get(cell) ?? 0),
+      );
+  return cover;
 }
 
 /**
- * Pads the scroll wrapper `box` by how far `table`'s sticky header and pinned
- * columns reach into it, and keeps the padding in step with their sizes, so
- * focus, `focus()` and `scrollIntoView()` stop clear of them (WCAG 2.2 SC
- * 2.4.11). Runs after every render, as pins or a header can change without
- * any size changing.
+ * Sets the custom properties in `values` on `style`, and removes those in
+ * `previous` that `values` doesn't have. Returns the names it set.
+ */
+function setProperties(
+  style: CSSStyleDeclaration,
+  values: Record<string, string>,
+  previous: Iterable<string>,
+) {
+  for (const property of previous)
+    if (!(property in values)) style.removeProperty(property);
+  for (const [property, value] of Object.entries(values))
+    if (style.getPropertyValue(property) !== value)
+      style.setProperty(property, value);
+  return new Set(Object.keys(values));
+}
+
+/**
+ * Publishes, on the scroll wrapper `box`, the offset each of `table`'s
+ * pinned header cells sticks at (#288), and pads `box` by how far its sticky
+ * header and pinned columns reach into it, so focus, `focus()` and
+ * `scrollIntoView()` stop clear of them (WCAG 2.2 SC 2.4.11). Both follow
+ * the sizes of the header and its cells in one measurement, so the padding
+ * is never a step behind the offsets. Runs after every render too, as pins
+ * or a header can change without any size changing.
  */
 function useStickyScrollPadding(
   box: RefObject<HTMLDivElement | null>,
@@ -87,24 +153,30 @@ function useStickyScrollPadding(
 ) {
   const observer = useRef<ResizeObserver>(undefined);
   const observed = useRef(new Set<Element>());
+  const published = useRef(new Set<string>());
 
   const pad = useCallback(() => {
     if (!box.current || !table.current) return;
-    const { cover, sized } = measureCover(table.current);
     const style = box.current.style;
+    const sticky = findSticky(table.current);
+    // The offsets first, so the cover reads the offsets they resolve to
+    const offsets = sticky ? measureOffsets(sticky) : {};
+    published.current = setProperties(style, offsets, published.current);
+    const cover = sticky ? measureCover(sticky) : {};
+    const sizes: Record<string, string> = {};
     for (const [side, property] of Object.entries(coverProperties)) {
       const value = cover[side as keyof Cover];
-      const next = value === undefined ? "" : `${value}px`;
-      if (style.getPropertyValue(property) === next) continue;
-      if (next) style.setProperty(property, next);
-      else style.removeProperty(property);
+      if (value !== undefined) sizes[property] = `${value}px`;
     }
+    setProperties(style, sizes, Object.values(coverProperties));
     // Follow the sizes of the header and its last row's cells, which change
     // with their content, a widened column or the window, and the table's,
     // which changes when a header is added or removed
     const watch = observer.current;
     if (!watch) return;
-    const next = new Set<Element>([table.current, ...sized]);
+    const next = new Set<Element>(
+      sticky ? [table.current, sticky.thead, ...sticky.cells] : [table.current],
+    );
     for (const element of observed.current)
       if (!next.has(element)) watch.unobserve(element);
     for (const element of next)
@@ -120,8 +192,12 @@ function useStickyScrollPadding(
       observer.current?.disconnect();
       observer.current = undefined;
       observed.current = new Set();
-      for (const property of Object.values(coverProperties))
+      for (const property of [
+        ...Object.values(coverProperties),
+        ...published.current,
+      ])
         wrapper?.style.removeProperty(property);
+      published.current = new Set();
     };
   }, [box, pad]);
 

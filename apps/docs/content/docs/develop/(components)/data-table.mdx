@@ -1791,7 +1791,7 @@ You can add footer per column by setting the `footer` in **ColumnDef** object of
       type: "string | (context) => ReactNode",
     },
     size: {
-      description: "Custom width of the column",
+      description: "Preferred width of the column, in px. The table still lays columns out by their content, so a column can render wider or narrower. Pinned columns stick at the widths they render, so pinned columns on one side neither overlap nor leave a gap (unless they are wider than the table's box)",
       type: "number",
     },
     cell: {

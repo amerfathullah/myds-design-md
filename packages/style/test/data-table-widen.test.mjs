@@ -5,7 +5,7 @@
 // with an ellipsis at 230px. Each widen press shows its result. Every other
 // column wraps, at every width, so its text shows in full and makes the table
 // taller rather than wider. Group and placeholder cells never carry
-// `data-expanded`. Pinning keeps main's inline offsets and widths, a focused
+// `data-expanded`. Pinning keeps main's offsets and inline widths, a focused
 // button's ring shows on its left side, and Storybook's PinnedColumns story
 // repeats no React key.
 //
@@ -105,7 +105,10 @@ test("Storybook's PinnedColumns story repeats no React key in a development buil
 });
 
 // Runs in the page: the inline `width` of the table `table`, and each row's
-// pinned cells, as "<side> <inline style>"
+// pinned cells, as "<side> <side>: <resolved offset>; width: <inline width>;".
+// The offset is read as it resolves, as a pinned cell's inline offset is a
+// custom property Table sets once it has measured the widths the pinned
+// cells render (#288), with TanStack's offset as its fallback.
 function readPinning(table) {
   const root = document.querySelector(`[data-test=${table}] table`);
   return {
@@ -113,13 +116,19 @@ function readPinning(table) {
     rows: [...root.querySelectorAll("tr")].map((row) =>
       [...row.children]
         .filter((cell) => ["left", "right"].includes(cell.dataset.pinned))
-        .map((cell) => `${cell.dataset.pinned} ${cell.getAttribute("style")}`),
+        .map((cell) => {
+          const side = cell.dataset.pinned;
+          const offset = getComputedStyle(cell)[side];
+          return `${side} ${side}: ${offset}; width: ${cell.style.width};`;
+        }),
     ),
   };
 }
 
 // main's pinning (a82f2ab), measured in this harness: each table's inline
-// width, and the pinned cells of each of its rows, header and body alike
+// width, and the pinned cells of each of its rows, header and body alike. In
+// these tables each pinned column renders as wide as its size, so the
+// offsets measured from the rendered widths (#288) are main's.
 const mainPinning = {
   "pinned-docs": {
     width: "750px",

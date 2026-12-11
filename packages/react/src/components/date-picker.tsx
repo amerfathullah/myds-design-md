@@ -7,7 +7,7 @@ import { useTriggerNames } from "../hooks/use-trigger-names";
 import { disablesWholePicker } from "../utils/disables-whole-picker";
 import { CalendarIcon } from "../icons/calendar";
 import { Button, button_cva, ButtonIcon } from "./button";
-import { Calendar } from "./calendar";
+import { Calendar, focusDay } from "./calendar";
 import { Dialog, DialogBody, DialogContent, DialogTrigger } from "./dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
 import { VariantProps } from "class-variance-authority";
@@ -138,7 +138,12 @@ const DatePicker: FC<DatePickerProps> = ({
             </span>
           </Button>
         </DialogTrigger>
-        <DialogBody hideClose className="sm:w-fit" aria-label={calendarLabel}>
+        <DialogBody
+          hideClose
+          className="sm:w-fit"
+          aria-label={calendarLabel}
+          onOpenAutoFocus={focusDay(date)}
+        >
           <DialogContent className="p-0">
             <Calendar
               disabled={disabled}
@@ -175,6 +180,7 @@ const DatePicker: FC<DatePickerProps> = ({
           className="w-[304px] p-0"
           align="start"
           aria-label={calendarLabel}
+          onOpenAutoFocus={focusDay(date)}
         >
           <Calendar
             disabled={disabled}

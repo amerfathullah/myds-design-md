@@ -675,7 +675,7 @@ const Calendar: FC<CalendarProps> = (calendarProps) => {
 };
 Calendar.displayName = "Calendar";
 
-export { Calendar };
+export { Calendar, focusDay };
 
 function dateMatchers(
   view: "month" | "year",
@@ -943,4 +943,34 @@ function moveYear(
   setMonth(addYears(month, delta));
   setYear(year + delta);
   return true;
+}
+
+/**
+ * An `onOpenAutoFocus` for the popover or dialog that holds a picker's
+ * calendar: it opens with focus on `date`'s day, as the APG's date picker
+ * dialog does, not on "Go to the Previous Month", Radix's first tabbable
+ * element (#291). When the calendar doesn't show `date` enabled, or there's
+ * no `date`, it focuses react-day-picker's tab stop instead: the first
+ * selected day shown, else today, else the first enabled day. With neither,
+ * Radix's default stays. Calendar makes the focused day the grid's tab stop
+ * (#290), so in a DateRangePicker's To calendar `to` is the tab stop at once,
+ * not `from`. It reads react-day-picker's DOM: `role="grid"`, the day cells'
+ * `data-day` and the day buttons' `tabindex`.
+ */
+function focusDay(date?: Date) {
+  return (event: Event) => {
+    const grid = (event.currentTarget as HTMLElement).querySelector(
+      '[role="grid"]',
+    );
+    const day =
+      (date &&
+        grid?.querySelector<HTMLElement>(
+          `[data-day="${format(date, "yyyy-MM-dd")}"] button:not([disabled])`,
+        )) ||
+      grid?.querySelector<HTMLElement>("button[tabindex='0']");
+    if (!day) return;
+    event.preventDefault();
+    // As Radix focuses: the popover may not be in place yet
+    day.focus({ preventScroll: true });
+  };
 }

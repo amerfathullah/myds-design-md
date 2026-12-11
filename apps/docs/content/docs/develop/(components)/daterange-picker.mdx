@@ -331,6 +331,12 @@ Default value is `en`. To switch to Bahasa Melayu, pass `ms`.
       type: "boolean | Matcher | Matcher[]",
       default: "false",
     },
+    excludeDisabled: {
+      description:
+        "`true` keeps disabled days out of the range: a pick whose range would include a day `disabled` matches keeps the picked day and clears the other end. Picking the day an end already holds keeps the value.",
+      type: "boolean",
+      default: "false",
+    },
     maxYear: {
       description: "Maximum year for the daterange picker",
       type: "number",

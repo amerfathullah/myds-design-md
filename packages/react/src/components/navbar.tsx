@@ -15,6 +15,7 @@ import {
   Ref,
   KeyboardEvent,
   MouseEvent,
+  PointerEvent,
   Dispatch,
   SetStateAction,
 } from "react";
@@ -597,6 +598,47 @@ const NavbarMenuDropdownContext = sharedContext(
   false,
 );
 
+// The trigger of the open dropdown that has keyboard focus on one of its
+// items, in either list, or null. Radix labels an open dropdown's content by
+// its trigger, the trigger controls it, and both sit in the dropdown's <li>.
+// Two other open elements are labelled and controlled the same way, with
+// their trigger elsewhere: an Accordion panel, whose trigger sits in a
+// heading, and the mobile menu's panel, whose toggle sits in the header.
+// Keyboard focus in either doesn't count. `:focus-visible` leaves out focus a
+// click put on an item, so for a mouse user the dropdown still closes when
+// the mouse leaves.
+function keyboardFocusedDropdownTrigger(element: HTMLElement) {
+  const doc = element.ownerDocument;
+  const focused = doc.activeElement;
+  const content = focused?.closest('[data-state="open"][aria-labelledby]');
+  if (!focused || !content || !focused.matches(":focus-visible")) return null;
+  const trigger = doc.getElementById(
+    content.getAttribute("aria-labelledby") ?? "",
+  );
+  return trigger?.getAttribute("aria-controls") === content.id &&
+    trigger.parentElement?.contains(content)
+    ? trigger
+    : null;
+}
+
+// While keyboard focus is on an item of an open dropdown, hover neither
+// switches to another dropdown nor closes this one. Radix follows the mouse
+// whatever opened the dropdown, and its items unmount as it closes, so focus
+// fell to `<body>` (#295). Radix skips its own pointer handler when the
+// author's prevents the event. The mouse moving over the dropdown's own
+// trigger still goes to Radix, which cancels a close the mouse started before
+// focus reached an item. Radix's other timers, such as an open the mouse
+// started on another trigger, still run: pointer handlers can't clear them.
+function holdLeave(event: PointerEvent<HTMLElement>) {
+  if (keyboardFocusedDropdownTrigger(event.currentTarget))
+    event.preventDefault();
+}
+
+function holdMove(event: PointerEvent<HTMLElement>) {
+  const held = keyboardFocusedDropdownTrigger(event.currentTarget);
+  if (held && held !== event.currentTarget) event.preventDefault();
+}
+
 const NavbarMenuDropdown: FunctionComponent<NavbarMenuDropdownProps> = ({
   children,
   title,
@@ -622,6 +664,8 @@ const NavbarMenuDropdown: FunctionComponent<NavbarMenuDropdownProps> = ({
             // forced-colours outline, in the mobile menu (#283)
             "focus:relative",
           )}
+          onPointerMove={holdMove}
+          onPointerLeave={holdLeave}
         >
           {title}
           <ChevronDownIcon
@@ -636,6 +680,7 @@ const NavbarMenuDropdown: FunctionComponent<NavbarMenuDropdownProps> = ({
             "w-full xl:w-fit",
             className,
           )}
+          onPointerLeave={holdLeave}
         >
           <ul>{children}</ul>
         </NavigationMenuContent>

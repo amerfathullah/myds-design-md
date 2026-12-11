@@ -737,7 +737,7 @@ function viewDay(
   day: number,
   disabled: Matcher | Matcher[] | undefined,
   weekStartsOn: NonNullable<DayPickerProps["weekStartsOn"]>,
-  within: "month" | "year",
+  within: Exclude<View, "day">,
 ): { date: Date; enabled: boolean } {
   const own = clampedDate(year, monthIndex, day);
   // The day grid's Date for the day `offset` days from the cell's own day.

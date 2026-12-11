@@ -41,17 +41,27 @@ async function mount(element: ReactElement) {
 // fakes the clock, so they use this, not `new Date()`.
 const today = new Date(2026, 4, 15, 12);
 
+// The errors React reports from an event handler, which reach `window`
+let errors: unknown[] = [];
+const recordError = (event: ErrorEvent) => {
+  event.preventDefault();
+  errors.push(event.error);
+};
+
 beforeEach(() => {
   // A test that relies on another day sets its own
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(today);
   vi.spyOn(console, "error").mockImplementation(() => {});
   vi.spyOn(console, "warn").mockImplementation(() => {});
+  errors = [];
+  window.addEventListener("error", recordError);
 });
 
-// No test logs an error or a warning, and nothing is left on the page
+// No test throws, logs an error or a warning, or leaves anything on the page
 afterEach(async () => {
   while (unmounts.length) await unmounts.pop()!();
+  window.removeEventListener("error", recordError);
   const logged = [
     ...vi.mocked(console.error).mock.calls,
     ...vi.mocked(console.warn).mock.calls,
@@ -59,6 +69,7 @@ afterEach(async () => {
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
   vi.useRealTimers();
+  expect(errors).toEqual([]);
   expect(logged).toEqual([]);
   expect(document.body.innerHTML).toBe("");
 });
@@ -279,7 +290,7 @@ describe.each(["dialog", "popover"] as const)("In the %s", (context) => {
       expect(onValueChange.mock.calls).toEqual([[new Date(2026, 1, 27)]]);
     });
 
-    test("With the develop docs' every-13th function, no value and today the 13th, no month or year is disabled", async () => {
+    test("With a function that disables every 13th, as in the develop docs, no value and today the 13th, no month or year is disabled", async () => {
       vi.setSystemTime(new Date(2026, 4, 13, 12));
       const { root } = await single(context, {
         disabled: (date: Date) => date.getDate() === 13,

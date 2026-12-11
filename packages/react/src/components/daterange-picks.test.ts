@@ -85,10 +85,10 @@ const day = (date: Date | undefined) =>
   date ? format(date, "yyyy-MM-dd") : "-";
 
 // A range as "from..to", or "undefined"
-const show = (range: DateRange | undefined) =>
+const formatRange = (range: DateRange | undefined) =>
   range ? `${day(range.from)}..${day(range.to)}` : String(range);
 
-// The props of a picker whose `onValueChange` is a mock
+// DateRangePicker's props
 type Props = Parameters<typeof DateRangePicker>[0];
 
 // Mounts a DateRangePicker with `props` and `onValueChange` mocked, opens
@@ -108,7 +108,7 @@ async function openCalendar(context: Context, end: End, props: Props) {
 }
 
 // The dates the context's From and To triggers show
-const shown = (page: HTMLElement, context: Context) =>
+const triggerDates = (page: HTMLElement, context: Context) =>
   (["from", "to"] as const).map(
     (end) =>
       page.querySelectorAll("button")[contexts[context][end]]!.lastChild!
@@ -151,8 +151,8 @@ async function choose(
   const { root, page, onValueChange } = await openCalendar(context, end, props);
   await pickDay(root, isoDate);
   return {
-    calls: onValueChange.mock.calls.map(([range]) => show(range)),
-    triggers: shown(page, context),
+    calls: onValueChange.mock.calls.map(([range]) => formatRange(range)),
+    triggers: triggerDates(page, context),
     args: onValueChange.mock.calls.map(([range]) => range),
   };
 }
@@ -160,7 +160,7 @@ async function choose(
 const may = (date: number, hours = 0) => new Date(2026, 4, date, hours);
 
 describe.each(Object.keys(contexts) as Context[])("In the %s", (context) => {
-  describe("a To pick sets only `to`", () => {
+  describe("a pick sets only its own end", () => {
     test("12–28 May, To 28 May keeps 12–28 May, with one call", async () => {
       const { calls, triggers } = await choose(context, "to", "2026-05-28", {
         defaultValue: { from: may(12), to: may(28) },
@@ -181,12 +181,15 @@ describe.each(Object.keys(contexts) as Context[])("In the %s", (context) => {
       ["to", "2026-05-20", "2026-05-12..2026-05-20"],
       ["to", "2026-05-12", "2026-05-12..2026-05-12"],
       ["from", "2026-05-20", "2026-05-20..2026-05-28"],
-    ] as const)("12–28 May, %s %s gives %s", async (end, isoDate, expected) => {
-      const { calls } = await choose(context, end, isoDate, {
-        defaultValue: { from: may(12), to: may(28) },
-      });
-      expect(calls).toEqual([expected]);
-    });
+    ] as const)(
+      "12–28 May, a %s pick of %s gives %s",
+      async (end, isoDate, expected) => {
+        const { calls } = await choose(context, end, isoDate, {
+          defaultValue: { from: may(12), to: may(28) },
+        });
+        expect(calls).toEqual([expected]);
+      },
+    );
 
     test("an empty picker, To 20 May sets only `to`, and the From calendar then disables only the days after it", async () => {
       const { root, page, onValueChange } = await openCalendar(
@@ -195,17 +198,23 @@ describe.each(Object.keys(contexts) as Context[])("In the %s", (context) => {
         {},
       );
       await pickDay(root, "2026-05-20");
-      expect(onValueChange.mock.calls.map(([range]) => show(range))).toEqual([
-        "-..2026-05-20",
-      ]);
+      expect(
+        onValueChange.mock.calls.map(([range]) => formatRange(range)),
+      ).toEqual(["-..2026-05-20"]);
       expect(onValueChange.mock.calls[0]![0]).toHaveProperty("from");
-      expect(shown(page, context)).toEqual(["dd / mm / yyyy", "20 May 2026"]);
-      // Close the To calendar, then open the From calendar
+      expect(triggerDates(page, context)).toEqual([
+        "dd / mm / yyyy",
+        "20 May 2026",
+      ]);
+      // Close the To calendar, and let its close finish before opening the
+      // From calendar: a popover opened while the last one is still
+      // returning focus to its trigger can close again at once
       await act(async () => {
         document.dispatchEvent(
           new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
         );
       });
+      await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
       await press(page.querySelectorAll("button")[contexts[context].from]!);
       const [from] = document.querySelectorAll('[role="dialog"] [lang]');
       const disabled = [
@@ -296,6 +305,18 @@ describe.each(Object.keys(contexts) as Context[])("In the %s", (context) => {
         expect(Object.keys(args[0]!).sort()).toEqual(["from", "to"]);
       },
     );
+  });
+
+  test("with `excludeDisabled` and 20 May 2026 disabled, From's year view 2025 on 12–28 May gives 12 May 2025 and clears `to`", async () => {
+    const { root, onValueChange } = await openCalendar(context, "from", {
+      defaultValue: { from: may(12), to: may(28) },
+      disabled: may(20),
+      excludeDisabled: true,
+    });
+    await pickYear(root, "2025");
+    expect(onValueChange.mock.calls.map(([range]) => range)).toEqual([
+      { from: new Date(2025, 4, 12), to: undefined },
+    ]);
   });
 
   test("an untyped `max={7}` doesn't reach the calendars: on 12–28 May, To 20 May gives 12–20 May", async () => {

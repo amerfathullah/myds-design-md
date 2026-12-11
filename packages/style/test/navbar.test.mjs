@@ -1563,10 +1563,8 @@ test("at 844×390, below a Masthead, with the space below the header unmeasured,
 // a resting item's colour. The trigger is read with the pointer on the
 // dropdown's first item, off the trigger.
 
-// Runs in the page: for `element`, its fill, its
-// text's colour (its link's, for an item), and the fill of the first
-// ancestor that paints one. A probe with the `bg-bg-washed-active` utility
-// gives that token's colour, and Menu 3's link a resting item's text colour.
+// Runs in the page: `element`'s fill, its text's colour (its link's, for an
+// item), and the fill of the first ancestor that paints one, or "none"
 function readFill(element) {
   const painted = (colour) =>
     !/^rgba\(.*, 0\)$/.test(colour) && colour !== "transparent";
@@ -1574,6 +1572,17 @@ function readFill(element) {
   while (surface && !painted(getComputedStyle(surface).backgroundColor))
     surface = surface.parentElement;
   const text = element.querySelector("a") ?? element;
+  return {
+    fill: getComputedStyle(element).backgroundColor,
+    surface: surface ? getComputedStyle(surface).backgroundColor : "none",
+    text: getComputedStyle(text).color,
+  };
+}
+
+// Runs in the page: the colours the fills are checked against. A probe with
+// the `bg-bg-washed-active` utility gives that token's colour, and Menu 3's
+// link, wherever the menu is, a resting item's text colour.
+function readReferences() {
   const probe = document.createElement("span");
   probe.className = "bg-bg-washed-active";
   document.body.append(probe);
@@ -1582,16 +1591,11 @@ function readFill(element) {
   const resting = document.querySelector(
     "[data-radix-popper-content-wrapper] a[href='#Menu-3'], header nav a[href='#Menu-3']",
   );
-  return {
-    fill: getComputedStyle(element).backgroundColor,
-    surface: surface ? getComputedStyle(surface).backgroundColor : "none",
-    text: getComputedStyle(text).color,
-    washedActive,
-    restingText: getComputedStyle(resting).color,
-  };
+  return { washedActive, restingText: getComputedStyle(resting).color };
 }
 
-// `gray-100`, which `bg-washed` and `bg-washed-active` both are in light
+// `gray-100`, which `bg-washed` and `bg-washed-active` both are in light, so
+// light's fills are what they were before #294
 const lightFill = "rgb(244, 244, 245)";
 
 for (const theme of themes)
@@ -1607,7 +1611,7 @@ for (const theme of themes)
           const scope = mobile ? list : "header nav";
           if (mobile) await openAtTop(page);
           const item = (name) =>
-            `${scope} li:has(> a[href="#${name.replace(" ", "-")}"])`;
+            `${scope} li:has(> a[href="#${name.replaceAll(" ", "-")}"])`;
           const trigger = `${scope} button:has-text("Menu Dropdown")`;
           const fillOf = (selector) =>
             page.locator(selector).first().evaluate(readFill);
@@ -1629,20 +1633,26 @@ for (const theme of themes)
           readings["open trigger"] = await fillOf(trigger);
           readings["hovered dropdown item"] = await fillOf(item("Submenu 1"));
 
+          const { washedActive, restingText } =
+            await page.evaluate(readReferences);
+          if (theme === "light") assert.equal(washedActive, lightFill);
           const actual = {};
           const expected = {};
-          for (const [state, reading] of Object.entries(readings)) {
+          for (const [state, { fill, surface, text }] of Object.entries(
+            readings,
+          )) {
             actual[state] = {
-              fill: reading.fill,
-              "differs from the surface": reading.fill !== reading.surface,
-              text: reading.text,
+              fill,
+              "surface painted": surface !== "none",
+              "differs from the surface": fill !== surface,
+              text,
             };
             expected[state] = {
-              fill: theme === "light" ? lightFill : reading.washedActive,
+              fill: washedActive,
+              "surface painted": true,
               "differs from the surface": true,
-              text: reading.restingText,
+              text: restingText,
             };
-            assert.notEqual(reading.surface, "none");
           }
           assert.deepEqual(actual, expected);
         },

@@ -145,9 +145,9 @@ const key = (target: Element, name: string) =>
       ),
   );
 
-// Opens `opener`'s dropdown from the keyboard's place on its trigger, with a
-// click, as the issue's runs did, and moves into it with ArrowDown
-async function keyboardInto(opener: HTMLButtonElement) {
+// Focuses `opener`, opens its dropdown with a click, as the issue's runs
+// did, and moves keyboard focus into it with ArrowDown
+async function arrowInto(opener: HTMLButtonElement) {
   await act(async () => opener.focus());
   await act(async () => opener.click());
   await key(opener, "ArrowDown");
@@ -221,20 +221,20 @@ describe.each(menus)(
   (_, open) => {
     test("the mouse arriving on another dropdown's trigger leaves focus and the dropdown where they are", async () => {
       await open();
-      await keyboardInto(trigger("Drop A"));
-      const focused = link("#a1")!;
+      await arrowInto(trigger("Drop A"));
+      const a1 = link("#a1")!;
       expect(state()).toEqual(heldInA);
       await hover(trigger("Drop B"));
       await wait(250);
       expect(state()).toEqual(heldInA);
-      expect(focused.isConnected).toBe(true);
-      expect(document.activeElement).toBe(focused);
+      expect(a1.isConnected).toBe(true);
+      expect(document.activeElement).toBe(a1);
     });
 
     test("the mouse leaving the open dropdown doesn't close it", async () => {
       await open();
-      await keyboardInto(trigger("Drop A"));
-      const focused = link("#a1")!;
+      await arrowInto(trigger("Drop A"));
+      const a1 = link("#a1")!;
       const content = document.getElementById(
         trigger("Drop A").getAttribute("aria-controls")!,
       )!;
@@ -242,12 +242,38 @@ describe.each(menus)(
       await leave(content);
       await wait(200);
       expect(state()).toEqual(heldInA);
-      expect(document.activeElement).toBe(focused);
+      expect(document.activeElement).toBe(a1);
+    });
+
+    // The mouse left the trigger while the trigger had focus, which started
+    // Radix's 150ms close, before ArrowDown moved focus into the items
+    test("the mouse coming back onto the dropdown's trigger still cancels a close it started before", async () => {
+      await open();
+      const opener = trigger("Drop A");
+      await act(async () => opener.focus());
+      await act(async () => opener.click());
+      await hover(opener);
+      await leave(opener);
+      await key(opener, "ArrowDown");
+      await hover(opener);
+      await wait(250);
+      expect(state()).toEqual(heldInA);
+    });
+
+    test("a click on another dropdown's trigger still opens it", async () => {
+      await open();
+      await arrowInto(trigger("Drop A"));
+      const other = trigger("Drop B");
+      await hover(other);
+      // A press focuses the button it lands on, then clicks it
+      await act(async () => other.focus());
+      await act(async () => other.click());
+      expect(state()).toEqual({ focused: "Drop B", a: "false", b: "true" });
     });
 
     test("Escape still closes the dropdown and focuses its trigger, and hover works again after", async () => {
       await open();
-      await keyboardInto(trigger("Drop A"));
+      await arrowInto(trigger("Drop A"));
       await hover(trigger("Drop B"));
       await key(document.activeElement!, "Escape");
       expect(state()).toEqual({ focused: "Drop A", a: "false", b: "false" });

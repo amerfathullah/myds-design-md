@@ -15,6 +15,7 @@ import {
   Ref,
   KeyboardEvent,
   MouseEvent,
+  PointerEvent,
   Dispatch,
   SetStateAction,
 } from "react";
@@ -597,6 +598,39 @@ const NavbarMenuDropdownContext = sharedContext(
   false,
 );
 
+// Whether keyboard focus, in `document`, is on an item of an open dropdown,
+// in either list. Radix labels an open dropdown's content by its trigger, the
+// trigger controls it, and both sit in the dropdown's <li>. Two other open
+// elements are labelled and controlled the same way, with their trigger
+// elsewhere: an Accordion panel, whose trigger sits in a heading, and the
+// mobile menu's panel, whose toggle sits in the header. Keyboard focus in
+// either doesn't count. `:focus-visible` leaves out focus a click put on an
+// item, so for a mouse user the dropdown still closes when the mouse leaves.
+function keyboardFocusInOpenDropdown(document: Document) {
+  const focused = document.activeElement;
+  const content = focused?.closest('[data-state="open"][aria-labelledby]');
+  if (!focused || !content) return false;
+  const trigger = document.getElementById(
+    content.getAttribute("aria-labelledby") ?? "",
+  );
+  return (
+    trigger?.getAttribute("aria-controls") === content.id &&
+    trigger.parentElement?.contains(content) === true &&
+    focused.matches(":focus-visible")
+  );
+}
+
+// While keyboard focus is on an item of an open dropdown, hover neither
+// switches to another dropdown nor closes this one. Radix follows the mouse
+// whatever opened the dropdown, and its items unmount as it closes, so focus
+// fell to `<body>` (#295). Radix skips its own pointer handler when the
+// author's prevents the event. A timer Radix started before focus reached an
+// item still runs: pointer handlers can't clear it.
+function holdWhileFocused(event: PointerEvent<HTMLElement>) {
+  if (keyboardFocusInOpenDropdown(event.currentTarget.ownerDocument))
+    event.preventDefault();
+}
+
 const NavbarMenuDropdown: FunctionComponent<NavbarMenuDropdownProps> = ({
   children,
   title,
@@ -622,6 +656,8 @@ const NavbarMenuDropdown: FunctionComponent<NavbarMenuDropdownProps> = ({
             // forced-colours outline, in the mobile menu (#283)
             "focus:relative",
           )}
+          onPointerMove={holdWhileFocused}
+          onPointerLeave={holdWhileFocused}
         >
           {title}
           <ChevronDownIcon
@@ -636,6 +672,7 @@ const NavbarMenuDropdown: FunctionComponent<NavbarMenuDropdownProps> = ({
             "w-full xl:w-fit",
             className,
           )}
+          onPointerLeave={holdWhileFocused}
         >
           <ul>{children}</ul>
         </NavigationMenuContent>

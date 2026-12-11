@@ -331,6 +331,12 @@ Nilai lalai adalah `en` untuk English. Untuk menukar kepada Bahasa Melayu, tetap
       type: "boolean | Matcher | Matcher[]",
       default: "false",
     },
+    excludeDisabled: {
+      description:
+        "`true` mengekalkan hari yang dilumpuhkan di luar julat: pilihan yang julatnya akan merangkumi hari yang sepadan dengan `disabled` mengekalkan hari yang dipilih dan mengosongkan hujung yang satu lagi. Memilih hari yang sudah dipegang oleh sesuatu hujung mengekalkan nilainya.",
+      type: "boolean",
+      default: "false",
+    },
     maxYear: {
       description: "Tahun maksimum untuk pemilih julat tarikh",
       type: "number",

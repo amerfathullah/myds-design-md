@@ -61,11 +61,11 @@ const meta = {
     excludeDisabled: {
       table: {
         defaultValue: {
-          summary: "true",
+          summary: "false",
         },
       },
       description:
-        "When `true`, the range will reset when including a disabled day.",
+        "`true` keeps disabled days out of the range: a pick whose range would include a day `disabled` matches keeps the picked day and clears the other end. Picking the day an end already holds keeps the value.",
     },
     fromLabel: {
       table: {

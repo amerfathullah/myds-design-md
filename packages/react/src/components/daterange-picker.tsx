@@ -1,7 +1,13 @@
 import { FC } from "react";
-import { DateAfter, DateBefore, DateRange, Matcher } from "react-day-picker";
+import {
+  DateAfter,
+  DateBefore,
+  DateRange,
+  Matcher,
+  rangeContainsModifiers,
+} from "react-day-picker";
 import { enGB, ms } from "react-day-picker/locale";
-import { format } from "date-fns";
+import { format, isSameDay } from "date-fns";
 import { useControllableState } from "../hooks";
 import { useTriggerNames } from "../hooks/use-trigger-names";
 import { disablesWholePicker } from "../utils/disables-whole-picker";
@@ -21,6 +27,12 @@ export type DateRangePickerProps = {
    * @see {@link https://daypicker.dev/api/type-aliases/Matcher}
    */
   disabled?: Matcher | Matcher[];
+  /**
+   * `true` keeps disabled days out of the range: a pick whose range would
+   * include a day `disabled` matches keeps the picked day and clears the
+   * other end. Picking the day an end already holds keeps the value.
+   * @default false
+   */
   excludeDisabled?: boolean;
   formatStr?: string;
   fromLabel?: string;
@@ -105,6 +117,7 @@ const prefixClassName =
 const DateRangePicker: FC<DateRangePickerProps> = ({
   defaultValue,
   disabled,
+  excludeDisabled,
   formatStr = "dd MMM yyy",
   fromLabel,
   locale = "en",
@@ -118,8 +131,25 @@ const DateRangePicker: FC<DateRangePickerProps> = ({
   "aria-labelledby": ariaLabelledBy,
   "aria-label": ariaLabel,
   "aria-describedby": ariaDescribedBy,
-  ...props
+  ...rest
 }) => {
+  // react-day-picker's range-selection props, which an untyped spread can
+  // carry here, are taken out so they don't reach the calendars: the picker
+  // works out each pick itself
+  const {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- taken out so it doesn't reach the calendars
+    min,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- taken out so it doesn't reach the calendars
+    max,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- taken out so it doesn't reach the calendars
+    resetOnSelect,
+    ...props
+  } = rest as typeof rest & {
+    min?: unknown;
+    max?: unknown;
+    resetOnSelect?: unknown;
+  };
+
   const [selectedDateRange, setSelectedDateRange] = useControllableState({
     prop: value,
     onChange: onValueChange,
@@ -151,6 +181,49 @@ const DateRangePicker: FC<DateRangePickerProps> = ({
   const dateAfter: DateAfter = {
     // eslint-disable-next-line @typescript-eslint/no-non-null-asserted-optional-chain
     after: selectedDateRange?.to!,
+  };
+
+  // A pick in the From calendar sets only `from`, and one in the To calendar
+  // only `to`; the other end keeps its Date, or stays unset. react-day-picker
+  // passes the picked day as onSelect's second argument. Its first, the range
+  // it works out, is for one calendar that holds both ends: it moves `from`
+  // when `to` is picked, fills both ends of an empty range, and is
+  // `undefined` when only `to` is set (#292). Picking the day the end already
+  // holds keeps the value, time of day included, in a new Date. Otherwise,
+  // with `excludeDisabled`, a pick whose range would hold a disabled day
+  // keeps the picked day and clears the other end. The re-pick check reads
+  // each end as rendered, not from its Date, which Calendar's month and year
+  // views may hold and change.
+  const fromTime = selectedDateRange?.from?.getTime();
+  const toTime = selectedDateRange?.to?.getTime();
+  const pick = (end: "from" | "to") => (_: DateRange, day: Date) => {
+    const from = selectedDateRange?.from;
+    const to = selectedDateRange?.to;
+    const held = end === "from" ? fromTime : toTime;
+    if (held !== undefined && isSameDay(day, held)) {
+      const date = new Date(held);
+      setSelectedDateRange(
+        end === "from" ? { from: date, to } : { from, to: date },
+      );
+      return;
+    }
+    const range: DateRange =
+      end === "from" ? { from: day, to } : { from, to: day };
+    if (
+      excludeDisabled &&
+      disabled !== undefined &&
+      range.from &&
+      range.to &&
+      rangeContainsModifiers({ from: range.from, to: range.to }, disabled)
+    ) {
+      setSelectedDateRange(
+        end === "from"
+          ? { from: day, to: undefined }
+          : { from: undefined, to: day },
+      );
+      return;
+    }
+    setSelectedDateRange(range);
   };
 
   return (
@@ -198,10 +271,7 @@ const DateRangePicker: FC<DateRangePickerProps> = ({
                 locale={_locale}
                 mode="range"
                 month={selectedDateRange?.from}
-                onSelect={({ from, to }) => {
-                  const date = from === selectedDateRange?.from ? to : from;
-                  setSelectedDateRange({ ...selectedDateRange, from: date });
-                }}
+                onSelect={pick("from")}
                 required
                 selected={selectedDateRange}
                 daterange="from"
@@ -250,7 +320,7 @@ const DateRangePicker: FC<DateRangePickerProps> = ({
                 locale={_locale}
                 mode="range"
                 month={selectedDateRange?.to}
-                onSelect={setSelectedDateRange}
+                onSelect={pick("to")}
                 required
                 selected={selectedDateRange}
                 daterange="to"
@@ -301,10 +371,7 @@ const DateRangePicker: FC<DateRangePickerProps> = ({
               locale={_locale}
               mode="range"
               month={selectedDateRange?.from}
-              onSelect={({ from, to }) => {
-                const date = from === selectedDateRange?.from ? to : from;
-                setSelectedDateRange({ ...selectedDateRange, from: date });
-              }}
+              onSelect={pick("from")}
               required
               selected={selectedDateRange}
               daterange="from"
@@ -351,7 +418,7 @@ const DateRangePicker: FC<DateRangePickerProps> = ({
               locale={_locale}
               mode="range"
               month={selectedDateRange?.to}
-              onSelect={setSelectedDateRange}
+              onSelect={pick("to")}
               required
               selected={selectedDateRange}
               daterange="to"

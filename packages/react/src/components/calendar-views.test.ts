@@ -450,12 +450,15 @@ test.each(["asc", "desc"] as const)(
 );
 
 // Where daylight-saving time starts at 00:00 on the 1st, that day has no
-// midnight, but the rest of the month does
+// midnight, but the rest of the month does. 1 October 2023 is a Sunday, so
+// react-day-picker counts October's day grid from it, at 01:00, and every
+// day of that grid is at 01:00. A view pick stores the day grid's Date for
+// its day, as a day pick does (#293).
 test.each([
   ["month", "Oct", 2023],
   ["year", "2023", 2024],
 ] as const)(
-  "In America/Asuncion, where 1 October 2023 has no midnight, DatePicker's %s view picks 15 October 2023 at local midnight from its %s cell",
+  "In America/Asuncion, where 1 October 2023 has no midnight, DatePicker's %s view picks 15 October 2023 at 01:00, the day grid's time, from its %s cell",
   async (view, text, year) => {
     vi.stubEnv("TZ", "America/Asuncion");
     const onValueChange = vi.fn();
@@ -467,7 +470,7 @@ test.each([
     );
     const root = await toggle(await open(page, triggers.DatePicker), view);
     await press(cell(root, text));
-    expect(onValueChange.mock.calls).toEqual([[new Date(2023, 9, 15)]]);
-    expect(onValueChange.mock.calls[0]![0].getHours()).toBe(0);
+    expect(onValueChange.mock.calls).toEqual([[new Date(2023, 9, 15, 1)]]);
+    expect(onValueChange.mock.calls[0]![0].getHours()).toBe(1);
   },
 );

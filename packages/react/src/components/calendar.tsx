@@ -1,14 +1,20 @@
 import {
+  addDays,
   addMonths,
   addYears,
+  differenceInCalendarDays,
+  endOfMonth,
+  endOfYear,
   format,
   FormatOptions,
   getDaysInMonth,
+  isAfter,
   isDate,
   isSameDay,
-  isSameMonth,
-  isSameYear,
   Locale,
+  startOfMonth,
+  startOfWeek,
+  startOfYear,
   subMonths,
 } from "date-fns";
 import {
@@ -24,19 +30,16 @@ import {
   useState,
 } from "react";
 import {
-  DateLib,
+  dateMatchModifiers,
   DateRange,
   DayPicker,
   DayPickerProps,
-  defaultDateLib,
   isDateAfterType,
   isDateBeforeType,
   isDateInterval,
   isDateRange,
-  isDatesArray,
   isDayOfWeekType,
   Matcher,
-  rangeIncludesDate,
   useDayPicker,
 } from "react-day-picker";
 import { ChevronLeftIcon } from "../icons/chevron-left";
@@ -677,78 +680,6 @@ Calendar.displayName = "Calendar";
 
 export { Calendar, focusDay };
 
-function dateMatchers(
-  view: "month" | "year",
-  date: Date,
-  matchers: Matcher | Matcher[],
-  dateLib: DateLib = defaultDateLib,
-): boolean {
-  const matchersArr = !Array.isArray(matchers) ? [matchers] : matchers;
-  const { isSameDay, differenceInCalendarDays, isAfter } = dateLib;
-  return matchersArr.some((matcher: Matcher) => {
-    if (typeof matcher === "boolean") {
-      return matcher;
-    }
-    if (isDate(matcher)) {
-      return isSameDay(date, matcher);
-    }
-    if (isDatesArray(matcher, dateLib)) {
-      return matcher.includes(date);
-    }
-    if (isDateRange(matcher)) {
-      if (view === "month") {
-        if (isSameMonth(date, matcher.from!)) return false;
-        if (isSameMonth(date, matcher.to!)) return false;
-      }
-      if (view === "year") {
-        if (isSameYear(date, matcher.from!)) return false;
-        if (isSameYear(date, matcher.to!)) return false;
-      }
-      return rangeIncludesDate(matcher, date, false, dateLib);
-    }
-    if (isDayOfWeekType(matcher)) {
-      if (!Array.isArray(matcher.dayOfWeek)) {
-        return matcher.dayOfWeek === date.getDay();
-      }
-      return matcher.dayOfWeek.includes(date.getDay());
-    }
-    if (isDateInterval(matcher)) {
-      const diffBefore = differenceInCalendarDays(matcher.before, date);
-      const diffAfter = differenceInCalendarDays(matcher.after, date);
-      const isDayBefore = diffBefore > 0;
-      const isDayAfter = diffAfter < 0;
-      const isClosedInterval = isAfter(matcher.before, matcher.after);
-      if (view === "month") {
-        if (isSameMonth(date, matcher.before)) return false;
-        if (isSameMonth(date, matcher.after)) return false;
-      }
-      if (view === "year") {
-        if (isSameYear(date, matcher.before)) return false;
-        if (isSameYear(date, matcher.after)) return false;
-      }
-      if (isClosedInterval) {
-        return isDayAfter && isDayBefore;
-      } else {
-        return isDayBefore || isDayAfter;
-      }
-    }
-    if (isDateAfterType(matcher)) {
-      if (view === "month" && isSameMonth(date, matcher.after)) return false;
-      if (view === "year" && isSameYear(date, matcher.after)) return false;
-      return differenceInCalendarDays(date, matcher.after) > 0;
-    }
-    if (isDateBeforeType(matcher)) {
-      if (view === "month" && isSameMonth(matcher.before, date)) return false;
-      if (view === "year" && isSameYear(matcher.before, date)) return false;
-      return differenceInCalendarDays(matcher.before, date) > 0;
-    }
-    if (typeof matcher === "function") {
-      return matcher(date);
-    }
-    return false;
-  });
-}
-
 function getSelectedDate(
   selected?: Date | Date[] | DateRange,
   daterange?: "from" | "to",
@@ -779,6 +710,109 @@ function clampedDate(year: number, monthIndex: number, day: number): Date {
   return date;
 }
 
+/**
+ * The day a month or year view's cell picks, and whether the cell is
+ * enabled: whether its month, or for a year cell its year, has a day the day
+ * grid enables (#293). It reads `disabled` as the day grid does, through
+ * react-day-picker's `dateMatchModifiers`, so a view pick never stores a day
+ * the day grid disables, and a view never disables a month or year that has
+ * one it enables.
+ *
+ * The cell's own day is day `day` of month `monthIndex` in `year`, cut to the
+ * month's length. When the day grid disables it, the cell picks the nearest
+ * day in that month it enables, the earlier one on a tie, and a year cell
+ * whose month has none the nearest in its year. With none, the cell is
+ * disabled, and `date` is its own day.
+ *
+ * Each day is the day grid's own Date for it, so a view pick of a day stores
+ * the Date a day pick of it does, and a function matcher sees that Date.
+ * react-day-picker counts a month's days from the start of the week that
+ * holds its 1st, so they keep that start's time of day: 00:00, or later where
+ * the clocks moved forward at that midnight, such as 01:00 for every day of
+ * April 2026's grid in Asia/Beirut.
+ */
+function viewDay(
+  year: number,
+  monthIndex: number,
+  day: number,
+  disabled: Matcher | Matcher[] | undefined,
+  weekStartsOn: NonNullable<DayPickerProps["weekStartsOn"]>,
+  within: "month" | "year",
+): { date: Date; enabled: boolean } {
+  const own = clampedDate(year, monthIndex, day);
+  // The day grid's Date for the day `offset` days from the cell's own day.
+  // The search stays in `year`, so one week start per month will do.
+  const weekStarts: Date[] = [];
+  const gridDay = (offset: number) => {
+    const date = addDays(own, offset);
+    const weekStart = (weekStarts[date.getMonth()] ??= startOfWeek(
+      startOfMonth(date),
+      { weekStartsOn },
+    ));
+    date.setHours(
+      weekStart.getHours(),
+      weekStart.getMinutes(),
+      weekStart.getSeconds(),
+      weekStart.getMilliseconds(),
+    );
+    return date;
+  };
+  const isDisabled = (date: Date) =>
+    disabled !== undefined && dateMatchModifiers(date, disabled);
+
+  const date = gridDay(0);
+  if (!isDisabled(date)) return { date, enabled: true };
+
+  // The matchers that each disable one run of days: `true`, a range, a
+  // `before`, an `after` and a closed interval. An open interval disables
+  // two: the days before its `before`, and those after its `after`. A run
+  // that holds a span's first and last day holds all of it, so the search
+  // skips that span. react-day-picker reads an object with `dayOfWeek` as
+  // days of the week, whatever else it holds, so such an object is no run.
+  const runs = (Array.isArray(disabled) ? disabled : [disabled]).flatMap(
+    (matcher): Matcher[] => {
+      if (matcher === true || isDateRange(matcher)) return [matcher];
+      if (isDayOfWeekType(matcher)) return [];
+      if (isDateInterval(matcher))
+        return isAfter(matcher.before, matcher.after)
+          ? [matcher]
+          : [{ before: matcher.before }, { after: matcher.after }];
+      if (isDateAfterType(matcher) || isDateBeforeType(matcher))
+        return [matcher];
+      return [];
+    },
+  );
+
+  // The nearest day from `start` to `end` that the day grid enables, the
+  // earlier one on a tie
+  const nearest = (start: Date, end: Date) => {
+    if (
+      runs.some(
+        (run) => dateMatchModifiers(start, run) && dateMatchModifiers(end, run),
+      )
+    )
+      return undefined;
+    const back = differenceInCalendarDays(own, start);
+    const ahead = differenceInCalendarDays(end, own);
+    for (let offset = 1; offset <= Math.max(back, ahead); offset++) {
+      if (offset <= back) {
+        const earlier = gridDay(-offset);
+        if (!isDisabled(earlier)) return earlier;
+      }
+      if (offset <= ahead) {
+        const later = gridDay(offset);
+        if (!isDisabled(later)) return later;
+      }
+    }
+    return undefined;
+  };
+
+  const found =
+    nearest(startOfMonth(own), endOfMonth(own)) ??
+    (within === "year" ? nearest(startOfYear(own), endOfYear(own)) : undefined);
+  return { date: found ?? date, enabled: found !== undefined };
+}
+
 // The picker's value, the date a pick in the month or year view replaces, as
 // `selectDate` sets it: single mode's `selected`, and in range mode the From
 // calendar's start and any other calendar's end. Without `mode`, or with
@@ -804,29 +838,40 @@ function gridCells(
       ? getSelectedDate(calendarProps.selected, calendarProps.daterange)
       : new Date();
   const value = getValueDate(calendarProps);
-  const disabled = (date: Date) =>
-    calendarProps.disabled
-      ? dateMatchers(view, date, calendarProps.disabled)
-      : false;
+  const { disabled, weekStartsOn = 0 } = calendarProps;
 
   if (view === "month")
     return Array.from({ length: 12 }, (_, i) => {
-      const date = clampedDate(year, i, kept.getDate());
+      const { date, enabled } = viewDay(
+        year,
+        i,
+        kept.getDate(),
+        disabled,
+        weekStartsOn,
+        "month",
+      );
       return {
         value: i,
         date,
-        disabled: disabled(date),
+        disabled: !enabled,
         filled: month.getMonth() === i && month.getFullYear() === year,
         isValue: value?.getFullYear() === year && value.getMonth() === i,
       };
     });
 
   return yearRows.flat().map((displayYear) => {
-    const date = clampedDate(displayYear, kept.getMonth(), kept.getDate());
+    const { date, enabled } = viewDay(
+      displayYear,
+      kept.getMonth(),
+      kept.getDate(),
+      disabled,
+      weekStartsOn,
+      "year",
+    );
     return {
       value: displayYear,
       date,
-      disabled: disabled(date),
+      disabled: !enabled,
       filled: month.getFullYear() === displayYear,
       isValue: value?.getFullYear() === displayYear,
     };

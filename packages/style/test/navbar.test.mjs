@@ -17,7 +17,9 @@
 // open, the wheel, a swipe and Tab scroll its list, and pinch zoom works
 // over it, but the page behind it doesn't scroll (#281). The list ends inside
 // the window wherever the header sits, below a Masthead too, and Tab leaves a
-// focused item's whole ring inside it (#282).
+// focused item's whole ring inside it (#282). A hovered item and an open
+// dropdown's trigger fill with `bg-washed-active`, which shows on the menu's
+// surface in both themes (#294).
 //
 // The page is navbar.page.jsx: the React components themselves, bundled with
 // esbuild, on the stylesheet the Tailwind import compiles for full.css's
@@ -1548,3 +1550,111 @@ test("at 844×390, below a Masthead, with the space below the header unmeasured,
     },
     { ...mastheadMenu, viewport: landscape },
   ));
+
+// The menu's hover and open fills, in both themes and both menus (#294). A
+// hovered NavbarMenuItem, a hovered item of a NavbarMenuDropdown and the
+// open dropdown's trigger fill with `bg-washed-active`, as Dropdown and
+// Select highlight an item on the same `bg-dialog` panel. They filled with
+// `bg-washed`, which in dark is `gray-850`, the mobile menu's `bg-dialog`
+// panel's own colour, so there they never showed. In light the two tokens
+// are both `gray-100`, so light is unchanged. Each fill differs from the
+// first painted surface under it: the mobile menu's list below `xl:`, and
+// the header or the desktop dropdown's panel from `xl:` up. Its text stays
+// a resting item's colour. The trigger is read with the pointer on the
+// dropdown's first item, off the trigger.
+
+// Runs in the page: `element`'s fill, its text's colour (its link's, for an
+// item), and the fill of the first ancestor that paints one, or "none"
+function readFill(element) {
+  const painted = (colour) =>
+    !/^rgba\(.*, 0\)$/.test(colour) && colour !== "transparent";
+  let surface = element.parentElement;
+  while (surface && !painted(getComputedStyle(surface).backgroundColor))
+    surface = surface.parentElement;
+  const text = element.querySelector("a") ?? element;
+  return {
+    fill: getComputedStyle(element).backgroundColor,
+    surface: surface ? getComputedStyle(surface).backgroundColor : "none",
+    text: getComputedStyle(text).color,
+  };
+}
+
+// Runs in the page: the colours the fills are checked against. A probe with
+// the `bg-bg-washed-active` utility gives that token's colour, and Menu 3's
+// link, wherever the menu is, a resting item's text colour.
+function readReferences() {
+  const probe = document.createElement("span");
+  probe.className = "bg-bg-washed-active";
+  document.body.append(probe);
+  const washedActive = getComputedStyle(probe).backgroundColor;
+  probe.remove();
+  const resting = document.querySelector(
+    "[data-radix-popper-content-wrapper] a[href='#Menu-3'], header nav a[href='#Menu-3']",
+  );
+  return { washedActive, restingText: getComputedStyle(resting).color };
+}
+
+// `gray-100`, which `bg-washed` and `bg-washed-active` both are in light, so
+// light's fills are what they were before #294
+const lightFill = "rgb(244, 244, 245)";
+
+for (const theme of themes)
+  for (const [where, viewport] of [
+    ["at 390px, in the mobile menu", phone],
+    ["at 1440px, in the desktop menu", desktop],
+  ])
+    test(`${theme}: ${where}, a hovered item, the open dropdown's trigger and a hovered dropdown item fill with \`bg-washed-active\`, which differs from the surface under them, and their text doesn't change`, () =>
+      withPage(
+        async (page) => {
+          const mobile = viewport === phone;
+          // Where the menu's items are
+          const scope = mobile ? list : "header nav";
+          if (mobile) await openAtTop(page);
+          const item = (name) =>
+            `${scope} li:has(> a[href="#${name.replaceAll(" ", "-")}"])`;
+          const trigger = `${scope} button:has-text("Menu Dropdown")`;
+          const fillOf = (selector) =>
+            page.locator(selector).first().evaluate(readFill);
+          const readings = {};
+
+          await page.mouse.move(...(await centre(page, item("Menu 1"))));
+          await frames(page);
+          readings["hovered item"] = await fillOf(item("Menu 1"));
+
+          await page.mouse.click(...(await centre(page, trigger)));
+          await page.waitForSelector(`${trigger}[aria-expanded=true]`);
+          await page.waitForSelector(item("Submenu 1"));
+          await page.mouse.move(...(await centre(page, item("Submenu 1"))));
+          await frames(page);
+          assert.equal(
+            await page.getAttribute(trigger, "aria-expanded"),
+            "true",
+          );
+          readings["open trigger"] = await fillOf(trigger);
+          readings["hovered dropdown item"] = await fillOf(item("Submenu 1"));
+
+          const { washedActive, restingText } =
+            await page.evaluate(readReferences);
+          if (theme === "light") assert.equal(washedActive, lightFill);
+          const actual = {};
+          const expected = {};
+          for (const [state, { fill, surface, text }] of Object.entries(
+            readings,
+          )) {
+            actual[state] = {
+              fill,
+              "surface painted": surface !== "none",
+              "differs from the surface": fill !== surface,
+              text,
+            };
+            expected[state] = {
+              fill: washedActive,
+              "surface painted": true,
+              "differs from the surface": true,
+              text: restingText,
+            };
+          }
+          assert.deepEqual(actual, expected);
+        },
+        { menu: "docs", viewport, theme },
+      ));

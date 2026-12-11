@@ -531,7 +531,7 @@ interface NavbarMenuItemProps
 // A menu item's hover background, which the NavbarMenuDropdown trigger shares
 const navbar_menu_item_cva = cva(
   [
-    "bg-transparent hover:bg-bg-washed text-txt-black-700",
+    "bg-transparent hover:bg-bg-washed-active text-txt-black-700",
     "transition-colors motion-reduce:transition-none list-none",
     "w-full xl:w-fit text-body-sm flex items-center cursor-pointer",
   ],
@@ -615,7 +615,7 @@ const NavbarMenuDropdown: FunctionComponent<NavbarMenuDropdownProps> = ({
           className={clx(
             navbar_menu_item_cva({ is_from_dropdown: false }),
             navbar_menu_link_cva({ is_from_dropdown: false }),
-            "data-[state=open]:bg-bg-washed group w-full select-none bg-transparent transition-colors xl:w-max",
+            "data-[state=open]:bg-bg-washed-active group w-full select-none bg-transparent transition-colors xl:w-max",
             "focus-visible:ring-fr-primary focus-visible:ring-3 focus-visible:outline-hidden",
             // Positioned while focused, so it paints after the items below
             // it, whose hover fill would cover its ring, or its

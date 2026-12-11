@@ -12,7 +12,7 @@ import { useControllableState } from "../hooks";
 import { useTriggerNames } from "../hooks/use-trigger-names";
 import { disablesWholePicker } from "../utils/disables-whole-picker";
 import { Button, button_cva } from "./button";
-import { Calendar } from "./calendar";
+import { Calendar, focusDay } from "./calendar";
 import { Dialog, DialogBody, DialogContent, DialogTrigger } from "./dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
 import { VariantProps } from "class-variance-authority";
@@ -256,6 +256,7 @@ const DateRangePicker: FC<DateRangePickerProps> = ({
             className="w-fit min-w-fit"
             hideClose
             aria-label={fromCalendarLabel}
+            onOpenAutoFocus={focusDay(selectedDateRange?.from)}
           >
             <DialogContent className="w-[304px] p-0">
               <Calendar
@@ -305,6 +306,7 @@ const DateRangePicker: FC<DateRangePickerProps> = ({
             className="w-fit min-w-fit"
             hideClose
             aria-label={toCalendarLabel}
+            onOpenAutoFocus={focusDay(selectedDateRange?.to)}
           >
             <DialogContent className="w-[304px] p-0">
               <Calendar
@@ -357,6 +359,7 @@ const DateRangePicker: FC<DateRangePickerProps> = ({
             className="w-[304px] p-0"
             align="start"
             aria-label={fromCalendarLabel}
+            onOpenAutoFocus={focusDay(selectedDateRange?.from)}
           >
             <Calendar
               disabled={
@@ -404,6 +407,7 @@ const DateRangePicker: FC<DateRangePickerProps> = ({
             className="w-[304px] p-0"
             align="end"
             aria-label={toCalendarLabel}
+            onOpenAutoFocus={focusDay(selectedDateRange?.to)}
           >
             <Calendar
               disabled={

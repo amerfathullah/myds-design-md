@@ -1079,6 +1079,8 @@ With the row whose `id` is `b` selected, the form submits `pegawai=b`.
 
 You can group columns together by setting the `columns` property to an array of `ColumnGroupDef` objects. Each `ColumnGroupDef` object represents a group of columns in the table.
 
+`pin` works with grouped columns too, and pins columns, never groups. A group whose columns are all pinned to one side sticks with them. A group whose columns are pinned and unpinned, or pinned to both sides, splits at each pinned edge: each part heads only its own columns, sticks with them, and repeats the group's label. A group's own controls, such as its tooltip (`meta.tooltip`), show once: in its first pinned part, or its first part if none is pinned. Give each group an `id` of its own.
+
 Here is an example of a table with grouped columns:
 
 <Tabs items={["Preview", "Code"]}>
@@ -1157,7 +1159,7 @@ Here is an example of a table with grouped columns:
           ],
         },
         {
-          id: "status",
+          id: "application",
           header: "Application",
           columns: [
             {
@@ -1271,7 +1273,7 @@ To demonstrate the sticky header, lets set a fixed height for the table. Simply 
           ],
         },
         {
-          id: "status",
+          id: "application",
           header: "Application",
           columns: [
             {

@@ -4,6 +4,7 @@ import {
   type ColumnDef as TanStackColumnDef,
   type ExpandedState,
   type Header,
+  type HeaderGroup,
   type ReactTable,
   type Row,
   type RowData,
@@ -443,11 +444,16 @@ const DataTableHeader: FunctionComponent = () => {
 
   return (
     <TableHeader>
-      {table.getHeaderGroups().map((headerGroup) => {
+      {getHeaderRows(table, "header").map((row) => {
         return (
-          <TableRow key={headerGroup.id}>
-            {headerGroup.headers.map((header) => (
-              <DataTableHead key={header.id} header={header} />
+          <TableRow key={row.id}>
+            {row.cells.map(({ header, side, controlsElsewhere }) => (
+              <DataTableHead
+                key={header.id}
+                header={header}
+                side={side}
+                controlsElsewhere={controlsElsewhere}
+              />
             ))}
           </TableRow>
         );
@@ -465,17 +471,21 @@ const useBeforePaint =
 const renderedText = (element: HTMLElement | null) =>
   element?.textContent?.replace(/\s+/g, " ").trim() ?? "";
 
-const DataTableHead: FunctionComponent<{
-  header: Header<DataTableFeatures, any, unknown>;
-}> = ({ header }) => {
+const DataTableHead: FunctionComponent<HeaderCell> = ({
+  header,
+  side,
+  controlsElsewhere,
+}) => {
   const { expandableColumns, toggleColumnWidth, selection } =
     useContext(DataTableContext);
+  // A part of a group that pinning splits repeats the group's label alone
+  // unless it's the part that holds the group's controls, so they render once
   const { tooltip, tooltipLabel, sortable, sortLabel, widenLabel } =
-    header.column.columnDef.meta || {};
+    (!controlsElsewhere && header.column.columnDef.meta) || {};
   // Only a widenable column's header has a widen button. A leaf header's id
   // is its column's; a group or placeholder header's id is its own, so it
   // reads nothing, even where its column shares an id with a leaf.
-  const widenable = header.id in expandableColumns;
+  const widenable = !controlsElsewhere && header.id in expandableColumns;
 
   // A selection column is headed by its visually hidden label, and any other
   // by the text its header renders. The header is named by that text alone,
@@ -496,6 +506,7 @@ const DataTableHead: FunctionComponent<{
   // `aria-sort`, so a Shift+click multi-sort doesn't give it to the others
   const sorted =
     !header.isPlaceholder &&
+    !controlsElsewhere &&
     header.column.getSortIndex() === 0 &&
     header.column.getIsSorted();
 
@@ -509,16 +520,16 @@ const DataTableHead: FunctionComponent<{
         sorted ? (sorted === "desc" ? "descending" : "ascending") : undefined
       }
       data-expanded={expandableColumns[header.id]}
-      data-pinned={getPinnedSide(header.column)}
+      data-pinned={side}
       className={clx(
         th_cva({ expandable: widenable, sortable }),
         pin_cva({
-          pin_direction: getPinnedSide(header.column),
-          pin_last: header.column.getIsLastColumn(header.column.getIsPinned()),
+          pin_direction: side,
+          pin_last: getIsLastPinnedHeader(header, side),
         }),
         header.column.columnDef.meta?.className?.header,
       )}
-      style={{ ...getCommonPinningStyles(header.column) }}
+      style={getHeaderPinningStyles(header, side)}
     >
       <span className="sr-only" id={isSelection ? labelId : undefined}>
         {isSelection && (selection?.columnLabel ?? "Select")}
@@ -674,27 +685,25 @@ const DataTableFooter: FunctionComponent = () => {
 
   return (
     <TableFooter>
-      {table.getFooterGroups().map((footerGroup) => (
-        <TableRow key={footerGroup.id}>
-          {footerGroup.headers.map((header) => (
+      {getHeaderRows(table, "footer").map((row) => (
+        <TableRow key={row.id}>
+          {row.cells.map(({ header, side }) => (
             <TableCell
               key={header.id}
               colSpan={header.colSpan}
               // By the header's own id, as its header cell reads it, so a
               // group or placeholder footer never reads a leaf's
               data-expanded={expandableColumns[header.id]}
-              data-pinned={getPinnedSide(header.column)}
+              data-pinned={side}
               className={clx(
                 cell_cva(),
                 pin_cva({
-                  pin_direction: getPinnedSide(header.column),
-                  pin_last: header.column.getIsLastColumn(
-                    header.column.getIsPinned(),
-                  ),
+                  pin_direction: side,
+                  pin_last: getIsLastPinnedHeader(header, side),
                 }),
                 header.column.columnDef.meta?.className?.cell,
               )}
-              style={{ ...getCommonPinningStyles(header.column) }}
+              style={getHeaderPinningStyles(header, side)}
             >
               {header.isPlaceholder
                 ? null
@@ -880,12 +889,20 @@ const ExpandCell = <TData extends Record<string, any>>(
 };
 
 /**
- * The side a column is pinned to. DataTable's `pin.left` columns are TanStack's
- * `start` region and `pin.right` columns its `end` region.
+ * The side a column or header cell sticks to, or `false` where it scrolls.
+ * DataTable's `pin.left` columns are TanStack's `start` region and
+ * `pin.right` columns its `end` region.
+ */
+type PinnedSide = "left" | "right" | false;
+
+/**
+ * The side a leaf column is pinned to. A group column is `start` in TanStack
+ * when any of its leaves is, so a header cell takes its side from its region
+ * instead (#296).
  */
 const getPinnedSide = <TData extends Record<string, any>>(
   column: Column<DataTableFeatures, TData>,
-): "left" | "right" | false => {
+): PinnedSide => {
   const position = column.getIsPinned();
   if (position === "start") return "left";
   if (position === "end") return "right";
@@ -901,7 +918,8 @@ const getPinnedSide = <TData extends Record<string, any>>(
  * cells are DataTable's pinned leaf columns, in the order
  * `getPinnedVisibleLeafColumns` gives. Until Table has measured them, on the
  * server and before hydration, the offset falls back to the sum of TanStack's
- * sizes. A group header cell isn't in the last row, so it keeps that sum.
+ * sizes. A pinned group header cell isn't in the last row: it reads its first
+ * or last leaf's offset (`getHeaderPinningStyles`).
  */
 const getPinnedOffset = <TData extends Record<string, any>>(
   column: Column<DataTableFeatures, TData>,
@@ -927,6 +945,126 @@ const getCommonPinningStyles = <TData extends Record<string, any>>(
     right: isPinned === "end" ? getPinnedOffset(column, "end") : undefined,
     width: isPinned ? column.getSize() : undefined,
   };
+};
+
+/** A header or footer row's cell, as DataTable renders it */
+interface HeaderCell {
+  header: Header<DataTableFeatures, any, unknown>;
+  /** The side it sticks to: its pinned region's */
+  side: PinnedSide;
+  /**
+   * Whether it's a part of a group that pinning splits, and another part of
+   * the group renders the group's controls (its tooltip trigger, sort and
+   * widen buttons): the first pinned part, or the first part if none is
+   * pinned, wherever it sits in the row. Every part shows the group's label.
+   */
+  controlsElsewhere?: boolean;
+}
+
+/**
+ * The header's or the footer's rows, top to bottom, and their cells (#296).
+ * With nothing pinned, they are TanStack's header or footer groups. With
+ * anything pinned, each row is that row of the start, center and end
+ * regions' groups, in that order. So a group whose leaves are in more than
+ * one region splits into one part per region, and each part spans only its
+ * own region's leaves and sticks with them. A group's controls render in its
+ * first pinned part, or its first part if none is pinned.
+ */
+const getHeaderRows = (
+  table: ReactTable<DataTableFeatures, any>,
+  section: "header" | "footer",
+): { id: string; cells: HeaderCell[] }[] => {
+  if (!table.getIsSomeColumnsPinned()) {
+    const groups =
+      section === "header" ? table.getHeaderGroups() : table.getFooterGroups();
+    return groups.map((group) => ({
+      id: group.id,
+      cells: group.headers.map((header) => ({ header, side: false })),
+    }));
+  }
+  type Region = [HeaderGroup<DataTableFeatures, any>[], PinnedSide];
+  const regions: [start: Region, center: Region, end: Region] =
+    section === "header"
+      ? [
+          [table.getStartHeaderGroups(), "left"],
+          [table.getCenterHeaderGroups(), false],
+          [table.getEndHeaderGroups(), "right"],
+        ]
+      : [
+          [table.getStartFooterGroups(), "left"],
+          [table.getCenterFooterGroups(), false],
+          [table.getEndFooterGroups(), "right"],
+        ];
+  // Every region has a row for each level of the header, empty where it has
+  // no columns
+  const [, [centerGroups]] = regions;
+  return centerGroups.map((group, index) => {
+    const cells = regions.flatMap(([groups, side]) =>
+      (groups[index]?.headers ?? []).map((header): HeaderCell => ({
+        header,
+        side,
+      })),
+    );
+    // The part of each group that renders its controls, by its group column
+    const owners = new Map<unknown, HeaderCell>();
+    for (const cell of cells) {
+      if (cell.header.isPlaceholder || !cell.header.subHeaders.length) continue;
+      const owner = owners.get(cell.header.column);
+      if (!owner || (!owner.side && cell.side))
+        owners.set(cell.header.column, cell);
+    }
+    return {
+      id: group.id,
+      cells: cells.map((cell) => ({
+        ...cell,
+        controlsElsewhere:
+          owners.has(cell.header.column) &&
+          owners.get(cell.header.column) !== cell,
+      })),
+    };
+  });
+};
+
+/** A header's visible leaf columns, left to right, through its sub-headers */
+const getHeaderLeafColumns = (
+  header: Header<DataTableFeatures, any, unknown>,
+): Column<DataTableFeatures, any>[] =>
+  header.subHeaders.length
+    ? header.subHeaders.flatMap(getHeaderLeafColumns)
+    : [header.column];
+
+/**
+ * A header or footer cell's pinning styles. A left-pinned cell sticks at its
+ * first leaf's offset and a right-pinned one at its last leaf's, the offsets
+ * those leaves' own cells stick at. It's as wide as its leaves' sizes.
+ */
+const getHeaderPinningStyles = (
+  header: Header<DataTableFeatures, any, unknown>,
+  side: PinnedSide,
+): CSSProperties => {
+  if (!side) return {};
+  const leaves = getHeaderLeafColumns(header);
+  const leaf = side === "left" ? leaves[0] : leaves[leaves.length - 1];
+  return leaf
+    ? { ...getCommonPinningStyles(leaf), width: header.getSize() }
+    : {};
+};
+
+/**
+ * Whether a pinned header or footer cell draws its side's edge shadow: it does
+ * when it's over that side's last pinned leaf, as that leaf's own cell does
+ */
+const getIsLastPinnedHeader = (
+  header: Header<DataTableFeatures, any, unknown>,
+  side: PinnedSide,
+) => {
+  if (!side) return false;
+  const leaves = getHeaderLeafColumns(header);
+  return (
+    leaves[leaves.length - 1]?.getIsLastColumn(
+      side === "left" ? "start" : "end",
+    ) ?? false
+  );
 };
 
 /**

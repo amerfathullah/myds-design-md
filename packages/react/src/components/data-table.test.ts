@@ -727,11 +727,342 @@ describe("Server rendering a pinned DataTable", () => {
         }),
       ),
     );
-    expect(groups).toEqual({ Group: "right:0px" });
+    expect(groups).toEqual({ Group: "right:var(--table-pin-right-0, 0px)" });
     expect(leaves).toEqual({
       D: "right:var(--table-pin-right-1, 60px)",
       E: "right:var(--table-pin-right-0, 0px)",
     });
+  });
+});
+
+// A grouped header with pinned columns (#296). The docs' grouped columns:
+// Employee over Name, Age and Position, and Application over Status and
+// Action.
+describe("A grouped DataTable's group rows", () => {
+  type Employee = { id: string; name: string; age: number; position: string };
+  const employees: Employee[] = [
+    { id: "1", name: "John Doe", age: 25, position: "Software Engineer" },
+    { id: "2", name: "Jane Doe", age: 30, position: "Product Manager" },
+  ];
+  // A leaf column; `footer` gives it a footer of its header's text
+  const leaf = (
+    id: string,
+    header: string,
+    { footer = false, size }: { footer?: boolean; size?: number } = {},
+  ): ColumnDef<Employee> => ({
+    id,
+    header,
+    ...(id in employees[0]! ? { accessorKey: id as keyof Employee } : {}),
+    ...(footer ? { footer: `${header} total` } : {}),
+    ...(size === undefined ? {} : { size }),
+  });
+  // The docs' grouped columns. `groupId` is the Application group's id,
+  // which the docs gave its Status column's id, `status`, until #296.
+  const groupedColumns = ({
+    footer = false,
+    groupId = "application",
+    employeeMeta,
+    applicationMeta,
+  }: {
+    footer?: boolean;
+    groupId?: string;
+    employeeMeta?: ColumnDef<Employee>["meta"];
+    applicationMeta?: ColumnDef<Employee>["meta"];
+  } = {}): ColumnDef<Employee>[] => [
+    {
+      id: "employee",
+      header: "Employee",
+      ...(footer ? { footer: "Employee total" } : {}),
+      ...(employeeMeta ? { meta: employeeMeta } : {}),
+      columns: [
+        leaf("name", "Name", { footer, size: 180 }),
+        leaf("age", "Age", { footer }),
+        leaf("position", "Position", { footer }),
+      ],
+    },
+    {
+      id: groupId,
+      header: "Application",
+      ...(footer ? { footer: "Application total" } : {}),
+      ...(applicationMeta ? { meta: applicationMeta } : {}),
+      columns: [
+        leaf("status", "Status", { footer }),
+        leaf("action", "Action", { footer }),
+      ],
+    },
+  ];
+  // Three levels: a Staff group over the Employee group and Application
+  const threeLevelColumns: ColumnDef<Employee>[] = [
+    {
+      id: "staff",
+      header: "Staff",
+      columns: [groupedColumns()[0]!, leaf("status", "Status")],
+    },
+    leaf("action", "Action"),
+  ];
+  const selection = { id_by: "id", mode: "checkbox" } as const;
+
+  type Cell = {
+    text: string;
+    colSpan: number;
+    pinned: string | null;
+    left?: string;
+    right?: string;
+    width?: string;
+    shadow: boolean;
+    // The leaf columns it spans, by their indices in its section's leaf row
+    first: number;
+    last: number;
+  };
+
+  // The inline value of `property` in `cell`'s style attribute, as written
+  const inline = (cell: Element, property: string) =>
+    (cell.getAttribute("style") ?? "")
+      .split(";")
+      .map((declaration) => declaration.split(/:(.*)/))
+      .find(([name]) => name?.trim() === property)?.[1]
+      ?.trim();
+
+  // Each row of `section` ("thead" or "tfoot"), and each of its cells with
+  // the leaf columns it spans
+  const rowsOf = (page: ParentNode, section: "thead" | "tfoot"): Cell[][] =>
+    [...page.querySelectorAll(`${section} tr`)].map((row) => {
+      let column = 0;
+      return [...row.children].map((cell) => {
+        const colSpan = Number(cell.getAttribute("colspan") ?? 1);
+        const first = column;
+        column += colSpan;
+        return {
+          text: cell.textContent?.trim() ?? "",
+          colSpan,
+          // React writes `data-pinned={false}` as "false"
+          pinned: ["left", "right"].includes(cell.getAttribute("data-pinned")!)
+            ? cell.getAttribute("data-pinned")
+            : null,
+          left: inline(cell, "left"),
+          right: inline(cell, "right"),
+          width: inline(cell, "width"),
+          shadow: /before:shadow-/.test(cell.getAttribute("class") ?? ""),
+          first,
+          last: column - 1,
+        };
+      });
+    });
+
+  // The header's rows, its last one the leaf row, and the footer's, its
+  // first one the leaf row
+  const sections = (page: ParentNode) => {
+    const header = rowsOf(page, "thead");
+    const footer = rowsOf(page, "tfoot");
+    return {
+      leaves: header[header.length - 1]!,
+      groupRows: [...header.slice(0, -1), ...footer.slice(1)],
+      footer,
+    };
+  };
+
+  const pinnedTable = (
+    pin: ComponentProps<typeof DataTable<Employee>>["pin"],
+    columns = groupedColumns(),
+  ) => dataTable<Employee>({ columns, data: employees, selection, pin });
+
+  const pins: Record<
+    string,
+    {
+      pin: NonNullable<ComponentProps<typeof DataTable<Employee>>["pin"]>;
+      columns?: ColumnDef<Employee>[];
+    }
+  > = {
+    'left: ["name", "age"], right: ["action"]': {
+      pin: { left: ["name", "age"], right: ["action"] },
+    },
+    'left: ["_checkbox", "name", "age"], right: ["action"]': {
+      pin: { left: ["_checkbox", "name", "age"], right: ["action"] },
+    },
+    'left: ["name"], right: ["position"]': {
+      pin: { left: ["name"], right: ["position"] },
+    },
+    'right: ["status", "action"]': { pin: { right: ["status", "action"] } },
+    'right: ["status", "action"], Application sharing Status\'s id': {
+      pin: { right: ["status", "action"] },
+      columns: groupedColumns({ groupId: "status" }),
+    },
+    'right: ["position", "action"]': {
+      pin: { right: ["position", "action"] },
+    },
+    'three levels, left: ["name", "age"], right: ["action"]': {
+      pin: { left: ["name", "age"], right: ["action"] },
+      columns: threeLevelColumns,
+    },
+    'footers, left: ["_checkbox", "name"], right: ["status"]': {
+      pin: { left: ["_checkbox", "name"], right: ["status"] },
+      columns: groupedColumns({ footer: true }),
+    },
+  };
+
+  describe.each(Object.entries(pins))("with %s", (_, { pin, columns }) => {
+    test("span only columns pinned as they are, every row covering every column once", async () => {
+      const { leaves, groupRows } = sections(await pinnedTable(pin, columns));
+      expect(groupRows.length).toBeGreaterThan(0);
+      for (const row of groupRows) {
+        expect(row.reduce((sum, cell) => sum + cell.colSpan, 0)).toBe(
+          leaves.length,
+        );
+        for (const cell of row)
+          expect({
+            cell: cell.text,
+            spans: leaves
+              .slice(cell.first, cell.last + 1)
+              .map((leaf) => leaf.pinned),
+          }).toEqual({
+            cell: cell.text,
+            spans: Array(cell.colSpan).fill(cell.pinned),
+          });
+      }
+    });
+
+    test("stick a pinned part at its first leaf's offset on the left and its last leaf's on the right, as wide as its leaves' sizes", async () => {
+      const { leaves, groupRows } = sections(await pinnedTable(pin, columns));
+      const pinned = groupRows.flat().filter((cell) => cell.pinned);
+      expect(pinned.length).toBeGreaterThan(0);
+      for (const cell of pinned) {
+        const spanned = leaves.slice(cell.first, cell.last + 1);
+        const width = spanned.reduce(
+          (sum, leaf) => sum + parseFloat(leaf.width!),
+          0,
+        );
+        expect({ cell: cell.text, ...cell }).toEqual({
+          cell: cell.text,
+          ...cell,
+          left: cell.pinned === "left" ? spanned[0]!.left : undefined,
+          right: cell.pinned === "right" ? spanned.at(-1)!.right : undefined,
+          width: `${width}px`,
+        });
+      }
+    });
+
+    test("draw the pinned edge's shadow on the part over each side's last pinned leaf", async () => {
+      const { leaves, groupRows } = sections(await pinnedTable(pin, columns));
+      for (const cell of groupRows.flat())
+        expect({ cell: cell.text, shadow: cell.shadow }).toEqual({
+          cell: cell.text,
+          shadow: Boolean(cell.pinned && leaves[cell.last]!.shadow),
+        });
+    });
+
+    test("leave unpinned parts unstyled", async () => {
+      const { groupRows } = sections(await pinnedTable(pin, columns));
+      for (const cell of groupRows.flat().filter((cell) => !cell.pinned))
+        expect(cell).toMatchObject({
+          left: undefined,
+          right: undefined,
+          width: undefined,
+        });
+    });
+  });
+
+  test("repeat a split group's label in every part", async () => {
+    const page = await pinnedTable({ left: ["name"], right: ["position"] });
+    const [groups] = sections(page).groupRows;
+    expect(groups!.map(({ text, pinned }) => [text, pinned])).toEqual([
+      ["Employee", "left"],
+      ["Select", null],
+      ["Employee", null],
+      ["Application", null],
+      ["Employee", "right"],
+    ]);
+  });
+
+  test("repeat a split group's footer in every part", async () => {
+    const page = await pinnedTable(
+      { left: ["name"], right: ["position"] },
+      groupedColumns({ footer: true }),
+    );
+    const groups = sections(page).footer.at(-1)!;
+    expect(groups.map(({ text, pinned }) => [text, pinned])).toEqual([
+      ["Employee total", "left"],
+      ["", null],
+      ["Employee total", null],
+      ["Application total", null],
+      ["Employee total", "right"],
+    ]);
+  });
+
+  test("render a split group's tooltip trigger once, in its first pinned part", async () => {
+    const page = await pinnedTable(
+      { left: ["name"], right: ["position"] },
+      groupedColumns({ employeeMeta: { tooltip: "Maklumat pekerja" } }),
+    );
+    const parts = [...page.querySelectorAll("thead tr:first-child th")];
+    expect(
+      parts.map((cell) => [
+        cell.textContent?.trim(),
+        cell.getAttribute("data-pinned"),
+        namesOf(cell, "button"),
+      ]),
+    ).toEqual([
+      ["Employee", "left", ["Tooltip"]],
+      ["Select", "false", []],
+      ["Employee", "false", []],
+      ["Application", "false", []],
+      ["Employee", "right", []],
+    ]);
+  });
+
+  test("render a split group's tooltip trigger in its pinned part when an unpinned part comes first", async () => {
+    const page = await pinnedTable(
+      { right: ["position", "action"] },
+      groupedColumns({ employeeMeta: { tooltip: "Maklumat pekerja" } }),
+    );
+    const parts = [...page.querySelectorAll("thead tr:first-child th")];
+    expect(
+      parts.map((cell) => [
+        cell.textContent?.trim(),
+        cell.getAttribute("data-pinned"),
+        namesOf(cell, "button"),
+      ]),
+    ).toEqual([
+      ["Select", "false", []],
+      ["Employee", "false", []],
+      ["Application", "false", []],
+      ["Employee", "right", ["Tooltip"]],
+      ["Application", "right", []],
+    ]);
+  });
+
+  test("render an unsplit group's tooltip trigger once, in its own cell", async () => {
+    const page = await pinnedTable(
+      { left: ["name", "age"] },
+      groupedColumns({ applicationMeta: { tooltip: "Maklumat permohonan" } }),
+    );
+    const groups = [...page.querySelectorAll("thead tr:first-child th")];
+    expect(
+      groups.map((cell) => [cell.textContent?.trim(), namesOf(cell, "button")]),
+    ).toEqual([
+      ["Employee", []],
+      ["Select", []],
+      ["Employee", []],
+      ["Application", ["Tooltip"]],
+    ]);
+  });
+
+  test("without `pin`, are Employee over three columns and Application over two, unpinned and unstyled", async () => {
+    const page = await dataTable<Employee>({
+      columns: groupedColumns(),
+      data: employees,
+    });
+    const header = page.querySelector("thead tr")!;
+    expect(
+      [...header.children].map((cell) => ({
+        text: cell.textContent,
+        colSpan: cell.getAttribute("colspan"),
+        pinned: cell.getAttribute("data-pinned"),
+        style: cell.getAttribute("style"),
+      })),
+    ).toEqual([
+      { text: "Employee", colSpan: "3", pinned: "false", style: null },
+      { text: "Application", colSpan: "2", pinned: "false", style: null },
+    ]);
   });
 });
 

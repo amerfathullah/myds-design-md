@@ -269,7 +269,7 @@ export const GroupedHeader: Story = createStory({
       ],
     },
     {
-      id: "status",
+      id: "application",
       header: "Application",
       columns: [
         {
@@ -369,7 +369,7 @@ export const FixedHeader: Story = createStory({
       ],
     },
     {
-      id: "status",
+      id: "application",
       header: "Application",
       columns: [
         {

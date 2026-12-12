@@ -710,7 +710,7 @@ export const DataTableGroupedColumns = [
     ],
   },
   {
-    id: "status",
+    id: "application",
     header: "Application",
     columns: [
       {

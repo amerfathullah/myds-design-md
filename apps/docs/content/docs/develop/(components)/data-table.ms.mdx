@@ -1079,6 +1079,8 @@ Apabila baris dengan `id` `b` dipilih, borang menghantar `pegawai=b`.
 
 Anda boleh mengumpulkan lajur bersama dengan menetapkan sifat `columns` kepada array objek `ColumnGroupDef`. Setiap objek `ColumnGroupDef` mewakili kumpulan lajur dalam jadual.
 
+`pin` juga berfungsi dengan lajur berkumpulan, dan menyangkut lajur, bukan kumpulan. Kumpulan yang semua lajurnya disangkut pada satu sisi melekat bersama lajur itu. Kumpulan yang sebahagian lajurnya disangkut dan sebahagian tidak, atau disangkut pada kedua-dua sisi, berpecah di setiap tepi yang disangkut: setiap bahagian mengepalai lajurnya sendiri sahaja, melekat bersamanya, dan mengulangi label kumpulan. Kawalan kumpulan itu sendiri, seperti tooltipnya (`meta.tooltip`), dipaparkan sekali: dalam bahagian pertamanya yang disangkut, atau bahagian pertamanya jika tiada yang disangkut. Berikan setiap kumpulan `id` tersendiri.
+
 Berikut adalah contoh jadual dengan lajur berkumpulan:
 
 <Tabs items={["Pratonton", "Kod"]}>
@@ -1157,7 +1159,7 @@ Berikut adalah contoh jadual dengan lajur berkumpulan:
           ],
         },
         {
-          id: "status",
+          id: "application",
           header: "Permohonan",
           columns: [
             {
@@ -1271,7 +1273,7 @@ Untuk menunjukkan tajuk melekat, mari tetapkan ketinggian tetap untuk jadual. Ha
           ],
         },
         {
-          id: "status",
+          id: "application",
           header: "Permohonan",
           columns: [
             {

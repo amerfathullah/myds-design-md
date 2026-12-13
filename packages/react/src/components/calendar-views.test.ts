@@ -7,9 +7,13 @@
 // cuts 29 February to 28 February. Picking a year never changes a Date the
 // author passed in or received.
 //
+// The views each pick opens (#298): a year pick opens that year's month
+// view, and a month pick then the day view on that month, as the design
+// guideline's Date Picker page says.
+//
 // The month view's defect shows only on the 29th to the 31st, and with no
 // value the calendar falls back to today, so every test fakes the clock.
-import { act, cloneElement, createElement, type ReactElement } from "react";
+import { act, createElement, type ReactElement } from "react";
 import { createRoot } from "react-dom/client";
 import { computeAccessibleName } from "dom-accessibility-api";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
@@ -55,23 +59,22 @@ async function open(page: HTMLElement, index: number) {
   return calendar as HTMLElement;
 }
 
-// Presses the caption's month or year toggle in the calendar `root`, and
-// returns the root
-async function toggle(root: HTMLElement, view: "month" | "year") {
+// The caption's month or year toggle in the calendar `root`
+function captionToggle(root: HTMLElement, view: "month" | "year") {
   const [month, year, ...others] = root.querySelectorAll(
     '[role="status"] button',
   );
   expect(others).toEqual([]);
-  await press(view === "month" ? month! : year!);
-  return root;
+  const button = view === "month" ? month : year;
+  expect(button).toBeDefined();
+  return button!;
 }
 
-// The caption's year toggle in the calendar `root`
-function yearToggle(root: HTMLElement) {
-  const [, year, ...others] = root.querySelectorAll('[role="status"] button');
-  expect(others).toEqual([]);
-  expect(year).toBeDefined();
-  return year!;
+// Presses the caption's month or year toggle in the calendar `root`, and
+// returns the root
+async function toggle(root: HTMLElement, view: "month" | "year") {
+  await press(captionToggle(root, view));
+  return root;
 }
 
 // The buttons in the open view's grid, in the order they render: the month
@@ -493,88 +496,109 @@ test.each([
 const may15 = new Date(2026, 4, 15);
 const range = { from: new Date(2026, 4, 12), to: new Date(2026, 4, 28) };
 
-// The day, as `yyyy-MM-dd`, of each gridcell the day view marks with
-// `aria-selected="true"`
-const selectedDays = (root: HTMLElement) =>
+// The props each picker in this block takes
+type PickerProps = { locale: "en" | "ms"; onValueChange: () => void };
+
+// The number of the trigger that opens each calendar, in the popover or the
+// dialog, in the order the pickers render their triggers
+const triggersIn = {
+  popover: triggers,
+  dialog: { DatePicker: 0, From: 0, To: 1 },
+} as const;
+
+// The days, as `yyyy-MM-dd`, from `first` to `last` of the month `yyyyMM`
+const daysOf = (yyyyMM: string, first: number, last: number) =>
+  Array.from(
+    { length: last - first + 1 },
+    (_, i) => `${yyyyMM}-${String(first + i).padStart(2, "0")}`,
+  );
+
+// The days of the month `yyyyMM`, as `yyyy-MM-dd`, that the day view marks
+// with `aria-selected="true"`. A range marks each of its days; the days
+// shown outside the month are left out.
+const selectedDaysOf = (root: HTMLElement, yyyyMM: string) =>
   [
     ...root.querySelectorAll<HTMLElement>(
-      '[role="grid"] [data-day][aria-selected="true"]',
+      `[role="grid"] [data-day^="${yyyyMM}-"][aria-selected="true"]`,
     ),
   ].map((day) => day.dataset.day);
 
-// The trigger that opens each calendar's dialog, in the order the pickers
-// render their triggers; `triggers` holds the popovers'
-const dialogTriggers = { DatePicker: 0, From: 0, To: 1 } as const;
-
-describe.each([
-  ...(["popover", "dialog"] as const).flatMap((container) => [
+describe.each(
+  (["popover", "dialog"] as const).flatMap((container) => [
     {
       calendar: `DatePicker's ${container}`,
-      picker: () => createElement(DatePicker, { defaultValue: may15 }),
-      trigger: (container === "popover" ? triggers : dialogTriggers).DatePicker,
+      picker: (props: PickerProps) =>
+        createElement(DatePicker, { defaultValue: may15, ...props }),
+      trigger: triggersIn[container].DatePicker,
       year: "2027",
-      afterYear: new Date(2027, 4, 15),
-      month: { en: "Jun", ms: "Jun" },
-      afterMonth: new Date(2027, 5, 15),
-      dayGrid: { en: "June 2027", ms: "Jun 2027" },
-      selectedDay: "2027-06-15",
+      valueAfterYear: new Date(2027, 4, 15),
+      month: "Jun",
+      valueAfterMonth: new Date(2027, 5, 15),
+      dayGridName: { en: "June 2027", ms: "Jun 2027" },
+      // Only the stored day
+      selectedDays: ["2027-06", daysOf("2027-06", 15, 15)] as const,
     },
     {
       calendar: `DateRangePicker's From ${container}`,
-      picker: () => createElement(DateRangePicker, { defaultValue: range }),
-      trigger: (container === "popover" ? triggers : dialogTriggers).From,
+      picker: (props: PickerProps) =>
+        createElement(DateRangePicker, { defaultValue: range, ...props }),
+      trigger: triggersIn[container].From,
       year: "2025",
-      afterYear: { from: new Date(2025, 4, 12), to: range.to },
-      month: { en: "Apr", ms: "Apr" },
-      afterMonth: { from: new Date(2025, 3, 12), to: range.to },
-      dayGrid: { en: "April 2025", ms: "April 2025" },
-      selectedDay: "2025-04-12",
+      valueAfterYear: { from: new Date(2025, 4, 12), to: range.to },
+      month: "Apr",
+      valueAfterMonth: { from: new Date(2025, 3, 12), to: range.to },
+      dayGridName: { en: "April 2025", ms: "April 2025" },
+      // The range, from the stored `from` to the end of the month
+      selectedDays: ["2025-04", daysOf("2025-04", 12, 30)] as const,
     },
     {
       calendar: `DateRangePicker's To ${container}`,
-      picker: () => createElement(DateRangePicker, { defaultValue: range }),
-      trigger: (container === "popover" ? triggers : dialogTriggers).To,
+      picker: (props: PickerProps) =>
+        createElement(DateRangePicker, { defaultValue: range, ...props }),
+      trigger: triggersIn[container].To,
       year: "2027",
-      afterYear: { from: range.from, to: new Date(2027, 4, 28) },
-      month: { en: "Jun", ms: "Jun" },
-      afterMonth: { from: range.from, to: new Date(2027, 5, 28) },
-      dayGrid: { en: "June 2027", ms: "Jun 2027" },
-      selectedDay: "2027-06-28",
+      valueAfterYear: { from: range.from, to: new Date(2027, 4, 28) },
+      month: "Jun",
+      valueAfterMonth: { from: range.from, to: new Date(2027, 5, 28) },
+      dayGridName: { en: "June 2027", ms: "Jun 2027" },
+      // The range, from the start of the month to the stored `to`
+      selectedDays: ["2027-06", daysOf("2027-06", 1, 28)] as const,
     },
   ]),
-])(
+)(
   "In $calendar",
   ({
     picker,
     trigger,
     year,
-    afterYear,
+    valueAfterYear,
     month,
-    afterMonth,
-    dayGrid,
-    selectedDay,
+    valueAfterMonth,
+    dayGridName,
+    selectedDays: [shownMonth, selectedDays],
   }) => {
     test.each([
       ["en", "Choose the Month"],
       ["ms", "Pilih bulan"],
     ] as const)(
       'a year pick opens that year\'s month view, and a month pick then the day view on that month (`locale="%s"`)',
-      async (locale, monthGrid) => {
+      async (locale, monthGridName) => {
         const onValueChange = vi.fn();
-        const page = await mount(
-          cloneElement(picker(), { locale, onValueChange }),
-        );
+        const page = await mount(picker({ locale, onValueChange }));
         const root = await toggle(await open(page, trigger), "year");
         await press(cell(root, year));
         // The value's day, in the picked year
-        expect(onValueChange.mock.calls).toEqual([[afterYear]]);
-        expect(nameOf(root, '[role="grid"]')).toBe(monthGrid);
-        expect(yearToggle(root).textContent).toBe(year);
+        expect(onValueChange.mock.calls).toEqual([[valueAfterYear]]);
+        expect(nameOf(root, '[role="grid"]')).toBe(monthGridName);
+        expect(captionToggle(root, "year").textContent).toBe(year);
 
-        await press(cell(root, month[locale]));
-        expect(onValueChange.mock.calls).toEqual([[afterYear], [afterMonth]]);
-        expect(nameOf(root, '[role="grid"]')).toBe(dayGrid[locale]);
-        expect(selectedDays(root)).toContain(selectedDay);
+        await press(cell(root, month));
+        expect(onValueChange.mock.calls).toEqual([
+          [valueAfterYear],
+          [valueAfterMonth],
+        ]);
+        expect(nameOf(root, '[role="grid"]')).toBe(dayGridName[locale]);
+        expect(selectedDaysOf(root, shownMonth)).toEqual(selectedDays);
       },
     );
   },

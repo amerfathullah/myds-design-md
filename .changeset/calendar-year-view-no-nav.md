@@ -7,4 +7,4 @@ DatePicker's and DateRangePicker's calendars no longer expose an empty "Navigati
 - **The year view renders no `<nav>`.** The calendar sets react-day-picker's `hideNavigation` while the year view is open.
 - **The day and month views are unchanged.** Their navigation landmark keeps its name and its previous and next buttons, and comes back as soon as the year view closes.
 
-Nothing changes visually, since the empty `<nav>` was 0×0, and focus, the Tab order, server markup and the pickers' props are unchanged.
+Nothing changes visually, since the empty `<nav>` was 0×0, and focus, the Tab order, server markup and the pickers' props are unchanged. If your tests look for the calendar's `<nav>` while the year view is open, expect none there.

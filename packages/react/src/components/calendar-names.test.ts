@@ -72,7 +72,7 @@ const namesOf = (within: ParentNode, selector: string) =>
 
 // Every navigation landmark in `root`: its accessible name, and the
 // accessible names of the buttons in it
-const navigation = (root: ParentNode) =>
+const landmarksOf = (root: ParentNode) =>
   [...root.querySelectorAll('nav, [role="navigation"]')].map((nav) => ({
     name: computeAccessibleName(nav),
     buttons: namesOf(nav, "button"),
@@ -331,24 +331,24 @@ describe.each(calendars)("%s", (_, picker, trigger) => {
     ],
   ] as const)('under `locale="%s"`', (locale, name, monthButtons) => {
     const calendar = async () => open(await mount(picker({ locale })), trigger);
-    const dayView = [{ name, buttons: monthButtons }];
+    const dayViewLandmarks = [{ name, buttons: monthButtons }];
 
-    test("the day view has one navigation landmark, with its previous and next buttons", async () => {
-      expect(navigation(await calendar())).toEqual(dayView);
+    test("keeps one navigation landmark in the day view, with its previous and next buttons", async () => {
+      expect(landmarksOf(await calendar())).toEqual(dayViewLandmarks);
     });
 
-    test("the month view has one navigation landmark, with its previous and next buttons", async () => {
+    test("keeps one navigation landmark in the month view, with its previous and next buttons", async () => {
       const root = await toggle(await calendar(), "month");
-      expect(navigation(root)).toEqual([
+      expect(landmarksOf(root)).toEqual([
         { name, buttons: ["Go to the Previous Year", "Go to the Next Year"] },
       ]);
     });
 
-    test("the year view has no navigation landmark, and closing it brings the day view's back", async () => {
+    test("renders no navigation landmark in the year view, and brings the day view's back on closing it", async () => {
       const root = await toggle(await calendar(), "year");
-      expect(navigation(root)).toEqual([]);
+      expect(landmarksOf(root)).toEqual([]);
       await toggle(root, "year");
-      expect(navigation(root)).toEqual(dayView);
+      expect(landmarksOf(root)).toEqual(dayViewLandmarks);
     });
   });
 });

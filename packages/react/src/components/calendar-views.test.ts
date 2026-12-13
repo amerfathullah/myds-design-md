@@ -9,7 +9,7 @@
 //
 // The month view's defect shows only on the 29th to the 31st, and with no
 // value the calendar falls back to today, so every test fakes the clock.
-import { act, createElement, type ReactElement } from "react";
+import { act, cloneElement, createElement, type ReactElement } from "react";
 import { createRoot } from "react-dom/client";
 import { computeAccessibleName } from "dom-accessibility-api";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
@@ -64,6 +64,14 @@ async function toggle(root: HTMLElement, view: "month" | "year") {
   expect(others).toEqual([]);
   await press(view === "month" ? month! : year!);
   return root;
+}
+
+// The caption's year toggle in the calendar `root`
+function yearToggle(root: HTMLElement) {
+  const [, year, ...others] = root.querySelectorAll('[role="status"] button');
+  expect(others).toEqual([]);
+  expect(year).toBeDefined();
+  return year!;
 }
 
 // The buttons in the open view's grid, in the order they render: the month
@@ -472,5 +480,102 @@ test.each([
     await press(cell(root, text));
     expect(onValueChange.mock.calls).toEqual([[new Date(2023, 9, 15, 1)]]);
     expect(onValueChange.mock.calls[0]![0].getHours()).toBe(1);
+  },
+);
+
+// How a year pick switches the views (#298), as the guideline's step 4 and
+// its demo video say: a year picked in the year view stores the value's day
+// in that year and opens that year's month view, and a month picked there
+// goes back to the day view on that month, with the day it stores
+// selected. Each calendar the pickers render, in the popover and the
+// dialog, on 15 May 2026 or 12 to 28 May 2026. The From calendar picks 2025
+// and then April, as it disables days after `to`.
+const may15 = new Date(2026, 4, 15);
+const range = { from: new Date(2026, 4, 12), to: new Date(2026, 4, 28) };
+
+// The day, as `yyyy-MM-dd`, of each gridcell the day view marks with
+// `aria-selected="true"`
+const selectedDays = (root: HTMLElement) =>
+  [
+    ...root.querySelectorAll<HTMLElement>(
+      '[role="grid"] [data-day][aria-selected="true"]',
+    ),
+  ].map((day) => day.dataset.day);
+
+// The trigger that opens each calendar's dialog, in the order the pickers
+// render their triggers; `triggers` holds the popovers'
+const dialogTriggers = { DatePicker: 0, From: 0, To: 1 } as const;
+
+describe.each([
+  ...(["popover", "dialog"] as const).flatMap((container) => [
+    {
+      calendar: `DatePicker's ${container}`,
+      picker: () => createElement(DatePicker, { defaultValue: may15 }),
+      trigger: (container === "popover" ? triggers : dialogTriggers).DatePicker,
+      year: "2027",
+      afterYear: new Date(2027, 4, 15),
+      month: { en: "Jun", ms: "Jun" },
+      afterMonth: new Date(2027, 5, 15),
+      dayGrid: { en: "June 2027", ms: "Jun 2027" },
+      selectedDay: "2027-06-15",
+    },
+    {
+      calendar: `DateRangePicker's From ${container}`,
+      picker: () => createElement(DateRangePicker, { defaultValue: range }),
+      trigger: (container === "popover" ? triggers : dialogTriggers).From,
+      year: "2025",
+      afterYear: { from: new Date(2025, 4, 12), to: range.to },
+      month: { en: "Apr", ms: "Apr" },
+      afterMonth: { from: new Date(2025, 3, 12), to: range.to },
+      dayGrid: { en: "April 2025", ms: "April 2025" },
+      selectedDay: "2025-04-12",
+    },
+    {
+      calendar: `DateRangePicker's To ${container}`,
+      picker: () => createElement(DateRangePicker, { defaultValue: range }),
+      trigger: (container === "popover" ? triggers : dialogTriggers).To,
+      year: "2027",
+      afterYear: { from: range.from, to: new Date(2027, 4, 28) },
+      month: { en: "Jun", ms: "Jun" },
+      afterMonth: { from: range.from, to: new Date(2027, 5, 28) },
+      dayGrid: { en: "June 2027", ms: "Jun 2027" },
+      selectedDay: "2027-06-28",
+    },
+  ]),
+])(
+  "In $calendar",
+  ({
+    picker,
+    trigger,
+    year,
+    afterYear,
+    month,
+    afterMonth,
+    dayGrid,
+    selectedDay,
+  }) => {
+    test.each([
+      ["en", "Choose the Month"],
+      ["ms", "Pilih bulan"],
+    ] as const)(
+      'a year pick opens that year\'s month view, and a month pick then the day view on that month (`locale="%s"`)',
+      async (locale, monthGrid) => {
+        const onValueChange = vi.fn();
+        const page = await mount(
+          cloneElement(picker(), { locale, onValueChange }),
+        );
+        const root = await toggle(await open(page, trigger), "year");
+        await press(cell(root, year));
+        // The value's day, in the picked year
+        expect(onValueChange.mock.calls).toEqual([[afterYear]]);
+        expect(nameOf(root, '[role="grid"]')).toBe(monthGrid);
+        expect(yearToggle(root).textContent).toBe(year);
+
+        await press(cell(root, month[locale]));
+        expect(onValueChange.mock.calls).toEqual([[afterYear], [afterMonth]]);
+        expect(nameOf(root, '[role="grid"]')).toBe(dayGrid[locale]);
+        expect(selectedDays(root)).toContain(selectedDay);
+      },
+    );
   },
 );

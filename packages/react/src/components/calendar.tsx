@@ -593,6 +593,9 @@ const Calendar: FC<CalendarProps> = (calendarProps) => {
         showOutsideDays={showOutsideDays}
         month={month}
         onMonthChange={setMonth}
+        // The year view has no previous or next button. Render no <nav>
+        // there, so screen readers don't list an empty navigation landmark.
+        hideNavigation={view === "year"}
         // `isolate` keeps a focused day, month or year's lift inside the
         // Calendar, so it doesn't paint over a page's sticky header
         className={clx(

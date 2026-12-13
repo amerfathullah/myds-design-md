@@ -70,6 +70,14 @@ const namesOf = (within: ParentNode, selector: string) =>
     computeAccessibleName(element),
   );
 
+// Every navigation landmark in `root`: its accessible name, and the
+// accessible names of the buttons in it
+const landmarksOf = (root: ParentNode) =>
+  [...root.querySelectorAll('nav, [role="navigation"]')].map((nav) => ({
+    name: computeAccessibleName(nav),
+    buttons: namesOf(nav, "button"),
+  }));
+
 // The button for the day `isoDate` (e.g. "2026-10-30"), in its month or
 // shown outside it
 const dayButton = (isoDate: string) => `[data-day="${isoDate}"] button`;
@@ -305,6 +313,43 @@ describe.each(calendars)("%s", (_, picker, trigger) => {
       "Pergi ke tahun seterusnya",
     ]);
     expect(strayYearLabels()).toBe(0);
+  });
+
+  // The year view has no previous or next button, so it has no navigation
+  // landmark: an empty one would be a stop for nothing in a screen reader's
+  // landmark list. The day and month views keep theirs, with their buttons.
+  describe.each([
+    [
+      "en",
+      "Navigation bar",
+      ["Go to the Previous Month", "Go to the Next Month"],
+    ],
+    [
+      "ms",
+      "Bar navigasi",
+      ["Pergi ke bulan sebelumnya", "Pergi ke bulan seterusnya"],
+    ],
+  ] as const)('under `locale="%s"`', (locale, name, monthButtons) => {
+    const calendar = async () => open(await mount(picker({ locale })), trigger);
+    const dayViewLandmarks = [{ name, buttons: monthButtons }];
+
+    test("keeps one navigation landmark in the day view, with its previous and next buttons", async () => {
+      expect(landmarksOf(await calendar())).toEqual(dayViewLandmarks);
+    });
+
+    test("keeps one navigation landmark in the month view, with its previous and next buttons", async () => {
+      const root = await toggle(await calendar(), "month");
+      expect(landmarksOf(root)).toEqual([
+        { name, buttons: ["Go to the Previous Year", "Go to the Next Year"] },
+      ]);
+    });
+
+    test("renders no navigation landmark in the year view, and brings the day view's back on closing it", async () => {
+      const root = await toggle(await calendar(), "year");
+      expect(landmarksOf(root)).toEqual([]);
+      await toggle(root, "year");
+      expect(landmarksOf(root)).toEqual(dayViewLandmarks);
+    });
   });
 });
 

@@ -9,7 +9,7 @@
 // From a day at `tabindex="-1"`, Tab closed the popover and dropped focus to
 // `<body>`, and Shift+Tab stopped on a second day. happy-dom has no Tab
 // navigation, so these tests check the tab stop, which decides where Tab goes.
-import { act, createElement, type ReactElement } from "react";
+import { act, createElement, useState, type ReactElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
@@ -154,8 +154,47 @@ describe.each([
     expect(focusAndTabStops(root)).toEqual(onlyTabStop("2026-05-16"));
   });
 
+  // The pick closes the calendar (#299), so the click's own move of the tab
+  // stop is checked on an inline Calendar, below
+  test("a click on 20 May, after 15 May had focus, picks it, and the calendar reopens with 20 May the tab stop", async () => {
+    const page = await mount(
+      createElement(DatePicker, { defaultValue: new Date(2026, 4, 15) }),
+    );
+    let root = await open(page, trigger);
+    await focus(day(root, "2026-05-15"));
+    const may20 = day(root, "2026-05-20");
+    await focus(may20);
+    await act(async () => may20.click());
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+
+    root = await open(page, trigger);
+    expect(focusAndTabStops(root)).toEqual(onlyTabStop("2026-05-20"));
+    expect(
+      root
+        .querySelector('[data-day="2026-05-20"]')!
+        .hasAttribute("data-selected"),
+    ).toBe(true);
+  });
+});
+
+// An inline Calendar stays on the page after a pick, as the pickers'
+// calendars did before a pick closed them (#299)
+describe("an inline Calendar, with 15 May 2026 picked", () => {
+  // Holds the picked day, as DatePicker does
+  function Picker() {
+    const [selected, setSelected] = useState<Date>(new Date(2026, 4, 15));
+    return createElement(Calendar, {
+      mode: "single",
+      required: true,
+      month: new Date(2026, 4, 1),
+      selected,
+      onSelect: setSelected,
+    });
+  }
+
   test("a click on 20 May, after 15 May had focus, picks it and makes it the tab stop", async () => {
-    const root = await openPicker();
+    const container = await mount(createElement(Picker));
+    const root = container.querySelector<HTMLElement>("[lang]")!;
     await focus(day(root, "2026-05-15"));
     const may20 = day(root, "2026-05-20");
     await focus(may20);

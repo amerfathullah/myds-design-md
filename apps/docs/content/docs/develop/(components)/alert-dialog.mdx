@@ -514,6 +514,8 @@ Screen readers announce the close button in the top right corner as "Close". Set
 
 You can set `align` to `DialogAction` to align the children to the `start`, `end`, or `full` width of the dialog. By default, the alignment is set to `end`.
 
+`start` draws the children in reverse, so the action you write last, usually the primary, appears first: at the left, or at the top on small screens. An `action` appears after them. The footer also renders them in that order, so Tab and screen readers follow the screen, and focus at open lands on the first action shown. It can't reverse the actions inside a component of your own that renders several of them: they're drawn in the order that component renders them.
+
 <Tabs items={["Preview", "Code"]}>
   <Tab value="Preview">
     <div className="not-prose flex justify-center gap-3">
@@ -649,6 +651,39 @@ You can set `align` to `DialogAction` to align the children to the `start`, `end
 
   </Tab>
 </Tabs>
+
+### Opening on the safer action
+
+Focus at open lands on the first action the footer shows: with `align="start"`, the one you write last, usually the primary. In a dialog whose primary action can't be undone, such as deleting something, Enter at open would then confirm it. To open on the safer action, pass `onOpenAutoFocus` to `AlertDialogContent`, call `event.preventDefault()`, and focus that action yourself.
+
+```tsx
+const cancel = useRef<HTMLButtonElement>(null);
+
+<AlertDialog variant="danger">
+  <AlertDialogTrigger>
+    <Button variant="danger-fill">Delete draft</Button>
+  </AlertDialogTrigger>
+  <AlertDialogContent
+    onOpenAutoFocus={(event) => {
+      event.preventDefault();
+      cancel.current?.focus();
+    }}
+  >
+    <AlertDialogTitle>Delete this draft?</AlertDialogTitle>
+    <AlertDialogDescription>You can't undo this.</AlertDialogDescription>
+    <AlertDialogAction align="start">
+      <AlertDialogClose>
+        <Button ref={cancel} variant="default-outline">
+          Cancel
+        </Button>
+      </AlertDialogClose>
+      <AlertDialogClose>
+        <Button variant="danger-fill">Delete</Button>
+      </AlertDialogClose>
+    </AlertDialogAction>
+  </AlertDialogContent>
+</AlertDialog>
+```
 
 ### Action
 

@@ -1,8 +1,12 @@
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import {
+  Children,
+  cloneElement,
   ForwardRefExoticComponent,
   ComponentProps,
   forwardRef,
+  Fragment,
+  isValidElement,
   ReactElement,
   JSXElementConstructor,
   ReactNode,
@@ -202,7 +206,7 @@ const dialog_footer_cva = cva(
   {
     variants: {
       align: {
-        start: "sm:flex-row-reverse flex-col-reverse",
+        start: "sm:flex-row flex-col",
         full: "sm:flex-row flex-col",
         end: "sm:flex-row flex-col",
       },
@@ -226,7 +230,7 @@ const dialog_action_cva = cva(
   {
     variants: {
       align: {
-        start: "justify-end sm:flex-row-reverse flex-col-reverse",
+        start: "justify-start sm:flex-row flex-col",
         full: "justify-center grow [&>*]:flex-1 [&>*]:place-content-center sm:flex-row flex-col",
         end: "justify-end sm:flex-row flex-col",
       },
@@ -237,16 +241,55 @@ const dialog_action_cva = cva(
   },
 );
 
+// A node's items as the DOM gets them: arrays flattened, Fragments opened, and
+// `null`, `undefined` and booleans dropped. Each element keeps a key unique to
+// its place, so reversing the items moves them instead of remounting them
+const flatten = (node: ReactNode, prefix = ""): ReactNode[] =>
+  Children.toArray(node).flatMap((child) => {
+    if (!isValidElement<{ children?: ReactNode }>(child)) return [child];
+    const key = `${prefix}${child.key ?? ""}`;
+    return child.type === Fragment
+      ? flatten(child.props.children, key)
+      : [prefix ? cloneElement(child, { key }) : child];
+  });
+
+// Reverses items, but keeps each run of text, such as JSX `Step {n} of 3`
+// (three children), in its order: the browser draws the run as one box
+const isText = (node: ReactNode) =>
+  typeof node === "string" || typeof node === "number";
+const reverseKeepingText = (items: ReactNode[]): ReactNode[] => {
+  const runs: ReactNode[][] = [];
+  for (const item of items) {
+    const last = runs[runs.length - 1];
+    if (last && isText(item) && isText(last[0])) last.push(item);
+    else runs.push([item]);
+  }
+  return runs.reverse().flat();
+};
+
 const DialogFooter: ForwardRefExoticComponent<DialogFooterProps> = forwardRef(
-  ({ action, border, className, align = "end", ...props }, ref) => {
+  ({ action, border, className, align = "end", children, ...props }, ref) => {
+    // `start` draws its children last to first, and `action` after them, as
+    // the guideline's Left alignment does. It renders them in that order,
+    // not with a `-reverse` direction, so Tab, screen readers and focus at
+    // open follow the screen (#302). Every `align` renders the same keyed
+    // items, so changing `align` moves them, keeping focus and state
+    const start = align === "start";
+    const items = flatten(children);
+    const actions = flatten(action, "action");
+    const row = (
+      <div
+        key="row"
+        ref={ref}
+        className={clx(dialog_action_cva({ align }), className)}
+        {...props}
+      >
+        {start ? reverseKeepingText(items) : items}
+      </div>
+    );
     return (
       <div className={clx(dialog_footer_cva({ border, align }), className)}>
-        {action}
-        <div
-          ref={ref}
-          className={clx(dialog_action_cva({ align }), className)}
-          {...props}
-        />
+        {start ? [row, ...reverseKeepingText(actions)] : [...actions, row]}
       </div>
     );
   },

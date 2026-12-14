@@ -400,12 +400,15 @@ test("DialogBody's built-in close cross calls `onDismiss` once and closes", asyn
   expect(dialog()).toBeNull();
 });
 
-// Escape closes a dialog whatever `dismissible` is, as the WAI-ARIA dialog
-// pattern expects, and calls `onDismiss` as it does
-describe.each([
+// A DialogBody that a press outside closes, and one it doesn't
+const dismissibility = [
   ["dismissible", {}],
   ["`dismissible={false}`", { dismissible: false }],
-] satisfies [string, BodyProps][])(
+] satisfies [string, BodyProps][];
+
+// Escape closes a dialog whatever `dismissible` is, as the WAI-ARIA dialog
+// pattern expects, and calls `onDismiss` as it does
+describe.each(dismissibility)(
   "Escape in a DialogBody with `onDismiss` (%s)",
   (_, body) => {
     test("calls its `onEscapeKeyDown`, then `onDismiss`, once each, and closes", async () => {
@@ -496,10 +499,7 @@ const titles = () =>
     (title) => title.textContent,
   );
 
-test.each([
-  ["dismissible", {}],
-  ["`dismissible={false}`", { dismissible: false }],
-] satisfies [string, BodyProps][])(
+test.each(dismissibility)(
   "Escape in nested dialogs (%s) closes only the top one, calling only its `onDismiss`",
   async (_, body) => {
     await mount(nested(body));

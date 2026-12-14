@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 // A picker's calendar opens with focus on the day of the picker's value, or
 // today in an empty picker, as the APG's date picker dialog does (#291).
-// Radix focused the first tabbable element in the popover or dialog, then "Go
-// to the Previous Month", four Tabs from the grid. The day that takes focus is
+// Before, Radix focused the first tabbable element in the popover or dialog,
+// which was "Go to the Previous Month", four Tabs from the grid. The day that takes focus is
 // the grid's only tab stop, so Tab and Shift+Tab leave it as they leave any
 // day. happy-dom has no Tab navigation, so these tests check the tab stop,
 // which decides where Tab goes.

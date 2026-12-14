@@ -64,7 +64,7 @@ async function toggle(root: HTMLElement, view: "month" | "year") {
 
 // The header's controls in the order Tab reaches them, which is DOM order:
 // the enabled buttons in the tab order, outside the grid
-const header = (root: HTMLElement) =>
+const headerTabOrder = (root: HTMLElement) =>
   [...root.querySelectorAll("button")]
     .filter(
       (button) =>
@@ -155,13 +155,13 @@ describe.each(calendars)("%s", (_, picker, trigger) => {
 
     test("puts the day view's month and year before previous and next", async () => {
       const root = await calendar();
-      expect(header(root)).toEqual([month, "2026", previous, next]);
+      expect(headerTabOrder(root)).toEqual([month, "2026", previous, next]);
       expect(regions(root)).toEqual(["status", "navigation", "grid"]);
     });
 
     test("puts the month view's month and year before previous and next", async () => {
       const root = await toggle(await calendar(), "month");
-      expect(header(root)).toEqual([
+      expect(headerTabOrder(root)).toEqual([
         month,
         "2026",
         "Go to the Previous Year",
@@ -172,7 +172,7 @@ describe.each(calendars)("%s", (_, picker, trigger) => {
 
     test("puts the year view's month and year before its grid", async () => {
       const root = await toggle(await calendar(), "year");
-      expect(header(root)).toEqual([month, "2026"]);
+      expect(headerTabOrder(root)).toEqual([month, "2026"]);
       expect(regions(root)).toEqual(["status", "grid"]);
     });
   });

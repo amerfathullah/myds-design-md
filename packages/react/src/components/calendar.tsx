@@ -103,8 +103,9 @@ type CalendarState = {
   setActiveCell: Dispatch<SetStateAction<ActiveCell | null>>;
   month: Date;
   setMonth: Dispatch<SetStateAction<Date>>;
+  // The month view's year: always the year of `month`, so a key that moves
+  // `month` into another year moves the month view with it (#300)
   year: number;
-  setYear: Dispatch<SetStateAction<number>>;
   yearRows: number[][];
   minYear: number;
   maxYear: number;
@@ -390,14 +391,10 @@ const components: DayPickerProps["components"] = {
                       className="h-full min-h-11 w-full scroll-my-1 justify-center focus:relative focus:z-10 disabled:data-[selected=false]:bg-transparent"
                       disabled={cell.disabled}
                       onClick={(e) => {
-                        state.setYear(cell.value);
                         // A new Date, cut to the month's length:
                         // `month` can be the author's own Date
                         state.setMonth(
-                          addYears(
-                            state.month,
-                            cell.value - state.month.getFullYear(),
-                          ),
+                          addYears(state.month, cell.value - state.year),
                         );
                         switchView("month");
                         selectDate(calendarProps, cell.date, e);
@@ -418,17 +415,12 @@ const components: DayPickerProps["components"] = {
   // `className`, which leaves the default primary-fill's band on focus
   NextMonthButton(props) {
     const state = useCalendarState();
-    const { view, month, setMonth, year, setYear, maxYear, nextYearLabel } =
-      state;
+    const { view, month, setMonth, year, maxYear, nextYearLabel } = state;
     return view === "day" ? (
       <Button
         variant="default-outline"
         {...props}
-        onClick={() => {
-          const date = addMonths(month, 1);
-          setMonth(date);
-          setYear(date.getFullYear());
-        }}
+        onClick={() => setMonth(addMonths(month, 1))}
         disabled={addMonths(month, 1).getFullYear() > maxYear}
       />
     ) : view === "month" ? (
@@ -447,17 +439,12 @@ const components: DayPickerProps["components"] = {
   // `className`, which leaves the default primary-fill's band on focus
   PreviousMonthButton(props) {
     const state = useCalendarState();
-    const { view, month, setMonth, year, setYear, minYear, previousYearLabel } =
-      state;
+    const { view, month, setMonth, year, minYear, previousYearLabel } = state;
     return view === "day" ? (
       <Button
         variant="default-outline"
         {...props}
-        onClick={() => {
-          const date = subMonths(month, 1);
-          setMonth(date);
-          setYear(date.getFullYear());
-        }}
+        onClick={() => setMonth(subMonths(month, 1))}
         disabled={subMonths(month, 1).getFullYear() < minYear}
       />
     ) : view === "month" ? (
@@ -496,8 +483,11 @@ const Calendar: FC<CalendarProps> = (calendarProps) => {
   const today = new Date();
   const [month, setMonth] = useState<Date>(_month ?? today);
 
-  const thisYear = _month?.getFullYear() ?? today.getFullYear();
-  const [year, setYear] = useState<number>(thisYear);
+  // The year the month view shows and steps through. It's the month state's
+  // own, not a state of its own: react-day-picker moves the month state by
+  // itself, through `onMonthChange`, when a key moves focus into another
+  // month, and a separate year fell behind when that crossed a year (#300).
+  const year = month.getFullYear();
 
   // The year view's years: `minYear` to `maxYear`, counting down for
   // `yearOrder="desc"`, in rows of three with the short row last
@@ -572,7 +562,6 @@ const Calendar: FC<CalendarProps> = (calendarProps) => {
         month,
         setMonth,
         year,
-        setYear,
         yearRows,
         minYear,
         maxYear,
@@ -857,7 +846,7 @@ function gridCells(
         value: i,
         date,
         disabled: !enabled,
-        filled: month.getMonth() === i && month.getFullYear() === year,
+        filled: month.getMonth() === i,
         isValue: value?.getFullYear() === year && value.getMonth() === i,
       };
     });
@@ -984,12 +973,11 @@ function focusCell(element: HTMLElement | null | undefined) {
 // next buttons do. Returns false, and does nothing, past `minYear` or
 // `maxYear`.
 function moveYear(
-  { month, setMonth, year, setYear, minYear, maxYear }: CalendarState,
+  { month, setMonth, year, minYear, maxYear }: CalendarState,
   delta: number,
 ): boolean {
   if (year + delta < minYear || year + delta > maxYear) return false;
   setMonth(addYears(month, delta));
-  setYear(year + delta);
   return true;
 }
 

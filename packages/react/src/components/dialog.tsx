@@ -257,7 +257,7 @@ const flatten = (node: ReactNode, prefix = ""): ReactNode[] =>
 // (three children), in its order: the browser draws the run as one box
 const isText = (node: ReactNode) =>
   typeof node === "string" || typeof node === "number";
-const reverse = (items: ReactNode[]): ReactNode[] => {
+const reverseKeepingText = (items: ReactNode[]): ReactNode[] => {
   const runs: ReactNode[][] = [];
   for (const item of items) {
     const last = runs[runs.length - 1];
@@ -284,12 +284,12 @@ const DialogFooter: ForwardRefExoticComponent<DialogFooterProps> = forwardRef(
         className={clx(dialog_action_cva({ align }), className)}
         {...props}
       >
-        {start ? reverse(items) : items}
+        {start ? reverseKeepingText(items) : items}
       </div>
     );
     return (
       <div className={clx(dialog_footer_cva({ border, align }), className)}>
-        {start ? [row, ...reverse(actions)] : [...actions, row]}
+        {start ? [row, ...reverseKeepingText(actions)] : [...actions, row]}
       </div>
     );
   },

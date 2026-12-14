@@ -110,12 +110,11 @@ async function mount(element: ReactElement) {
 const open = () => document.querySelector('[role="dialog"]');
 
 // The footer's buttons in DOM order, which Tab and screen readers follow;
-// the close cross, which DialogBody renders after the footer and positions
-// absolutely, is left out
+// the close cross, which DialogBody renders after the footer, is left out
 const footerButtons = () =>
   [...open()!.querySelectorAll("button")]
-    .filter((button) => !button.className.includes("absolute"))
-    .map((button) => button.textContent);
+    .map((button) => button.textContent)
+    .filter((name) => name !== "Close");
 
 // Whether a box in the dialog reverses its flex direction or reorders its
 // items, which would draw them in another order than the DOM's
@@ -181,6 +180,9 @@ describe.each([
         await mount(build({ align, action: tertiary() }));
         expect(footerButtons()).toEqual(shownWithAction[align]);
         expect(reordered()).toBe(false);
+        expect(document.activeElement).toBe(
+          buttonNamed(shownWithAction[align][0]),
+        );
       });
 
       test("shows children in a Fragment as it shows them unwrapped", async () => {

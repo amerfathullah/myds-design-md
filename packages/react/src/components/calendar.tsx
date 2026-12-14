@@ -394,10 +394,7 @@ const components: DayPickerProps["components"] = {
                         // A new Date, cut to the month's length:
                         // `month` can be the author's own Date
                         state.setMonth(
-                          addYears(
-                            state.month,
-                            cell.value - state.month.getFullYear(),
-                          ),
+                          addYears(state.month, cell.value - state.year),
                         );
                         switchView("month");
                         selectDate(calendarProps, cell.date, e);
@@ -423,9 +420,7 @@ const components: DayPickerProps["components"] = {
       <Button
         variant="default-outline"
         {...props}
-        onClick={() => {
-          setMonth(addMonths(month, 1));
-        }}
+        onClick={() => setMonth(addMonths(month, 1))}
         disabled={addMonths(month, 1).getFullYear() > maxYear}
       />
     ) : view === "month" ? (
@@ -449,9 +444,7 @@ const components: DayPickerProps["components"] = {
       <Button
         variant="default-outline"
         {...props}
-        onClick={() => {
-          setMonth(subMonths(month, 1));
-        }}
+        onClick={() => setMonth(subMonths(month, 1))}
         disabled={subMonths(month, 1).getFullYear() < minYear}
       />
     ) : view === "month" ? (

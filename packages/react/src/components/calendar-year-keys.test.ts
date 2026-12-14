@@ -42,7 +42,7 @@ const focus = (element: Element) =>
   act(async () => (element as HTMLElement).focus());
 
 // Presses `key` on the element that has focus, `times` times
-async function key(key: string, init: KeyboardEventInit = {}, times = 1) {
+async function keyDown(key: string, init: KeyboardEventInit = {}, times = 1) {
   for (let i = 0; i < times; i++)
     await act(async () =>
       document.activeElement!.dispatchEvent(
@@ -76,20 +76,17 @@ function parse(isoDate: string) {
   return new Date(y!, m! - 1, d);
 }
 
-// The picker's value: a day for DatePicker, "from..to" for DateRangePicker
-type Value = string;
-
-// Mounts `picker` with `value` and `props`, opens its calendar in
-// `container`, and returns the calendar's root (the element in the one open
-// dialog or popover that carries `lang`) and each value `onValueChange` got,
-// as `Value`s
+// Mounts `picker` with `value` ("yyyy-MM-dd" for DatePicker, "from..to" for
+// DateRangePicker) and `props`, opens its calendar in `container`, and
+// returns the calendar's root (the element in the one open dialog or popover
+// that carries `lang`) and each value `onValueChange` got, in the same form
 async function calendar(
   picker: Picker,
   container: Container,
-  value: Value,
+  value: string,
   props: Record<string, unknown> = {},
 ) {
-  const calls: Value[] = [];
+  const calls: string[] = [];
   const element =
     picker === "DatePicker"
       ? createElement(DatePicker, {
@@ -246,7 +243,7 @@ describe.each([
     ],
   ] as const)(
     'after a key crosses a year (`locale="%s"`), the month view shows the caption\'s year',
-    async (locale, start, arrow, shown, mon, picked) => {
+    async (locale, start, arrow, shown, monthCell, picked) => {
       const { root, calls } = await calendar(
         picker,
         container,
@@ -254,15 +251,15 @@ describe.each([
         { locale },
       );
       await focusDay(root, start);
-      await key(arrow);
+      await keyDown(arrow);
       expect(caption(root)).toBe(shown);
       await press(toggles(root)[0]!);
       // The month the day view showed is filled, and picking it keeps its
       // year
       expect(caption(root)).toBe(shown);
-      expect(filled(root)).toEqual([mon]);
-      expect(cell(root, mon).disabled).toBe(false);
-      await press(cell(root, mon));
+      expect(filled(root)).toEqual([monthCell]);
+      expect(cell(root, monthCell).disabled).toBe(false);
+      await press(cell(root, monthCell));
       expect(calls).toEqual([picked[picker]]);
       expect(caption(root)).toBe(shown);
     },
@@ -275,7 +272,7 @@ describe.each([
       values["2026-05-15"][picker],
     );
     await focusDay(root, "2026-05-15");
-    await key("PageDown", { shiftKey: true }, 3);
+    await keyDown("PageDown", { shiftKey: true }, 3);
     expect(caption(root)).toBe("May / 2029");
     await press(toggles(root)[0]!);
     expect(filled(root)).toEqual(["May"]);
@@ -298,7 +295,7 @@ describe.each([
       { minYear: 2020, maxYear: 2030 },
     );
     await focusDay(root, "2026-05-15");
-    await key("PageDown", { shiftKey: true }, 4);
+    await keyDown("PageDown", { shiftKey: true }, 4);
     expect(caption(root)).toBe("May / 2030");
     await press(toggles(root)[0]!);
     expect(caption(root)).toBe("May / 2030");

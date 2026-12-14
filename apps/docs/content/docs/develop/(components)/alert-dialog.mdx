@@ -1,6 +1,6 @@
 ---
 title: Alert Dialog
-description: A modal pop-up designed to capture user attention for important actions or messages. It consists of three main components, which are Header, Content, and Footer. These elements together form a flexible and cohesive dialog structure that can accommodate different types of alerts or forms.
+description: A modal pop-up designed to capture user attention for important actions or messages. It consists of three main components, which are Header, Content, and Footer. These elements together form a flexible and cohesive dialog structure for alerts the user must respond to, such as a confirmation or an error. For forms, use Dialog.
 ---
 
 import { Quicklinks } from "@/components/quicklinks";
@@ -26,6 +26,7 @@ import { Tab, Tabs } from "fumadocs-ui/components/tabs";
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogTitle>AlertDialog Title</AlertDialogTitle>
+        <AlertDialogDescription>AlertDialog content goes here.</AlertDialogDescription>
         <AlertDialogAction>
           <AlertDialogClose>
             <Button variant="default-outline">Secondary Action</Button>
@@ -45,6 +46,7 @@ import { Tab, Tabs } from "fumadocs-ui/components/tabs";
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogTitle>AlertDialog Title</AlertDialogTitle>
+        <AlertDialogDescription>AlertDialog content goes here.</AlertDialogDescription>
         <AlertDialogAction>
           <AlertDialogClose>
             <Button variant="default-outline">Secondary Action</Button>
@@ -735,6 +737,21 @@ You can add special actions to the dialog by utilising the `action` prop on the 
   </Tab>
 </Tabs>
 
+### Screen readers
+
+`AlertDialogContent` renders `role="alertdialog"`, whatever the `variant`. Screen readers present it as an alert dialog: a message the user must respond to before going on. Use AlertDialog for those messages, such as a confirmation before deleting something, an error, or a success notice the user acknowledges.
+
+Give every alert dialog an `AlertDialogDescription` holding its message. `AlertDialogContent` points its `aria-describedby` at it, so screen readers read the message with the title when the dialog opens. Without one, they read only the title.
+
+Use [Dialog](/docs/develop/dialog) for a form, settings or other content the user fills in. If a form is already inside `AlertDialogContent`, move it to Dialog, or pass `role="dialog"` to `AlertDialogContent`. A `role` you pass replaces `alertdialog`.
+
+```tsx copy title="A form that is still in an AlertDialog"
+<AlertDialogContent role="dialog">
+  <AlertDialogTitle>Rename the file</AlertDialogTitle>
+  {/* The form */}
+</AlertDialogContent>
+```
+
 ## Props
 
 ### AlertDialog
@@ -782,6 +799,12 @@ You can add special actions to the dialog by utilising the `action` prop on the 
         "Accessible name of the close button in the top right corner. Screen readers announce it; it is not shown.",
       type: "string",
       default: "Close",
+    },
+    role: {
+      description:
+        "Role of the alert dialog. Screen readers present an `alertdialog` as a message the user must respond to. A role you pass replaces it: pass `dialog` for a form, or move the form to Dialog.",
+      type: "string",
+      default: "alertdialog",
     },
   }}
 />

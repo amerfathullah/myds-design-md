@@ -1,6 +1,6 @@
 ---
 title: Dialog Amaran
-description: Pop-up modal yang direka untuk menarik perhatian pengguna untuk tindakan atau mesej penting. Ia terdiri daripada tiga komponen utama, iaitu Header, Content, dan Footer. Elemen-elemen ini bersama-sama membentuk struktur dialog yang fleksibel dan padu yang boleh menampung pelbagai jenis amaran atau borang.
+description: Pop-up modal yang direka untuk menarik perhatian pengguna untuk tindakan atau mesej penting. Ia terdiri daripada tiga komponen utama, iaitu Header, Content, dan Footer. Elemen-elemen ini bersama-sama membentuk struktur dialog yang fleksibel dan padu untuk amaran yang mesti dijawab oleh pengguna, seperti pengesahan atau ralat. Untuk borang, gunakan Dialog.
 ---
 
 import { Quicklinks } from "@/components/quicklinks";
@@ -26,6 +26,7 @@ import { Tab, Tabs } from "fumadocs-ui/components/tabs";
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogTitle>Tajuk Dialog Amaran</AlertDialogTitle>
+        <AlertDialogDescription>Kandungan dialog amaran di sini.</AlertDialogDescription>
         <AlertDialogAction>
           <AlertDialogClose>
             <Button variant="default-outline">Tindakan Sekunder</Button>
@@ -45,6 +46,7 @@ import { Tab, Tabs } from "fumadocs-ui/components/tabs";
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogTitle>Tajuk Dialog Amaran</AlertDialogTitle>
+        <AlertDialogDescription>Kandungan dialog amaran di sini.</AlertDialogDescription>
         <AlertDialogAction>
           <AlertDialogClose>
             <Button variant="default-outline">Tindakan Sekunder</Button>
@@ -736,6 +738,21 @@ Anda boleh menambah tindakan khas kepada dialog dengan menggunakan prop `action`
   </Tab>
 </Tabs>
 
+### Pembaca skrin [#screen-readers]
+
+`AlertDialogContent` dipaparkan dengan `role="alertdialog"`, walau apa pun `variant`nya. Pembaca skrin menyebutnya sebagai dialog amaran: mesej yang mesti dijawab oleh pengguna sebelum meneruskan. Gunakan AlertDialog untuk mesej sedemikian, seperti pengesahan sebelum memadam sesuatu, ralat, atau notis kejayaan yang diakui oleh pengguna.
+
+Berikan setiap dialog amaran `AlertDialogDescription` yang memuatkan mesejnya. `AlertDialogContent` menghalakan `aria-describedby`nya kepadanya, jadi pembaca skrin membaca mesej itu bersama tajuk apabila dialog dibuka. Tanpanya, ia membaca tajuk sahaja.
+
+Gunakan [Dialog](/docs/develop/dialog) untuk borang, tetapan atau kandungan lain yang diisi oleh pengguna. Jika borang sudah berada di dalam `AlertDialogContent`, pindahkannya ke Dialog, atau hantar `role="dialog"` kepada `AlertDialogContent`. `role` yang anda hantar menggantikan `alertdialog`.
+
+```tsx copy title="Borang yang masih dalam AlertDialog"
+<AlertDialogContent role="dialog">
+  <AlertDialogTitle>Namakan semula fail</AlertDialogTitle>
+  {/* Borang */}
+</AlertDialogContent>
+```
+
 ## Props
 
 ### AlertDialog
@@ -783,6 +800,12 @@ Anda boleh menambah tindakan khas kepada dialog dengan menggunakan prop `action`
         "Nama boleh capai butang tutup di sudut kanan atas. Pembaca skrin menyebutnya; ia tidak dipaparkan.",
       type: "string",
       default: "Close",
+    },
+    role: {
+      description:
+        "Peranan dialog amaran. Pembaca skrin menyebut `alertdialog` sebagai mesej yang mesti dijawab oleh pengguna. Peranan yang anda hantar menggantikannya: hantar `dialog` untuk borang, atau pindahkan borang itu ke Dialog.",
+      type: "string",
+      default: "alertdialog",
     },
   }}
 />

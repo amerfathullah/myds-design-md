@@ -107,7 +107,9 @@ async function mount(element: ReactElement) {
   return render;
 }
 
-const open = () => document.querySelector('[role="dialog"]');
+// The open dialog: a Dialog's `dialog` or an AlertDialog's `alertdialog`
+const open = () =>
+  document.querySelector('[role="dialog"], [role="alertdialog"]');
 
 // The footer's buttons in DOM order, which Tab and screen readers follow;
 // the close cross, which DialogBody renders after the footer, is left out

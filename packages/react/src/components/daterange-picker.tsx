@@ -1,8 +1,9 @@
-import { FC } from "react";
+import { FC, MouseEvent, useState } from "react";
 import {
   DateAfter,
   DateBefore,
   DateRange,
+  DayEventHandler,
   Matcher,
   rangeContainsModifiers,
 } from "react-day-picker";
@@ -143,11 +144,40 @@ const DateRangePicker: FC<DateRangePickerProps> = ({
     max,
     // eslint-disable-next-line @typescript-eslint/no-unused-vars -- taken out so it doesn't reach the calendars
     resetOnSelect,
+    // Runs before a pick closes the calendar, below
+    onDayClick,
     ...props
   } = rest as typeof rest & {
     min?: unknown;
     max?: unknown;
     resetOnSelect?: unknown;
+    onDayClick?: DayEventHandler<MouseEvent>;
+  };
+
+  // Which of the picker's four calendars is open, if any. A pick of an
+  // enabled day closes it, and Radix returns focus to its trigger. Month and
+  // year picks, previous and next, and keys that only move focus leave it
+  // open (#299).
+  const [open, setOpen] = useState<Trigger | null>(null);
+  const openProps = (trigger: Trigger) => ({
+    open: open === trigger,
+    // A press on another trigger opens that calendar, and closes this one in
+    // the same render. This one's own request to close comes after, from
+    // Radix's press outside, and changes nothing.
+    onOpenChange: (isOpen: boolean) =>
+      setOpen((current) =>
+        isOpen ? trigger : current === trigger ? null : current,
+      ),
+  });
+  const closeOnPick: DayEventHandler<MouseEvent> = (...args) => {
+    onDayClick?.(...args);
+    setOpen(null);
+  };
+  // A popover that closes because another opened doesn't return focus to
+  // its trigger, which would take focus out of the one that opened, and so
+  // close it. A dialog's overlay stops a press on another trigger.
+  const keepFocusInOther = (event: Event) => {
+    if (open !== null) event.preventDefault();
   };
 
   const [selectedDateRange, setSelectedDateRange] = useControllableState({
@@ -232,7 +262,7 @@ const DateRangePicker: FC<DateRangePickerProps> = ({
 
       {/* Mobile */}
       <div className="text-txt-black-900 flex items-center gap-1.5 lg:hidden">
-        <Dialog>
+        <Dialog {...openProps("dialog-from")}>
           <DialogTrigger asChild>
             <Button
               variant="default-outline"
@@ -277,12 +307,13 @@ const DateRangePicker: FC<DateRangePickerProps> = ({
                 selected={selectedDateRange}
                 daterange="from"
                 {...props}
+                onDayClick={closeOnPick}
               />
             </DialogContent>
           </DialogBody>
         </Dialog>
         -
-        <Dialog>
+        <Dialog {...openProps("dialog-to")}>
           <DialogTrigger asChild>
             <Button
               variant="default-outline"
@@ -327,6 +358,7 @@ const DateRangePicker: FC<DateRangePickerProps> = ({
                 selected={selectedDateRange}
                 daterange="to"
                 {...props}
+                onDayClick={closeOnPick}
               />
             </DialogContent>
           </DialogBody>
@@ -335,7 +367,7 @@ const DateRangePicker: FC<DateRangePickerProps> = ({
 
       {/* Desktop */}
       <div className="text-txt-black-900 hidden items-center gap-1.5 lg:flex">
-        <Popover>
+        <Popover {...openProps("popover-from")}>
           <PopoverTrigger asChild>
             <Button
               variant="default-outline"
@@ -360,6 +392,7 @@ const DateRangePicker: FC<DateRangePickerProps> = ({
             align="start"
             aria-label={fromCalendarLabel}
             onOpenAutoFocus={focusDay(selectedDateRange?.from)}
+            onCloseAutoFocus={keepFocusInOther}
           >
             <Calendar
               disabled={
@@ -379,11 +412,12 @@ const DateRangePicker: FC<DateRangePickerProps> = ({
               selected={selectedDateRange}
               daterange="from"
               {...props}
+              onDayClick={closeOnPick}
             />
           </PopoverContent>
         </Popover>
         -
-        <Popover>
+        <Popover {...openProps("popover-to")}>
           <PopoverTrigger asChild>
             <Button
               variant="default-outline"
@@ -408,6 +442,7 @@ const DateRangePicker: FC<DateRangePickerProps> = ({
             align="end"
             aria-label={toCalendarLabel}
             onOpenAutoFocus={focusDay(selectedDateRange?.to)}
+            onCloseAutoFocus={keepFocusInOther}
           >
             <Calendar
               disabled={
@@ -427,6 +462,7 @@ const DateRangePicker: FC<DateRangePickerProps> = ({
               selected={selectedDateRange}
               daterange="to"
               {...props}
+              onDayClick={closeOnPick}
             />
           </PopoverContent>
         </Popover>

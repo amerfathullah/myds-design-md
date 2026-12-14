@@ -1,5 +1,5 @@
-import { FC, ReactElement } from "react";
-import { Matcher } from "react-day-picker";
+import { FC, MouseEvent, ReactElement, useState } from "react";
+import { DayEventHandler, Matcher } from "react-day-picker";
 import { enGB, ms } from "react-day-picker/locale";
 import { format } from "date-fns";
 import { useControllableState } from "../hooks";
@@ -92,8 +92,27 @@ const DatePicker: FC<DatePickerProps> = ({
   "aria-labelledby": ariaLabelledBy,
   "aria-label": ariaLabel,
   "aria-describedby": ariaDescribedBy,
-  ...props
+  ...rest
 }) => {
+  // An `onDayClick` an untyped spread carries still reaches the calendars,
+  // and runs before the pick closes them
+  const { onDayClick, ...props } = rest as typeof rest & {
+    onDayClick?: DayEventHandler<MouseEvent>;
+  };
+
+  // Whether each of the picker's calendars is open: the dialog's, below
+  // `lg:`, and the popover's. A pick of an enabled day closes its calendar,
+  // and Radix returns focus to the trigger. Month and year picks, previous
+  // and next, and keys that only move focus leave it open (#299).
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [popoverOpen, setPopoverOpen] = useState(false);
+  const closeOnPick =
+    (setOpen: (open: boolean) => void): DayEventHandler<MouseEvent> =>
+    (...args) => {
+      onDayClick?.(...args);
+      setOpen(false);
+    };
+
   const [date, setDate] = useControllableState({
     prop: value,
     onChange: onValueChange,
@@ -122,7 +141,7 @@ const DatePicker: FC<DatePickerProps> = ({
       {hiddenLabel}
 
       {/* Mobile */}
-      <Dialog>
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogTrigger asChild>
           <Button
             variant="default-outline"
@@ -154,13 +173,14 @@ const DatePicker: FC<DatePickerProps> = ({
               required
               selected={date}
               {...props}
+              onDayClick={closeOnPick(setDialogOpen)}
             />
           </DialogContent>
         </DialogBody>
       </Dialog>
 
       {/* Desktop */}
-      <Popover>
+      <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
         <PopoverTrigger asChild>
           <Button
             variant="default-outline"
@@ -191,6 +211,7 @@ const DatePicker: FC<DatePickerProps> = ({
             required
             selected={date}
             {...props}
+            onDayClick={closeOnPick(setPopoverOpen)}
           />
         </PopoverContent>
       </Popover>

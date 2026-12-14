@@ -27,8 +27,11 @@ Tooltip.displayName = TooltipProvider.displayName;
 
 /**
  * Radix's trigger, with MYDS's focus ring when it renders its own button.
- * With `asChild` it adds nothing: Slot appends classes without merging them,
- * so a default ring would override the child's own.
+ * That button is `type="button"`, so inside a form activating it submits
+ * nothing and it is never the form's default button; a `type` you pass
+ * still wins. With `asChild` it adds nothing: Slot appends classes without
+ * merging them, so a default ring would override the child's own, and the
+ * child keeps its own `type`.
  */
 const TooltipTrigger: ForwardRefExoticComponent<
   ComponentProps<typeof Trigger>
@@ -36,6 +39,7 @@ const TooltipTrigger: ForwardRefExoticComponent<
   <Trigger
     ref={ref}
     asChild={asChild}
+    type={asChild ? undefined : "button"}
     className={
       asChild
         ? className
@@ -50,7 +54,8 @@ const TooltipTrigger: ForwardRefExoticComponent<
 TooltipTrigger.displayName = Trigger.displayName;
 
 interface TooltipContentProps
-  extends ComponentProps<typeof Content>,
+  extends
+    ComponentProps<typeof Content>,
     ComponentPropsWithoutRef<typeof Portal> {}
 
 const tooltip_content_cva = cva([

@@ -655,9 +655,10 @@ Berikut adalah contoh **Banner Kuki Terkawal**.
 <TypeTable
   type={{
     asChild: {
-      type: "boolean",
       description:
-        "Menimpa untuk menggunakan komponen anak sebagai elemen DOM asas.",
+        "Memaparkan elemen anda, seperti pautan atau butang daripada pustaka lain, sebagai ganti `<button>`. Ia mendapat kelas dan cincin fokus (focus ring) Button, serta `variant` dan `size` pencetus. Tetapkan `variant` dan `size` pada pencetus, bukan pada Button anak.",
+      type: "boolean",
+      default: "false",
     },
     children: {
       type: "ReactNode",

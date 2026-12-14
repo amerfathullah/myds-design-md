@@ -642,28 +642,27 @@ const CookieBannerPreferences: ForwardRefExoticComponent<
  */
 const CookieBannerPreferencesTrigger: ForwardRefExoticComponent<
   ComponentProps<typeof Button>
-> = forwardRef(
-  ({ children, className, asChild = false, onClick, ...props }, ref) => {
-    const {
-      banner: { togglePreferences },
-      ref: triggerRef,
-    } = useBannerPart(ref, "trigger");
+> = forwardRef(({ children, className, onClick, ...props }, ref) => {
+  const {
+    banner: { togglePreferences },
+    ref: triggerRef,
+  } = useBannerPart(ref, "trigger");
 
-    const Comp = asChild ? Slot : Button;
-    return (
-      <Comp
-        variant="primary-outline"
-        size="medium"
-        className={clx("w-full justify-center sm:w-auto", className)}
-        {...props}
-        ref={triggerRef}
-        onClick={composeEventHandlers(onClick, togglePreferences)}
-      >
-        {children}
-      </Comp>
-    );
-  },
-);
+  // With `asChild`, Button slots the child, which gets Button's classes and
+  // ButtonContext, so it looks and focuses like the trigger without it
+  return (
+    <Button
+      variant="primary-outline"
+      size="medium"
+      className={clx("w-full justify-center sm:w-auto", className)}
+      {...props}
+      ref={triggerRef}
+      onClick={composeEventHandlers(onClick, togglePreferences)}
+    >
+      {children}
+    </Button>
+  );
+});
 
 /**
  * Closes the banner: Accept, Reject or Save. Its `onClick` runs first;

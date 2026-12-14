@@ -659,8 +659,10 @@ An `<h2>`. Its id names the banner, so always include one. With `asChild`, your 
 <TypeTable
   type={{
     asChild: {
+      description:
+        "Renders your element, such as a link or another library's button, in place of the `<button>`. It gets Button's classes and focus ring, and the trigger's `variant` and `size`. Set `variant` and `size` on the trigger, not on a Button child.",
       type: "boolean",
-      description: "Overrides to use the child component as base DOM element.",
+      default: "false",
     },
     children: {
       type: "ReactNode",

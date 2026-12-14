@@ -12,6 +12,7 @@ import {
   act,
   createElement,
   createRef,
+  forwardRef,
   Fragment,
   useState,
   type ComponentProps,
@@ -23,6 +24,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { computeAccessibleName } from "dom-accessibility-api";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
+import { Button, ButtonIcon } from "./button";
 import {
   CookieBanner,
   CookieBannerAction,
@@ -47,17 +49,20 @@ const TITLE = "This site uses cookies";
 // Accept all, Reject all and Customise. The Customise view shows the
 // preferences, a disabled checkbox and then the Analytics one, with Back and
 // Save preferences. `title` is false for no title, or the title to render in
-// place of the docs' one.
+// place of the docs' one. `customiseTrigger` is the default view's trigger, in
+// place of the docs' one; `onCustomise` applies only to the docs' one.
 function banner(
   props: BannerProps = {},
   {
     title = true,
     onAccept,
     onCustomise,
+    customiseTrigger,
   }: {
     title?: boolean | ReactElement;
     onAccept?: ClickHandler;
     onCustomise?: ClickHandler;
+    customiseTrigger?: ReactElement;
   } = {},
 ) {
   return createElement(
@@ -99,11 +104,12 @@ function banner(
       createElement(CookieBannerClose, null, "Reject all"),
       // Only a handler the author passes: the trigger's props used to replace
       // its own `onClick`, so an `onClick: undefined` stopped it toggling
-      createElement(
-        CookieBannerPreferencesTrigger,
-        onCustomise ? { onClick: onCustomise } : null,
-        "Customise",
-      ),
+      customiseTrigger ??
+        createElement(
+          CookieBannerPreferencesTrigger,
+          onCustomise ? { onClick: onCustomise } : null,
+          "Customise",
+        ),
     ),
     createElement(
       CookieBannerAction,
@@ -717,6 +723,152 @@ describe("the Customise view", () => {
     expect(prevented).toHaveBeenCalledTimes(1);
     expect(showsCustomise()).toBe(false);
   });
+});
+
+// With `asChild`, the trigger renders the author's element through Button, so
+// the element looks and focuses like the trigger without `asChild`
+describe("CookieBannerPreferencesTrigger with `asChild`", () => {
+  // The trigger's classes without `asChild`
+  async function defaultClasses() {
+    await mount(page(banner({ defaultOpen: true })));
+    const classes = button("Customise").className;
+    await unmountAll();
+    return classes;
+  }
+
+  // A trigger with `asChild` and `props`, around `child`
+  const trigger = (
+    child: ReactElement,
+    props: Omit<
+      ComponentProps<typeof CookieBannerPreferencesTrigger>,
+      "asChild"
+    > = {},
+  ) =>
+    createElement(
+      CookieBannerPreferencesTrigger,
+      { ...props, asChild: true },
+      child,
+    );
+
+  // An open banner whose Customise trigger has `asChild` and `props`, around
+  // `child`
+  const customise = (
+    child: ReactElement,
+    props?: Parameters<typeof trigger>[1],
+  ) =>
+    page(
+      banner(
+        { defaultOpen: true },
+        { customiseTrigger: trigger(child, props) },
+      ),
+    );
+
+  // A plain `<button>` child
+  const plainButton = () =>
+    createElement("button", { type: "button" }, "Customise");
+
+  test.each([
+    ["a `<button>`", plainButton],
+    ["an `<a>`", () => createElement("a", { href: "#customise" }, "Customise")],
+  ])(
+    "%s child gets the trigger's classes, and no `variant` or `size` attribute",
+    async (_, child) => {
+      const classes = await defaultClasses();
+      await mount(customise(child()));
+      const element = [
+        ...document.querySelectorAll<HTMLElement>("button, a"),
+      ].find((candidate) => candidate.textContent === "Customise")!;
+      expect(element.className).toBe(classes);
+      expect(element.hasAttribute("variant")).toBe(false);
+      expect(element.hasAttribute("size")).toBe(false);
+    },
+  );
+
+  test("a component child receives no `variant` or `size` prop", async () => {
+    const classes = await defaultClasses();
+    const received: Record<string, unknown>[] = [];
+    const PassThrough = forwardRef<HTMLButtonElement, ComponentProps<"button">>(
+      (props, ref) => {
+        received.push(props);
+        return createElement("button", { ...props, ref });
+      },
+    );
+    await mount(
+      customise(createElement(PassThrough, { type: "button" }, "Customise")),
+    );
+    expect(received.length).toBeGreaterThan(0);
+    for (const props of received) {
+      expect(props).not.toHaveProperty("variant");
+      expect(props).not.toHaveProperty("size");
+    }
+    expect(button("Customise").className).toBe(classes);
+  });
+
+  test("`variant` on the trigger styles the child", async () => {
+    await mount(customise(plainButton(), { variant: "primary-fill" }));
+    const fill = button("Customise").className;
+    await unmountAll();
+    // A primary-fill Button with the trigger's own classes
+    await mount(
+      createElement(
+        Button,
+        {
+          variant: "primary-fill",
+          size: "medium",
+          className: "w-full justify-center sm:w-auto",
+        },
+        "Customise",
+      ),
+    );
+    expect(fill).toBe(button("Customise").className);
+  });
+
+  test("a ButtonIcon inside takes the medium size", async () => {
+    await mount(
+      customise(
+        createElement(
+          "button",
+          { type: "button" },
+          createElement(
+            ButtonIcon,
+            null,
+            createElement("svg", { "data-testid": "icon" }),
+          ),
+          "Customise",
+        ),
+      ),
+    );
+    const icon = document.querySelector('[data-testid="icon"]')!;
+    expect(icon.classList).toContain("h-5");
+    expect(icon.classList).toContain("w-5");
+  });
+
+  test.each([
+    ["a `<button>`", plainButton],
+    [
+      "a matching Button",
+      () =>
+        createElement(
+          Button,
+          { variant: "primary-outline", size: "medium" },
+          "Customise",
+        ),
+    ],
+  ])(
+    "with %s child, a click still toggles the view, and nothing is logged",
+    async (_, child) => {
+      const errors = vi.spyOn(console, "error");
+      await mount(customise(child()));
+      await focus(button("Customise"));
+      await click(button("Customise"));
+      expect(showsCustomise()).toBe(true);
+      expect(document.activeElement).toBe(byId("analytics"));
+      await focus(button("Back"));
+      await click(button("Back"));
+      expect(document.activeElement).toBe(button("Customise"));
+      expect(errors).not.toHaveBeenCalled();
+    },
+  );
 });
 
 describe("focus on open", () => {

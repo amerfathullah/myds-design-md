@@ -515,6 +515,8 @@ Pembaca skrin menyebut butang tutup di sudut kanan atas sebagai "Close". Tetapka
 
 Anda boleh menetapkan `align` kepada `DialogAction` untuk menjajarkan anak-anak kepada `start`, `end`, atau `full` lebar dialog. Secara lalai, penjajaran ditetapkan kepada `end`.
 
+`start` melukis anak dalam susunan terbalik, jadi tindakan yang anda tulis terakhir, biasanya tindakan utama, dipaparkan dahulu: di sebelah kiri, atau di atas pada skrin kecil. `action` dipaparkan selepasnya. Footer juga memaparkannya dalam susunan itu, jadi Tab dan pembaca skrin mengikut susunan pada skrin, dan fokus semasa dibuka jatuh pada tindakan pertama yang dipaparkan. Ia tidak dapat menterbalikkan tindakan di dalam komponen anda sendiri yang memaparkan beberapa tindakan: tindakan itu dilukis mengikut susunan komponen tersebut memaparkannya.
+
 <Tabs items={["Pratonton", "Kod"]}>
   <Tab value="Pratonton">
     <div className="not-prose flex justify-center gap-3">
@@ -650,6 +652,39 @@ Anda boleh menetapkan `align` kepada `DialogAction` untuk menjajarkan anak-anak 
 
   </Tab>
 </Tabs>
+
+### Membuka pada tindakan yang lebih selamat
+
+Fokus semasa dibuka jatuh pada tindakan pertama yang dipaparkan oleh footer: dengan `align="start"`, tindakan yang anda tulis terakhir, biasanya tindakan utama. Dalam dialog yang tindakan utamanya tidak boleh dibatalkan, seperti memadam sesuatu, menekan Enter semasa dibuka akan mengesahkannya. Untuk membuka pada tindakan yang lebih selamat, hantar `onOpenAutoFocus` kepada `AlertDialogContent`, panggil `event.preventDefault()`, dan fokuskan tindakan itu sendiri.
+
+```tsx
+const cancel = useRef<HTMLButtonElement>(null);
+
+<AlertDialog variant="danger">
+  <AlertDialogTrigger>
+    <Button variant="danger-fill">Padam draf</Button>
+  </AlertDialogTrigger>
+  <AlertDialogContent
+    onOpenAutoFocus={(event) => {
+      event.preventDefault();
+      cancel.current?.focus();
+    }}
+  >
+    <AlertDialogTitle>Padam draf ini?</AlertDialogTitle>
+    <AlertDialogDescription>Tindakan ini tidak boleh dibatalkan.</AlertDialogDescription>
+    <AlertDialogAction align="start">
+      <AlertDialogClose>
+        <Button ref={cancel} variant="default-outline">
+          Batal
+        </Button>
+      </AlertDialogClose>
+      <AlertDialogClose>
+        <Button variant="danger-fill">Padam</Button>
+      </AlertDialogClose>
+    </AlertDialogAction>
+  </AlertDialogContent>
+</AlertDialog>
+```
 
 ### Tindakan
 

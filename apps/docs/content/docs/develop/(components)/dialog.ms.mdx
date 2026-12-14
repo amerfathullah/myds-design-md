@@ -406,6 +406,8 @@ Sempadan boleh ditambah pada `DialogHeader` dan `DialogFooter` dengan menetapkan
 
 Anda boleh menetapkan `align` pada `DialogFooter` untuk menjajarkan anak kepada `start`, `end`, atau `full` lebar dialog. Secara lalai, penjajaran ditetapkan kepada `end`.
 
+`start` melukis anak dalam susunan terbalik, jadi tindakan yang anda tulis terakhir, biasanya tindakan utama, dipaparkan dahulu: di sebelah kiri, atau di atas pada skrin kecil. `action` dipaparkan selepasnya. Footer juga memaparkannya dalam susunan itu, jadi Tab dan pembaca skrin mengikut susunan pada skrin, dan fokus semasa dibuka jatuh pada tindakan pertama yang dipaparkan. Ia tidak dapat menterbalikkan tindakan di dalam komponen anda sendiri yang memaparkan beberapa tindakan: tindakan itu dilukis mengikut susunan komponen tersebut memaparkannya.
+
 <Tabs items={["Pratonton", "Kod"]}>
   <Tab value="Pratonton">
     <div className="not-prose flex justify-center gap-3">

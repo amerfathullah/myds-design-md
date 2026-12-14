@@ -431,7 +431,7 @@ describe("AlertDialogContent's close button", () => {
         ),
       ),
     );
-    return document.querySelector('[role="dialog"]')!;
+    return document.querySelector('[role="alertdialog"]')!;
   }
 
   test('is the one button, named "Close" by default', async () => {

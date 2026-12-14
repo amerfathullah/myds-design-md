@@ -275,10 +275,12 @@ const cases = `
     return shown;
   };
 
-  // Whether a dialog is open before and after its close button is clicked,
+  // Whether a dialog, a Dialog's \`dialog\` or an AlertDialog's
+  // \`alertdialog\`, is open before and after its close button is clicked,
   // and how many times it called onDismiss
   const closed = async (element, onDismiss) => {
-    const open = () => document.querySelector('[role="dialog"]') !== null;
+    const open = () =>
+      document.querySelector('[role="dialog"], [role="alertdialog"]') !== null;
     const view = await mount(element);
     const before = open();
     await click(document.getElementById("probe-close"));

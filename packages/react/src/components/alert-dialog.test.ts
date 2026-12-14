@@ -90,7 +90,8 @@ async function mount(element: ReturnType<typeof alertDialog>) {
   };
 }
 
-const dialog = () => document.querySelector('[role="dialog"]');
+// The open AlertDialog's content, an `alertdialog`
+const dialog = () => document.querySelector('[role="alertdialog"]');
 
 // The open dialog's close crosses: each icon in it that draws CrossIcon
 const crosses = () =>

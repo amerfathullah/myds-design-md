@@ -113,8 +113,12 @@ const AlertDialogContent: ForwardRefExoticComponent<
   const known = Object.prototype.hasOwnProperty.call(map, variant);
   const { variant: iconVariant, icon } = map[known ? variant : "default"];
 
+  // An alert dialog asks the user to respond to an important message, so its
+  // role is `alertdialog`, whatever its Variant (ADR-0017). It goes before
+  // `{...props}`, so a `role` the author passes replaces it, e.g.
+  // `role="dialog"` for a form.
   return (
-    <DialogBody ref={ref} {...props}>
+    <DialogBody ref={ref} role="alertdialog" {...props}>
       <DialogContent className="py-6">
         {icon && (
           <DialogIcon variant={iconVariant} className="mb-4">

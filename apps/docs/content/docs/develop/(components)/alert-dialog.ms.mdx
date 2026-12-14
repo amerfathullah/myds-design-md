@@ -467,9 +467,9 @@ Untuk menggunakan dialog amaran dalam keadaan terkawal, gunakan prop `open` dan 
 
 ### Boleh Dismiss
 
-Untuk menghalang pengguna daripada menutup dialog, tetapkan prop `dismissible` kepada `false` pada `AlertDialogContent`. Secara lalai, dialog boleh ditutup.
+Secara lalai, tekanan di luar dialog amaran menutupnya. Untuk mengekalkannya terbuka apabila pengguna menekan di luarnya, tetapkan prop `dismissible` kepada `false` pada `AlertDialogContent`. Escape, butang tutup dan setiap `AlertDialogClose` tetap menutupnya, seperti yang dijangka oleh [corak dialog WAI-ARIA](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/), supaya pengguna papan kekunci sentiasa ada jalan keluar.
 
-Anda boleh melampirkan fungsi panggilan balik kepada prop `onDismiss` untuk mengendalikan acara tutup.
+Anda boleh melampirkan fungsi panggilan balik kepada prop `onDismiss`. Ia dijalankan apabila pengguna menutup dialog amaran dengan Escape, butang tutup, `AlertDialogClose` atau tekanan di luarnya, sebelum `onOpenChange(false)`. Ia tidak dijalankan apabila anda menukar `open` sendiri.
 
 Pembaca skrin menyebut butang tutup di sudut kanan atas sebagai "Close". Tetapkan `closeLabel` pada `AlertDialogContent` untuk menamakannya dalam bahasa laman anda, contohnya `closeLabel="Tutup"`.
 
@@ -787,12 +787,14 @@ Gunakan [Dialog](/docs/develop/dialog) untuk borang, tetapan atau kandungan lain
 <TypeTable
   type={{
     dismissible: {
-      description: "Sama ada dialog amaran boleh ditutup",
+      description:
+        "Sama ada tekanan di luar dialog amaran menutupnya. Escape, butang tutup dan setiap AlertDialogClose tetap menutupnya.",
       type: "boolean",
       default: "true",
     },
     onDismiss: {
-      description: "Pendengar acara perubahan untuk acara tutup",
+      description:
+        "Dipanggil apabila pengguna menutup dialog amaran dengan Escape, butang tutup, AlertDialogClose atau tekanan di luarnya, sebelum `onOpenChange(false)`. Tidak dipanggil apabila anda menukar `open` sendiri.",
       type: "() => void",
     },
     closeLabel: {

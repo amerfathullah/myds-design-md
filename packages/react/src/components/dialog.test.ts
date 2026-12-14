@@ -400,21 +400,122 @@ test("DialogBody's built-in close cross calls `onDismiss` once and closes", asyn
   expect(dialog()).toBeNull();
 });
 
-test("Escape calls DialogBody's `onEscapeKeyDown` once and closes a dismissible dialog", async () => {
-  const keys: string[] = [];
-  await mount(
-    opened({
-      root: { onOpenChange },
-      body: {
-        onDismiss,
-        onEscapeKeyDown: (event) => void keys.push(event.key),
-      },
-    }),
-  );
+// A DialogBody that a press outside closes, and one it doesn't
+const dismissibility = [
+  ["dismissible", {}],
+  ["`dismissible={false}`", { dismissible: false }],
+] satisfies [string, BodyProps][];
+
+// Escape closes a dialog whatever `dismissible` is, as the WAI-ARIA dialog
+// pattern expects, and calls `onDismiss` as it does
+describe.each(dismissibility)(
+  "Escape in a DialogBody with `onDismiss` (%s)",
+  (_, body) => {
+    test("calls its `onEscapeKeyDown`, then `onDismiss`, once each, and closes", async () => {
+      await mount(
+        opened({
+          root: { onOpenChange },
+          body: {
+            ...body,
+            onDismiss,
+            onEscapeKeyDown: record("onEscapeKeyDown"),
+          },
+        }),
+      );
+
+      await pressEscape();
+
+      expect(calls).toEqual([
+        "onEscapeKeyDown",
+        "onDismiss",
+        "onOpenChange(false)",
+      ]);
+      expect(dialog()).toBeNull();
+    });
+
+    test("calls `onDismiss` once and closes, with no `onEscapeKeyDown`", async () => {
+      await mount(
+        opened({ root: { onOpenChange }, body: { ...body, onDismiss } }),
+      );
+
+      await pressEscape();
+
+      expect(calls).toEqual(["onDismiss", "onOpenChange(false)"]);
+      expect(dialog()).toBeNull();
+    });
+
+    test("stays open, without calling `onDismiss`, when its `onEscapeKeyDown` calls `preventDefault()`", async () => {
+      await mount(
+        opened({
+          root: { onOpenChange },
+          body: {
+            ...body,
+            onDismiss,
+            onEscapeKeyDown: record("onEscapeKeyDown", true),
+          },
+        }),
+      );
+
+      await pressEscape();
+
+      expect(calls).toEqual(["onEscapeKeyDown"]);
+      expect(dialog()).not.toBeNull();
+    });
+  },
+);
+
+test("Escape closes a DialogBody with `dismissible={false}` and no `onDismiss`", async () => {
+  await mount(opened({ root: { onOpenChange }, body: { dismissible: false } }));
 
   await pressEscape();
 
-  expect(keys).toEqual(["Escape"]);
-  expect(calls).toContain("onOpenChange(false)");
+  expect(calls).toEqual(["onOpenChange(false)"]);
   expect(dialog()).toBeNull();
 });
+
+// A Dialog nested in another's DialogBody, both mounted open, each with
+// `body` and recording its `onDismiss` and `onOpenChange` under its `name`
+const nested = (body: BodyProps) => {
+  const layer = (name: string, children?: ReturnType<typeof createElement>) =>
+    createElement(
+      Dialog,
+      {
+        defaultOpen: true,
+        onOpenChange: (open: boolean) =>
+          void calls.push(`${name} onOpenChange(${open})`),
+      },
+      createElement(
+        DialogBody,
+        { ...body, onDismiss: () => void calls.push(`${name} onDismiss`) },
+        createElement(DialogTitle, null, name),
+        children,
+      ),
+    );
+  return createElement("div", null, layer("Outer", layer("Inner")));
+};
+
+const titles = () =>
+  [...document.querySelectorAll('[role="dialog"] h2')].map(
+    (title) => title.textContent,
+  );
+
+test.each(dismissibility)(
+  "Escape in nested dialogs (%s) closes only the top one, calling only its `onDismiss`",
+  async (_, body) => {
+    await mount(nested(body));
+    expect(titles()).toEqual(["Outer", "Inner"]);
+
+    await pressEscape();
+
+    expect(calls).toEqual(["Inner onDismiss", "Inner onOpenChange(false)"]);
+    expect(titles()).toEqual(["Outer"]);
+
+    await pressEscape();
+
+    expect(calls.slice(2)).toEqual([
+      "Outer onDismiss",
+      "Outer onOpenChange(false)",
+    ]);
+    expect(titles()).toEqual([]);
+  },
+);

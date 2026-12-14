@@ -53,7 +53,17 @@ const DialogClose: ForwardRefExoticComponent<
 /*========================================================================================================================*/
 
 interface DialogBodyContextProps {
+  /**
+   * Whether a press outside the dialog closes it. Escape, the close button
+   * and every DialogClose close it either way.
+   * @default true
+   */
   dismissible?: boolean;
+  /**
+   * Called when the user closes the dialog with Escape, the close button, a
+   * DialogClose or a press outside, before `onOpenChange(false)`. Not called
+   * when you change `open` yourself.
+   */
   onDismiss?: () => void;
 }
 interface DialogBodyProps
@@ -86,6 +96,7 @@ const DialogBody: ForwardRefExoticComponent<DialogBodyProps> = forwardRef(
       onDismiss,
       closeLabel = "Close",
       onInteractOutside,
+      onEscapeKeyDown,
       ...props
     },
     ref,
@@ -122,6 +133,13 @@ const DialogBody: ForwardRefExoticComponent<DialogBodyProps> = forwardRef(
           // dismissible, or calls `onDismiss` as Radix goes on to close it.
           onInteractOutside={composeEventHandlers(onInteractOutside, (event) =>
             dismissible ? onDismiss?.() : event.preventDefault(),
+          )}
+          // Escape closes the dialog, dismissible or not, as the WAI-ARIA
+          // dialog pattern expects. The consumer's `onEscapeKeyDown` runs
+          // first. Unless it called `preventDefault()`, `onDismiss` runs as
+          // Radix goes on to close it.
+          onEscapeKeyDown={composeEventHandlers(onEscapeKeyDown, () =>
+            onDismiss?.(),
           )}
         >
           <DialogBodyContext.Provider value={{ dismissible, onDismiss }}>

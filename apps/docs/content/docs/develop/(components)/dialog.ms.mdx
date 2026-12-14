@@ -296,9 +296,9 @@ Untuk menggunakan dialog dalam keadaan terkawal, gunakan prop `open` dan `onOpen
 
 ### Boleh Ditutup
 
-Untuk menghalang pengguna daripada menutup dialog, tetapkan prop `dismissible` kepada `false` pada `DialogBody`. Secara lalai, dialog boleh ditutup.
+Secara lalai, tekanan di luar dialog menutupnya. Untuk mengekalkannya terbuka apabila pengguna menekan di luarnya, tetapkan prop `dismissible` kepada `false` pada `DialogBody`. Escape, butang tutup dan setiap `DialogClose` tetap menutupnya, seperti yang dijangka oleh [corak dialog WAI-ARIA](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/), supaya pengguna papan kekunci sentiasa ada jalan keluar.
 
-Anda boleh melampirkan fungsi panggilan balik kepada prop `onDismiss` untuk mengendalikan acara penutupan.
+Anda boleh melampirkan fungsi panggilan balik kepada prop `onDismiss`. Ia dijalankan apabila pengguna menutup dialog dengan Escape, butang tutup, `DialogClose` atau tekanan di luarnya, sebelum `onOpenChange(false)`. Ia tidak dijalankan apabila anda menukar `open` sendiri.
 
 `DialogBody` memaparkan butang tutup di sudut kanan atasnya. Pembaca skrin menyebutnya sebagai "Close". Tetapkan `closeLabel` untuk menamakannya dalam bahasa laman anda, contohnya `<DialogBody closeLabel="Tutup">`. Tetapkan `hideClose` untuk membuangnya.
 
@@ -653,7 +653,8 @@ Anda boleh menambah tindakan khas pada dialog dengan menggunakan prop `action` p
 <TypeTable
   type={{
     dismissible: {
-      description: "Sama ada dialog boleh ditutup",
+      description:
+        "Sama ada tekanan di luar dialog menutupnya. Escape, butang tutup dan setiap DialogClose tetap menutupnya.",
       type: "boolean",
       default: "true",
     },
@@ -663,7 +664,8 @@ Anda boleh menambah tindakan khas pada dialog dengan menggunakan prop `action` p
       default: "false",
     },
     onDismiss: {
-      description: "Pendengar acara perubahan untuk acara penutupan",
+      description:
+        "Dipanggil apabila pengguna menutup dialog dengan Escape, butang tutup, DialogClose atau tekanan di luarnya, sebelum `onOpenChange(false)`. Tidak dipanggil apabila anda menukar `open` sendiri.",
       type: "() => void",
     },
     closeLabel: {

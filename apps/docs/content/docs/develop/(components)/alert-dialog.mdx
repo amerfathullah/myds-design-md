@@ -466,9 +466,9 @@ To use the alert dialog in the controlled state, utilize the `open` and `onOpenC
 
 ### Dismissible
 
-To prevent users from dismissing the dialog, set the `dismissible` prop to `false` at `AlertDialogContent`. By default, the dialog is dismissible.
+By default, a press outside the alert dialog closes it. To keep it open on a press outside, set the `dismissible` prop to `false` at `AlertDialogContent`. Escape, the close button and every `AlertDialogClose` still close it either way, as the [WAI-ARIA dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) expects, so keyboard users always have a way out.
 
-You can attach a callback function to the `onDismiss` prop to handle the dismiss event.
+You can attach a callback function to the `onDismiss` prop. It runs when the user closes the alert dialog with Escape, the close button, an `AlertDialogClose` or a press outside, before `onOpenChange(false)`. It doesn't run when you change `open` yourself.
 
 Screen readers announce the close button in the top right corner as "Close". Set `closeLabel` on `AlertDialogContent` to name it in your site's language, for example `closeLabel="Tutup"`.
 
@@ -786,12 +786,14 @@ Use [Dialog](/docs/develop/dialog) for a form, settings or other content the use
 <TypeTable
   type={{
     dismissible: {
-      description: "Whether the alert dialog can be dismissed",
+      description:
+        "Whether a press outside the alert dialog closes it. Escape, the close button and every AlertDialogClose close it either way.",
       type: "boolean",
       default: "true",
     },
     onDismiss: {
-      description: "Change event listener for dismiss event",
+      description:
+        "Called when the user closes the alert dialog with Escape, the close button, an AlertDialogClose or a press outside, before `onOpenChange(false)`. Not called when you change `open` yourself.",
       type: "() => void",
     },
     closeLabel: {

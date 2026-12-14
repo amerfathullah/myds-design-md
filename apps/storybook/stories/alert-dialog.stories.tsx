@@ -153,7 +153,8 @@ const meta: Meta = {
       },
     },
     dismissible: {
-      description: "The dialog should have a close button",
+      description:
+        "Whether a press outside the alert dialog closes it. Escape, the close button and every AlertDialogClose close it either way.",
       defaultValue: true,
       control: {
         type: "boolean",
@@ -163,7 +164,8 @@ const meta: Meta = {
       },
     },
     onDismiss: {
-      description: "Event listener for when the dialog is dismissed",
+      description:
+        "Called when the user closes the alert dialog with Escape, the close button, an AlertDialogClose or a press outside, before `onOpenChange(false)`. Not called when you change `open` yourself.",
       action: "onDismiss",
       control: undefined,
       table: {

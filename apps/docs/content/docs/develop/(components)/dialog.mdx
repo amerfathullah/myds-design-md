@@ -306,9 +306,9 @@ To use the dialog in the controlled state, utilize the `open` and `onOpenChange`
 
 ### Dismissible
 
-To prevent users from dismissing the dialog, set the `dismissible` prop to `false` at `DialogBody`. By default, the dialog is dismissible.
+By default, a press outside the dialog closes it. To keep it open on a press outside, set the `dismissible` prop to `false` at `DialogBody`. Escape, the close button and every `DialogClose` still close it either way, as the [WAI-ARIA dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) expects, so keyboard users always have a way out.
 
-You can attach a callback function to the `onDismiss` prop to handle the dismiss event.
+You can attach a callback function to the `onDismiss` prop. It runs when the user closes the dialog with Escape, the close button, a `DialogClose` or a press outside, before `onOpenChange(false)`. It doesn't run when you change `open` yourself.
 
 `DialogBody` shows a close button in its top right corner. Screen readers announce it as "Close". Set `closeLabel` to name it in your site's language, for example `<DialogBody closeLabel="Tutup">`. Set `hideClose` to leave it out.
 
@@ -663,7 +663,8 @@ You can add special actions to the dialog by utilising the `action` prop on the 
 <TypeTable
   type={{
     dismissible: {
-      description: "Whether the dialog can be dismissed",
+      description:
+        "Whether a press outside the dialog closes it. Escape, the close button and every DialogClose close it either way.",
       type: "boolean",
       default: "true",
     },
@@ -673,7 +674,8 @@ You can add special actions to the dialog by utilising the `action` prop on the 
       default: "false",
     },
     onDismiss: {
-      description: "Change event listener for dismiss event",
+      description:
+        "Called when the user closes the dialog with Escape, the close button, a DialogClose or a press outside, before `onOpenChange(false)`. Not called when you change `open` yourself.",
       type: "() => void",
     },
     closeLabel: {

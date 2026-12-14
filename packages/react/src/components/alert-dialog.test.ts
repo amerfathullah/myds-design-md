@@ -284,3 +284,37 @@ describe('AlertDialogContent with `dismissible={false}`, in an AlertDialog with 
     expect(event.detail.originalEvent).toBe(pointerdown);
   });
 });
+
+// Presses Escape where focus is, in the open dialog
+async function pressEscape() {
+  await act(
+    async () =>
+      void (document.activeElement ?? document.body).dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key: "Escape",
+          bubbles: true,
+          cancelable: true,
+        }),
+      ),
+  );
+}
+
+test('Escape closes an AlertDialog with `variant="danger"` whose AlertDialogContent has `dismissible={false}`, calling `onDismiss` once, before `onOpenChange(false)`', async () => {
+  const calls: string[] = [];
+  const { open } = await mount(
+    alertDialog(
+      {
+        variant: "danger",
+        onOpenChange: (open) => void calls.push(`onOpenChange(${open})`),
+      },
+      { dismissible: false, onDismiss: () => void calls.push("onDismiss") },
+    ),
+  );
+  await open();
+  calls.length = 0;
+
+  await pressEscape();
+
+  expect(calls).toEqual(["onDismiss", "onOpenChange(false)"]);
+  expect(dialog()).toBeNull();
+});

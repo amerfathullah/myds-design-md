@@ -4,9 +4,10 @@
 // inside a form submits nothing when activated, and is never the form's
 // default button. That covers the triggers the library renders itself:
 // TableTooltip's, and the one DataTable puts in a header with
-// `meta.tooltip`. An author's `type` still wins, and with `asChild` the child
-// keeps its own. happy-dom doesn't implement Enter's implicit submission, so
-// these check the `type` and a click.
+// `meta.tooltip`. An author's `type` still wins, on TooltipTrigger and on
+// TableTooltip, and with `asChild` the child keeps its own. happy-dom doesn't
+// implement Enter's implicit submission, so these check the `type` and a
+// click.
 import { act, createElement, type FormEvent, type ReactElement } from "react";
 import { createRoot } from "react-dom/client";
 import { computeAccessibleName } from "dom-accessibility-api";
@@ -41,9 +42,16 @@ beforeEach(() => {
   vi.spyOn(console, "warn").mockImplementation(() => {});
 });
 
+// No test logs an error or a warning, and nothing is left on the page
 afterEach(async () => {
-  for (const unmount of unmounts.splice(0)) await unmount();
+  while (unmounts.length) await unmounts.pop()!();
+  const logged = [
+    ...vi.mocked(console.error).mock.calls,
+    ...vi.mocked(console.warn).mock.calls,
+  ];
   vi.restoreAllMocks();
+  expect(logged).toEqual([]);
+  expect(document.body.innerHTML).toBe("");
 });
 
 // The button in `within` whose accessible name is `name`
@@ -55,8 +63,8 @@ function buttonNamed(within: ParentNode, name: string) {
   return button;
 }
 
-async function click(element: Element) {
-  await act(async () => (element as HTMLElement).click());
+async function click(element: HTMLElement) {
+  await act(async () => element.click());
 }
 
 // A bare tooltip, whose trigger gets `triggerProps`
@@ -148,15 +156,25 @@ describe("A tooltip trigger inside a form", () => {
     });
   });
 
-  test("keeps an author's `type`", async () => {
+  test("keeps an author's `type`, on a bare TooltipTrigger and on TableTooltip", async () => {
     const { page, submits } = await form(
       bareTooltip("Hantar maklumat", { type: "submit" }),
+      createElement(
+        TableTooltip,
+        { key: "table-tooltip", "aria-label": "Hantar jadual", type: "submit" },
+        "Maklumat lanjut",
+      ),
     );
-    const trigger = buttonNamed(page, "Hantar maklumat");
-    await click(trigger);
-    expect({ type: trigger.getAttribute("type"), submits }).toEqual({
-      type: "submit",
-      submits: ["Hantar maklumat"],
+    const triggers = ["Hantar maklumat", "Hantar jadual"].map((name) =>
+      buttonNamed(page, name),
+    );
+    for (const trigger of triggers) await click(trigger);
+    expect({
+      types: triggers.map((trigger) => trigger.getAttribute("type")),
+      submits,
+    }).toEqual({
+      types: ["submit", "submit"],
+      submits: ["Hantar maklumat", "Hantar jadual"],
     });
   });
 

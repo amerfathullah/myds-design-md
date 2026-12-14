@@ -579,6 +579,11 @@ const Calendar: FC<CalendarProps> = (calendarProps) => {
         // keep Sunday first.
         locale={locale}
         weekStartsOn={0}
+        // react-day-picker renders previous and next before the caption, though
+        // the `nav` class draws them to its right. "after" renders them after
+        // it, so Tab and screen readers follow the screen: the month, the year,
+        // previous, next, then the grid (#301).
+        navLayout="after"
         showOutsideDays={showOutsideDays}
         month={month}
         onMonthChange={setMonth}
@@ -984,8 +989,8 @@ function moveYear(
 /**
  * An `onOpenAutoFocus` for the popover or dialog that holds a picker's
  * calendar: it opens with focus on `date`'s day, as the APG's date picker
- * dialog does, not on "Go to the Previous Month", Radix's first tabbable
- * element (#291). When the calendar doesn't show `date` enabled, or there's
+ * dialog does, not on Radix's first tabbable element, the caption's month
+ * toggle (#291, #301). When the calendar doesn't show `date` enabled, or there's
  * no `date`, it focuses react-day-picker's tab stop instead: the first
  * selected day shown, else today, else the first enabled day. With neither,
  * Radix's default stays. Calendar makes the focused day the grid's tab stop

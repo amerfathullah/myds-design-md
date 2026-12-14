@@ -1,13 +1,14 @@
 // @vitest-environment happy-dom
 // A picker's calendar opens with focus on the day of the picker's value, or
 // today in an empty picker, as the APG's date picker dialog does (#291).
-// Radix focused the first tabbable element in the popover or dialog, "Go to
-// the Previous Month", four Tabs from the grid. The day that takes focus is
+// Radix focused the first tabbable element in the popover or dialog, then "Go
+// to the Previous Month", four Tabs from the grid. The day that takes focus is
 // the grid's only tab stop, so Tab and Shift+Tab leave it as they leave any
 // day. happy-dom has no Tab navigation, so these tests check the tab stop,
 // which decides where Tab goes.
 import { act, createElement, type ReactElement } from "react";
 import { createRoot } from "react-dom/client";
+import { computeAccessibleName } from "dom-accessibility-api";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 import { DatePicker } from "./date-picker";
@@ -153,7 +154,9 @@ describe.each([
     expect(focusAndTabStops(root)).toEqual(onlyTabStop("2026-05-01"));
   });
 
-  test('"Go to the Previous Month", Radix\'s default, when no day of the month is enabled', async () => {
+  // Radix's default: the first tabbable element, which is the caption's month
+  // toggle, before previous and next as on screen (#301)
+  test("the month toggle, May, when no day of the month is enabled", async () => {
     const page = await mount(
       createElement(DatePicker, {
         defaultValue: new Date(2026, 4, 15),
@@ -161,9 +164,9 @@ describe.each([
       }),
     );
     const root = await open(page, index);
-    expect(document.activeElement?.getAttribute("aria-label")).toBe(
-      "Go to the Previous Month",
-    );
+    const [monthToggle] = root.querySelectorAll('[role="status"] button');
+    expect(document.activeElement).toBe(monthToggle);
+    expect(computeAccessibleName(monthToggle!)).toBe("May");
     expect(
       root.querySelectorAll('[data-day] button[tabindex="0"]'),
     ).toHaveLength(0);

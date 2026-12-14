@@ -8,8 +8,8 @@
 // previous and next, and a press on a disabled day.
 //
 // happy-dom has no Tab navigation, and `.click()` sends no pointer events,
-// so the keys, a press on another trigger and a click outside are checked in
-// a browser. Only `Date` is faked, so Radix's timers, which return focus to
+// so these tests don't cover the keys, a press on another trigger or a click
+// outside: check those by hand in a browser. Only `Date` is faked, so Radix's timers, which return focus to
 // the trigger, run.
 import {
   act,
@@ -115,8 +115,8 @@ function state(page: HTMLElement, index: number) {
   };
 }
 
-// The picker's state after a pick that closed the calendar of trigger
-// `index`, whose name is now `name`
+// The picker's state after a pick closed the calendar, with focus back on
+// its trigger, whose name is now `name`
 const closed = (name: string) => ({ open: false, focusOnTrigger: true, name });
 
 // Each date passed to `onValueChange`, as a local ISO date. The calls are

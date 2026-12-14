@@ -158,26 +158,26 @@ const DateRangePicker: FC<DateRangePickerProps> = ({
   // enabled day closes it, and Radix returns focus to its trigger. Month and
   // year picks, previous and next, and keys that only move focus leave it
   // open (#299).
-  const [open, setOpen] = useState<Trigger | null>(null);
+  const [openCalendar, setOpenCalendar] = useState<Trigger | null>(null);
   const openProps = (trigger: Trigger) => ({
-    open: open === trigger,
+    open: openCalendar === trigger,
     // A press on another trigger opens that calendar, and closes this one in
     // the same render. This one's own request to close comes after, from
     // Radix's press outside, and changes nothing.
     onOpenChange: (isOpen: boolean) =>
-      setOpen((current) =>
+      setOpenCalendar((current) =>
         isOpen ? trigger : current === trigger ? null : current,
       ),
   });
   const closeOnPick: DayEventHandler<MouseEvent> = (...args) => {
     onDayClick?.(...args);
-    setOpen(null);
+    setOpenCalendar(null);
   };
   // A popover that closes because another opened doesn't return focus to
   // its trigger, which would take focus out of the one that opened, and so
   // close it. A dialog's overlay stops a press on another trigger.
   const keepFocusInOther = (event: Event) => {
-    if (open !== null) event.preventDefault();
+    if (openCalendar !== null) event.preventDefault();
   };
 
   const [selectedDateRange, setSelectedDateRange] = useControllableState({

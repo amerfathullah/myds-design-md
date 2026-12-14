@@ -9,4 +9,4 @@ DatePicker's and DateRangePicker's calendars now close when a day is picked, and
 - **DateRangePicker's From and To calendars each close on their own pick.** At most one of its calendars is open at a time: with the From popover open, one click on the To trigger opens To, with focus inside it.
 - **`onValueChange` is called exactly as before,** once per pick with the same value. An `onDayClick` passed to a picker still runs, before the calendar closes.
 
-No prop, role or name changes, and nothing changes at rest or while a calendar is open. If your tests pick a day and then read the open calendar, reopen it first.
+No prop, role or name changes, and nothing changes at rest. If your tests pick a day and then read the open calendar, reopen it first.

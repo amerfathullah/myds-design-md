@@ -15,6 +15,8 @@
 // one Tab from the control before it reaches. TableCell's ring and the toast
 // viewport's are inset. The pixels around each ring show it on all four
 // sides. A TooltipTrigger with `asChild` leaves its child's own ring alone.
+// A SiteLink in a SiteLinkGroup is only as wide as its text, up to its
+// column, so its ring and click area hug a short title (#309).
 //
 // Under forced colours, where box-shadows don't render, an outline shows
 // focus instead: each control draws none at rest and one on keyboard focus,
@@ -312,9 +314,14 @@ function assertEntries(actual, expected) {
   assert.deepEqual(pick(actual), pick(expected));
 }
 
-// Opens the page in a context of its own, in `theme`, and runs `use` on it
-async function withPage(theme, use, { forcedColors = "none" } = {}) {
-  const context = await browser.newContext({ viewport, forcedColors });
+// Opens the page in a context of its own, in `theme`, and runs `use` on it,
+// in a window `size` big
+async function withPage(
+  theme,
+  use,
+  { forcedColors = "none", size = viewport } = {},
+) {
+  const context = await browser.newContext({ viewport: size, forcedColors });
   try {
     const page = await context.newPage();
     const errors = [];
@@ -874,3 +881,124 @@ test("a Navbar menu item's link fills the item, so its ring outlines the item's 
     }
     assertEntries(actual, expected);
   }));
+
+// Runs in the page: the box of each SiteLink in `selectors`, the run of its
+// text, its column's width, and how many lines it shows. A Range around the
+// link's contents gives the text's run, or the part of it the link shows.
+function siteLinkLooks(selectors) {
+  return Object.fromEntries(
+    selectors.map((selector) => {
+      const link = document.querySelector(selector);
+      const box = link.getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(link);
+      const text = range.getBoundingClientRect();
+      const columns = getComputedStyle(link.parentElement).gridTemplateColumns;
+      return [
+        selector,
+        {
+          box: {
+            left: box.left,
+            top: box.top,
+            width: box.width,
+            height: box.height,
+          },
+          text: { left: text.left, right: Math.min(text.right, box.right) },
+          column: parseFloat(columns),
+          lines: Math.round(
+            box.height / parseFloat(getComputedStyle(link).lineHeight),
+          ),
+          clamped: link.scrollHeight > link.clientHeight,
+        },
+      ];
+    }),
+  );
+}
+
+// Four columns from `md:` up to `lg:`, as SiteLinkGroup lays them out
+const mdSize = { width: 800, height: 1500 };
+const shortSiteLinks = [
+  "[data-test=site-link]",
+  "[data-test=site-link-as-child]",
+];
+const longSiteLink = "[data-test=site-link-long]";
+
+test("at md:, a short SiteLink is only as wide as its text, and its ring hugs the text", async () => {
+  const actual = {};
+  const expected = {};
+  for (const theme of themes)
+    await withPage(
+      theme,
+      async (page) => {
+        const looks = await page.evaluate(siteLinkLooks, shortSiteLinks);
+        for (const selector of shortSiteLinks) {
+          const { box, text } = looks[selector];
+          const key = `${selector} (${theme})`;
+          // The middle of the ring's 3px band, right of the text, at rest and
+          // on keyboard focus
+          const point = {
+            x: Math.floor(text.right + 1.5),
+            y: Math.floor(box.top + box.height / 2),
+          };
+          await rest(page);
+          const [resting] = await sample(page, [point]);
+          await tabTo(page, selector);
+          const [focused] = await sample(page, [point]);
+          const ring = over(ringOf({}, theme).split(" 0px")[0], resting);
+          actual[key] = {
+            // To the nearest pixel: the text's run measures to the glyphs'
+            // advance, the box to a layout unit
+            width: Math.round(box.width) === Math.round(text.right - text.left),
+            ring: focused
+              .slice(0, 3)
+              .every((c, i) => Math.abs(c - ring[i]) <= 8),
+          };
+          expected[key] = { width: true, ring: true };
+        }
+      },
+      { size: mdSize },
+    );
+  assertEntries(actual, expected);
+});
+
+test("at md:, a SiteLink longer than its column fills the column and clamps to one line", () =>
+  withPage(
+    "light",
+    async (page) => {
+      const { box, column, lines, clamped } = (
+        await page.evaluate(siteLinkLooks, [longSiteLink])
+      )[longSiteLink];
+      assert.deepEqual(
+        { width: Math.round(box.width), lines, clamped },
+        { width: Math.round(column), lines: 1, clamped: true },
+      );
+      // The clamp ends the line with an ellipsis
+      assert.equal(
+        await page.$eval(longSiteLink, (link) =>
+          getComputedStyle(link).getPropertyValue("-webkit-line-clamp"),
+        ),
+        "1",
+      );
+    },
+    { size: mdSize },
+  ));
+
+test("at md:, a click 20px right of a short SiteLink's text doesn't follow it", () =>
+  withPage(
+    "light",
+    async (page) => {
+      const looks = await page.evaluate(siteLinkLooks, shortSiteLinks);
+      const actual = {};
+      const expected = {};
+      for (const selector of shortSiteLinks) {
+        const { box, text } = looks[selector];
+        // Following the link would change the page's hash to its href
+        const before = await page.evaluate(() => location.href);
+        await page.mouse.click(text.right + 20, box.top + box.height / 2);
+        actual[selector] = await page.evaluate(() => location.href);
+        expected[selector] = before;
+      }
+      assertEntries(actual, expected);
+    },
+    { size: mdSize },
+  ));

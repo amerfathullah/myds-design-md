@@ -161,6 +161,9 @@ function Page() {
                 Site link as child
               </a>
             </SiteLink>
+            <SiteLink href="#site-link-long" data-test="site-link-long">
+              A site link whose title is longer than its column
+            </SiteLink>
           </SiteLinkGroup>
         </div>
 

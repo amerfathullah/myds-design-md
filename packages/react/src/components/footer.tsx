@@ -94,9 +94,13 @@ const SiteLinkGroup: ForwardRefExoticComponent<SiteLinkGroupProps> = forwardRef(
       .map((child, index) => {
         if (!isValidElement<{ className?: string }>(child)) return child;
 
+        // Each link is one line and only as wide as its text, up to its
+        // column, so its focus ring and click area are too. A longer title
+        // fills the column and clamps with an ellipsis. A grid item would
+        // otherwise stretch to its column's width.
         return cloneElement(child, {
           className: clx(
-            "line-clamp-1 lg:col-span-full text-txt-black-700",
+            "line-clamp-1 w-fit max-w-full lg:col-span-full text-txt-black-700",
             child.props.className,
           ),
           key: index,

@@ -67,8 +67,19 @@ afterEach(() => {
 describe("SiteLink in a SiteLinkGroup", () => {
   test("without `asChild`, renders its link as before", () => {
     expect(render({ href: "#s1" }, "One").markup).toBe(
-      '<a href="#s1" class="transition-colors box-decoration-clone focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-fr-primary no-underline hover:underline text-inherit decoration-inherit hover:text-txt-black-900 line-clamp-1 lg:col-span-full text-txt-black-700" target="_self">One</a>',
+      '<a href="#s1" class="transition-colors box-decoration-clone focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-fr-primary no-underline hover:underline text-inherit decoration-inherit hover:text-txt-black-900 line-clamp-1 w-fit max-w-full lg:col-span-full text-txt-black-700" target="_self">One</a>',
     );
+  });
+
+  // The group sizes each link to its text, up to its column (#309)
+  test("`w-full` on a SiteLink replaces the group's `w-fit`, with and without `asChild`", () => {
+    const plain = render({ href: "#s1", className: "w-full" }, "One").link;
+    const asChild = renderAsChild({ className: "w-full" });
+    for (const { classes } of [plain, asChild]) {
+      expect(classes).toContain("w-full");
+      expect(classes).not.toContain("w-fit");
+      expect(classes).toContain("max-w-full");
+    }
   });
 
   describe.each([

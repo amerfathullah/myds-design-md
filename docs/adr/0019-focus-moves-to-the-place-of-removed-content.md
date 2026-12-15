@@ -1,0 +1,31 @@
+# Focus moves to the place of content that goes with it
+
+When a component removes, hides or disables the element that has focus, the browser gives focus to the document, and `document.activeElement` becomes `<body>`. Nothing then shows focus, a screen reader may lose its place, and in a Radix dialog Shift+Tab stops working until the next Tab. Callout's `dismissible` cross and CalloutClose did this (#310): dismissing a callout unmounted the focused button with it. The accessibility guide says "Focus must be appropriately managed when content changes", and the APG ("Developing a Keyboard Interface", persistence of focus) asks for an active element that isn't `<body>`, naming "the list item following the deleted item" when there is no trigger to return to. So, library-wide, when a component removes, hides or disables the element that has focus, focus goes to:
+
+1. what opened that content, if anything did, as Dialog does;
+2. else the first element Tab reaches after the content's place in document order, then the last one before it;
+3. counting only the elements of the enclosing dialog (`role="dialog"` or `role="alertdialog"`, which includes a Radix Popover's content), if the content is in one;
+4. else the dialog element itself;
+5. else it stays on `<body>`, because nothing on the page can take it.
+
+Focus moves without scrolling (`focus({ preventScroll: true })`), whatever input caused the change: a key, a click or a tap. If something else has taken focus by then, such as an `onDismiss` that focuses an element, focus stays where it was put. The helpers live in an internal util (`packages/react/src/utils/focus.ts`), not re-exported from the public `utils` entry.
+
+## Instances
+
+- **CookieBanner** (ADR-0009) was the first: closing it with focus inside returns focus to the control that reopened it, else to the first focusable element after it.
+- **Callout** (#310): the cross and a CalloutClose remember the callout's place, as a live `Range` collapsed before its root, before it goes. Once it has gone, focus moves there by the rule above. A live range follows the page's changes, so when `onDismiss` swaps the callout for other content, such as the docs' "Show Callout" button, focus goes to what is then in its place. It works too when `onDismiss` unmounts the whole Callout. A dismissal with focus outside the callout, or a parent removing it some other way, doesn't move focus.
+
+## Considered Options
+
+- **Keyboard only**, moving focus only when the pressed control matches `:focus-visible`: rejected. CookieBanner and Dialog move focus whatever the input, and since #265 Button draws its ring on `focus-visible:` only, so after a click the next control takes focus without a ring.
+- **A `returnFocusRef` prop**: rejected. Without it nothing changes, so every author would have to know to set it.
+- **Docs only**, telling authors to move focus in `onDismiss`: rejected. Every author would have to write it, and the docs' own example didn't.
+- **Leave it to the browser**: rejected. Chromium keeps a "sequential focus navigation starting point" for the next Tab, but `document.activeElement` stays `<body>`, nothing shows focus, and other browsers weren't measured.
+
+## Consequences
+
+- After a click on a callout's cross, the next control has focus without a ring; after Tab then Enter, it has the ring. In an open Dialog, Shift+Tab after a dismissal moves backwards at once.
+- A popover that holds only the callout takes focus itself after the dismissal. Its element draws no focus indicator and keeps Tab until Escape closes it.
+- The selector doesn't reach a contenteditable region or a scroll box that Tab reaches without a `tabindex`; focus skips them.
+- #498 applies the rule to the components that still drop focus to `<body>`: Pill, SearchBarClearButton, Pagination and DataTable's "Clear selection". Dialog's return of focus to its trigger is #371. Navbar keeps its own tabbable check for its menu.
+- Callout's change ships as a patch release of `@amerfathullah/myds-react`: no props or types change.

@@ -3,7 +3,10 @@ import React, {
   forwardRef,
   ForwardRefExoticComponent,
   ReactNode,
+  useCallback,
   useContext,
+  useEffect,
+  useRef,
   useState,
 } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
@@ -13,6 +16,8 @@ import { CrossIcon, InfoIcon, WarningCircleIcon, WarningIcon } from "../icons";
 import { Button, ButtonIcon } from "./button";
 import { Slot } from "@radix-ui/react-slot";
 import { sharedContext } from "../utils/registry";
+import { focusPlace, placeOf, type FocusPlace } from "../utils/focus";
+import { setRef } from "../utils/set-ref";
 
 type CalloutVariant = "success" | "warning" | "info" | "danger";
 
@@ -47,9 +52,12 @@ const iconMap: Record<CalloutVariant, ReactNode> = {
 };
 
 interface CalloutProps
-  extends VariantProps<typeof calloutVariants>,
-    ComponentProps<"div"> {
+  extends VariantProps<typeof calloutVariants>, ComponentProps<"div"> {
   dismissible?: boolean;
+  /**
+   * Called when the close button or a CalloutClose dismisses the callout. If
+   * it moves focus, the callout leaves focus there.
+   */
   onDismiss?: () => void;
   /**
    * Accessible name of the close button that `dismissible` adds. Screen
@@ -57,6 +65,13 @@ interface CalloutProps
    * @default "Close"
    */
   closeLabel?: string;
+}
+
+// Moves focus to the place `pending` holds, if it holds one, and empties it
+function returnFocus(pending: { current: FocusPlace | null }) {
+  const place = pending.current;
+  pending.current = null;
+  if (place) focusPlace(place);
 }
 
 const CalloutContext = sharedContext("CalloutContext", {
@@ -78,10 +93,43 @@ const Callout: ForwardRefExoticComponent<CalloutProps> = forwardRef(
     ref,
   ) => {
     const [show, setShow] = useState<boolean>(true);
+    const rootRef = useRef<HTMLDivElement | null>(null);
+    // The root goes to the author's ref too. A cleanup it returns runs when
+    // the root goes, in place of a call with `null`, as when the ref was
+    // passed straight to the root.
+    const setRoot = useCallback(
+      (node: HTMLDivElement | null) => {
+        rootRef.current = node;
+        const cleanup = setRef(ref, node);
+        if (typeof cleanup === "function")
+          return () => {
+            rootRef.current = null;
+            cleanup();
+          };
+      },
+      [ref],
+    );
+    // Dismissing removes the control that had focus with the callout. So
+    // that focus doesn't fall to `<body>`, it moves to the callout's place
+    // once the callout is gone (ADR-0019), whatever input dismissed it. An
+    // `onDismiss` that moves focus keeps it where it put it.
+    const focusPlaceRef = useRef<FocusPlace | null>(null);
     const handleDismiss = () => {
       if (onDismiss) onDismiss();
+      const root = rootRef.current;
+      const active = root?.ownerDocument.activeElement;
+      if (root && active && root.contains(active))
+        focusPlaceRef.current = placeOf(root);
       setShow(false);
     };
+    // A press dismissed the callout, so React runs these effects as soon as
+    // it has removed it, before the browser handles anything else. The
+    // second covers an `onDismiss` that unmounts the Callout. Not layout
+    // effects: React 18 warns about those in server rendering.
+    useEffect(() => {
+      if (!show) returnFocus(focusPlaceRef);
+    }, [show]);
+    useEffect(() => () => returnFocus(focusPlaceRef), []);
     return (
       <CalloutContext.Provider value={{ show, handleDismiss }}>
         {show && (
@@ -89,7 +137,7 @@ const Callout: ForwardRefExoticComponent<CalloutProps> = forwardRef(
           // reading order. A `role` the author passes, such as "alert",
           // replaces it.
           <div
-            ref={ref}
+            ref={setRoot}
             role="note"
             className={calloutVariants({ variant, className })}
             {...props}
@@ -144,7 +192,7 @@ const CalloutContent: ForwardRefExoticComponent<ComponentProps<"p">> =
         ref={ref}
         role="definition"
         className={clx(
-          "text-txt-black-900 peer text-sm font-normal leading-5",
+          "text-txt-black-900 peer text-sm leading-5 font-normal",
           className,
         )}
         {...props}

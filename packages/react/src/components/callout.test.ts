@@ -10,6 +10,8 @@ import {
   createElement,
   createRef,
   Fragment,
+  useState,
+  version as reactVersion,
   type ComponentProps,
   type ReactElement,
 } from "react";
@@ -347,4 +349,266 @@ test("the callout module's exports are unchanged", () => {
     "CalloutContent",
     "CalloutTitle",
   ]);
+});
+
+// Focus after a dismissal (#310, ADR-0019). The cross and a CalloutClose
+// dismiss the callout, which removes the control that had focus. Once the
+// callout is gone, focus goes to the first element Tab reaches after the
+// callout's place, else the last one before it. Inside a dialog only the
+// dialog's own elements count, else the dialog itself takes focus. With
+// nothing to take it, focus stays on `<body>`. Focus that something else has
+// moved by then stays where it was put, and a dismissal with focus outside
+// the callout leaves focus alone.
+
+// The callout's dismissing controls, as the `callout` helper renders them
+const dismissers = [
+  [
+    "the `dismissible` cross",
+    () => document.querySelector<HTMLButtonElement>('[role="note"] > button')!,
+  ],
+  [
+    "a CalloutClose",
+    () =>
+      [
+        ...document.querySelectorAll<HTMLButtonElement>('[role="note"] button'),
+      ].find((button) => button.textContent === "Got it")!,
+  ],
+] as const;
+
+// A page around `element`: a "Before" and an "After" button, either left out
+const page = (
+  element: ReactElement,
+  { before = true, after = true }: { before?: boolean; after?: boolean } = {},
+) =>
+  createElement(
+    Fragment,
+    null,
+    before && createElement("button", { id: "before" }, "Before"),
+    element,
+    after && createElement("button", { id: "after" }, "After"),
+  );
+
+const byId = (id: string) => document.getElementById(id);
+
+// Focuses `button` and presses it, as Tab then Enter or Space does, or as a
+// click does after its `mousedown` focuses it
+async function press(button: HTMLButtonElement) {
+  await act(async () => button.focus());
+  expect(document.activeElement).toBe(button);
+  await act(async () => button.click());
+}
+
+// A Callout whose `onDismiss` unmounts it, swapped for `replacement` if given
+function Unmounting({ replacement }: { replacement?: ReactElement }) {
+  const [shown, setShown] = useState(true);
+  return shown
+    ? callout({ onDismiss: () => setShown(false) })
+    : (replacement ?? null);
+}
+
+describe.each(dismissers)("dismissing with %s", (_, dismisser) => {
+  test("moves focus to the first control after the callout", async () => {
+    await mount(page(callout()));
+    await press(dismisser());
+    expect(document.querySelector('[role="note"]')).toBeNull();
+    expect(document.activeElement).toBe(byId("after"));
+  });
+
+  test("with no control after it, moves focus to the last control before it", async () => {
+    await mount(
+      page(
+        createElement(
+          Fragment,
+          null,
+          createElement("a", { id: "link", href: "#here" }, "Here"),
+          callout(),
+        ),
+        { after: false },
+      ),
+    );
+    await press(dismisser());
+    expect(document.activeElement).toBe(byId("link"));
+  });
+
+  test("skips elements Tab doesn't reach", async () => {
+    await mount(
+      page(
+        createElement(
+          Fragment,
+          null,
+          callout(),
+          createElement("button", { disabled: true }, "Disabled"),
+          createElement("div", { tabIndex: -1 }, "Script focus only"),
+          createElement("span", null, "Text"),
+        ),
+      ),
+    );
+    await press(dismisser());
+    expect(document.activeElement).toBe(byId("after"));
+  });
+
+  test("with no other control on the page, leaves focus on `<body>`", async () => {
+    await mount(page(callout(), { before: false, after: false }));
+    await press(dismisser());
+    expect(document.querySelector('[role="note"]')).toBeNull();
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  test("leaves focus where an `onDismiss` that moves it put it", async () => {
+    await mount(
+      page(
+        createElement(
+          Fragment,
+          null,
+          callout({ onDismiss: () => byId("heading")!.focus() }),
+          createElement("h2", { id: "heading", tabIndex: -1 }, "Heading"),
+        ),
+      ),
+    );
+    await press(dismisser());
+    expect(document.activeElement).toBe(byId("heading"));
+  });
+
+  test("moves focus after the callout when `onDismiss` unmounts the Callout", async () => {
+    await mount(page(createElement(Unmounting)));
+    await press(dismisser());
+    expect(document.querySelector('[role="note"]')).toBeNull();
+    expect(document.activeElement).toBe(byId("after"));
+  });
+
+  test("moves focus to what `onDismiss` puts in the callout's place", async () => {
+    await mount(
+      page(
+        createElement(Unmounting, {
+          replacement: createElement("button", { id: "show" }, "Show Callout"),
+        }),
+      ),
+    );
+    await press(dismisser());
+    expect(document.activeElement).toBe(byId("show"));
+  });
+
+  test("in a dialog, moves focus to the dialog's own control, not one outside it", async () => {
+    await mount(
+      page(
+        createElement(
+          "div",
+          { role: "dialog", tabIndex: -1, id: "dialog" },
+          createElement("button", { id: "inside" }, "Inside"),
+          callout(),
+        ),
+      ),
+    );
+    await press(dismisser());
+    expect(document.activeElement).toBe(byId("inside"));
+  });
+
+  test("in a dialog with no other control, moves focus to the dialog", async () => {
+    await mount(
+      page(
+        createElement(
+          "div",
+          { role: "dialog", tabIndex: -1, id: "dialog" },
+          callout(),
+        ),
+      ),
+    );
+    await press(dismisser());
+    expect(document.activeElement).toBe(byId("dialog"));
+  });
+
+  test("in an alertdialog, moves focus to the alertdialog's own control", async () => {
+    await mount(
+      page(
+        createElement(
+          "div",
+          { role: "alertdialog", tabIndex: -1 },
+          callout(),
+          createElement("button", { id: "inside" }, "Inside"),
+        ),
+      ),
+    );
+    await press(dismisser());
+    expect(document.activeElement).toBe(byId("inside"));
+  });
+
+  test("with focus outside the callout, leaves focus where it is", async () => {
+    await mount(page(callout()));
+    const before = byId("before")!;
+    await act(async () => before.focus());
+    await act(async () => dismisser().click());
+    expect(document.querySelector('[role="note"]')).toBeNull();
+    expect(document.activeElement).toBe(before);
+  });
+
+  test("moves focus without scrolling the page", async () => {
+    await mount(page(callout()));
+    const focus = vi.spyOn(HTMLElement.prototype, "focus");
+    await press(dismisser());
+    const after = byId("after")!;
+    expect(document.activeElement).toBe(after);
+    const calls = focus.mock.contexts
+      .map((element, i) => [element, focus.mock.calls[i]![0]] as const)
+      .filter(([element]) => element === after);
+    expect(calls).toEqual([[after, { preventScroll: true }]]);
+  });
+});
+
+describe("the root's ref, with dismissal moving focus", () => {
+  test("an object ref gets the root, then `null` once the callout is dismissed", async () => {
+    const ref = createRef<HTMLDivElement>();
+    await mount(page(callout({}, ref)));
+    const root = ref.current;
+    expect(root).toBeInstanceOf(HTMLDivElement);
+    await press(dismissers[0][1]());
+    expect(ref.current).toBeNull();
+  });
+
+  test("a callback ref gets the root, then `null` once the callout is dismissed", async () => {
+    const calls: (HTMLDivElement | null)[] = [];
+    await mount(
+      page(
+        createElement(
+          Callout,
+          { dismissible: true, ref: (node) => void calls.push(node) },
+          "Saved",
+        ),
+      ),
+    );
+    const root = document.querySelector('[role="note"]');
+    expect(calls).toEqual([root]);
+    await press(dismissers[0][1]());
+    expect(calls).toEqual([root, null]);
+    expect(document.activeElement).toBe(byId("after"));
+  });
+
+  // React 18 doesn't run a cleanup a callback ref returns
+  test.skipIf(!reactVersion.startsWith("19."))(
+    "runs the cleanup a callback ref returns on dismissal, in place of a call with `null`",
+    async () => {
+      const calls: (HTMLDivElement | null)[] = [];
+      const cleanup = vi.fn();
+      await mount(
+        page(
+          createElement(
+            Callout,
+            {
+              dismissible: true,
+              ref: (node: HTMLDivElement | null) => {
+                calls.push(node);
+                return cleanup;
+              },
+            },
+            "Saved",
+          ),
+        ),
+      );
+      const root = document.querySelector('[role="note"]');
+      expect(calls).toEqual([root]);
+      await press(dismissers[0][1]());
+      expect(cleanup).toHaveBeenCalledTimes(1);
+      expect(calls).toEqual([root]);
+      expect(document.activeElement).toBe(byId("after"));
+    },
+  );
 });

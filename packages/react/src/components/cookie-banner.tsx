@@ -27,6 +27,7 @@ import { CrossIcon } from "../icons/cross";
 import { clx } from "../utils";
 import { composeEventHandlers } from "../utils/compose-event-handlers";
 import { inDocumentOrder } from "../utils/document-order";
+import { FOCUSABLE, focusWithoutScroll, isTabbable } from "../utils/focus";
 import { Button } from "./button";
 import { sharedContext } from "../utils/registry";
 
@@ -124,44 +125,6 @@ function useBannerPart<T extends HTMLElement>(
 }
 
 /*========================================================================================================================*/
-
-// What can take focus
-const FOCUSABLE = [
-  "a[href]",
-  "area[href]",
-  "button",
-  "input:not([type='hidden'])",
-  "select",
-  "textarea",
-  "iframe",
-  "summary",
-  "audio[controls]",
-  "video[controls]",
-  "[contenteditable]:not([contenteditable='false'])",
-  "[tabindex]",
-].join(",");
-
-// Whether Tab can reach `element`
-function isTabbable(element: Element): element is HTMLElement {
-  return (
-    element instanceof HTMLElement &&
-    element.tabIndex >= 0 &&
-    !element.matches(":disabled") &&
-    !element.closest("[inert]") &&
-    (typeof element.checkVisibility !== "function" ||
-      element.checkVisibility({
-        checkVisibilityCSS: true,
-        visibilityProperty: true,
-      }))
-  );
-}
-
-// Moves focus to `element` without scrolling the page, and returns whether
-// it took focus
-function focusWithoutScroll(element: HTMLElement) {
-  element.focus({ preventScroll: true });
-  return element.ownerDocument.activeElement === element;
-}
 
 // Focuses the first of `elements` that Tab can reach and that takes focus,
 // and returns whether one did

@@ -239,6 +239,8 @@ Screen readers announce the close button as "Close". Set `closeLabel` to name it
 
 To dismiss the callout via event listener, simply wrap the target element with `CalloutClose`. `CalloutClose` will also trigger the onDismiss event, if defined.
 
+When the close button or a `CalloutClose` dismisses the callout, focus moves to the first control after the callout's place, else the last one before it, without scrolling the page. It moves whether a key, a click or a tap dismissed the callout. In a dialog or a popover, only its own controls count, else the dialog or popover itself takes focus. If `onDismiss` moves focus, the callout leaves it there. If `onDismiss` puts other content in the callout's place, such as a button that shows it again, focus goes to that content.
+
 <Tabs items={["Preview", "Code"]}>
   <Tab value="Preview">
     <div className="not-prose space-y-2">
@@ -380,7 +382,8 @@ This matters most with `role="alert"`. A screen reader reads the callout's text 
       type: "boolean",
     },
     onDismiss: {
-      description: "To capture the dismiss event",
+      description:
+        "Called when the close button or a `CalloutClose` dismisses the callout. If it moves focus, focus stays there.",
       type: "() => void",
     },
     closeLabel: {

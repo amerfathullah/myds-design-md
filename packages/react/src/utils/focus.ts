@@ -1,0 +1,93 @@
+/**
+ * Where focus goes when a component removes, hides or disables the element
+ * that has it (ADR-0019). Internal: the public `utils` entry doesn't
+ * re-export any of this.
+ */
+
+/** What can take focus */
+export const FOCUSABLE = [
+  "a[href]",
+  "area[href]",
+  "button",
+  "input:not([type='hidden'])",
+  "select",
+  "textarea",
+  "iframe",
+  "summary",
+  "audio[controls]",
+  "video[controls]",
+  "[contenteditable]:not([contenteditable='false'])",
+  "[tabindex]",
+].join(",");
+
+/** Whether Tab can reach `element` */
+export function isTabbable(element: Element): element is HTMLElement {
+  return (
+    element instanceof HTMLElement &&
+    element.tabIndex >= 0 &&
+    !element.matches(":disabled") &&
+    !element.closest("[inert]") &&
+    (typeof element.checkVisibility !== "function" ||
+      element.checkVisibility({
+        checkVisibilityCSS: true,
+        visibilityProperty: true,
+      }))
+  );
+}
+
+/**
+ * Moves focus to `element` without scrolling the page, and returns whether
+ * it took focus
+ */
+export function focusWithoutScroll(element: HTMLElement) {
+  element.focus({ preventScroll: true });
+  return element.ownerDocument.activeElement === element;
+}
+
+/**
+ * The place of content that is about to go, for `moveFocusToPlace` to move
+ * focus to once it has gone: `range`, a live range collapsed before the
+ * content, which stays put as the page changes around it, and `scope`, the
+ * dialog the content is in (`role="dialog"` or `role="alertdialog"`, a Radix
+ * Popover's content included), which focus stays inside, else the document
+ */
+export interface RemovedPlace {
+  range: Range;
+  scope: Element | Document;
+}
+
+/** Remembers the place of `content`, which is about to go */
+export function rememberPlace(content: Element): RemovedPlace {
+  const range = content.ownerDocument.createRange();
+  range.setStartBefore(content);
+  range.collapse(true);
+  const scope =
+    content.parentElement?.closest('[role="dialog"], [role="alertdialog"]') ??
+    content.ownerDocument;
+  return { range, scope };
+}
+
+/**
+ * Once the content at `range` has gone, moves focus, without scrolling, to
+ * the first element Tab reaches after its place, else the last one before
+ * it, counting only the dialog's own elements when it was in one, else to
+ * the dialog itself. With nothing to take it, focus stays on `<body>`. Focus
+ * that something has moved by then stays where it was put.
+ */
+export function moveFocusToPlace({ range, scope }: RemovedPlace) {
+  const document =
+    scope instanceof Element ? scope.ownerDocument : (scope as Document);
+  const active = document.activeElement;
+  if (active && active !== document.body) return;
+  const within = scope.isConnected ? scope : document;
+  const tabbables = [...within.querySelectorAll(FOCUSABLE)].filter(isTabbable);
+  const after = tabbables.filter(
+    (element) => range.comparePoint(element, 0) > 0,
+  );
+  const before = tabbables.filter(
+    (element) => range.comparePoint(element, 0) < 0,
+  );
+  for (const element of [...after, ...before.reverse()])
+    if (focusWithoutScroll(element)) return;
+  if (within instanceof HTMLElement) focusWithoutScroll(within);
+}

@@ -239,6 +239,8 @@ Pembaca skrin menyebut butang tutup sebagai "Close". Tetapkan `closeLabel` untuk
 
 Untuk menghapuskan callout melalui pendengar acara, balut elemen sasaran dengan `CalloutClose`. `CalloutClose` juga akan mencetuskan acara onDismiss, jika ditakrifkan.
 
+Apabila butang tutup atau `CalloutClose` menghapuskan callout, fokus beralih ke kawalan pertama selepas tempat callout, atau kawalan terakhir sebelumnya, tanpa menatal halaman. Fokus beralih sama ada kekunci, klik atau ketikan yang menghapuskan callout. Dalam dialog atau popover, hanya kawalannya sendiri dikira, atau dialog atau popover itu sendiri menerima fokus. Jika `onDismiss` mengalihkan fokus, callout membiarkannya di situ. Jika `onDismiss` meletakkan kandungan lain di tempat callout, seperti butang yang memaparkannya semula, fokus beralih ke kandungan itu.
+
 <Tabs items={["Pratonton", "Kod"]}>
   <Tab value="Pratonton">
     <div className="not-prose space-y-2">
@@ -393,7 +395,8 @@ Perkara ini paling penting apabila anda menghantar `role="alert"`. Pembaca skrin
       type: "boolean",
     },
     onDismiss: {
-      description: "Untuk menangkap peristiwa hapus",
+      description:
+        "Dipanggil apabila butang tutup atau `CalloutClose` menghapuskan callout. Jika ia mengalihkan fokus, fokus kekal di situ.",
       type: "() => void",
     },
     closeLabel: {

@@ -883,9 +883,10 @@ test("a Navbar menu item's link fills the item, so its ring outlines the item's 
   }));
 
 // Runs in the page: the box of each SiteLink in `selectors`, the run of its
-// text, its column's width, and how many lines it shows. A Range around the
+// text, its first column's width, how many lines it shows, and whether text
+// is cut off below them. A Range around the
 // link's contents gives the text's run, or the part of it the link shows.
-function siteLinkLooks(selectors) {
+function measureSiteLinks(selectors) {
   return Object.fromEntries(
     selectors.map((selector) => {
       const link = document.querySelector(selector);
@@ -904,7 +905,7 @@ function siteLinkLooks(selectors) {
             height: box.height,
           },
           text: { left: text.left, right: Math.min(text.right, box.right) },
-          column: parseFloat(columns),
+          columnWidth: parseFloat(columns),
           lines: Math.round(
             box.height / parseFloat(getComputedStyle(link).lineHeight),
           ),
@@ -930,30 +931,33 @@ test("at md:, a short SiteLink is only as wide as its text, and its ring hugs th
     await withPage(
       theme,
       async (page) => {
-        const looks = await page.evaluate(siteLinkLooks, shortSiteLinks);
+        const looks = await page.evaluate(measureSiteLinks, shortSiteLinks);
         for (const selector of shortSiteLinks) {
           const { box, text } = looks[selector];
           const key = `${selector} (${theme})`;
-          // The middle of the ring's 3px band, right of the text, at rest and
-          // on keyboard focus
-          const point = {
-            x: Math.floor(text.right + 1.5),
-            y: Math.floor(box.top + box.height / 2),
-          };
+          // Right of the text, mid-way down: the middle of the ring's 3px
+          // band, and a pixel 3px past the band, at rest and on keyboard
+          // focus. Before #309 both were inside the link's box, which the
+          // ring went round at its column's edge.
+          const y = Math.floor(box.top + box.height / 2);
+          const points = [
+            { x: Math.floor(text.right + 1.5), y },
+            { x: Math.floor(text.right + 6), y },
+          ];
           await rest(page);
-          const [resting] = await sample(page, [point]);
+          const [band, past] = await sample(page, points);
           await tabTo(page, selector);
-          const [focused] = await sample(page, [point]);
-          const ring = over(ringOf({}, theme).split(" 0px")[0], resting);
+          const [focusedBand, focusedPast] = await sample(page, points);
+          const near = (got, want) =>
+            got.slice(0, 3).every((c, i) => Math.abs(c - want[i]) <= 8);
           actual[key] = {
             // To the nearest pixel: the text's run measures to the glyphs'
             // advance, the box to a layout unit
             width: Math.round(box.width) === Math.round(text.right - text.left),
-            ring: focused
-              .slice(0, 3)
-              .every((c, i) => Math.abs(c - ring[i]) <= 8),
+            ring: near(focusedBand, over(colours[theme]["fr-primary"], band)),
+            ringEnds: near(focusedPast, past),
           };
-          expected[key] = { width: true, ring: true };
+          expected[key] = { width: true, ring: true, ringEnds: true };
         }
       },
       { size: mdSize },
@@ -965,20 +969,32 @@ test("at md:, a SiteLink longer than its column fills the column and clamps to o
   withPage(
     "light",
     async (page) => {
-      const { box, column, lines, clamped } = (
-        await page.evaluate(siteLinkLooks, [longSiteLink])
+      const { box, columnWidth, lines, clamped } = (
+        await page.evaluate(measureSiteLinks, [longSiteLink])
       )[longSiteLink];
       assert.deepEqual(
         { width: Math.round(box.width), lines, clamped },
-        { width: Math.round(column), lines: 1, clamped: true },
+        { width: Math.round(columnWidth), lines: 1, clamped: true },
       );
-      // The clamp ends the line with an ellipsis
-      assert.equal(
-        await page.$eval(longSiteLink, (link) =>
-          getComputedStyle(link).getPropertyValue("-webkit-line-clamp"),
-        ),
-        "1",
+      // The clamp ends the line with an ellipsis. Clamped at two lines and
+      // cut to one line's height, the link shows the same first line with
+      // no ellipsis, so the two pictures differ only where it's drawn.
+      const clip = {
+        x: Math.floor(box.left),
+        y: Math.floor(box.top),
+        width: Math.ceil(box.width),
+        height: Math.ceil(box.height),
+      };
+      const withEllipsis = await page.screenshot({ clip });
+      await page.$eval(
+        longSiteLink,
+        (link, height) => {
+          link.style.webkitLineClamp = "2";
+          link.style.maxHeight = `${height}px`;
+        },
+        box.height,
       );
+      assert.ok(!withEllipsis.equals(await page.screenshot({ clip })));
     },
     { size: mdSize },
   ));
@@ -987,7 +1003,7 @@ test("at md:, a click 20px right of a short SiteLink's text doesn't follow it", 
   withPage(
     "light",
     async (page) => {
-      const looks = await page.evaluate(siteLinkLooks, shortSiteLinks);
+      const looks = await page.evaluate(measureSiteLinks, shortSiteLinks);
       const actual = {};
       const expected = {};
       for (const selector of shortSiteLinks) {

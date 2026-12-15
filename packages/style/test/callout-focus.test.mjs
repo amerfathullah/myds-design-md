@@ -3,7 +3,9 @@
 // moves to the first control after the callout's place, without scrolling.
 // After a click, that control doesn't match `:focus-visible`, so it draws no
 // ring; after Tab then Enter, it does. In an open Dialog, focus stays among
-// the dialog's controls, and Shift+Tab moves backwards at once. The unit
+// the dialog's controls, and Shift+Tab moves backwards at once. In an open
+// Popover, focus stays among the popover's controls, else goes to the
+// popover itself, and the popover stays open. The unit
 // tests check where focus goes in happy-dom, which has no `:focus-visible`
 // heuristics.
 //
@@ -138,5 +140,27 @@ for (const [name, dismisser] of dismissers) {
       assert.deepEqual(await focused(page), { name: "Close", visible: true });
       await page.keyboard.press("Shift+Tab");
       assert.deepEqual(await focused(page), { name: "Inside", visible: true });
+    }));
+
+  test(`in an open Popover, Enter on ${name} moves focus to the popover's own control, and the popover stays open`, () =>
+    withPage("popover", async (page) => {
+      await dismisser(page).focus();
+      await page.keyboard.press("Enter");
+      assert.equal(await callouts(page), 0);
+      assert.deepEqual(await focused(page), { name: "Inside", visible: true });
+      assert.equal(await page.getByRole("dialog").count(), 1);
+    }));
+
+  test(`in an open Popover holding only the callout, Enter on ${name} moves focus to the popover`, () =>
+    withPage("popover-alone", async (page) => {
+      await dismisser(page).focus();
+      await page.keyboard.press("Enter");
+      assert.equal(await callouts(page), 0);
+      assert.equal(
+        await page
+          .getByRole("dialog")
+          .evaluate((popover) => popover === document.activeElement),
+        true,
+      );
     }));
 }

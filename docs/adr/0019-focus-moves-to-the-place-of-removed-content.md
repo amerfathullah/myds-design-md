@@ -12,7 +12,7 @@ Focus moves without scrolling (`focus({ preventScroll: true })`), whatever input
 
 ## Instances
 
-- **CookieBanner** (ADR-0009) was the first: closing it with focus inside returns focus to the control that reopened it, else to the first focusable element after it.
+- **CookieBanner** (ADR-0009) was the first, and follows the rule in part: closing it with focus inside returns focus to the control that reopened it, else to the first focusable element after it, else `<body>`. It doesn't fall back to the last element before it, and it never sits in a dialog. It shares the helpers, and its behaviour is unchanged.
 - **Callout** (#310): the cross and a CalloutClose remember the callout's place, as a live `Range` collapsed before its root, before it goes. Once it has gone, focus moves there by the rule above. A live range follows the page's changes, so when `onDismiss` swaps the callout for other content, such as the docs' "Show Callout" button, focus goes to what is then in its place. It works too when `onDismiss` unmounts the whole Callout. A dismissal with focus outside the callout, or a parent removing it some other way, doesn't move focus.
 
 ## Considered Options

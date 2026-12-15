@@ -45,36 +45,36 @@ export function focusWithoutScroll(element: HTMLElement) {
 }
 
 /**
- * The place of content that is about to go, for `focusPlace` to move focus
- * to once it has gone: a live range collapsed before the content, which
- * stays put as the page changes around it, and the dialog the content is in
- * (`role="dialog"` or `role="alertdialog"`, a Radix Popover's content
- * included), which focus stays inside
+ * The place of content that is about to go, for `moveFocusToPlace` to move
+ * focus to once it has gone: `range`, a live range collapsed before the
+ * content, which stays put as the page changes around it, and `scope`, the
+ * dialog the content is in (`role="dialog"` or `role="alertdialog"`, a Radix
+ * Popover's content included), which focus stays inside, else the document
  */
-export interface FocusPlace {
-  place: Range;
+export interface RemovedPlace {
+  range: Range;
   scope: Element | Document;
 }
 
-/** The place of `content`, which is about to go */
-export function placeOf(content: Element): FocusPlace {
-  const place = content.ownerDocument.createRange();
-  place.setStartBefore(content);
-  place.collapse(true);
+/** Remembers the place of `content`, which is about to go */
+export function rememberPlace(content: Element): RemovedPlace {
+  const range = content.ownerDocument.createRange();
+  range.setStartBefore(content);
+  range.collapse(true);
   const scope =
     content.parentElement?.closest('[role="dialog"], [role="alertdialog"]') ??
     content.ownerDocument;
-  return { place, scope };
+  return { range, scope };
 }
 
 /**
- * Once the content at `place` has gone, moves focus, without scrolling, to
+ * Once the content at `range` has gone, moves focus, without scrolling, to
  * the first element Tab reaches after its place, else the last one before
  * it, counting only the dialog's own elements when it was in one, else to
  * the dialog itself. With nothing to take it, focus stays on `<body>`. Focus
  * that something has moved by then stays where it was put.
  */
-export function focusPlace({ place, scope }: FocusPlace) {
+export function moveFocusToPlace({ range, scope }: RemovedPlace) {
   const document =
     scope instanceof Element ? scope.ownerDocument : (scope as Document);
   const active = document.activeElement;
@@ -82,10 +82,10 @@ export function focusPlace({ place, scope }: FocusPlace) {
   const within = scope.isConnected ? scope : document;
   const tabbables = [...within.querySelectorAll(FOCUSABLE)].filter(isTabbable);
   const after = tabbables.filter(
-    (element) => place.comparePoint(element, 0) > 0,
+    (element) => range.comparePoint(element, 0) > 0,
   );
   const before = tabbables.filter(
-    (element) => place.comparePoint(element, 0) < 0,
+    (element) => range.comparePoint(element, 0) < 0,
   );
   for (const element of [...after, ...before.reverse()])
     if (focusWithoutScroll(element)) return;

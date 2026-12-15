@@ -16,7 +16,11 @@ import { CrossIcon, InfoIcon, WarningCircleIcon, WarningIcon } from "../icons";
 import { Button, ButtonIcon } from "./button";
 import { Slot } from "@radix-ui/react-slot";
 import { sharedContext } from "../utils/registry";
-import { focusPlace, placeOf, type FocusPlace } from "../utils/focus";
+import {
+  moveFocusToPlace,
+  rememberPlace,
+  type RemovedPlace,
+} from "../utils/focus";
 import { setRef } from "../utils/set-ref";
 
 type CalloutVariant = "success" | "warning" | "info" | "danger";
@@ -52,7 +56,8 @@ const iconMap: Record<CalloutVariant, ReactNode> = {
 };
 
 interface CalloutProps
-  extends VariantProps<typeof calloutVariants>, ComponentProps<"div"> {
+  extends VariantProps<typeof calloutVariants>,
+    ComponentProps<"div"> {
   dismissible?: boolean;
   /**
    * Called when the close button or a CalloutClose dismisses the callout. If
@@ -68,10 +73,10 @@ interface CalloutProps
 }
 
 // Moves focus to the place `pending` holds, if it holds one, and empties it
-function returnFocus(pending: { current: FocusPlace | null }) {
+function focusPendingPlace(pending: { current: RemovedPlace | null }) {
   const place = pending.current;
   pending.current = null;
-  if (place) focusPlace(place);
+  if (place) moveFocusToPlace(place);
 }
 
 const CalloutContext = sharedContext("CalloutContext", {
@@ -113,13 +118,13 @@ const Callout: ForwardRefExoticComponent<CalloutProps> = forwardRef(
     // that focus doesn't fall to `<body>`, it moves to the callout's place
     // once the callout is gone (ADR-0019), whatever input dismissed it. An
     // `onDismiss` that moves focus keeps it where it put it.
-    const focusPlaceRef = useRef<FocusPlace | null>(null);
+    const pendingPlaceRef = useRef<RemovedPlace | null>(null);
     const handleDismiss = () => {
       if (onDismiss) onDismiss();
       const root = rootRef.current;
       const active = root?.ownerDocument.activeElement;
       if (root && active && root.contains(active))
-        focusPlaceRef.current = placeOf(root);
+        pendingPlaceRef.current = rememberPlace(root);
       setShow(false);
     };
     // A press dismissed the callout, so React runs these effects as soon as
@@ -127,9 +132,9 @@ const Callout: ForwardRefExoticComponent<CalloutProps> = forwardRef(
     // second covers an `onDismiss` that unmounts the Callout. Not layout
     // effects: React 18 warns about those in server rendering.
     useEffect(() => {
-      if (!show) returnFocus(focusPlaceRef);
+      if (!show) focusPendingPlace(pendingPlaceRef);
     }, [show]);
-    useEffect(() => () => returnFocus(focusPlaceRef), []);
+    useEffect(() => () => focusPendingPlace(pendingPlaceRef), []);
     return (
       <CalloutContext.Provider value={{ show, handleDismiss }}>
         {show && (
@@ -192,7 +197,7 @@ const CalloutContent: ForwardRefExoticComponent<ComponentProps<"p">> =
         ref={ref}
         role="definition"
         className={clx(
-          "text-txt-black-900 peer text-sm leading-5 font-normal",
+          "text-txt-black-900 peer text-sm font-normal leading-5",
           className,
         )}
         {...props}

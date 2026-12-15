@@ -1,7 +1,9 @@
 // The page callout-focus.test.mjs renders in Chromium: a `dismissible`
 // callout with a CalloutClose, between a "Before" and an "After" Button, as
-// `window.scenario = "page"`; or as `"dialog"`, the same callout in an open
-// Dialog, after an "Inside" Button and before the Dialog's own close button.
+// `window.scenario = "page"`; as `"dialog"`, the same callout in an open
+// Dialog, after an "Inside" Button and before the Dialog's own close button;
+// as `"popover"`, in an open Popover after an "Inside" Button; or as
+// `"popover-alone"`, alone in an open Popover.
 // The test bundles this file with esbuild.
 import { useEffect } from "react";
 import { createRoot } from "react-dom/client";
@@ -22,6 +24,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "../../react/src/components/dialog";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "../../react/src/components/popover";
 
 window.ready = [];
 
@@ -66,6 +73,29 @@ function InDialog() {
   );
 }
 
-createRoot(document.getElementById("root")).render(
-  window.scenario === "dialog" ? <InDialog /> : <Page />,
-);
+function InPopover({ alone }) {
+  useEffect(() => void window.ready.push("page"), []);
+  return (
+    <div className="p-4">
+      <Popover defaultOpen>
+        <PopoverTrigger asChild>
+          <Button variant="default-outline">Open</Button>
+        </PopoverTrigger>
+        <PopoverContent className="w-96">
+          {!alone && <Button variant="default-outline">Inside</Button>}
+          {callout}
+        </PopoverContent>
+      </Popover>
+      <Button variant="default-outline">After</Button>
+    </div>
+  );
+}
+
+const scenarios = {
+  page: <Page />,
+  dialog: <InDialog />,
+  popover: <InPopover />,
+  "popover-alone": <InPopover alone />,
+};
+
+createRoot(document.getElementById("root")).render(scenarios[window.scenario]);

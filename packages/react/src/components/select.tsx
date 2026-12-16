@@ -735,7 +735,10 @@ const SelectSeparator: React.ForwardRefExoticComponent<
 > = React.forwardRef(({ className, ...props }, ref) => (
   <SelectPrimitive.Separator
     ref={ref}
-    className={clx("bg-otl-divider -mx-1 my-1 h-px", className)}
+    // A 1px top border in the panel's border colour, as SelectFooter draws its
+    // line. `otl-divider` is the panel's own `bg-dialog` colour in dark, and
+    // forced colours paint a background as Canvas but still draw a border.
+    className={clx("border-otl-gray-200 -mx-1 my-1 h-0 border-t", className)}
     {...props}
   />
 ));

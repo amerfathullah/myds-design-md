@@ -34,8 +34,9 @@ const reactModules = fileURLToPath(
 // The stylesheet a Tailwind consumer compiles from the library's sources, and
 // full.css
 const stylesheets = {
-  "the Tailwind import": () => compile(fullCssSources()),
-  "full.css": () => compileFull(),
+  "the Tailwind import": () =>
+    compile(`${fullCssSources()}\n@source "${pageSource}";`),
+  "full.css": () => compileFull(`@source "${pageSource}";`),
 };
 
 // Each mode: `.dark` on `<html>`, as ThemeProvider sets it, and Playwright's
@@ -76,13 +77,13 @@ after(() => browser?.close());
 
 // Transitions and animations off, so the open list reads as it ends
 const html = (css) =>
-  `<!doctype html><html><head><style>${css}</style><style>*,::before,::after{transition:none!important;animation:none!important}</style></head><body><div id="root"></div><script>${script}</script></body></html>`;
+  `<!doctype html><html><head><style>${css}</style><style>*,::before,::after{transition:none!important;animation:none!important}</style></head><body class="bg-bg-white"><div id="root"></div><script>${script}</script></body></html>`;
 
 // Runs in the page: the separator's line colour and height, the panel's
 // background and SelectFooter's top-border colour
 function readLines() {
-  const style = (test) =>
-    getComputedStyle(document.querySelector(`[data-test=${test}]`));
+  const style = (part) =>
+    getComputedStyle(document.querySelector(`[data-test=${part}]`));
   const separator = document.querySelector("[data-test=separator]");
   const { borderTopStyle, borderTopWidth, borderTopColor, backgroundColor } =
     getComputedStyle(separator);

@@ -868,6 +868,7 @@ const ExpandCell = <TData extends Record<string, any>>(
     >
       {row.getCanExpand() && (
         <Button
+          type="button"
           size="small"
           variant="default-ghost"
           onClick={row.getToggleExpandedHandler()}

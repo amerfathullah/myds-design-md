@@ -36,8 +36,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 const unmounts: (() => Promise<void>)[] = [];
 
-// Mounts `element` in a container on the page, as an app would. The mobile
-// menu portals into `<body>`, outside it.
+// Mounts `element` in a container on the page, as an app would
 async function mount(element: ReactElement) {
   const container = document.body.appendChild(document.createElement("div"));
   const root = createRoot(container);

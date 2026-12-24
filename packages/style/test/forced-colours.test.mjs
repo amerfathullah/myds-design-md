@@ -42,8 +42,8 @@ const reactModules = fileURLToPath(
 // in place of its desktop menu
 const viewport = { width: 1024, height: 900 };
 
-// The Navbar's mobile menu: the list in a Radix popper, which Radix renders
-// in a portal
+// The Navbar's mobile menu: the list in a Radix popper, which renders inside
+// NavbarMenu's `<nav>`
 const mobileMenu = "[data-radix-popper-content-wrapper] ul";
 
 // Each container on the page, and what's in the page while it's open

@@ -229,6 +229,8 @@ export default () => {
 
 Pembaca skrin menyebut landmark `<nav>` menu ini sebagai "Main". Hantar `aria-label` kepada `NavbarMenu` untuk menamakannya dalam bahasa laman anda, contohnya `<NavbarMenu aria-label="Utama">`. Atau hantar `aria-labelledby` dengan id tajuk (heading) yang menamakannya.
 
+Pada skrin yang lebih sempit daripada 1280px, menu mudah alih dibuka di dalam `<nav>` ini, jadi pautannya berada dalam landmark yang sama. Semasa menu mudah alih ditutup pada skrin itu, `<nav>` ini disembunyikan, kerana tiada pautan untuk dipaparkan. Pengguna yang bergerak mengikut landmark menemuinya selepas membuka menu dengan butang dalam `NavbarAction`.
+
 <Tabs items={["Pratonton", "Kod"]}>
 
 <Tab value="Pratonton" className="not-prose">

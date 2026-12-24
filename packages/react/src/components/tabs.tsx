@@ -46,7 +46,9 @@ const tabs_list_cva = cva(
       variant: {
         pill: "bg-transparent rounded-full",
         enclosed: "bg-bg-washed rounded-md",
-        line: "before:h-[1px] before:absolute before:-bottom-[9px] before:bg-otl-gray-200 before:left-0 before:right-0",
+        // The baseline is a border, not a background, which forced colours
+        // would paint as Canvas (#318)
+        line: "before:h-0 before:absolute before:-bottom-[9px] before:border-b before:border-otl-gray-200 before:left-0 before:right-0",
       },
       width: {
         full: "w-full",
@@ -84,6 +86,11 @@ const tabs_trigger_cva = cva(
   [
     "relative flex gap-1 items-center text-txt-black-500 hover:text-txt-black-900 data-[state=active]:text-txt-black-900 focus-visible:outline-hidden border border-transparent",
     "focus-visible:ring-2 focus-visible:ring-fr-primary space",
+    // Forced colours paint the `line` bar and the `pill` and `enclosed` fills
+    // as Canvas, so a 2px line under the label marks the active tab there. It
+    // is a transparent border: normal colours don't show it, and forced
+    // colours paint it, as they paint `outline-hidden`'s outline (#318)
+    "after:absolute after:bottom-0.5 after:h-0 after:border-transparent data-[state=active]:after:border-b-2",
   ],
   {
     variants: {
@@ -98,8 +105,8 @@ const tabs_trigger_cva = cva(
         line: "rounded-md before:h-0.5 before:content-[''] before:absolute before:-bottom-2.5 before:left-0 before:right-0 data-[state=active]:before:bg-primary-600 before:transition-all before:duration-200",
       },
       size: {
-        small: "text-body-sm py-1.5 px-2.5",
-        medium: "text-body-md py-2 px-3",
+        small: "text-body-sm py-1.5 px-2.5 after:inset-x-2.5",
+        medium: "text-body-md py-2 px-3 after:inset-x-3",
       },
     },
     compoundVariants: [

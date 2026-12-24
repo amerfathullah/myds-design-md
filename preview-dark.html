@@ -256,9 +256,10 @@ section{padding:40px 0;border-top:1px solid var(--otl-gray-200)}
 .tabs{position:relative;display:flex;align-items:center;gap:4px;width:fit-content;max-width:100%;padding:4px 0;font-weight:500}
 .tabs.enclosed{background:var(--bg-washed);border-radius:8px}
 .tabs.line{margin-bottom:9px}
-.tabs.line::before{content:"";position:absolute;left:0;right:0;bottom:-9px;height:1px;background:var(--otl-gray-200)}
+.tabs.line::before{content:"";position:absolute;left:0;right:0;bottom:-9px;height:0;border-bottom:1px solid var(--otl-gray-200)}
 .tab{position:relative;display:flex;align-items:center;gap:4px;padding:6px 10px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--txt-black-500);font-size:14px;line-height:20px;font-weight:500;outline:none}
 .tab:hover,.tab.active{color:var(--txt-black-900)}
+.tab.active::after{content:"";position:absolute;left:10px;right:10px;bottom:2px;height:0;border-bottom:2px solid transparent}
 .tab:focus-visible{box-shadow:0 0 0 2px var(--fr-primary)}
 .tabs.enclosed .tab{transition:border-color .15s var(--ease)}
 .tabs.enclosed .tab.active{background:var(--bg-dialog-active);border-color:var(--otl-gray-200)}

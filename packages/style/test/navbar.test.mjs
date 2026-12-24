@@ -21,7 +21,7 @@
 // dropdown's trigger fill with `bg-washed-active`, which shows on the menu's
 // surface in both themes (#294). The menu opens inside NavbarMenu's `<nav>`,
 // so its links are in the page's "Main" navigation landmark, and below `xl:`
-// the `<nav>` is hidden while the menu is closed, when it would hold nothing
+// the `<nav>` is hidden while the menu is closed, when it would show nothing
 // (#316).
 //
 // The page is navbar.page.jsx: the React components themselves, bundled with
@@ -365,9 +365,9 @@ for (const [given, options, name] of [
       });
     }, options));
 
-// With the menu closed, the `<nav>` holds nothing below `xl:`, so it's
+// With the menu closed, the `<nav>` shows nothing below `xl:`, so it's
 // hidden there, and the page has no navigation landmark from the Navbar. From
-// `xl:` up it holds the desktop list. The server's HTML shows the same
+// `xl:` up it shows the desktop list. The server's HTML shows the same
 // before React hydrates it, which logs nothing (#316).
 for (const [viewport, where, expected] of [
   [
@@ -982,8 +982,9 @@ for (const theme of themes) {
     ));
 
   // The Dialog renders at the end of `<body>`, outside the `<nav>` the mobile
-  // menu is in (#316). A dropdown that closed as focus moved there would
-  // unmount the Dialog with it.
+  // menu is in (#316). Radix counts it as inside the dropdown, through React,
+  // so focus moving there doesn't close the dropdown, which would unmount the
+  // Dialog with it. The Tab tests above cover focus leaving for the toggle.
   test(`${theme}: a Dialog opened from a button in the menu's open dropdown stays open and takes focus, and the dropdown and the menu stay open, also once Escape closes it`, () =>
     withPage(
       async (page) => {

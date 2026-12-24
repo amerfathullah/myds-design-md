@@ -1,5 +1,6 @@
 ---
 "@amerfathullah/myds-react": patch
+"@amerfathullah/myds-style": patch
 "@govtechmy/myds-docs": patch
 ---
 
@@ -10,6 +11,8 @@ The Navbar's mobile menu, below `xl:` (1280px), now opens inside NavbarMenu's `<
 
 **If you upgrade:** the panel is no longer a child of `<body>`. Update CSS or tests that look for it there, such as `body > [data-radix-popper-content-wrapper]`. Check CSS and tests that match descendants of `header` or `nav` too, such as `nav a`: below `xl:` they now match the open menu as well. The panel also inherits text styles you set on the Navbar, and shares the header's layer (`z-50`), where it had its own (`z-40`), so the header's thin shadow no longer falls on the top of the menu's list.
 
-The menu's position, size, scrolling and keyboard use don't change, and from `xl:` up nothing changes. The server-rendered HTML changes only in the `<nav>`'s new `max-xl:invisible` class. The props, types and exports don't change.
+If your `classNameNavDesktop` shows the menu bar's list below `xl:`, it no longer shows there while the mobile menu is closed, as the `<nav>` around it is hidden.
+
+The menu's position, size, scrolling and keyboard use don't change, and from `xl:` up nothing changes. The server-rendered HTML changes only in the `<nav>`'s new `max-xl:invisible` class. The props, types and exports don't change. `full.css` in `@amerfathullah/myds-style` gains `max-xl:invisible`.
 
 The docs (EN/MS) say that the mobile menu opens inside the `<nav>`, and that the `<nav>` is hidden while the menu is closed.

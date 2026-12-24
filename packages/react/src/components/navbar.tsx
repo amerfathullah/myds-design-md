@@ -195,7 +195,7 @@ const Navbar: ForwardRefExoticComponent<NavbarProps> = forwardRef(
           data-nosnippet
           {...props}
         >
-          <div className="relative mx-auto flex h-16 max-w-screen-xl items-center justify-between gap-4 px-4.5 max-md:h-14 md:px-6">
+          <div className="px-4.5 relative mx-auto flex h-16 max-w-screen-xl items-center justify-between gap-4 max-md:h-14 md:px-6">
             {children}
           </div>
         </header>
@@ -297,7 +297,7 @@ const NavbarMenu: FunctionComponent<NavigationMenuProps> = ({
   return (
     <NavigationMenu
       ref={setNav}
-      // Below `xl:`, the `<nav>` holds nothing while the menu is closed, so
+      // Below `xl:`, the `<nav>` shows nothing while the menu is closed, so
       // it's hidden, and screen readers find no empty landmark (#316). By
       // style, so the server's HTML shows it from `xl:` up. `invisible`
       // keeps its room, so nothing in the header moves as the menu opens.
@@ -537,9 +537,8 @@ const NavbarMobileMenu: FunctionComponent<NavbarMobileMenuProps> = ({
 
 NavbarMenu.displayName = "NavbarMenu";
 
-interface NavbarMenuItemProps extends ComponentProps<
-  typeof NavigationMenuItem
-> {
+interface NavbarMenuItemProps
+  extends ComponentProps<typeof NavigationMenuItem> {
   children: ReactNode;
   href: string;
   className?: string;
@@ -684,7 +683,7 @@ const NavbarMenuDropdown: FunctionComponent<NavbarMenuDropdownProps> = ({
           className={clx(
             navbar_menu_item_cva({ is_from_dropdown: false }),
             navbar_menu_link_cva({ is_from_dropdown: false }),
-            "data-[state=open]:bg-bg-washed-active group w-full bg-transparent transition-colors select-none xl:w-max",
+            "data-[state=open]:bg-bg-washed-active group w-full select-none bg-transparent transition-colors xl:w-max",
             "focus-visible:ring-fr-primary focus-visible:ring-3 focus-visible:outline-hidden",
             // Positioned while focused, so it paints after the items below
             // it, whose hover fill would cover its ring, or its
@@ -702,7 +701,7 @@ const NavbarMenuDropdown: FunctionComponent<NavbarMenuDropdownProps> = ({
         </NavigationMenuTrigger>
         <NavigationMenuContent
           className={clx(
-            "xl:absolute xl:top-full xl:left-0 xl:mt-2 xl:min-w-[220px]",
+            "xl:absolute xl:left-0 xl:top-full xl:mt-2 xl:min-w-[220px]",
             "xl:bg-bg-white xl:shadow-context-menu xl:list-none xl:rounded-md xl:p-1.5",
             "w-full xl:w-fit",
             className,

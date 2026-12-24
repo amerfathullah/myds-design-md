@@ -1381,6 +1381,54 @@ describe("The nested-row toggle", () => {
       "Kembangkan Next",
     ]);
   });
+
+  test('is `type="button"` at every level: inside a form, it expands or collapses its row and submits nothing', async () => {
+    const submits: string[] = [];
+    const page = await mount(
+      createElement(
+        "form",
+        {
+          onSubmit: (event: FormEvent) => {
+            event.preventDefault();
+            submits.push("submitted");
+          },
+        },
+        createElement(DataTable<Person>, {
+          columns: [expandColumn],
+          data: [
+            {
+              id: "p",
+              name: "Parent",
+              children: [
+                {
+                  id: "c",
+                  name: "Child",
+                  children: [{ id: "g", name: "Grandchild" }],
+                },
+              ],
+            },
+          ],
+          nest: { id_by: "children" },
+        }),
+        createElement("button", { type: "submit" }, "Save"),
+      ),
+    );
+    await click(page.querySelectorAll(toggles)[0]!);
+    expect(rowTexts(page)).toEqual(["Parent", "Child"]);
+    await click(page.querySelectorAll(toggles)[1]!);
+    expect(rowTexts(page)).toEqual(["Parent", "Child", "Grandchild"]);
+    expect(
+      [...page.querySelectorAll(toggles)].map((toggle) =>
+        toggle.getAttribute("type"),
+      ),
+    ).toEqual(["button", "button"]);
+    await click(page.querySelectorAll(toggles)[0]!);
+    expect(rowTexts(page)).toEqual(["Parent"]);
+    expect(submits).toEqual([]);
+    // The form does submit, from its submit button
+    await click(buttonNamed(page, "Save"));
+    expect(submits).toEqual(["submitted"]);
+  });
 });
 
 describe("A column header's tooltip trigger", () => {

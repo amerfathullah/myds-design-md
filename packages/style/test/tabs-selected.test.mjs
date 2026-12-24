@@ -1,0 +1,266 @@
+// A Tabs shows which tab is selected in light, dark and forced colours, with
+// a light and a dark Canvas, in every variant and size (#318). The marks in
+// normal colours, the `line` bar and the `pill` and `enclosed` fills, are
+// backgrounds, which forced colours paint as Canvas. Each reading compares
+// one tab with itself, unselected and then selected with focus gone, so any
+// pixel that changes is the selection's mark.
+//
+// The page is tabs-selected.page.jsx: the React components themselves,
+// bundled with esbuild, on the stylesheet the Tailwind import compiles for
+// full.css's sources, and on full.css.
+import assert from "node:assert/strict";
+import { after, before, test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+import { build } from "esbuild";
+import { chromium } from "playwright";
+
+import { registryDefine } from "../../react/registry-define.mjs";
+import { compile, compileFull, fullCssSources } from "./compile.mjs";
+
+const pageSource = fileURLToPath(
+  new URL("./tabs-selected.page.jsx", import.meta.url),
+);
+// The page imports React and the components' dependencies from where the
+// components resolve them, so the bundle has one copy of React
+const reactModules = fileURLToPath(
+  new URL("../../react/node_modules", import.meta.url),
+);
+
+// The stylesheet a Tailwind consumer compiles from the library's sources, and
+// full.css
+const stylesheets = {
+  "the Tailwind import": () =>
+    compile(`${fullCssSources()}\n@source "${pageSource}";`),
+  "full.css": () => compileFull(`@source "${pageSource}";`),
+};
+
+// Each mode: `.dark` on `<html>`, as ThemeProvider sets it, and Playwright's
+// `forcedColors` and `colorScheme`. Forced colours take the Canvas their
+// colour scheme gives: white in light, black in dark.
+const modes = {
+  light: { dark: false, forcedColors: "none", colorScheme: "light" },
+  dark: { dark: true, forcedColors: "none", colorScheme: "dark" },
+  "forced colours, light Canvas": {
+    dark: false,
+    forcedColors: "active",
+    colorScheme: "light",
+  },
+  "forced colours, dark Canvas": {
+    dark: true,
+    forcedColors: "active",
+    colorScheme: "dark",
+  },
+};
+
+// Each variant and size, as the page names them
+const looks = ["line", "pill", "enclosed"].flatMap((variant) =>
+  ["small", "medium"].map((size) => `${variant} ${size}`),
+);
+
+let browser;
+let decoder;
+let script;
+const css = {};
+before(async () => {
+  const bundle = await build({
+    entryPoints: [pageSource],
+    bundle: true,
+    write: false,
+    format: "iife",
+    jsx: "automatic",
+    nodePaths: [reactModules],
+    define: { ...registryDefine, "process.env.NODE_ENV": '"production"' },
+    logLevel: "silent",
+  });
+  script = bundle.outputFiles[0].text.replaceAll("</script", "<\\/script");
+  for (const [entry, stylesheet] of Object.entries(stylesheets))
+    css[entry] = await stylesheet();
+  browser = await chromium.launch();
+  decoder = await browser.newPage();
+});
+after(() => browser?.close());
+
+// Transitions and animations off, so each state reads as it ends
+const html = (css) =>
+  `<!doctype html><html><head><style>${css}</style><style>*,::before,::after{transition:none!important;animation:none!important}</style></head><body class="bg-bg-white"><div id="root"></div><script>${script}</script></body></html>`;
+
+// Runs `read` on a fresh page for each stylesheet and mode, and collects what
+// it returns under the stylesheet's and the mode's names
+async function inEachMode(read) {
+  const readings = {};
+  for (const entry of Object.keys(stylesheets)) {
+    for (const [mode, { dark, forcedColors, colorScheme }] of Object.entries(
+      modes,
+    )) {
+      const context = await browser.newContext({ forcedColors, colorScheme });
+      try {
+        const page = await context.newPage();
+        const errors = [];
+        page.on("pageerror", (error) => errors.push(error.message));
+        await page.setContent(html(css[entry]));
+        await page.waitForSelector("[data-test]");
+        await page.evaluate(
+          (dark) => document.documentElement.classList.toggle("dark", dark),
+          dark,
+        );
+        readings[`${entry}: ${mode}`] = await read(page);
+        assert.deepEqual(errors, []);
+      } finally {
+        await context.close();
+      }
+    }
+  }
+  return readings;
+}
+
+// What `expected` gives for each mode, under every stylesheet
+const inAllModes = (expected) =>
+  Object.fromEntries(
+    Object.keys(stylesheets).flatMap((entry) =>
+      Object.keys(modes).map((mode) => [`${entry}: ${mode}`, expected(mode)]),
+    ),
+  );
+
+// The TabsList of a look, such as "line small", and its tabs
+const listOf = (page, look, activationMode = "automatic") =>
+  page.locator(`[data-test="${look} ${activationMode}"]`);
+const tabsOf = (page, look, activationMode) =>
+  listOf(page, look, activationMode).getByRole("tab");
+
+const blur = (page) => page.evaluate(() => document.activeElement.blur());
+
+// The pixels of `clip`, as rows of [r, g, b]
+async function pixels(page, clip) {
+  const png = await page.screenshot({ clip });
+  return decoder.evaluate(
+    async (src) => {
+      const image = new Image();
+      image.src = src;
+      await image.decode();
+      const canvas = new OffscreenCanvas(image.width, image.height);
+      const context = canvas.getContext("2d");
+      context.drawImage(image, 0, 0);
+      return Array.from({ length: image.height }, (_, y) => {
+        const { data } = context.getImageData(0, y, image.width, 1);
+        return Array.from({ length: image.width }, (_, x) => [
+          ...data.slice(x * 4, x * 4 + 3),
+        ]);
+      });
+    },
+    `data:image/png;base64,${png.toString("base64")}`,
+  );
+}
+
+// Whether some channel of some pixel differs by 32 or more, so not by
+// anti-aliasing alone
+const differs = (a, b) =>
+  a.some((row, y) =>
+    row.some((pixel, x) =>
+      pixel.some((channel, i) => Math.abs(channel - b[y][x][i]) >= 32),
+    ),
+  );
+
+test("a tab looks different selected and unselected, in every variant and size, in light, dark and forced colours", async () => {
+  const actual = await inEachMode(async (page) => {
+    const readings = {};
+    for (const look of looks) {
+      const tabs = tabsOf(page, look);
+      // The second tab, and the 12px under it, where `line` draws its bar
+      const { x, y, width, height } = await tabs.nth(1).boundingBox();
+      const clip = { x, y, width, height: height + 12 };
+      const unselected = await pixels(page, clip);
+      await tabs.nth(0).focus();
+      await page.keyboard.press("ArrowRight");
+      // Radix moves focus, and so the selection, in a timeout
+      await tabs.nth(1).and(page.locator("[aria-selected=true]")).waitFor();
+      await blur(page);
+      readings[look] = differs(unselected, await pixels(page, clip));
+    }
+    return readings;
+  });
+  assert.deepEqual(
+    actual,
+    inAllModes(() => Object.fromEntries(looks.map((look) => [look, true]))),
+  );
+});
+
+test("a `line` TabsList's baseline is a 1px row 8px under the list, in light, dark and forced colours", async () => {
+  const actual = await inEachMode(async (page) => {
+    const readings = {};
+    for (const look of looks.filter((look) => look.startsWith("line"))) {
+      const { x, y, width, height } = await listOf(page, look).boundingBox();
+      // One column under the list, clear of the first tab's bar
+      const column = await pixels(page, {
+        x: x + width - 1,
+        y: y + height,
+        width: 1,
+        height: 12,
+      });
+      const surface = String(column.at(-1)[0]);
+      readings[look] = column.flatMap(([pixel], row) =>
+        String(pixel) === surface ? [] : [row],
+      );
+    }
+    return readings;
+  });
+  assert.deepEqual(
+    actual,
+    inAllModes(() => ({ "line small": [8], "line medium": [8] })),
+  );
+});
+
+// How many rows under a tab's label, inside its border, hold a line as wide
+// as its content box: drawn all along the box, and not 2px past either end
+async function underlineRows(page, tab) {
+  const { x, y, width, height } = await tab.boundingBox();
+  const { inline, block } = await tab.evaluate((element) => {
+    const { borderLeftWidth, paddingLeft, paddingBottom } =
+      getComputedStyle(element);
+    return {
+      inline: parseFloat(borderLeftWidth) + parseFloat(paddingLeft),
+      block: parseFloat(paddingBottom),
+    };
+  });
+  const left = Math.ceil(x + inline);
+  const right = Math.floor(x + width - inline);
+  const rows = await pixels(page, {
+    x: left - 2,
+    y: y + height - 1 - block,
+    width: right - left + 4,
+    height: block,
+  });
+  // The row right under the label is the tab's own surface
+  const surface = rows[0][Math.floor(rows[0].length / 2)];
+  const drawn = (pixel) =>
+    pixel.some((channel, i) => Math.abs(channel - surface[i]) >= 128);
+  return rows.filter(
+    (row) =>
+      row.slice(2, -2).every(drawn) && !drawn(row[0]) && !drawn(row.at(-1)),
+  ).length;
+}
+
+test("with manual activation, moving focus leaves the 2px line under the selected tab's label only, and only forced colours show it", async () => {
+  const actual = await inEachMode(async (page) => {
+    const readings = {};
+    for (const look of looks) {
+      const tabs = tabsOf(page, look, "manual");
+      await tabs.nth(0).focus();
+      await page.keyboard.press("ArrowRight");
+      await tabs.nth(1).and(page.locator(":focus")).waitFor();
+      assert.equal(await tabs.nth(0).getAttribute("aria-selected"), "true");
+      readings[look] = [];
+      for (const tab of await tabs.all())
+        readings[look].push(await underlineRows(page, tab));
+    }
+    return readings;
+  });
+  assert.deepEqual(
+    actual,
+    inAllModes((mode) => {
+      const rows =
+        modes[mode].forcedColors === "active" ? [2, 0, 0] : [0, 0, 0];
+      return Object.fromEntries(looks.map((look) => [look, rows]));
+    }),
+  );
+});

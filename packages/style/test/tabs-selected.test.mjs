@@ -53,7 +53,8 @@ const modes = {
   },
 };
 
-const lists = ["line", "pill", "enclosed"].flatMap((variant) =>
+// Each variant and size, as the page names them
+const looks = ["line", "pill", "enclosed"].flatMap((variant) =>
   ["small", "medium"].map((size) => `${variant} ${size}`),
 );
 
@@ -121,11 +122,11 @@ const inAllModes = (expected) =>
     ),
   );
 
-// The list of a variant and size, such as "line small", and its tabs
-const listOf = (page, list, activationMode = "automatic") =>
-  page.locator(`[data-test="${list} ${activationMode}"]`);
-const tabsOf = (page, list, activationMode) =>
-  listOf(page, list, activationMode).getByRole("tab");
+// The TabsList of a look, such as "line small", and its tabs
+const listOf = (page, look, activationMode = "automatic") =>
+  page.locator(`[data-test="${look} ${activationMode}"]`);
+const tabsOf = (page, look, activationMode) =>
+  listOf(page, look, activationMode).getByRole("tab");
 
 const blur = (page) => page.evaluate(() => document.activeElement.blur());
 
@@ -163,8 +164,8 @@ const differs = (a, b) =>
 test("a tab looks different selected and unselected, in every variant and size, in light, dark and forced colours", async () => {
   const actual = await inEachMode(async (page) => {
     const readings = {};
-    for (const list of lists) {
-      const tabs = tabsOf(page, list);
+    for (const look of looks) {
+      const tabs = tabsOf(page, look);
       // The second tab, and the 12px under it, where `line` draws its bar
       const { x, y, width, height } = await tabs.nth(1).boundingBox();
       const clip = { x, y, width, height: height + 12 };
@@ -174,21 +175,21 @@ test("a tab looks different selected and unselected, in every variant and size, 
       // Radix moves focus, and so the selection, in a timeout
       await tabs.nth(1).and(page.locator("[aria-selected=true]")).waitFor();
       await blur(page);
-      readings[list] = differs(unselected, await pixels(page, clip));
+      readings[look] = differs(unselected, await pixels(page, clip));
     }
     return readings;
   });
   assert.deepEqual(
     actual,
-    inAllModes(() => Object.fromEntries(lists.map((list) => [list, true]))),
+    inAllModes(() => Object.fromEntries(looks.map((look) => [look, true]))),
   );
 });
 
 test("a `line` TabsList's baseline is a 1px row 8px under the list, in light, dark and forced colours", async () => {
   const actual = await inEachMode(async (page) => {
     const readings = {};
-    for (const list of lists.filter((list) => list.startsWith("line"))) {
-      const { x, y, width, height } = await listOf(page, list).boundingBox();
+    for (const look of looks.filter((look) => look.startsWith("line"))) {
+      const { x, y, width, height } = await listOf(page, look).boundingBox();
       // One column under the list, clear of the first tab's bar
       const column = await pixels(page, {
         x: x + width - 1,
@@ -197,7 +198,7 @@ test("a `line` TabsList's baseline is a 1px row 8px under the list, in light, da
         height: 12,
       });
       const surface = String(column.at(-1)[0]);
-      readings[list] = column.flatMap(([pixel], row) =>
+      readings[look] = column.flatMap(([pixel], row) =>
         String(pixel) === surface ? [] : [row],
       );
     }
@@ -242,15 +243,15 @@ async function underlineRows(page, tab) {
 test("with manual activation, moving focus leaves the 2px line under the selected tab's label only, and only forced colours show it", async () => {
   const actual = await inEachMode(async (page) => {
     const readings = {};
-    for (const list of lists) {
-      const tabs = tabsOf(page, list, "manual");
+    for (const look of looks) {
+      const tabs = tabsOf(page, look, "manual");
       await tabs.nth(0).focus();
       await page.keyboard.press("ArrowRight");
       await tabs.nth(1).and(page.locator(":focus")).waitFor();
       assert.equal(await tabs.nth(0).getAttribute("aria-selected"), "true");
-      readings[list] = [];
+      readings[look] = [];
       for (const tab of await tabs.all())
-        readings[list].push(await underlineRows(page, tab));
+        readings[look].push(await underlineRows(page, tab));
     }
     return readings;
   });
@@ -259,7 +260,7 @@ test("with manual activation, moving focus leaves the 2px line under the selecte
     inAllModes((mode) => {
       const rows =
         modes[mode].forcedColors === "active" ? [2, 0, 0] : [0, 0, 0];
-      return Object.fromEntries(lists.map((list) => [list, rows]));
+      return Object.fromEntries(looks.map((look) => [look, rows]));
     }),
   );
 });

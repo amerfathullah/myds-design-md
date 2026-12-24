@@ -8,7 +8,7 @@ Tabs now show which tab is selected under forced colours, as in Windows High Con
 **If you style TabsTrigger or a `line` TabsList through `className`:**
 
 - **An `after:` class on TabsTrigger now styles the new line's `::after`,** which is absolutely positioned and has no height. Content you add with one, such as `after:content-['*']`, no longer takes up space in the tab.
-- **A `before:bg-*` class on a `line` TabsList no longer recolours the baseline.** A `before:border-*` colour does, such as `before:border-primary-600`.
+- **A `before:bg-*` class on a `line` TabsList no longer recolours the baseline.** A `before:border-*` colour does, such as `before:border-primary-600`. As with `before:bg-*` before, a colour whose class comes earlier in the stylesheet than `otl-gray-200`'s, such as `danger-600`, has no effect.
 - **A `before:h-*` class on a `line` TabsList no longer thickens the baseline.** A `before:border-b-*` width does, such as `before:border-b-2`.
 
 `full.css` in `@amerfathullah/myds-style` gains `after:border-transparent`, `after:bottom-0.5`, `after:h-0`, `after:inset-x-2.5`, `after:inset-x-3`, `before:border-b`, `before:h-0` and `data-[state=active]:after:border-b-2`, and loses `before:bg-otl-gray-200` and `before:h-[1px]`.

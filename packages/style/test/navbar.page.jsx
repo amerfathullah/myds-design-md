@@ -5,14 +5,19 @@
 // is the toggle's `aria-label`, and `id`, when given, even empty, is the
 // Navbar's `id`. `masthead`, when given, puts a Masthead, with its header
 // and explainer, in place of the button before the Navbar, as templates B
-// and C compose the page frame (#282). `data-test` names what the test
-// focuses or scrolls.
+// and C compose the page frame (#282). `navLabel`, when given, is
+// NavbarMenu's `aria-label`, and `navTitle`, when given, the text of a
+// heading that NavbarMenu's `aria-labelledby` points at. `ssr`, when given,
+// puts the page's server-rendered HTML in place, and `window.hydrate()`
+// then hydrates it (#316). `data-test` names what the test focuses or
+// scrolls.
 // NavbarMenu renders its items in the desktop list while the mobile menu is
 // closed, and in the mobile menu while it's open (#214), so the test names
 // them by where they are. The main column is taller than the window, so the
 // page can scroll. The test bundles this file with esbuild.
 import { useEffect } from "react";
-import { createRoot } from "react-dom/client";
+import { createRoot, hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 
 import { Button } from "../../react/src/components/button";
 import {
@@ -73,6 +78,30 @@ const other = (name, control) => (
   </li>
 );
 
+// A button that opens the library's Dialog
+const leaveDialog = other(
+  "dialog",
+  <Dialog>
+    <DialogTrigger>
+      <Button variant="default-ghost" data-test="open-dialog">
+        Open dialog
+      </Button>
+    </DialogTrigger>
+    <DialogBody data-test="dialog">
+      <DialogHeader>
+        <DialogTitle>Leave the page?</DialogTitle>
+      </DialogHeader>
+      <DialogContent>
+        <DialogDescription>Your changes aren't saved.</DialogDescription>
+      </DialogContent>
+      <DialogFooter>
+        <Button variant="default-outline">Stay</Button>
+        <Button variant="danger-fill">Leave</Button>
+      </DialogFooter>
+    </DialogBody>
+  </Dialog>,
+);
+
 // A Dialog whose content is a scroll box taller than it shows
 const scrollingDialog = other(
   "dialog",
@@ -130,34 +159,17 @@ const menus = {
     ),
     item("Menu B"),
   ],
-  // A button that opens the library's Dialog
-  dialog: [
+  // A button that opens a Dialog, between two items
+  dialog: [item("Menu A"), leaveDialog, item("Menu B")],
+  // The same button, in the dropdown
+  dropdownDialog: [
     item("Menu A"),
-    other(
-      "dialog",
-      <Dialog>
-        <DialogTrigger>
-          <Button variant="default-ghost" data-test="open-dialog">
-            Open dialog
-          </Button>
-        </DialogTrigger>
-        <DialogBody data-test="dialog">
-          <DialogHeader>
-            <DialogTitle>Leave the page?</DialogTitle>
-          </DialogHeader>
-          <DialogContent>
-            <DialogDescription>Your changes aren't saved.</DialogDescription>
-          </DialogContent>
-          <DialogFooter>
-            <Button variant="default-outline">Stay</Button>
-            <Button variant="danger-fill">Leave</Button>
-          </DialogFooter>
-        </DialogBody>
-      </Dialog>,
-    ),
-    item("Menu B"),
+    <NavbarMenuDropdown key="Dropdown" title="Dropdown">
+      {item("Sub C")}
+      {leaveDialog}
+    </NavbarMenuDropdown>,
   ],
-  // The Dialog above, then 30 items
+  // The Dialog that scrolls, then 30 items
   dialogScroll: [scrollingDialog, ...items(30)],
   // Taller than the list's 80dvh cap at 390×500
   long: items(30),
@@ -192,6 +204,9 @@ function Page() {
   // otherwise
   const id = params.get("id");
   const masthead = params.has("masthead");
+  // Only a given name replaces the `<nav>`'s own "Main"
+  const navLabel = params.get("navLabel");
+  const navTitle = params.get("navTitle");
   useEffect(() => void window.ready.push("page"), []);
   return (
     <>
@@ -231,13 +246,19 @@ function Page() {
         <NavbarLogo src={logo} alt="" href="#logo">
           Agency
         </NavbarLogo>
-        <NavbarMenu>{menus[menu]}</NavbarMenu>
+        <NavbarMenu
+          {...(navLabel === null ? {} : { "aria-label": navLabel })}
+          {...(navTitle === null ? {} : { "aria-labelledby": "nav-title" })}
+        >
+          {menus[menu]}
+        </NavbarMenu>
         <NavbarAction
           data-test="toggle"
           {...(label === null ? {} : { "aria-label": label })}
         />
       </Navbar>
       <main className="flex flex-col gap-4 p-4">
+        {navTitle !== null && <h2 id="nav-title">{navTitle}</h2>}
         <button type="button" data-test="after-1">
           After 1
         </button>
@@ -250,4 +271,11 @@ function Page() {
   );
 }
 
-createRoot(document.getElementById("root")).render(<Page />);
+const root = document.getElementById("root");
+if (new URLSearchParams(location.search).has("ssr")) {
+  root.innerHTML = renderToString(<Page />);
+  window.hydrate = () =>
+    hydrateRoot(root, <Page />, {
+      onRecoverableError: (error) => console.error(String(error)),
+    });
+} else createRoot(root).render(<Page />);

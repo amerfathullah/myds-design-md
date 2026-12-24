@@ -33,7 +33,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const unmounts: (() => Promise<void>)[] = [];
 
 // Mounts `element` in a container on the page, as an app would, and returns
-// the container. The mobile menu portals into `<body>`, outside it.
+// the container.
 async function mount(element: ReactElement) {
   const container = document.body.appendChild(document.createElement("div"));
   const root = createRoot(container);
@@ -129,12 +129,12 @@ const press = (button: HTMLButtonElement) => act(async () => button.click());
 // The mobile menu's panel, which is on the page only while the menu is open
 const panel = () => document.querySelector<HTMLElement>('[role="dialog"]');
 
-// Where the element is: "desktop" in the `<nav>`'s list, "mobile" in the
-// mobile menu's panel
+// Where the element is: "mobile" in the mobile menu's panel, which is in the
+// `<nav>` too (#316), "desktop" elsewhere in the `<nav>`, in its list
 function where(element: Element | null) {
   if (!element) return null;
-  if (element.closest("nav")) return "desktop";
   if (panel()?.contains(element)) return "mobile";
+  if (element.closest("nav")) return "desktop";
   return "elsewhere";
 }
 

@@ -19,7 +19,10 @@
 // the window wherever the header sits, below a Masthead too, and Tab leaves a
 // focused item's whole ring inside it (#282). A hovered item and an open
 // dropdown's trigger fill with `bg-washed-active`, which shows on the menu's
-// surface in both themes (#294).
+// surface in both themes (#294). The menu opens inside NavbarMenu's `<nav>`,
+// so its links are in the page's "Main" navigation landmark, and below `xl:`
+// the `<nav>` is hidden while the menu is closed, when it would show nothing
+// (#316).
 //
 // The page is navbar.page.jsx: the React components themselves, bundled with
 // esbuild, on the stylesheet the Tailwind import compiles for full.css's
@@ -72,6 +75,16 @@ before(async () => {
 });
 after(() => browser?.close());
 
+// Waits for React to have rendered the page, or hydrated it
+const rendered = (page) =>
+  page.waitForFunction(() => window.ready.length === 1);
+
+// Hydrates the page `ssr` left as its server HTML
+async function hydrate(page) {
+  await page.evaluate(() => void window.hydrate());
+  await rendered(page);
+}
+
 // Transitions and animations off, so each state reads as it ends
 const still =
   "*,::before,::after{transition:none!important;animation:none!important}";
@@ -79,7 +92,10 @@ const still =
 // Opens the page with the menu `menu` (see navbar.page.jsx) at `viewport`,
 // in `theme`, and runs `use` on it once React has rendered it. `label` and
 // `id`, when given, are the toggle's `aria-label` and the Navbar's `id`, and
-// `masthead` puts a Masthead above the Navbar.
+// `masthead` puts a Masthead above the Navbar. `navLabel` and `navTitle`,
+// when given, name NavbarMenu's `<nav>`, by its `aria-label` and by a heading
+// its `aria-labelledby` points at. `ssr` leaves the page as its server HTML,
+// for `use` to hydrate with `hydrate`.
 // `hasTouch` gives the page a touchscreen, and `forcedColors` is
 // Playwright's option, "active" for forced colours. Nothing logs an error
 // or a warning.
@@ -90,6 +106,9 @@ async function withPage(
     label,
     id,
     masthead = false,
+    navLabel,
+    navTitle,
+    ssr = false,
     viewport = phone,
     theme = "light",
     hasTouch = false,
@@ -121,8 +140,11 @@ async function withPage(
     if (label !== undefined) query.set("label", label);
     if (id !== undefined) query.set("id", id);
     if (masthead) query.set("masthead", "");
+    if (navLabel !== undefined) query.set("navLabel", navLabel);
+    if (navTitle !== undefined) query.set("navTitle", navTitle);
+    if (ssr) query.set("ssr", "");
     await page.goto(`${pageUrl}?${query}`);
-    await page.waitForFunction(() => window.ready.length === 1);
+    if (!ssr) await rendered(page);
     const result = await use(page);
     assert.deepEqual(errors, []);
     return result;
@@ -275,6 +297,123 @@ for (const [label, name] of [
       { label },
     ));
 }
+
+// The navigation landmarks in Chromium's accessibility tree, by name, and
+// each link's landmarks and dialogs, innermost first, by the link's name.
+// axe can't stand in for this: its `region` rule counts a dialog as a region,
+// so it passed while the mobile menu's links were in no landmark (#316).
+async function readLandmarks(page) {
+  const client = await page.context().newCDPSession(page);
+  try {
+    const { nodes } = await client.send("Accessibility.getFullAXTree");
+    const byId = new Map(nodes.map((node) => [node.nodeId, node]));
+    const shown = nodes.filter((node) => !node.ignored);
+    const called = ({ role, name }) => `${role.value} "${name?.value ?? ""}"`;
+    const around = (node) => {
+      const found = [];
+      for (let at = node; (at = byId.get(at.parentId));)
+        if (
+          !at.ignored &&
+          ["navigation", "banner", "dialog", "main"].includes(at.role.value)
+        )
+          found.push(called(at));
+      return found;
+    };
+    return {
+      navigation: shown
+        .filter((node) => node.role.value === "navigation")
+        .map(called),
+      links: Object.fromEntries(
+        shown
+          .filter((node) => node.role.value === "link")
+          .map((node) => [node.name.value, around(node)]),
+      ),
+    };
+  } finally {
+    await client.detach();
+  }
+}
+
+// The mobile menu's links, an open dropdown's included, are in the one
+// navigation landmark the Navbar has, which NavbarMenu names. They used to be
+// in a dialog at the end of `<body>`, in no landmark, while "Main" held
+// nothing (#316). The panel is still a dialog named after the toggle.
+for (const [given, options, name] of [
+  ["no name", {}, "Main"],
+  ['`aria-label="Utama"`', { navLabel: "Utama" }, "Utama"],
+  [
+    "`aria-labelledby` naming a heading",
+    { navTitle: "Menu utama" },
+    "Menu utama",
+  ],
+])
+  test(`at 390px, with ${given} on NavbarMenu, the open menu's links and its open dropdown's are in the dialog "Menu" in the page's one navigation landmark, "${name}"`, () =>
+    withPage(async (page) => {
+      await openWithEnter(page);
+      await openDropdown(page);
+      await frames(page);
+      const inMenu = ['dialog "Menu"', `navigation "${name}"`, 'banner ""'];
+      assert.deepEqual(await readLandmarks(page), {
+        navigation: [`navigation "${name}"`],
+        links: {
+          Agency: ['banner ""'],
+          "Menu A": inMenu,
+          "Menu B": inMenu,
+          "Sub C": inMenu,
+          "Sub D": inMenu,
+        },
+      });
+    }, options));
+
+// With the menu closed, the `<nav>` shows nothing below `xl:`, so it's
+// hidden there, and the page has no navigation landmark from the Navbar. From
+// `xl:` up it shows the desktop list. The server's HTML shows the same
+// before React hydrates it, which logs nothing (#316).
+for (const [viewport, where, expected] of [
+  [
+    phone,
+    "the Navbar has no navigation landmark",
+    { navigation: [], links: { Agency: ['banner ""'] } },
+  ],
+  [
+    desktop,
+    'the desktop list\'s links are in "Main", the one navigation landmark',
+    {
+      navigation: ['navigation "Main"'],
+      links: {
+        Agency: ['banner ""'],
+        "Menu A": ['navigation "Main"', 'banner ""'],
+        "Menu B": ['navigation "Main"', 'banner ""'],
+      },
+    },
+  ],
+])
+  for (const ssr of [false, true])
+    test(`at ${viewport.width}px, ${ssr ? "in the server's HTML, before and after hydration, " : ""}with the menu closed, ${where}`, () =>
+      withPage(
+        async (page) => {
+          assert.deepEqual(await readLandmarks(page), expected);
+          if (!ssr) return;
+          await hydrate(page);
+          assert.deepEqual(await readLandmarks(page), expected);
+        },
+        { viewport, ssr },
+      ));
+
+test("at 390px, the logo and the toggle stay where they are as the menu opens and closes, and the landmark goes once it closes", () =>
+  withPage(async (page) => {
+    const boxes = async () => ({
+      logo: await page.locator('a[href="#logo"]').boundingBox(),
+      toggle: await page.locator(toggle).boundingBox(),
+    });
+    const before = await boxes();
+    await openWithEnter(page);
+    const open = await boxes();
+    await page.keyboard.press("Escape");
+    await closed(page);
+    assert.deepEqual([open, await boxes()], [before, before]);
+    assert.deepEqual((await readLandmarks(page)).navigation, []);
+  }));
 
 // Waits for the page to scroll, for up to a second, and returns how far down
 // it is
@@ -458,6 +597,26 @@ test("at 1440px, the desktop dropdown's items fill its panel's list", () =>
         { left: 0, right: 0 },
         { left: 0, right: 0 },
       ]);
+    },
+    { viewport: desktop },
+  ));
+
+// The mobile menu keeps a dropdown open as focus leaves it. The desktop
+// list's dropdown still closes once focus leaves the menu (#316).
+test("at 1440px, Tab from the open dropdown's last item to the page closes the dropdown", () =>
+  withPage(
+    async (page) => {
+      const trigger = 'header nav button:has-text("Dropdown")';
+      await page.focus(trigger);
+      await page.keyboard.press("Enter");
+      await page.waitForSelector('header nav a[href="#Sub-C"]');
+      assert.deepEqual(await presses(page, "Tab", 3), [
+        "header Sub C",
+        "header Sub D",
+        "after-1",
+      ]);
+      await frames(page);
+      assert.equal(await page.getAttribute(trigger, "aria-expanded"), "false");
     },
     { viewport: desktop },
   ));
@@ -820,6 +979,48 @@ for (const theme of themes) {
         assert.equal(await page.getAttribute(toggle, "aria-expanded"), "true");
       },
       { ...options, menu: "dialog" },
+    ));
+
+  // The Dialog renders at the end of `<body>`, outside the `<nav>` the mobile
+  // menu is in (#316). Radix counts it as inside the dropdown, through React,
+  // so focus moving there doesn't close the dropdown, which would unmount the
+  // Dialog with it. The Tab tests above cover focus leaving for the toggle.
+  test(`${theme}: a Dialog opened from a button in the menu's open dropdown stays open and takes focus, and the dropdown and the menu stay open, also once Escape closes it`, () =>
+    withPage(
+      async (page) => {
+        await openWithEnter(page);
+        await openDropdown(page);
+        assert.deepEqual(await presses(page, "Tab", 2), [
+          "Sub C",
+          "open-dialog",
+        ]);
+        const open = () =>
+          page.evaluate(
+            ([toggle, list]) => ({
+              dialog: document.querySelector("[data-test=dialog]") !== null,
+              dropdown:
+                document.querySelector(`${list} a[href="#Sub-C"]`) !== null,
+              menu: document
+                .querySelector(toggle)
+                .getAttribute("aria-expanded"),
+            }),
+            [toggle, list],
+          );
+        await page.keyboard.press("Enter");
+        await page
+          .waitForSelector("[data-test=dialog]", { timeout: 1000 })
+          .catch(() => {});
+        await frames(page);
+        const shown = await open();
+        assert.deepEqual(shown, { dialog: true, dropdown: true, menu: "true" });
+        assert.match(await focused(page), /^dialog /);
+        await page.keyboard.press("Escape");
+        await page.waitForSelector("[data-test=dialog]", { state: "detached" });
+        await frames(page);
+        assert.deepEqual(await open(), { ...shown, dialog: false });
+        assert.equal(await focused(page), "open-dialog");
+      },
+      { ...options, menu: "dropdownDialog" },
     ));
 
   test(`${theme}: from xl: up, Tab and Shift+Tab run through the desktop menu in DOM order, and the toggle is hidden`, () =>

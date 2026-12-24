@@ -26,8 +26,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const unmounts: (() => Promise<void>)[] = [];
 
 // Mounts a root in a container on the page, as an app does, and returns a
-// function that renders an element into it. The mobile menu portals into
-// `<body>`, outside the container.
+// function that renders an element into it
 function mountRoot() {
   const container = document.body.appendChild(document.createElement("div"));
   const root = createRoot(container);

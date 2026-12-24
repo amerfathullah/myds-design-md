@@ -228,6 +228,8 @@ export default () => {
 
 Screen readers announce the menu's `<nav>` landmark as "Main". Pass an `aria-label` to `NavbarMenu` to name it in your site's language, for example `<NavbarMenu aria-label="Utama">`. Or pass `aria-labelledby` with the id of a heading that names it.
 
+On screens narrower than 1280px, the mobile menu opens inside this `<nav>`, so its links are in the same landmark. While the mobile menu is closed there, the `<nav>` is hidden, because it has no links to show. People who move by landmark find it once they open the menu with the button in `NavbarAction`.
+
 <Tabs items={["Preview", "Code"]}>
 
 <Tab value="Preview" className="not-prose">

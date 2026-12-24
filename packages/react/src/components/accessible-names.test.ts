@@ -913,8 +913,7 @@ const withAttribute = (name: string, value: string) => [
 describe("NavbarMenu's `<nav>`", () => {
   // A Navbar with a menu and its toggle, as the docs compose one, after a
   // heading that `aria-labelledby` can point at. `menu` goes to NavbarMenu
-  // and `header` to Navbar. Returns the page; the mobile menu, once open,
-  // portals into `<body>`.
+  // and `header` to Navbar. Returns the page.
   const navbar = (
     menu: NavbarMenuProps = {},
     header: ComponentProps<typeof Navbar> = {},
@@ -971,13 +970,14 @@ describe("NavbarMenu's `<nav>`", () => {
     expect(nameOf(document, "nav")).toBe("Main");
   });
 
-  test("keeps its class and passes on the list's and mobile menu's", async () => {
+  test("keeps its classes, holds the list and the mobile menu, and passes on theirs", async () => {
     const page = await navbar({
       classNameNavDesktop: "senarai-desktop",
       classNameNavMobile: "menu-mudah-alih",
     });
     const nav = document.querySelector("nav")!;
-    expect([...nav.classList]).toEqual(["grow"]);
+    // Hidden below `xl:` while the mobile menu is closed (#316)
+    expect([...nav.classList]).toEqual(["grow", "max-xl:invisible"]);
 
     const [list, ...otherLists] = document.querySelectorAll(".senarai-desktop");
     expect(otherLists).toEqual([]);
@@ -990,6 +990,8 @@ describe("NavbarMenu's `<nav>`", () => {
     await act(async () => page.querySelector("button")!.click());
     const [menu, ...otherMenus] = document.querySelectorAll(".menu-mudah-alih");
     expect(otherMenus).toEqual([]);
+    expect(menu!.closest("nav")).toBe(nav);
+    expect([...nav.classList]).toEqual(["grow"]);
     expect([...menu!.classList]).toContain("xl:hidden");
     expect(menu!.textContent).toBe("Perkhidmatan");
   });

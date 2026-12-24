@@ -107,7 +107,9 @@ function isTabbable(
 // An element's tab index in the mobile menu. While focus is outside an open
 // dropdown's links, NavigationMenuContent sets them to tabindex="-1" and
 // keeps what they had in `data-tabindex`: empty when they had none, as a link
-// has none. They're still the menu's.
+// has none. They're still the menu's. NavbarMenuDropdown stops that while the
+// mobile menu is open (`stayOpen`), but one from a copy of the library from
+// before #316 doesn't.
 function menuTabIndex(element: HTMLElement) {
   const kept = element.dataset.tabindex;
   if (element.getAttribute("tabindex") !== "-1" || kept === undefined)
@@ -290,9 +292,16 @@ const NavbarMenu: FunctionComponent<NavigationMenuProps> = ({
   // it, so that a press on an open dropdown's trigger closes the dropdown,
   // rather than counting as a press outside it.
   const { show } = useContext(NavbarContext);
+  // The `<nav>`, which the mobile menu's panel renders inside
+  const [nav, setNav] = useState<HTMLElement | null>(null);
   return (
     <NavigationMenu
-      className="grow"
+      ref={setNav}
+      // Below `xl:`, the `<nav>` shows nothing while the menu is closed, so
+      // it's hidden, and screen readers find no empty landmark (#316). By
+      // style, so the server's HTML shows it from `xl:` up. `invisible`
+      // keeps its room, so nothing in the header moves as the menu opens.
+      className={clx("grow", !show && "max-xl:invisible")}
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledBy}
     >
@@ -307,7 +316,7 @@ const NavbarMenu: FunctionComponent<NavigationMenuProps> = ({
       </NavigationMenuList>
 
       {/* Tablet / Mobile */}
-      <NavbarMobileMenu className={clx(classNameNavMobile)}>
+      <NavbarMobileMenu nav={nav} className={clx(classNameNavMobile)}>
         {children}
       </NavbarMobileMenu>
     </NavigationMenu>
@@ -316,6 +325,8 @@ const NavbarMenu: FunctionComponent<NavigationMenuProps> = ({
 
 interface NavbarMobileMenuProps {
   children: ReactNode;
+  // NavbarMenu's `<nav>`, which the panel renders inside
+  nav: HTMLElement | null;
   className?: string;
 }
 
@@ -325,6 +336,7 @@ type Measurable = {
 
 const NavbarMobileMenu: FunctionComponent<NavbarMobileMenuProps> = ({
   children,
+  nav,
   className,
 }) => {
   const { id, show, setShow, toggleRef, setPanel, panelLabelledBy } =
@@ -459,10 +471,14 @@ const NavbarMobileMenu: FunctionComponent<NavbarMobileMenuProps> = ({
   // lock, so the list scrolls and pinch zoom works there. Around the
   // Popover, which renders no element, the lock lost both, and cancelled
   // every wheel, swipe and pinch on the page (#281).
+  //
+  // The panel goes inside the `<nav>`, so the menu's links are in the page's
+  // navigation landmark. At the end of `<body>`, where Radix puts a panel by
+  // default, they were in no landmark, and the `<nav>` held nothing (#316).
   return (
     <Popover open={show} onOpenChange={setShow}>
       <PopoverAnchor virtualRef={virtualRef as RefObject<Measurable>} />
-      <PopoverPortal>
+      <PopoverPortal container={nav}>
         <RemoveScroll as={Root} allowPinchZoom enabled>
           <PopoverContent
             ref={attachPanel}
@@ -644,6 +660,16 @@ const NavbarMenuDropdown: FunctionComponent<NavbarMenuDropdownProps> = ({
   title,
   className,
 }) => {
+  const { show } = useContext(NavbarContext);
+
+  // In the mobile menu, a dropdown stays open as focus leaves it, such as for
+  // the toggle. Radix closes a dropdown when focus moves from inside the
+  // `<nav>` to outside it, and the menu is inside while the toggle isn't
+  // (#316). In the desktop list, Radix's rule stands.
+  const stayOpen = (event: Event) => {
+    if (show) event.preventDefault();
+  };
+
   return (
     <NavbarMenuDropdownContext.Provider value={true}>
       {/* Positioned only for the desktop panel, which it places. In the
@@ -681,6 +707,7 @@ const NavbarMenuDropdown: FunctionComponent<NavbarMenuDropdownProps> = ({
             className,
           )}
           onPointerLeave={holdLeave}
+          onFocusOutside={stayOpen}
         >
           <ul>{children}</ul>
         </NavigationMenuContent>

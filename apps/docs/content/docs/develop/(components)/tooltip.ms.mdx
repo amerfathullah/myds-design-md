@@ -85,6 +85,7 @@ Untuk menggunakan komponen dalam keadaan terkawal, gunakan prop `open` dan `onOp
   <Tab value="Kod">
     ```tsx 
     import { Tooltip, TooltipTrigger, TooltipContent } from "@amerfathullah/myds-react/tooltip";
+    import { QuestionCircleIcon } from "@amerfathullah/myds-react/icon";
 
     <Tooltip open={true}>
       <TooltipTrigger aria-label="Maklumat lanjut">
@@ -97,7 +98,7 @@ Untuk menggunakan komponen dalam keadaan terkawal, gunakan prop `open` dan `onOp
   </Tab>
 </Tabs>
 
-## Penempatan Tooltip
+### Penempatan Tooltip
 
 Props `side` boleh digunakan untuk melaraskan kedudukan `TooltipContent`. Nilai-nilai yang diterima ialah: `left`, `right`, `top` dan `bottom`.
 
@@ -131,6 +132,7 @@ Props `side` boleh digunakan untuk melaraskan kedudukan `TooltipContent`. Nilai-
   <Tab value="Kod">
     ```tsx 
     import { Tooltip, TooltipTrigger, TooltipContent } from "@amerfathullah/myds-react/tooltip";
+    import { QuestionCircleIcon } from "@amerfathullah/myds-react/icon";
 
     <Tooltip>
       <TooltipTrigger aria-label="Maklumat lanjut">
@@ -165,7 +167,7 @@ Props `side` boleh digunakan untuk melaraskan kedudukan `TooltipContent`. Nilai-
 
 ### Tooltip
 
-Komponen `Tooltip` dibina di atas `TooltipPrimitive.Provider` and `TooltipPrimitive.Root`. Sila rujuk senarai API lengkap dalam [documentasi ini](https://www.radix-ui.com/primitives/docs/components/tooltip#provider).
+Komponen `Tooltip` dibina di atas `TooltipPrimitive.Provider` dan `TooltipPrimitive.Root`. Sila rujuk senarai API lengkap dalam [dokumentasi ini](https://www.radix-ui.com/primitives/docs/components/tooltip#provider).
 
 <TypeTable
   type={{
@@ -183,9 +185,10 @@ Komponen `Tooltip` dibina di atas `TooltipPrimitive.Provider` and `TooltipPrimit
       type: "function",
     },
     delayDuration: {
-      description: "Masa tertangguh sebelum tooltip ditunjukkan.",
+      description:
+        "Tempoh kursor berada pada pencetus sebelum tooltip dibuka, dalam milisaat.",
       type: "number",
-      default: "700ms",
+      default: "200",
     },
     disableHoverableContent: {
       description:
@@ -202,7 +205,7 @@ Komponen `TooltipContent` ini dibina di atas `TooltipPrimitive.Portal` dan `Tool
 <TypeTable
   type={{
     container: {
-      description: "Elemen untuk menempatkan elemen TooltipContainer.",
+      description: "Elemen untuk menempatkan elemen TooltipContent.",
       type: "HTMLElement",
       default: "document.body",
     },
@@ -217,7 +220,7 @@ Komponen `TooltipContent` ini dibina di atas `TooltipPrimitive.Portal` dan `Tool
       default: "center",
     },
     side: {
-      description: "Kedudukan tooltip relatif kepada TooltipTriger.",
+      description: "Kedudukan tooltip relatif kepada TooltipTrigger.",
       type: "enum",
       typeDescription: "top | right | bottom | left",
       default: "top",
@@ -227,6 +230,6 @@ Komponen `TooltipContent` ini dibina di atas `TooltipPrimitive.Portal` dan `Tool
 
 ### TooltipTrigger
 
-`TooltipTrigger` membolehkan pengguna untuk berinteraksi atas tujuan menunjukkan "tooltip". Komponenen ini dibina menggunakan `TooltipPrimitive.Trigger`. Sila rujuk senarai penuh API di [dokumentasi ini](https://www.radix-ui.com/primitives/docs/components/tooltip#content).
+`TooltipTrigger` membolehkan pengguna untuk berinteraksi atas tujuan menunjukkan "tooltip". Komponen ini dibina menggunakan `TooltipPrimitive.Trigger`. Sila rujuk senarai penuh API di [dokumentasi ini](https://www.radix-ui.com/primitives/docs/components/tooltip#trigger).
 
 Pencetus yang hanya memaparkan ikon, seperti `<QuestionCircleIcon />`, tiada nama boleh capai. Hantar `aria-label` dalam bahasa laman anda kepada `TooltipTrigger` yang menyatakan perkara yang dijelaskan oleh tooltip, contohnya `aria-label="Maklumat lanjut"`. Teks tooltip tidak menamakan pencetus: pembaca skrin membacanya sebagai keterangan pencetus sahaja, dan hanya semasa tooltip dibuka. Dengan `asChild`, elemen anda sendiri ialah pencetus: namakannya seperti tanpa tooltip.

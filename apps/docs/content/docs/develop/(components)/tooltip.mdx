@@ -69,9 +69,9 @@ import {
 
 ### Controlled Component
 
-The `open` and `onOpenChange` can be used to manually to handle the state programmatically.
+The `open` and `onOpenChange` can be used to manually handle the state programmatically.
 
-The `defaulOpen` props can be used to treat the component as an uncontrolled component.
+The `defaultOpen` props can be used to treat the component as an uncontrolled component.
 
 <Tabs items={["Preview", "Code"]}>
   <Tab value="Preview" className="not-prose flex justify-center">
@@ -85,6 +85,7 @@ The `defaulOpen` props can be used to treat the component as an uncontrolled com
   <Tab value="Code">
     ```tsx 
     import { Tooltip, TooltipTrigger, TooltipContent } from "@amerfathullah/myds-react/tooltip";
+    import { QuestionCircleIcon } from "@amerfathullah/myds-react/icon";
 
     <Tooltip open={true}>
       <TooltipTrigger aria-label="More information">
@@ -131,6 +132,7 @@ The `side` props can be used to manually adjust the placement of the `TooltipCon
   <Tab value="Code">
     ```tsx 
     import { Tooltip, TooltipTrigger, TooltipContent } from "@amerfathullah/myds-react/tooltip";
+    import { QuestionCircleIcon } from "@amerfathullah/myds-react/icon";
 
     <Tooltip>
       <TooltipTrigger aria-label="More information">
@@ -183,9 +185,10 @@ The `side` props can be used to manually adjust the placement of the `TooltipCon
       type: "function",
     },
     delayDuration: {
-      description: "The time delay before showing the tooltip when hovering.",
+      description:
+        "How long the pointer rests on the trigger before the tooltip opens, in milliseconds.",
       type: "number",
-      default: "700ms",
+      default: "200",
     },
     disableHoverableContent: {
       description:
@@ -227,6 +230,6 @@ The `side` props can be used to manually adjust the placement of the `TooltipCon
 
 ### TooltipTrigger
 
-`TooltipTrigger` is the component where the user interacts with to show the tooltip. It is being built on top of `TooltipPrimitive.Trigger`. Please refer to the full API references in this [documentation](https://www.radix-ui.com/primitives/docs/components/tooltip#content).
+`TooltipTrigger` is the component where the user interacts with to show the tooltip. It is being built on top of `TooltipPrimitive.Trigger`. Please refer to the full API references in this [documentation](https://www.radix-ui.com/primitives/docs/components/tooltip#trigger).
 
 A trigger that holds only an icon, such as `<QuestionCircleIcon />`, has no accessible name. Pass `TooltipTrigger` an `aria-label` in your site's language that says what the tooltip explains, for example `aria-label="More information"`. The tooltip's text doesn't name the trigger: screen readers read it only as the trigger's description, and only while the tooltip is open. With `asChild`, your own element is the trigger: name it as you would without a tooltip.

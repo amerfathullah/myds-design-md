@@ -47,6 +47,18 @@ async function mount(element: ReactElement) {
   return (await mountRoot(element)).container;
 }
 
+// Mounts a form holding `children`, which records each submit and cancels it.
+// Returns the form's container and the record.
+async function mountForm(...children: ReactElement[]) {
+  const submits: string[] = [];
+  const onSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    submits.push("submitted");
+  };
+  const page = await mount(createElement("form", { onSubmit }, ...children));
+  return { page, submits };
+}
+
 beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => {});
   vi.spyOn(console, "warn").mockImplementation(() => {});
@@ -502,22 +514,12 @@ describe("The radio column's reset button", () => {
     expect(reset.getAttribute("data-selected")).toBe("false");
   });
   test('is `type="button"`: inside a form, it clears the selection and submits nothing', async () => {
-    const submits: string[] = [];
-    const page = await mount(
-      createElement(
-        "form",
-        {
-          onSubmit: (event: FormEvent) => {
-            event.preventDefault();
-            submits.push("submitted");
-          },
-        },
-        createElement(DataTable<Person>, {
-          columns: [nameColumn],
-          data: people,
-          selection: { id_by: "id", mode: "radio" },
-        }),
-      ),
+    const { page, submits } = await mountForm(
+      createElement(DataTable<Person>, {
+        columns: [nameColumn],
+        data: people,
+        selection: { id_by: "id", mode: "radio" },
+      }),
     );
     await click(page.querySelectorAll(rowRadios)[1]!);
     const reset = page.querySelector(resetButton)!;
@@ -1383,35 +1385,25 @@ describe("The nested-row toggle", () => {
   });
 
   test('is `type="button"` at every level: inside a form, it expands or collapses its row and submits nothing', async () => {
-    const submits: string[] = [];
-    const page = await mount(
-      createElement(
-        "form",
-        {
-          onSubmit: (event: FormEvent) => {
-            event.preventDefault();
-            submits.push("submitted");
+    const { page, submits } = await mountForm(
+      createElement(DataTable<Person>, {
+        columns: [expandColumn],
+        data: [
+          {
+            id: "p",
+            name: "Parent",
+            children: [
+              {
+                id: "c",
+                name: "Child",
+                children: [{ id: "g", name: "Grandchild" }],
+              },
+            ],
           },
-        },
-        createElement(DataTable<Person>, {
-          columns: [expandColumn],
-          data: [
-            {
-              id: "p",
-              name: "Parent",
-              children: [
-                {
-                  id: "c",
-                  name: "Child",
-                  children: [{ id: "g", name: "Grandchild" }],
-                },
-              ],
-            },
-          ],
-          nest: { id_by: "children" },
-        }),
-        createElement("button", { type: "submit" }, "Save"),
-      ),
+        ],
+        nest: { id_by: "children" },
+      }),
+      createElement("button", { type: "submit" }, "Save"),
     );
     await click(page.querySelectorAll(toggles)[0]!);
     expect(rowTexts(page)).toEqual(["Parent", "Child"]);
@@ -1568,22 +1560,12 @@ describe("A column header's sort and widen buttons", () => {
   });
 
   test('are `type="button"`, so activating one inside a form submits nothing', async () => {
-    const submits: string[] = [];
-    const page = await mount(
-      createElement(
-        "form",
-        {
-          onSubmit: (event: FormEvent) => {
-            event.preventDefault();
-            submits.push("submitted");
-          },
-        },
-        createElement(DataTable<Officer>, {
-          columns: officerColumns,
-          data: officers,
-        }),
-        createElement("button", { type: "submit" }, "Save"),
-      ),
+    const { page, submits } = await mountForm(
+      createElement(DataTable<Officer>, {
+        columns: officerColumns,
+        data: officers,
+      }),
+      createElement("button", { type: "submit" }, "Save"),
     );
     const buttons = [
       buttonNamed(page, "Sort by Name"),

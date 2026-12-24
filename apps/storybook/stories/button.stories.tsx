@@ -43,7 +43,7 @@ import React from "react";
  * </Button>
  *
  * //* Icon only
- * <Button variant="primary-fill" size="medium">
+ * <Button variant="primary-fill" size="medium" iconOnly aria-label="Go back">
  *    <ButtonIcon>
  *      <ArrowBack />
  *    </ButtonIcon>

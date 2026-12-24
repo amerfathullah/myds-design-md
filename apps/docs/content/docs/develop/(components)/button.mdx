@@ -273,22 +273,24 @@ import {
 
 For buttons with sole icon - set `iconOnly=true` & use `<ButtonIcon>` as the only element in the `children`.
 
+An icon-only button has no text to name it, so give it an `aria-label` in your site's language that says what it does, for example `aria-label="Upload"`.
+
 <Tabs items={["Preview", "Code"]}>
   <Tab value="Preview">
   <div className="flex justify-center items-center h-fit gap-1">
-    <Button variant="primary-fill" size="small" iconOnly>
+    <Button variant="primary-fill" size="small" iconOnly aria-label="Upload">
       <ButtonIcon>
         <UploadIcon />
       </ButtonIcon>
     </Button>
 
-    <Button variant="default-outline" size="small" iconOnly>
+    <Button variant="default-outline" size="small" iconOnly aria-label="Copy">
       <ButtonIcon>
         <CopyIcon />
       </ButtonIcon>
     </Button>
 
-    <Button variant="danger-fill" size="small" iconOnly>
+    <Button variant="danger-fill" size="small" iconOnly aria-label="Delete">
       <ButtonIcon>
         <TrashIcon />
       </ButtonIcon>
@@ -306,19 +308,19 @@ import {
   TrashIcon,
 } from "@amerfathullah/myds-react/icon";
 
-<Button variant="primary-fill" size="small" iconOnly>
+<Button variant="primary-fill" size="small" iconOnly aria-label="Upload">
   <ButtonIcon>
     <UploadIcon />
   </ButtonIcon>
 </Button>
 
-<Button variant="default-outline" size="small" iconOnly>
+<Button variant="default-outline" size="small" iconOnly aria-label="Copy">
   <ButtonIcon>
     <CopyIcon />
   </ButtonIcon>
 </Button>
 
-<Button variant="danger-fill" size="small" iconOnly>
+<Button variant="danger-fill" size="small" iconOnly aria-label="Delete">
   <ButtonIcon>
     <TrashIcon />
   </ButtonIcon>

@@ -271,24 +271,26 @@ import {
 
 ### Ikon Sahaja
 
-Untuk Butang dengan ikon sahaja - gunakan hanya `<ButtonIcon>` sebagai anak.
+Untuk butang dengan ikon sahaja - tetapkan `iconOnly=true` dan gunakan `<ButtonIcon>` sebagai satu-satunya elemen dalam `children`.
+
+Butang ikon sahaja tiada teks yang menamakannya, jadi berikan `aria-label` dalam bahasa laman anda yang menyatakan fungsinya, contohnya `aria-label="Muat naik"`.
 
 <Tabs items={["Pratonton", "Kod"]}>
   <Tab value="Pratonton">
   <div className="flex justify-center items-center h-fit gap-1">
-    <Button variant="primary-fill" size="small" iconOnly>
+    <Button variant="primary-fill" size="small" iconOnly aria-label="Muat naik">
       <ButtonIcon>
         <UploadIcon />
       </ButtonIcon>
     </Button>
 
-    <Button variant="default-outline" size="small" iconOnly>
+    <Button variant="default-outline" size="small" iconOnly aria-label="Salin">
       <ButtonIcon>
         <CopyIcon />
       </ButtonIcon>
     </Button>
 
-    <Button variant="danger-fill" size="small" iconOnly>
+    <Button variant="danger-fill" size="small" iconOnly aria-label="Padam">
       <ButtonIcon>
         <TrashIcon />
       </ButtonIcon>
@@ -306,19 +308,19 @@ import {
   TrashIcon,
 } from "@amerfathullah/myds-react/icon";
 
-<Button variant="primary-fill" size="small">
+<Button variant="primary-fill" size="small" iconOnly aria-label="Muat naik">
   <ButtonIcon>
     <UploadIcon />
   </ButtonIcon>
 </Button>
 
-<Button variant="default-outline" size="small">
+<Button variant="default-outline" size="small" iconOnly aria-label="Salin">
   <ButtonIcon>
     <CopyIcon />
   </ButtonIcon>
 </Button>
 
-<Button variant="danger-fill" size="small">
+<Button variant="danger-fill" size="small" iconOnly aria-label="Padam">
   <ButtonIcon>
     <TrashIcon />
   </ButtonIcon>
@@ -400,6 +402,11 @@ import { Button, ButtonCounter } from "@amerfathullah/myds-react/button";
       type: "enum",
       typeDescription: "small | medium | large",
       default: "small",
+    },
+    iconOnly: {
+      description: "Butang dengan ikon sahaja",
+      type: "boolean",
+      default: "false",
     },
   }}
 />

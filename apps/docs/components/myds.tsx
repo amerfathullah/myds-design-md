@@ -928,7 +928,7 @@ export const SiteInfoComponent = () => {
           href="#"
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Facebook link"
+          aria-label="Facebook"
           underline="none"
           className="hover:text-txt-black-900"
         >
@@ -938,7 +938,7 @@ export const SiteInfoComponent = () => {
           href="#"
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Twitter link"
+          aria-label="X"
           underline="none"
           className="hover:text-txt-black-900"
         >
@@ -948,7 +948,7 @@ export const SiteInfoComponent = () => {
           href="#"
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Instagram link"
+          aria-label="Instagram"
           underline="none"
           className="hover:text-txt-black-900"
         >
@@ -958,7 +958,7 @@ export const SiteInfoComponent = () => {
           href="#"
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Youtube link"
+          aria-label="YouTube"
           underline="none"
           className="hover:text-txt-black-900"
         >
@@ -1000,7 +1000,7 @@ export const FooterComponent = () => {
               href="#"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Facebook link"
+              aria-label="Facebook"
               underline="none"
               className="hover:text-txt-black-900"
             >
@@ -1010,7 +1010,7 @@ export const FooterComponent = () => {
               href="#"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Twitter link"
+              aria-label="X"
               underline="none"
               className="hover:text-txt-black-900"
             >
@@ -1020,7 +1020,7 @@ export const FooterComponent = () => {
               href="#"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Instagram link"
+              aria-label="Instagram"
               underline="none"
               className="hover:text-txt-black-900"
             >
@@ -1030,7 +1030,7 @@ export const FooterComponent = () => {
               href="#"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Youtube link"
+              aria-label="YouTube"
               underline="none"
               className="hover:text-txt-black-900"
             >

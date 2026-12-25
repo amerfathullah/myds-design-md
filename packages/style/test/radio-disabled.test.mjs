@@ -16,7 +16,7 @@
 // The hint is marked `aria-disabled` exactly when props disable its radio,
 // unless its author passes `true` or `false`, and it dims only where axe-core
 // exempts it from contrast: marked, or in a disabled fieldset. axe-core
-// 4.10.2's color-contrast rule finds no violation in any fixture, in either
+// 4.14.1's color-contrast rule finds no violation in any fixture, in either
 // theme, nor in the server HTML of a radio disabled by RadioButton alone,
 // before and after hydration, which logs nothing and recovers from nothing.
 // Every radio is `:disabled`, and reads in Chromium's accessibility tree, as
@@ -378,7 +378,7 @@ async function contrast(page, list) {
   return [
     { version, ...actual },
     {
-      version: "4.10.2",
+      version: "4.14.1",
       ...Object.fromEntries(Object.keys(actual).map((key) => [key, []])),
     },
   ];

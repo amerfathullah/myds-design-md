@@ -9,7 +9,7 @@
 // the browser paints, each input is expanded only while a listbox is
 // displayed, and its `aria-controls` names its own bar's listbox while one is
 // mounted, else its panel, else nothing.
-// axe-core 4.10.2 then finds no `aria-valid-attr-value`, `aria-required-attr`
+// axe-core 4.14.1 then finds no `aria-valid-attr-value`, `aria-required-attr`
 // or `scrollable-region-focusable` violation, with no panel, a closed panel
 // with a list, an open panel whose list scrolls, an open panel showing only
 // "No results found", and two bars. Other rules' violations are reported as
@@ -348,10 +348,10 @@ test("no composition renders a duplicate id", async () => {
   );
 });
 
-test(`axe-core 4.10.2 finds no ${rules.join(", ")} violation once hydrated`, async (t) => {
+test(`axe-core 4.14.1 finds no ${rules.join(", ")} violation once hydrated`, async (t) => {
   const results = await loadAll(({ axe }) => axe);
   for (const result of Object.values(results))
-    assert.equal(result.version, "4.10.2");
+    assert.equal(result.version, "4.14.1");
   assert.deepEqual(
     Object.fromEntries(
       names.map((name) => [name, violated(results[name], t, name)]),
@@ -397,7 +397,7 @@ test("in the docs' controlled composition, typing, ArrowDown and ArrowUp keep ar
     );
     assert.deepEqual(await page.evaluate(scrolling), [true]);
     const open = await axe(page);
-    assert.equal(open.version, "4.10.2");
+    assert.equal(open.version, "4.14.1");
     assert.deepEqual(violated(open, t, 'after "a" and the arrow keys'), []);
 
     await page.keyboard.type("zz");

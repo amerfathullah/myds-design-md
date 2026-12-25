@@ -189,8 +189,8 @@ const components: DayPickerProps["components"] = {
         className={clx(
           "px-1.5 py-1 text-base font-semibold",
           view === monthOrYear
-            ? // Forced colours paint the transparent underline, as today's
-              "text-txt-primary bg-bg-primary-50 ring-fr-primary underline decoration-transparent decoration-2 underline-offset-4 focus-visible:ring-3"
+            ? // Underlined under forced colours, as today is
+              "text-txt-primary bg-bg-primary-50 ring-fr-primary focus-visible:ring-3 forced-colors:underline forced-colors:decoration-2 forced-colors:underline-offset-4"
             : "border-none",
         )}
         onClick={() => switchView(view === monthOrYear ? "day" : monthOrYear)}
@@ -644,8 +644,9 @@ const Calendar: FC<CalendarProps> = (calendarProps) => {
             // is already drawn, hence `forced-colors:` (#355).
             "forced-colors:[td:not(.selected)>&]:not-hover:border-[Canvas]",
             "forced-colors:[.in-range_&]:rounded-none forced-colors:[.in-range_&]:not-hover:border-x-[Canvas]",
-            // A transparent underline marks today, which only forced colours paint
-            "[.today_&]:underline [.today_&]:decoration-transparent [.today_&]:decoration-2 [.today_&]:underline-offset-4",
+            // Forced colours underline today. Not a transparent underline in
+            // every mode: Chromium paints one while a text selection spans it.
+            "forced-colors:[.today_&]:underline forced-colors:[.today_&]:decoration-2 forced-colors:[.today_&]:underline-offset-4",
           ),
           selected: clx(
             "selected",

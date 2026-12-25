@@ -12,4 +12,4 @@ The calendar in DatePicker and DateRangePicker now shows its marks under forced 
 
 Normal colours look the same as before.
 
-`full.css` in `@amerfathullah/myds-style` gains `forced-colors:[td:not(.selected)>&]:not-hover:border-[Canvas]`, `forced-colors:[.in-range_&]:not-hover:border-x-[Canvas]`, `forced-colors:[.in-range_&]:rounded-none`, `forced-colors:data-[selected=false]:not-hover:border-[Canvas]`, `[.today_&]:underline`, `[.today_&]:decoration-transparent`, `[.today_&]:decoration-2`, `[.today_&]:underline-offset-4`, `decoration-transparent`, `decoration-2` and `underline-offset-4`, and loses none.
+`full.css` in `@amerfathullah/myds-style` gains `forced-colors:[td:not(.selected)>&]:not-hover:border-[Canvas]`, `forced-colors:[.in-range_&]:not-hover:border-x-[Canvas]`, `forced-colors:[.in-range_&]:rounded-none`, `forced-colors:data-[selected=false]:not-hover:border-[Canvas]`, `forced-colors:[.today_&]:underline`, `forced-colors:[.today_&]:decoration-2`, `forced-colors:[.today_&]:underline-offset-4`, `forced-colors:underline`, `forced-colors:decoration-2` and `forced-colors:underline-offset-4`, and loses none.

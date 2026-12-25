@@ -259,7 +259,12 @@ const PaginationNumber: ForwardRefExoticComponent<
       variant={"default-ghost"}
       size={"medium"}
       className={clx(
-        isActive && "bg-bg-washed-active",
+        // Forced colours paint the fill as Canvas, and Button's transparent
+        // border in the text colour, on every page. Paint that border Canvas
+        // on the other pages, so only the current one is boxed (#375).
+        isActive
+          ? "bg-bg-washed-active"
+          : "forced-colors:not-hover:border-[Canvas]",
         "h-10 w-10 items-center justify-center",
       )}
       aria-label={pageLabelOf(number)}

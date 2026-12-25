@@ -1647,7 +1647,7 @@ Each entry opens with its kind. A **Divergence** is something the guideline and 
 
 ## Linting
 
-`npx @google/design.md@0.4.0 lint DESIGN.md` reports zero errors. It warns on:
+`npx @google/design.md@0.5.0 lint DESIGN.md` reports zero errors. It warns on:
 
 - orphaned tokens, because the front matter records every token the preset exposes, not only those its component entries name;
 - `missing-primary`, because MYDS has no `primary` key (see Colors);

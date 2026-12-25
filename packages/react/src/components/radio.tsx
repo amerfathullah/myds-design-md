@@ -258,7 +258,10 @@ const RadioButton = React.forwardRef<
         "shadow-button hover:border-otl-gray-300 border-otl-gray-200 aspect-square rounded-full border",
         "focus-visible:ring-fr-primary focus:outline-hidden focus-visible:ring-3",
         "disabled:bg-bg-washed disabled:cursor-not-allowed",
-        "data-[state=checked]:bg-primary-600 data-[state=checked]:border-none",
+        // Checked, it keeps its border, transparent. Forced colours paint the
+        // fill as Canvas, but the border in the text colour, so the ring shows
+        // (#334)
+        "data-[state=checked]:bg-primary-600 data-[state=checked]:border-transparent",
         // Checked, it's filled, so the ring is 2px, outside a 2px fr-gap
         // band that separates it from the fill
         "data-[state=checked]:focus-visible:ring-2 data-[state=checked]:focus-visible:ring-offset-2 data-[state=checked]:focus-visible:ring-offset-fr-gap",
@@ -277,8 +280,16 @@ const RadioButton = React.forwardRef<
       aria-describedby={describedBy}
     >
       <RadioGroupPrimitive.Indicator className="flex items-center justify-center">
+        {/* Two-fifths of the radio. Its transparent border covers all of it,
+            so forced colours, which paint its background as Canvas, paint the
+            dot too (#334) */}
         <div
-          className="bg-bg-white aspect-square w-2/5 rounded-full"
+          className={clx(
+            "bg-bg-white rounded-full border-transparent",
+            size === "small"
+              ? "size-[6.4px] border-[3.2px]"
+              : "size-2 border-4",
+          )}
           aria-hidden="true"
         />
       </RadioGroupPrimitive.Indicator>

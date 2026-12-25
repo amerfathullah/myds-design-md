@@ -1,9 +1,10 @@
 // Focus after a press that removes, hides or disables the pressed control, in
-// Chromium with real keys and clicks (#498, ADR-0019). A Pill's remove button
+// Chromium with real keys and clicks (#498, #469, ADR-0019). A Pill's remove button
 // and DataTable's "Clear selection" pass focus to the next control.
 // SearchBarClearButton passes it to the bar's input. Previous and Next keep
 // it at their end of the range, where they look as a natively disabled button
-// does. A dialog that closes with what was pressed returns focus to its own
+// does, and so do the calendars' previous and next at `minYear` and `maxYear`
+// (#469). A dialog that closes with what was pressed returns focus to its own
 // opener. The unit tests check more cases in happy-dom, where a click moves
 // no focus and hiding or disabling an element doesn't drop it.
 //
@@ -172,6 +173,120 @@ for (const input of ["Enter", "click"]) {
         assert.equal(await target.getAttribute("aria-disabled"), null);
       }));
 }
+
+// The calendars' previous and next buttons, in the desktop popover and, below
+// `lg:`, in the dialog
+const desktop = { width: 1024, height: 768 };
+const mobile = { width: 390, height: 844 };
+
+// Opens the picker's calendar number `index`
+async function openCalendar(page, index = 0) {
+  await page.locator("button[aria-haspopup]:visible").nth(index).click();
+  await page.getByRole("dialog").waitFor();
+}
+
+// The caption's month and year
+const caption = async (page) =>
+  (await page.getByRole("status").getByRole("button").allTextContents()).join(
+    " ",
+  );
+
+const look = (target) =>
+  target.evaluate((el) => {
+    const of = (element) => {
+      const { color, backgroundColor, borderColor, cursor, opacity, stroke } =
+        getComputedStyle(element);
+      return { color, backgroundColor, borderColor, cursor, opacity, stroke };
+    };
+    return [of(el), of(el.querySelector("svg"))];
+  });
+
+for (const [where, viewport] of [
+  ["popover", desktop],
+  ["mobile dialog", mobile],
+])
+  for (const input of ["Enter", "click"])
+    for (const [what, scenario, index, name, opposite, end] of [
+      [
+        "DatePicker",
+        "date-picker",
+        0,
+        "Go to the Next Month",
+        "Go to the Previous Month",
+        "December 2026",
+      ],
+      [
+        "DateRangePicker's From calendar",
+        "date-range",
+        0,
+        "Go to the Previous Month",
+        "Go to the Next Month",
+        "January 2024",
+      ],
+      [
+        "DateRangePicker's To calendar",
+        "date-range",
+        1,
+        "Go to the Next Month",
+        "Go to the Previous Month",
+        "December 2026",
+      ],
+    ])
+      test(`in ${what}'s ${where}, ${input} on "${name}" keeps focus on it at the limit, and Tab moves on`, () =>
+        withPage(
+          scenario,
+          async (page) => {
+            await openCalendar(page, index);
+            const target = button(page, name);
+            await press(target, input);
+            assert.equal(await caption(page), end);
+            assert.equal(await focused(page), name);
+            await page.keyboard.press("Enter");
+            await page.keyboard.press("Space");
+            assert.equal(await caption(page), end);
+            assert.equal(await focused(page), name);
+            assert.equal(await target.getAttribute("aria-disabled"), "true");
+            await page.keyboard.press(
+              name.includes("Next") ? "Shift+Tab" : "Tab",
+            );
+            assert.equal(await focused(page), opposite);
+            assert.equal(await target.evaluate((el) => el.disabled), true);
+          },
+          { viewport },
+        ));
+
+test("in the calendar's month view, next year keeps focus on it at the limit", () =>
+  withPage("date-picker", async (page) => {
+    await openCalendar(page);
+    await button(page, "Go to the Previous Month").click();
+    await page.getByRole("status").getByRole("button").first().press("Enter");
+    await button(page, "Go to the Previous Year").press("Enter");
+    const next = button(page, "Go to the Next Year");
+    await next.press("Enter");
+    await page.keyboard.press("Enter");
+    assert.equal(await caption(page), "October 2026");
+    assert.equal(await focused(page), "Go to the Next Year");
+  }));
+
+for (const theme of ["light", "dark"])
+  for (const forcedColors of ["none", "active"])
+    test(`the calendar's next button at the limit looks the same with focus as without, in ${theme}${forcedColors === "active" ? " under forced colours" : ""}`, () =>
+      withPage(
+        "date-picker",
+        async (page) => {
+          await openCalendar(page);
+          const next = button(page, "Go to the Next Month");
+          const enabled = await look(next);
+          await next.click();
+          assert.equal(await next.getAttribute("aria-disabled"), "true");
+          const kept = await look(next);
+          await page.keyboard.press("Shift+Tab");
+          assert.equal(await next.evaluate((el) => el.disabled), true);
+          assert.deepEqual(kept, await look(next));
+          assert.notDeepEqual(kept, enabled);
+        },
+        { theme, forcedColors },
+      ));
 
 for (const [what, animated] of [
   ["pill", false],

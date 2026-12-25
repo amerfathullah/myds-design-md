@@ -1,13 +1,11 @@
 import React, {
   ComponentProps,
-  FocusEvent,
   forwardRef,
   ForwardRefExoticComponent,
   isValidElement,
   MouseEvent,
   ReactNode,
   useContext,
-  useState,
 } from "react";
 import { clx } from "../utils";
 import { EllipsisIcon } from "../icons/ellipsis";
@@ -19,7 +17,7 @@ import { usePagination } from "../hooks/use-pagination";
 import { sharedContext } from "../utils/registry";
 import { isButton } from "../utils/button-mark";
 import { composeEventHandlers } from "../utils/compose-event-handlers";
-import { keptDisabledLook } from "../utils/kept-disabled";
+import { keptDisabledLook, useFocused } from "../utils/kept-disabled";
 
 // The English default names. The parts set them, and AutoPagination sets
 // them again where it passes a label prop through to a part.
@@ -153,36 +151,6 @@ const onClickTo = (
     else onPageChange(to);
   });
 
-// Whether PaginationPrevious or PaginationNext has focus, and the handlers
-// that follow it, which run the author's first. A press that reaches the end
-// of the range disables the button that has focus, and native `disabled`
-// would drop focus to `<body>`. So while it has focus it's `aria-disabled`
-// instead, and does nothing on a press. Moving focus to its place would let
-// the next Enter press the opposite button, and go back a page (ADR-0019).
-const useFocused = ({
-  onFocus,
-  onBlur,
-}: Pick<PreviousNextProps, "onFocus" | "onBlur">) => {
-  const [focused, setFocused] = useState(false);
-  // A window that loses focus sends its focused element a `blur` too, but
-  // the element stays the document's active one
-  const follow = ({ currentTarget }: FocusEvent<HTMLButtonElement>) =>
-    setFocused(currentTarget.ownerDocument.activeElement === currentTarget);
-  return {
-    focused,
-    handlers: {
-      onFocus: (event: FocusEvent<HTMLButtonElement>) => {
-        onFocus?.(event);
-        follow(event);
-      },
-      onBlur: (event: FocusEvent<HTMLButtonElement>) => {
-        onBlur?.(event);
-        follow(event);
-      },
-    },
-  };
-};
-
 // The disabled state an `asChild` PaginationPrevious or PaginationNext gives
 // `child` at its end of the range: native `disabled` when the child renders
 // a <button>, which is a <button> or a MYDS Button that isn't itself
@@ -238,6 +206,8 @@ const PaginationPrevious: ForwardRefExoticComponent<PreviousNextProps> =
     const disabled = page <= 1;
     const handleClick = onClickTo(onClick, disabled, page - 1, onPageChange);
 
+    // Focused at its end, it keeps focus as `aria-disabled`. Moving focus to
+    // its place would let the next Enter press the opposite button (ADR-0019).
     const { focused, handlers } = useFocused(rest);
     const props = { ...withoutUndefinedState(rest), ...handlers };
 
@@ -295,6 +265,8 @@ const PaginationNext: ForwardRefExoticComponent<PreviousNextProps> = forwardRef(
     const disabled = page >= totalPages;
     const handleClick = onClickTo(onClick, disabled, page + 1, onPageChange);
 
+    // Focused at its end, it keeps focus as `aria-disabled`. Moving focus to
+    // its place would let the next Enter press the opposite button (ADR-0019).
     const { focused, handlers } = useFocused(rest);
     const props = { ...withoutUndefinedState(rest), ...handlers };
 

@@ -15,7 +15,6 @@ import {
   startOfMonth,
   startOfWeek,
   startOfYear,
-  subMonths,
 } from "date-fns";
 import {
   Dispatch,
@@ -45,8 +44,13 @@ import {
 import { ChevronLeftIcon } from "../icons/chevron-left";
 import { ChevronRightIcon } from "../icons/chevron-right";
 import { clx } from "../utils";
+import { keptDisabledLook, useFocused } from "../utils/kept-disabled";
 import { sharedContext } from "../utils/registry";
-import { Button, button_cva as buttonVariants } from "./button";
+import {
+  Button,
+  button_cva as buttonVariants,
+  type ButtonProps,
+} from "./button";
 
 type CalendarProps = DayPickerProps & {
   maxYear?: number;
@@ -170,6 +174,46 @@ function selectDate(
         );
     }
   }
+}
+
+// The previous (`by` -1) or next (`by` 1) button: it moves the day view by a
+// month, and the month view by a year. The year view has neither.
+function StepButton({
+  by,
+  className,
+  ...props
+}: Omit<ButtonProps, "ref"> & { by: 1 | -1 }) {
+  const state = useCalendarState();
+  const { view, month, setMonth, year, minYear, maxYear } = state;
+  const { focused, handlers } = useFocused(props);
+  if (view === "year") return <></>;
+
+  const to = view === "day" ? addMonths(month, by).getFullYear() : year + by;
+  const disabled = by > 0 ? to > maxYear : to < minYear;
+  // The press that reaches the limit disables the button that has focus. It
+  // keeps focus as `aria-disabled` until focus moves on (#469, ADR-0019).
+  const kept = disabled && focused;
+
+  return (
+    <Button
+      // Outlined: react-day-picker passes the outline variant's classes as
+      // `className`, which leaves the default primary-fill's band on focus
+      variant="default-outline"
+      {...props}
+      {...handlers}
+      {...(view === "month" && {
+        "aria-label": by > 0 ? state.nextYearLabel : state.previousYearLabel,
+      })}
+      {...(kept && { "aria-disabled": true })}
+      className={clx(className, kept && keptDisabledLook("default-outline"))}
+      onClick={() => {
+        if (disabled) return;
+        if (view === "day") setMonth(addMonths(month, by));
+        else moveYear(state, by);
+      }}
+      disabled={disabled && !kept}
+    />
+  );
 }
 
 const components: DayPickerProps["components"] = {
@@ -414,53 +458,11 @@ const components: DayPickerProps["components"] = {
       </div>
     );
   },
-  // Outlined: react-day-picker passes the outline variant's classes as
-  // `className`, which leaves the default primary-fill's band on focus
   NextMonthButton(props) {
-    const state = useCalendarState();
-    const { view, month, setMonth, year, maxYear, nextYearLabel } = state;
-    return view === "day" ? (
-      <Button
-        variant="default-outline"
-        {...props}
-        onClick={() => setMonth(addMonths(month, 1))}
-        disabled={addMonths(month, 1).getFullYear() > maxYear}
-      />
-    ) : view === "month" ? (
-      <Button
-        variant="default-outline"
-        {...props}
-        aria-label={nextYearLabel}
-        onClick={() => moveYear(state, 1)}
-        disabled={year >= maxYear}
-      />
-    ) : (
-      <></>
-    );
+    return <StepButton {...props} by={1} />;
   },
-  // Outlined: react-day-picker passes the outline variant's classes as
-  // `className`, which leaves the default primary-fill's band on focus
   PreviousMonthButton(props) {
-    const state = useCalendarState();
-    const { view, month, setMonth, year, minYear, previousYearLabel } = state;
-    return view === "day" ? (
-      <Button
-        variant="default-outline"
-        {...props}
-        onClick={() => setMonth(subMonths(month, 1))}
-        disabled={subMonths(month, 1).getFullYear() < minYear}
-      />
-    ) : view === "month" ? (
-      <Button
-        variant="default-outline"
-        {...props}
-        aria-label={previousYearLabel}
-        onClick={() => moveYear(state, -1)}
-        disabled={year <= minYear}
-      />
-    ) : (
-      <></>
-    );
+    return <StepButton {...props} by={-1} />;
   },
 };
 

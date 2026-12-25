@@ -1,7 +1,8 @@
 // The page pressed-control-focus.test.mjs renders in Chromium, as
 // `window.scenario`: `"pills"`, `"pill-dialog"`, `"pill-closes-dialog"`,
 // `"callout-closes-dialog"`, `"search"`, `"pagination"`, a DataTable as
-// `"table"`, or `"looks"`: a natively disabled Button of each variant beside
+// `"table"`, a DatePicker or DateRangePicker near `maxYear` as `"date-picker"`
+// or `"date-range"`, or `"looks"`: a natively disabled Button of each variant beside
 // one that is `aria-disabled` with `keptDisabledLook`.
 // The test bundles this file with esbuild.
 import { useEffect, useState } from "react";
@@ -9,6 +10,8 @@ import { createRoot } from "react-dom/client";
 
 import { Button } from "../../react/src/components/button";
 import { Callout, CalloutTitle } from "../../react/src/components/callout";
+import { DatePicker } from "../../react/src/components/date-picker";
+import { DateRangePicker } from "../../react/src/components/daterange-picker";
 import { DataTable } from "../../react/src/components/data-table";
 import {
   Dialog,
@@ -129,6 +132,16 @@ const scenarios = {
         { id: "2", name: "Badrul" },
       ]}
       selection={{ id_by: "id", mode: "radio" }}
+    />
+  ),
+  "date-picker": (
+    <DatePicker value={new Date(2026, 10, 5)} minYear={2024} maxYear={2026} />
+  ),
+  "date-range": (
+    <DateRangePicker
+      value={{ from: new Date(2024, 1, 5), to: new Date(2026, 10, 5) }}
+      minYear={2024}
+      maxYear={2026}
     />
   ),
   looks: variants.map((variant) => (

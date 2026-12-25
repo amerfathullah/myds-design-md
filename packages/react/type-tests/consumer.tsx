@@ -18,6 +18,7 @@ import {
 } from "@amerfathullah/myds-react/breadcrumb";
 import type { ButtonProps } from "@amerfathullah/myds-react/button";
 import { Callout, CalloutTitle } from "@amerfathullah/myds-react/callout";
+import { Checkbox } from "@amerfathullah/myds-react/checkbox";
 import {
   CookieBanner,
   CookieBannerAction,
@@ -1655,6 +1656,45 @@ export const RadioHint = () => {
           <RadioHintText ref={createRef<SVGSVGElement>()}>Tidak.</RadioHintText>
         </div>
       </RadioItem>
+    </Radio>
+  );
+};
+
+// Checkbox renders its own indicator, so it takes no `children` or `asChild`.
+// A Label names it, or an `aria-label` (#330).
+export const CheckboxProps = () => {
+  const checkbox = useRef<HTMLButtonElement>(null);
+  return (
+    <>
+      <Label>
+        <Checkbox ref={checkbox} size="medium" defaultChecked="indeterminate" />
+        <span>Padamkan notifikasi secara automatik</span>
+      </Label>
+      <Checkbox aria-label="Padamkan notifikasi secara automatik" />
+      <Checkbox id="padam"></Checkbox>
+      {/* @ts-expect-error its text goes in a Label */}
+      <Checkbox>Padamkan notifikasi secara automatik</Checkbox>
+      {/* @ts-expect-error it renders its own button */}
+      <Checkbox asChild aria-label="Padamkan notifikasi secara automatik" />
+    </>
+  );
+};
+
+// RadioButton does too. A RadioLabel names it, or an `aria-label` (#335).
+export const RadioButtonProps = () => {
+  const button = useRef<HTMLButtonElement>(null);
+  return (
+    <Radio>
+      <RadioItem>
+        <RadioButton ref={button} value="email" id="email" />
+        <RadioLabel htmlFor="email">E-mel</RadioLabel>
+      </RadioItem>
+      <RadioButton value="sms" aria-label="Mesej teks" />
+      <RadioButton value="pos"></RadioButton>
+      {/* @ts-expect-error its text goes in a RadioLabel */}
+      <RadioButton value="faks">Faks</RadioButton>
+      {/* @ts-expect-error it renders its own button */}
+      <RadioButton value="telefon" asChild aria-label="Telefon" />
     </Radio>
   );
 };

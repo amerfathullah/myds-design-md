@@ -326,16 +326,19 @@ test("a revealed skip link shows its 3px fr-primary ring after Tab, and after a 
 
 test("in print media, a focused skip link isn't displayed", () =>
   withPage(desktop, async (page) => {
-    await page.keyboard.press("Tab");
-    await page.emulateMedia({ media: "print" });
-    assert.deepEqual(
-      await page.evaluate(() => {
+    const read = () =>
+      page.evaluate(() => {
         const link = document.querySelector("[data-test=skip]");
         return {
           focused: document.activeElement === link,
-          display: getComputedStyle(link).display,
+          displayed: getComputedStyle(link).display !== "none",
         };
-      }),
-      { focused: true, display: "none" },
-    );
+      });
+    await page.keyboard.press("Tab");
+    assert.deepEqual(await read(), { focused: true, displayed: true });
+    await page.emulateMedia({ media: "print" });
+    // The browser takes focus off a link that isn't displayed, at the next
+    // frame. Wait for that, so the test doesn't race it.
+    await frames(page);
+    assert.deepEqual(await read(), { focused: false, displayed: false });
   }));

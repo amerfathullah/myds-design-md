@@ -1019,3 +1019,38 @@ describe("server-rendered, then hydrated, a disabled option logs nothing", () =>
     expect(state(container, "email")).toEqual(dimmed);
   });
 });
+
+// RadioButton renders its own indicator inside its own button. With `asChild`,
+// Radix rendered the indicator in place of the button, and the indicator
+// renders only while the radio is selected, so every other option was missing
+// (#335).
+describe("an untyped asChild on RadioButton", () => {
+  test("still renders every option as a named button, whichever is selected", async () => {
+    const asChild = { asChild: true } as ButtonProps;
+    const { container } = await mount(
+      radio(
+        { defaultValue: "email" },
+        option("email", { button: asChild }),
+        option("sms", { button: asChild }),
+        option("post"),
+      ),
+    );
+    const options = () =>
+      [...container.querySelectorAll('[role="radio"]')].map((element) => [
+        element.tagName,
+        name(element),
+        element.getAttribute("aria-checked"),
+      ]);
+    expect(options()).toEqual([
+      ["BUTTON", "Email", "true"],
+      ["BUTTON", "Sms", "false"],
+      ["BUTTON", "Post", "false"],
+    ]);
+    await act(async () => button(container, "post").click());
+    expect(options()).toEqual([
+      ["BUTTON", "Email", "false"],
+      ["BUTTON", "Sms", "false"],
+      ["BUTTON", "Post", "true"],
+    ]);
+  });
+});

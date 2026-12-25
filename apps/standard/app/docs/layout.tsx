@@ -19,7 +19,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       }}
       tree={source.getPageTree()}
       {...config}
-      // The dropdown lists the same links, which Fumadocs 16 would repeat in the sidebar
+      // The dropdown lists the same links, which Fumadocs would repeat in the sidebar
       links={[]}
     >
       {children}

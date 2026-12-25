@@ -41,6 +41,10 @@ module.exports = [
         project,
         ecmaVersion: "latest",
         sourceType: "module",
+        // Count JSX as a use of `React`. typescript-eslint 8.77 reads the
+        // automatic JSX runtime from the tsconfig, and would then report the
+        // `import React` in every generated icon as unused.
+        jsxPragma: "React",
       },
       globals: {
         ...globals.browser,

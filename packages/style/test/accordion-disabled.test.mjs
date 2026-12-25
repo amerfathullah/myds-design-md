@@ -23,7 +23,7 @@
 //
 // Every trigger is `:disabled`, opens on a click, takes a Tab stop, reads in
 // Chromium's accessibility tree and turns its chevron as on main. axe-core
-// 4.10.2's color-contrast rule finds no violation in any fixture, in either
+// 4.14.1's color-contrast rule finds no violation in any fixture, in either
 // theme. Nothing logs an error or a warning.
 //
 // Each test checks either only cases #226 changes, and fails on main, or
@@ -469,7 +469,7 @@ async function contrast(page, list) {
   return [
     { version, ...actual },
     {
-      version: "4.10.2",
+      version: "4.14.1",
       ...Object.fromEntries(Object.keys(actual).map((key) => [key, []])),
     },
   ];

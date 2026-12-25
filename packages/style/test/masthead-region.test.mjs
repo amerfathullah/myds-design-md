@@ -3,7 +3,7 @@
 // `role="region"` and `aria-labelledby` pointing at its MastheadTitle's `id`,
 // the element Masthead's ref gets is a region named by the title's own text,
 // in English and in Malay, and the title sits in that landmark. axe-core
-// (4.10.2, the lockfile's version), run over the whole document, then flags no
+// (4.14.1, the lockfile's version), run over the whole document, then flags no
 // `region` node ("All page content should be contained by landmarks") inside
 // the Masthead. This holds with the Masthead closed and open, at 375px and at
 // 1280px. The recipe relies on Masthead passing `role` and `aria-labelledby`
@@ -180,7 +180,7 @@ async function axe(page) {
 // What the test checks in each state
 async function read(page, t, where) {
   const { version, inMasthead, others } = await axe(page);
-  assert.equal(version, "4.10.2");
+  assert.equal(version, "4.14.1");
   if (others.length)
     t.diagnostic(`${where}: other axe violations: ${others.join("; ")}`);
   return { ...(await tree(page)), regionNodesInMasthead: inMasthead };

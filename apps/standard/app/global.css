@@ -18,14 +18,15 @@
 }
 
 /*
- * Fumadocs 16 sizes the home navbar with --fd-layout-width (1400px) instead of
+ * Fumadocs sizes the home navbar with --fd-layout-width (1400px) instead of
  * the .max-w-container class overridden below, so match that override here.
  * Unlayered, to win over the Fumadocs utilities.
  */
 #nd-home-layout {
   --fd-layout-width: var(--breakpoint-xl);
 }
-#nd-nav nav {
+/* The bar: Fumadocs 17 puts its height and padding on this child of the nav */
+#nd-nav nav > :first-child {
   @apply px-4.5 md:px-6;
 }
 

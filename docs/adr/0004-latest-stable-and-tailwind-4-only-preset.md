@@ -2,6 +2,11 @@
 
 Next.js 14 stopped getting patches, so we moved the whole monorepo to the latest stable release of every dependency (#32), not just to the next Next.js major. The docs sites run on Fumadocs, and Fumadocs 16 requires Tailwind 4, so the MYDS preset (`@govtechmy/myds-style`) moves to Tailwind 4 too. It becomes a CSS import, and the Tailwind 3 JS `preset` is removed rather than shipped next to it. Both published packages take a new major. `@govtechmy/myds-react` keeps its React peer range at `^18 || ^19`, even though it's developed and tested on React 19.
 
+Two things limit "latest stable":
+
+- **A package is held back when a tool we need doesn't support its latest release.** It stays at the newest release that tool supports, and an open issue names the blocker and tracks the bump. We don't force it with overrides, which run a tool on a version its authors haven't tested and are easily forgotten.
+- **A release is installed only once it's 3 days old**, because these packages build what we publish to npm, and most malicious releases are caught within days. pnpm enforces this in the workspace (`minimumReleaseAge` in `pnpm-workspace.yaml`). The templates install with npm, so there it's up to whoever upgrades them. An urgent security fix can be let through by name.
+
 ## Considered Options
 
 - **Next.js 15 only**: rejected. It fits the current Fumadocs and Tailwind 3, but 15 gets backports only, so the Tailwind 4 move would just come later.

@@ -113,7 +113,13 @@ const PaginationContent: ForwardRefExoticComponent<ComponentProps<"ul">> =
   forwardRef(({ className, ...props }, ref) => (
     <ul
       ref={ref}
-      className={clx("flex flex-row items-center gap-4", className)}
+      // Items that don't fit on one row wrap onto the next, each row centred.
+      // On one row, the <nav> would centre the list past the page's start
+      // edge, where nothing can scroll to it (#383).
+      className={clx(
+        "flex flex-row flex-wrap items-center justify-center gap-4",
+        className,
+      )}
       {...props}
     />
   ));
@@ -372,10 +378,12 @@ const AutoPagination: ForwardRefExoticComponent<AutoPaginationProps> =
         maxDisplay,
       });
 
+      // `simple` and `full` wrap below `sm:` only. From there up, long labels
+      // wrap inside their own item instead.
       if (type === "simple") {
         return (
           <Pagination ref={ref} type={type} {...props}>
-            <PaginationContent>
+            <PaginationContent className="sm:flex-nowrap">
               <PaginationItem>
                 {previous || (
                   <PaginationPrevious>
@@ -396,7 +404,7 @@ const AutoPagination: ForwardRefExoticComponent<AutoPaginationProps> =
       if (type === "full") {
         return (
           <Pagination ref={ref} type={type} {...props}>
-            <PaginationContent className="w-[512px]">
+            <PaginationContent className="w-[512px] sm:flex-nowrap">
               <PaginationItem className="flex-1">
                 <PaginationLabel content={fullText} />
               </PaginationItem>

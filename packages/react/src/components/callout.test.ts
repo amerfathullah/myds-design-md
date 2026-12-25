@@ -612,3 +612,63 @@ describe("the root's ref, with dismissal moving focus", () => {
     },
   );
 });
+
+describe("an `onClick` with CalloutClose (#497)", () => {
+  // Presses a CalloutClose given `close`, around a button given `child`.
+  // Each is a function of `log`, which the handlers log their calls to.
+  // Returns the calls, `onDismiss`'s too, and whether the callout stays.
+  type Handlers = (log: (call: string) => void) => {
+    onClick?: ((event: { preventDefault(): void }) => void) | undefined;
+  };
+  async function pressClose(close: Handlers, child: Handlers = () => ({})) {
+    const calls: string[] = [];
+    const log = (call: string) => calls.push(call);
+    await mount(
+      createElement(
+        Callout,
+        { onDismiss: () => log("dismiss") },
+        createElement(
+          CalloutClose,
+          close(log),
+          createElement("button", { type: "button", ...child(log) }, "Got it"),
+        ),
+      ),
+    );
+    await press(document.querySelector<HTMLButtonElement>("button")!);
+    return { calls, stays: !!document.querySelector('[role="note"]') };
+  }
+  const handler =
+    (name: string, prevent = false): Handlers =>
+    (log) => ({
+      onClick: (event) => {
+        log(name);
+        if (prevent) event.preventDefault();
+      },
+    });
+
+  test("on both runs the child's, then the part's, then dismisses once", async () => {
+    expect(await pressClose(handler("part"), handler("child"))).toEqual({
+      calls: ["child", "part", "dismiss"],
+      stays: false,
+    });
+  });
+
+  test("of `undefined` still dismisses", async () => {
+    expect(await pressClose(() => ({ onClick: undefined }))).toEqual({
+      calls: ["dismiss"],
+      stays: false,
+    });
+  });
+
+  test("that calls `preventDefault()` keeps the callout, on the part or its child", async () => {
+    expect(await pressClose(handler("part", true))).toEqual({
+      calls: ["part"],
+      stays: true,
+    });
+    while (unmounts.length) await unmounts.pop()!();
+    expect(await pressClose(() => ({}), handler("child", true))).toEqual({
+      calls: ["child"],
+      stays: true,
+    });
+  });
+});

@@ -216,7 +216,7 @@ Use the `size` prop to change the radio size.
 
 ### Disabled
 
-Disable all radio items by setting the `disabled` prop to true on the `Radio` component. A disabled `<fieldset>` around the `Radio` disables its items too, and their labels and hints dim. Setting `disabled` on a `RadioButton` disables just that option, as it does on its `RadioItem`.
+Disable all radio items by setting the `disabled` prop to true on the `Radio` component. A disabled `<fieldset>` around the `Radio` disables its items too, and their labels and hints dim. Setting `disabled` on a `RadioButton` disables just that option, as it does on its `RadioItem`, but `disabled={false}` on it doesn't enable an option that its `RadioItem` or `Radio` disables.
 
 <Tabs items={["Preview", "Code"]}>
   <Tab value="Preview" className="not-prose">

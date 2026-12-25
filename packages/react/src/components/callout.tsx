@@ -15,6 +15,7 @@ import { CheckCircleIcon } from "../icons/check-circle";
 import { CrossIcon, InfoIcon, WarningCircleIcon, WarningIcon } from "../icons";
 import { Button, ButtonIcon } from "./button";
 import { Slot } from "@radix-ui/react-slot";
+import { composeEventHandlers } from "../utils/compose-event-handlers";
 import { sharedContext } from "../utils/registry";
 import {
   moveFocusToPlace,
@@ -228,12 +229,19 @@ const CalloutAction: ForwardRefExoticComponent<CalloutActionProps> = forwardRef(
 CalloutAction.displayName = "CalloutAction";
 
 const CalloutClose: ForwardRefExoticComponent<ComponentProps<typeof Slot>> =
-  forwardRef((props, ref) => {
+  forwardRef(({ onClick, ...props }, ref) => {
     const { handleDismiss } = useContext(CalloutContext);
 
     if (!handleDismiss)
       throw new Error("CalloutClose must be used within a Callout component");
-    return <Slot ref={ref} onClick={handleDismiss} {...props} />;
+    // Slot runs the child's own `onClick` before this one
+    return (
+      <Slot
+        ref={ref}
+        {...props}
+        onClick={composeEventHandlers(onClick, () => handleDismiss())}
+      />
+    );
   });
 CalloutClose.displayName = "CalloutClose";
 

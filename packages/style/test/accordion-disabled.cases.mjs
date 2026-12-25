@@ -72,6 +72,21 @@ add(
   { props: { trigger: { disabled: true } } },
   { closed: [true, true], open: [true, true] },
 );
+// `disabled={false}` or `{undefined}` on AccordionTrigger doesn't enable what
+// its AccordionItem or Accordion disables (#432)
+for (const [id, parent, disabled] of [
+  ["item-trigger-false", "item", false],
+  ["item-trigger-undefined", "item", undefined],
+  ["root-trigger-false", "root", false],
+  ["root-trigger-undefined", "root", undefined],
+])
+  add(
+    id,
+    "prop",
+    { props: { [parent]: { disabled: true }, trigger: { disabled } } },
+    { closed: [true, false], open: [true, true] },
+    "new",
+  );
 
 // A disabled fieldset: plain, `group`, around an enabled one, disabled once
 // the page has rendered, and with `disabled={false}` on Accordion and
@@ -113,32 +128,15 @@ add(
   },
 );
 
-// Triggers that are enabled but carry `data-disabled`, which main dimmed:
-// `disabled={false}` or `{undefined}` on AccordionTrigger under a disabled
-// AccordionItem or Accordion, which re-enables the button (#432), and a
-// hand-passed `data-disabled`
-for (const [id, props] of [
-  [
-    "item-trigger-false",
-    { item: { disabled: true }, trigger: { disabled: false } },
-  ],
-  [
-    "item-trigger-undefined",
-    { item: { disabled: true }, trigger: { disabled: undefined } },
-  ],
-  [
-    "root-trigger-false",
-    { root: { disabled: true }, trigger: { disabled: false } },
-  ],
-  ["data-disabled", { trigger: { "data-disabled": "" } }],
-])
-  add(
-    id,
-    "re-enabled",
-    { props },
-    { closed: [false, true], open: [false, true] },
-    "new",
-  );
+// Triggers that are enabled but carry a hand-passed `data-disabled`, which
+// main dimmed
+add(
+  "data-disabled",
+  "data-disabled",
+  { props: { trigger: { "data-disabled": "" } } },
+  { closed: [false, true], open: [false, true] },
+  "new",
+);
 
 // An enabled Accordion under a `group` with `data-disabled`: the open item
 // of a disabled outer Accordion, and a consumer's own. Main dimmed its

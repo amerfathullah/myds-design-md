@@ -164,11 +164,28 @@ const disabledStateOf = (disabled: boolean, child: ReactNode) => {
   return rendersButton ? { disabled } : { "aria-disabled": disabled };
 };
 
+// The props an author gives PaginationPrevious or PaginationNext, without a
+// `disabled` or `aria-disabled` of `undefined`. A wrapper that forwards one
+// it wasn't given passes that, and it would remove the part's own (#528).
+const withoutUndefinedState = <
+  Props extends Pick<ComponentProps<"button">, "disabled" | "aria-disabled">,
+>({
+  disabled,
+  "aria-disabled": ariaDisabled,
+  ...props
+}: Props) => ({
+  ...props,
+  ...(disabled !== undefined && { disabled }),
+  ...(ariaDisabled !== undefined && { "aria-disabled": ariaDisabled }),
+});
+
 const PaginationPrevious: ForwardRefExoticComponent<PreviousNextProps> =
-  forwardRef(({ asChild, children, className, onClick, ...props }, ref) => {
+  forwardRef(({ asChild, children, className, onClick, ...rest }, ref) => {
     const { page, onPageChange } = useContext(PaginationContext);
     const disabled = page <= 1;
     const handleClick = onClickTo(onClick, disabled, page - 1, onPageChange);
+
+    const props = withoutUndefinedState(rest);
 
     // The child keeps the page change and the disabled state. It gets no
     // name and no classes: name and style your own element.
@@ -208,11 +225,13 @@ const PaginationPrevious: ForwardRefExoticComponent<PreviousNextProps> =
 PaginationPrevious.displayName = "PaginationPrevious";
 
 const PaginationNext: ForwardRefExoticComponent<PreviousNextProps> = forwardRef(
-  ({ asChild, children, className, onClick, ...props }, ref) => {
+  ({ asChild, children, className, onClick, ...rest }, ref) => {
     const { page, totalPages, onPageChange } = useContext(PaginationContext);
     // The last page, or past it, as page 1 is with no pages
     const disabled = page >= totalPages;
     const handleClick = onClickTo(onClick, disabled, page + 1, onPageChange);
+
+    const props = withoutUndefinedState(rest);
 
     // The child keeps the page change and the disabled state. It gets no
     // name and no classes: name and style your own element.

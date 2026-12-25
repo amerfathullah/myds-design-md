@@ -237,7 +237,7 @@ Untuk menangkap peristiwa hapus, anda boleh menggunakan prop `onDismiss`.
 
 Pembaca skrin menyebut butang tutup sebagai "Close". Tetapkan `closeLabel` untuk menamakannya dalam bahasa laman anda, contohnya `closeLabel="Tutup"`.
 
-Untuk menghapuskan callout melalui pendengar acara, balut elemen sasaran dengan `CalloutClose`. `CalloutClose` juga akan mencetuskan acara onDismiss, jika ditakrifkan.
+Untuk menghapuskan callout melalui pendengar acara, balut elemen sasaran dengan `CalloutClose`. `CalloutClose` juga akan mencetuskan acara onDismiss, jika ditakrifkan. `onClick` yang anda hantar kepada `CalloutClose` dijalankan selepas `onClick` elemen sasaran itu sendiri, kemudian callout dihapuskan. Panggil `event.preventDefault()` dalam mana-mana satu untuk mengekalkan callout.
 
 Apabila butang tutup atau `CalloutClose` menghapuskan callout, fokus beralih ke kawalan pertama selepas tempat callout, atau kawalan terakhir sebelumnya, tanpa menatal halaman. Fokus beralih sama ada kekunci, klik atau ketikan yang menghapuskan callout. Dalam dialog atau popover, hanya kawalannya sendiri dikira, atau dialog atau popover itu sendiri menerima fokus. Jika `onDismiss` mengalihkan fokus, callout membiarkannya di situ. Jika `onDismiss` meletakkan kandungan lain di tempat callout, seperti butang yang memaparkannya semula, fokus beralih ke kandungan itu.
 

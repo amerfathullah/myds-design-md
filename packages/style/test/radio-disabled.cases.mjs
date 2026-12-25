@@ -73,8 +73,9 @@ const option = (disabled, look, aria, changes) => ({
   "": { disabled, look, aria, changes },
 });
 
-// `disabled` on Radio, RadioItem or RadioButton, and #357's case: Radix ORs
-// the Radio's `disabled` into the item's
+// `disabled` on Radio, RadioItem or RadioButton, #357's case, in which Radix
+// ORs the Radio's `disabled` into the item's, and #428's: `false` or
+// `undefined` on RadioButton doesn't enable a disabled RadioItem's option
 add(
   "radio-prop",
   "prop",
@@ -99,6 +100,18 @@ add(
   { props: { radio: { disabled: true }, item: { disabled: false } } },
   option(true, dim, "true", ["look", "aria"]),
 );
+
+for (const [id, disabled] of [
+  ["button-false", false],
+  ["button-undefined", undefined],
+])
+  add(
+    id,
+    "prop",
+    { props: { item: { disabled: true }, button: { disabled } } },
+    option(true, dim, "true"),
+    "new",
+  );
 
 // A disabled fieldset: plain, `group`, around an enabled one, inside an
 // enabled one, around a small Radio whose label and hint sit directly in
@@ -135,22 +148,7 @@ add(
   option(false, primary, null),
 );
 
-// The text never dims beside an enabled radio. RadioButton's own `disabled`,
-// even `undefined`, overrides its RadioItem's, so its radio is enabled.
-add(
-  "button-false",
-  "never",
-  { props: { item: { disabled: true }, button: { disabled: false } } },
-  option(false, rest, null, ["look", "aria"]),
-  "new",
-);
-add(
-  "button-undefined",
-  "never",
-  { props: { item: { disabled: true }, button: { disabled: undefined } } },
-  option(false, rest, null, ["look", "aria"]),
-  "new",
-);
+// The text never dims beside an enabled radio
 add("enabled", "never", {}, option(false, rest, null));
 // Beside a disabled Button and checkbox in a consumer's `group`, or
 // `group/radio-item`, marked `data-disabled`

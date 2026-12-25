@@ -237,7 +237,7 @@ To capture the dismiss event, you may use the `onDismiss` prop.
 
 Screen readers announce the close button as "Close". Set `closeLabel` to name it in your site's language, for example `closeLabel="Tutup"`.
 
-To dismiss the callout via event listener, simply wrap the target element with `CalloutClose`. `CalloutClose` will also trigger the onDismiss event, if defined.
+To dismiss the callout via event listener, simply wrap the target element with `CalloutClose`. `CalloutClose` will also trigger the onDismiss event, if defined. An `onClick` you pass `CalloutClose` runs after the target element's own, and then the callout is dismissed. Call `event.preventDefault()` in either to keep the callout.
 
 When the close button or a `CalloutClose` dismisses the callout, focus moves to the first control after the callout's place, else the last one before it, without scrolling the page. It moves whether a key, a click or a tap dismissed the callout. In a dialog or a popover, only its own controls count, else the dialog or popover itself takes focus. If `onDismiss` moves focus, the callout leaves it there. If `onDismiss` puts other content in the callout's place, such as a button that shows it again, focus goes to that content.
 

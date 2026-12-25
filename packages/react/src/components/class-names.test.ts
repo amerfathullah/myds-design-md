@@ -47,9 +47,9 @@ const parts: Record<string, (props: Props) => ReactElement> = {
   "PaginationNext, disabled": (props) =>
     onPage(5, createElement(PaginationNext, props)),
   "TabsCounter, small": (props) =>
-    inTab("small", createElement(TabsCounter, props, "3")),
+    inTab("small", createElement(TabsCounter, { ...props, children: "3" })),
   "TabsCounter, medium": (props) =>
-    inTab("medium", createElement(TabsCounter, props, "3")),
+    inTab("medium", createElement(TabsCounter, { ...props, children: "3" })),
   MastheadHeader: (props) =>
     createElement(
       Masthead,
@@ -131,6 +131,6 @@ test.each([
         createElement(Part, { asChild: true, className: "part" }, link),
       ),
     );
-    expect(element?.toSorted()).toEqual(["child", "part"]);
+    expect([...element!].sort()).toEqual(["child", "part"]);
   },
 );

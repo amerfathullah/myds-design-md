@@ -148,31 +148,55 @@ return (
 
 ```jsx
 // Apabila widget tersuai diperlukan, gunakan peranan dan sifat ARIA yang sesuai
-<div role="tablist" aria-label="Tetapan">
-  <button
-    role="tab" // [!code highlight]
-    aria-selected={selectedTab === "tab1"} // [!code highlight]
-    aria-controls="tab1-panel" // [!code highlight]
-    onClick={() => selectTab("tab1")} // [!code highlight]
+const handleKeyDown = (e) => { ... }; // Kekunci anak panah, Home dan End bergerak antara tab [!code highlight]
+
+<>
+  <div
+    role="tablist" // [!code highlight]
+    aria-label="Tetapan"
+    onKeyDown={handleKeyDown} // [!code highlight]
   >
-    Tab 1
-  </button>
+    <button
+      type="button"
+      id="tab1" // [!code highlight]
+      role="tab" // [!code highlight]
+      aria-selected={selectedTab === "tab1"} // [!code highlight]
+      aria-controls="tab1-panel" // [!code highlight]
+      tabIndex={selectedTab === "tab1" ? 0 : -1} // [!code highlight]
+      onClick={() => selectTab("tab1")}
+    >
+      Tab 1
+    </button>
+    {/* Tab 2 dibina dengan cara yang sama */}
+  </div>
   <div
     id="tab1-panel"
     role="tabpanel" // [!code highlight]
     aria-labelledby="tab1" // [!code highlight]
+    tabIndex={0}
     hidden={selectedTab !== "tab1"}
   >
     Kandungan Tab 1
   </div>
-</div>
+  {/* Begitu juga panel Tab 2 */}
+</>
 ```
+
+<Callout
+  type="info"
+  title="Nota"
+  className="bg-bg-primary-50 text-txt-primary border-transparent"
+  icon={<InfoIcon className="size-5" />}
+>
+  Menggunakan komponen `Tabs` dari MYDS menguruskan semua ini untuk anda! Anda hanya perlu menamakan senarai itu, dengan `aria-label` pada `TabsList`.
+</Callout>
 
 **Petua Pengujian**
 
 - Sahkan penggunaan ARIA anda dengan alat automatik
 - Uji dengan pembaca skrin untuk memastikan ARIA menyampaikan maklumat yang dimaksudkan
 - Sahkan bahawa semua komponen tersuai mempunyai peranan dan keadaan yang sesuai
+- Sahkan bahawa kekunci anak panah bergerak antara tab, dan Tab bergerak dari tab yang dipilih ke panelnya
 
 ## Borang dan Pengesahan
 

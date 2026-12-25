@@ -83,13 +83,13 @@ const bandPixel = ({ x, y }) => ({ x: x + 11, y: y + 20 });
 const bandRingPixel = ({ x, y }) => ({ x: x + 9, y: y + 20 });
 
 // The style package's Fumadocs theme, as a docs app imports it after the main
-// entry. Fumadocs UI 16 draws a 2px `ring-fd-ring` box-shadow, with the
+// entry. Fumadocs UI 17 draws a 2px `ring-fd-ring` box-shadow, with the
 // outline removed, as the only focus cue on its buttons, which sit on the
 // page and sidebar (`fd-background`) and the collapsed sidebar's panel
 // (`fd-muted`). Fumadocs' neutral theme recolours the dark sidebar with
 // `.dark #nd-sidebar`, which the style package's theme overrides, so the
 // surfaces are measured outside and inside that sidebar, under a copy of
-// that rule from fumadocs-ui 16.17.8's `css/neutral.css`, which comes first as
+// that rule from fumadocs-ui 17.0.3's `css/neutral.css`, which comes first as
 // a docs app imports it.
 const fdNeutralSidebar = `.dark #nd-sidebar {
   --color-fd-muted: hsl(0, 0%, 16%);

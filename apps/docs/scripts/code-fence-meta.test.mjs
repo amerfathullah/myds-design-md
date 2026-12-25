@@ -75,7 +75,7 @@ test("no code fence under the docs content sets a meta attribute twice", async (
   assert.deepEqual(repeated, []);
 });
 
-// The meta attributes fumadocs-core 16's rehypeCode reads by default; it
+// The meta attributes fumadocs-core 17's rehypeCode reads by default; it
 // drops the rest of the meta unread.
 const fumadocsAttributes = ["title", "tab", "noCopy", "lineNumbers"];
 // `copy` isn't read either, but the copy button is on by default, so many

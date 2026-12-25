@@ -1,6 +1,4 @@
-import { defineDocs, defineConfig } from "fumadocs-mdx/config";
-
-export const docs = defineDocs({ dir: "content/docs" });
+import { defineConfig } from "fumadocs-mdx/config";
 
 // `package-install` code blocks are handled by the preset's remarkNpm, which
 // replaces the remarkInstall plugin from fumadocs-docgen.

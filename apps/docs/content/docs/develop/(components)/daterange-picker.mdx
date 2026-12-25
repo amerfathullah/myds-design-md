@@ -210,7 +210,7 @@ For a finer control on which dates to disable, you can pass a `Matcher | Matcher
 
 ### Maximum and Minimum Year
 
-You can set the maximum and minimum year for the daterange picker by passing the `minYear` and `maxYear` props.
+You can set the maximum and minimum year for the daterange picker by passing the `minYear` and `maxYear` props. In each calendar, the previous or next button turns off at that year. If it has focus then, it keeps it, as `aria-disabled="true"`, until focus moves on.
 
 <Tabs items={["Preview", "Code"]}>
   <Tab value="Preview">

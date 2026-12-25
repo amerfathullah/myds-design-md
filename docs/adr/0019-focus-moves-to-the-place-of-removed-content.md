@@ -25,6 +25,7 @@ Focus moves without scrolling (`focus({ preventScroll: true })`), whatever input
 
 - **SearchBarClearButton** (#498) moves focus to its bar's input, whether or not the author then removes the button. A browser's own search field keeps focus in the input when its clear control is pressed, and a user who clears a query usually types another. By the rule, focus would go to the Search button, or out of the bar.
 - **PaginationPrevious and PaginationNext** (#498) keep focus at their end of the range. While they have it, they're `aria-disabled` instead of `disabled`, look the same, and do nothing on a press; once they lose it, they're `disabled`. By the rule, focus would go to the opposite button in the `simple` and `full` types, where one more Enter goes back a page, or leave the pagination from the last page.
+- **The calendars' previous and next buttons** (#469), in DatePicker and DateRangePicker, keep focus at `minYear` and `maxYear` in the same way, and share the code. By the rule, focus would go from previous to next, where one more Enter goes back to the month or year just left.
 
 ## Considered Options
 

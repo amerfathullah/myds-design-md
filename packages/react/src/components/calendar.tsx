@@ -175,9 +175,9 @@ function selectDate(
 const components: DayPickerProps["components"] = {
   Chevron(props) {
     if (props.orientation === "left") {
-      return <ChevronLeftIcon {...props} />;
+      return <ChevronLeftIcon {...props} aria-hidden="true" />;
     }
-    return <ChevronRightIcon {...props} />;
+    return <ChevronRightIcon {...props} aria-hidden="true" />;
   },
   CaptionLabel(props) {
     const { view, switchView, month, formatDate, captionRef } =

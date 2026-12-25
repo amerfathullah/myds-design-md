@@ -151,7 +151,9 @@ const DatePicker: FC<DatePickerProps> = ({
             aria-labelledby={labelledBy(dialogTextId)}
             aria-describedby={ariaDescribedBy}
           >
-            <ButtonIcon>{icon ?? <CalendarIcon />}</ButtonIcon>
+            <ButtonIcon aria-hidden="true">
+              {icon ?? <CalendarIcon />}
+            </ButtonIcon>
             <span id={dialogTextId}>
               {date ? formatDate(date) : placeholder}
             </span>
@@ -190,7 +192,9 @@ const DatePicker: FC<DatePickerProps> = ({
             aria-labelledby={labelledBy(popoverTextId)}
             aria-describedby={ariaDescribedBy}
           >
-            <ButtonIcon>{icon ?? <CalendarIcon />}</ButtonIcon>
+            <ButtonIcon aria-hidden="true">
+              {icon ?? <CalendarIcon />}
+            </ButtonIcon>
             <span id={popoverTextId}>
               {date ? formatDate(date) : placeholder}
             </span>

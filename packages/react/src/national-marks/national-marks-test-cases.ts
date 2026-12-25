@@ -38,5 +38,8 @@ export const marks: NationalMark[] = [
   },
 ];
 
-/** The class the Masthead's header gives the flag */
-export const mastheadFlagClass = "inline-block aspect-auto w-fit shrink-0";
+/** The props the Masthead's header gives the flag */
+export const mastheadFlagProps = {
+  "aria-hidden": "true",
+  className: "inline-block aspect-auto w-fit shrink-0",
+} as const;

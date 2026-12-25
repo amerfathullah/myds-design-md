@@ -215,7 +215,7 @@ const PaginationPrevious: ForwardRefExoticComponent<PreviousNextProps> =
         onClick={handleClick}
       >
         <ButtonIcon>
-          <ChevronLeftIcon />
+          <ChevronLeftIcon aria-hidden="true" />
         </ButtonIcon>
         {children}
       </Button>
@@ -262,7 +262,7 @@ const PaginationNext: ForwardRefExoticComponent<PreviousNextProps> = forwardRef(
       >
         {children}
         <ButtonIcon>
-          <ChevronRightIcon />
+          <ChevronRightIcon aria-hidden="true" />
         </ButtonIcon>
       </Button>
     );

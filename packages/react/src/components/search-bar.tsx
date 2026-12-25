@@ -563,7 +563,7 @@ export const SearchBarSearchButton: ForwardRefExoticComponent<ButtonProps> =
           aria-label="Search"
           {...props}
         >
-          <SearchIcon className="text-white" />
+          <SearchIcon aria-hidden="true" className="text-white" />
         </Button>
       );
     }
@@ -575,7 +575,7 @@ export const SearchBarSearchButton: ForwardRefExoticComponent<ButtonProps> =
         aria-label="Search"
         {...props}
       >
-        <SearchIcon className="text-txt-black-500" />
+        <SearchIcon aria-hidden="true" className="text-txt-black-500" />
       </Button>
     );
   });

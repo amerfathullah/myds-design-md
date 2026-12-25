@@ -78,7 +78,10 @@ const MastheadHeader: ForwardRefExoticComponent<ComponentProps<"div">> =
         )}
         {...props}
       >
-        <MalaysiaFlag className="inline-block aspect-auto w-fit shrink-0" />
+        <MalaysiaFlag
+          aria-hidden="true"
+          className="inline-block aspect-auto w-fit shrink-0"
+        />
         <div className="text-txt-black-700 text-body-sm flex w-full items-center justify-between truncate sm:justify-start">
           {children}
         </div>
@@ -128,7 +131,10 @@ const MastheadTrigger: ForwardRefExoticComponent<ComponentProps<"button">> =
         <span className="text-txt-primary tracking-[-0.01em] select-none max-sm:sr-only">
           {children}
         </span>
-        <ChevronDownIcon className="size-4 transform transition-transform group-data-[state=closed]:rotate-0 group-data-[state=open]:rotate-180" />
+        <ChevronDownIcon
+          aria-hidden="true"
+          className="size-4 transform transition-transform group-data-[state=closed]:rotate-0 group-data-[state=open]:rotate-180"
+        />
       </CollapsibleTrigger>
     );
   });

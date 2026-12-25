@@ -60,7 +60,7 @@ const forced = (mode) => modes[mode].forcedColors === "active";
 let browser;
 let decoder;
 let script;
-// What readMarks and readBoxes read in each mode
+// What readMarks, readBoxes and readSelected read in each mode
 let readings;
 const css = {};
 before(async () => {
@@ -82,6 +82,7 @@ before(async () => {
   readings = await inEachMode(async (page) => ({
     marks: await readMarks(page),
     boxes: await readBoxes(page),
+    selected: await readSelected(page),
   }));
 });
 after(() => browser?.close());
@@ -282,6 +283,29 @@ async function readBoxes(page) {
   return boxes;
 }
 
+// Whether an underline draws on today and on the open month toggle while all
+// the page's text is selected: whether a pixel changes once they have none.
+// Chromium paints even a transparent underline while a selection spans it.
+async function readSelected(page) {
+  const selected = {};
+  for (const [name, target] of [
+    ["today", day(page, "11-19").locator("button")],
+    ["the open month toggle", toggle(page, 0)],
+  ]) {
+    await page.evaluate(() => window.show("today"));
+    if (name !== "today") await target.click();
+    await page.mouse.move(0, 0);
+    await page.keyboard.press("ControlOrMeta+a");
+    const shot = await page.screenshot();
+    const box = await boxOf(target);
+    await target.evaluate((element) => {
+      element.style.textDecoration = "none";
+    });
+    selected[name] = await differs(shot, box, await page.screenshot());
+  }
+  return selected;
+}
+
 test("every mark in the calendar shows, in light, dark and forced colours", () => {
   const missing = Object.entries(readings).flatMap(([name, { marks }]) => {
     assert.equal(Object.keys(marks).length, 21);
@@ -307,6 +331,17 @@ test("under forced colours, only picked and hovered days are boxed, and a range'
         "a range's end": all,
         "a plain day, hovered": all,
       },
+      name,
+    );
+  }
+});
+
+test("only forced colours draw the underlines, even with all the page's text selected", () => {
+  for (const [name, { selected }] of Object.entries(readings)) {
+    const drawn = forced(name.slice(name.indexOf(": ") + 2));
+    assert.deepEqual(
+      selected,
+      { today: drawn, "the open month toggle": drawn },
       name,
     );
   }

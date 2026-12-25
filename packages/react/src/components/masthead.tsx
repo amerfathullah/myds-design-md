@@ -68,11 +68,14 @@ const Masthead: ForwardRefExoticComponent<ComponentProps<"div">> = forwardRef(
 Masthead.displayName = "Masthead";
 
 const MastheadHeader: ForwardRefExoticComponent<ComponentProps<"div">> =
-  forwardRef(({ children, ...props }, ref) => {
+  forwardRef(({ children, className, ...props }, ref) => {
     return (
       <div
         ref={ref}
-        className="px-4.5 flex items-center gap-2 overflow-x-hidden py-2 sm:py-1 md:px-6"
+        className={clx(
+          "px-4.5 flex items-center gap-2 overflow-x-hidden py-2 sm:py-1 md:px-6",
+          className,
+        )}
         {...props}
       >
         <MalaysiaFlag className="inline-block aspect-auto w-fit shrink-0" />
@@ -102,7 +105,7 @@ const MastheadTitle: ForwardRefExoticComponent<ComponentProps<"p">> =
 MastheadTitle.displayName = "MastheadTitle";
 
 const MastheadTrigger: ForwardRefExoticComponent<ComponentProps<"button">> =
-  forwardRef(({ children, onClick, ...props }, ref) => {
+  forwardRef(({ children, onClick, className, ...props }, ref) => {
     const handleToggle = (event: MouseEvent<HTMLButtonElement>) => {
       if (onClick) onClick(event);
     };
@@ -110,7 +113,10 @@ const MastheadTrigger: ForwardRefExoticComponent<ComponentProps<"button">> =
     return (
       <CollapsibleTrigger
         ref={ref}
-        className="text-txt-primary focus-visible:ring-fr-primary bg-otl-gray-200 group flex items-center gap-0.5 rounded-md p-1 px-1 focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-inset sm:bg-transparent sm:pl-1.5 xl:rounded-sm"
+        className={clx(
+          "text-txt-primary focus-visible:ring-fr-primary bg-otl-gray-200 group flex items-center gap-0.5 rounded-md p-1 px-1 focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-inset sm:bg-transparent sm:pl-1.5 xl:rounded-sm",
+          className,
+        )}
         // Children name the button. With none, it shows only the chevron.
         aria-label={children ? undefined : "Toggle masthead"}
         tabIndex={0}

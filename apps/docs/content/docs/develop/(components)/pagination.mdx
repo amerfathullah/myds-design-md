@@ -160,7 +160,7 @@ Children name `PaginationPrevious` and `PaginationNext` in place of the default,
 </Pagination>
 ```
 
-A click on `PaginationPrevious` calls `onPageChange` with `page - 1`, and one on `PaginationNext` with `page + 1`. `PaginationPrevious` is disabled on the first page, and `PaginationNext` on the last page, or when there are no pages. An `onClick` you pass either part runs first, and then the page changes, so don't call `onPageChange` from it, or it's called twice. Call `event.preventDefault()` in it to stay on the page.
+A click on `PaginationNumber` calls `onPageChange` with its `number`, one on `PaginationPrevious` with `page - 1`, and one on `PaginationNext` with `page + 1`. `PaginationPrevious` is disabled on the first page, and `PaginationNext` on the last page, or when there are no pages. An `onClick` you pass any of these parts runs first, and then the page changes, so don't call `onPageChange` from it, or it's called twice. Call `event.preventDefault()` in it to stay on the page.
 
 With `asChild`, your own element replaces the button and keeps all of this:
 

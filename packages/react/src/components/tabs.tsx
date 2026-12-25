@@ -198,7 +198,7 @@ interface TabsCounterProps extends ComponentProps<"span"> {
 }
 
 const TabsCounter: ForwardRefExoticComponent<TabsCounterProps> = forwardRef(
-  ({ children, ...props }, ref) => {
+  ({ children, className, ...props }, ref) => {
     const { size } = useContext(TabsContext);
     return (
       <span
@@ -207,6 +207,7 @@ const TabsCounter: ForwardRefExoticComponent<TabsCounterProps> = forwardRef(
           size === "medium" && "text-body-md",
           size === "small" && "text-body-sm",
           "text-txt-primary",
+          className,
         )}
         {...props}
       >

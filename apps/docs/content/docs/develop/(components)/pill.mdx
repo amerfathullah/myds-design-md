@@ -94,6 +94,8 @@ Screen readers announce the "x" button as "Close". Set `closeLabel` to name it i
 ))}
 ```
 
+When `onDismiss` removes the pill, focus moves from its button to the next control, such as the next pill's button, or to the last control before it if there is none. If `onDismiss` moves focus itself, focus stays there.
+
 ## Disabled
 
 Pill can be disabled by setting the `disabled` prop to `true`. When disabled, the pill will not be interactive. If the `onDismiss` prop is set, the "x" button will be hidden.

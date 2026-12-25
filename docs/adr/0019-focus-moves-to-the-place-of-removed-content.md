@@ -18,6 +18,13 @@ Focus moves without scrolling (`focus({ preventScroll: true })`), whatever input
   - **From a menu's item,** the button that opened the menu stands for the item, which goes with the menu.
   - **An opener that has gone, or can't take focus,** by the time the dialog closes leaves its place: focus moves there by the rule above. If the opener's own dialog has gone too, that dialog moves focus.
   - **Focus that is already elsewhere stays,** as after a press on a control outside a `modal={false}` dialog, or an `onCloseAutoFocus` that moved it.
+- **Pill** (#498): `onDismiss` belongs to the author, who removes the pill. When the pill goes after a press on its remove button, at once or later, and the button still has focus, focus moves to the pill's place by the rule above.
+- **DataTable's "Clear selection"** (#498) hides itself. Its `transition` delays that, so it moves focus to the next control as it's pressed, and doesn't wait for the browser to drop focus.
+
+### Exceptions
+
+- **SearchBarClearButton** (#498) moves focus to its bar's input, whether or not the author then removes the button. A browser's own search field keeps focus in the input when its clear control is pressed, and a user who clears a query usually types another. By the rule, focus would go to the Search button, or out of the bar.
+- **PaginationPrevious and PaginationNext** (#498) keep focus at their end of the range. While they have it, they're `aria-disabled` instead of `disabled`, look the same, and do nothing on a press; once they lose it, they're `disabled`. By the rule, focus would go to the opposite button in the `simple` and `full` types, where one more Enter goes back a page, or leave the pagination from the last page.
 
 ## Considered Options
 
@@ -31,5 +38,7 @@ Focus moves without scrolling (`focus({ preventScroll: true })`), whatever input
 - After a click on a callout's cross, the next control has focus without a ring; after Tab then Enter, it has the ring. In an open Dialog, Shift+Tab after a dismissal moves backwards at once.
 - A popover that holds only the callout takes focus itself after the dismissal. Its element draws no focus indicator and keeps Tab until Escape closes it.
 - The selector doesn't reach a contenteditable region or a scroll box that Tab reaches without a `tabindex`; focus skips them.
-- #498 applies the rule to the components that still drop focus to `<body>`: Pill, SearchBarClearButton, Pagination and DataTable's "Clear selection". Navbar keeps its own tabbable check for its menu.
+- When the dialog around the content goes too, focus is left to that dialog, which returns it to what opened it.
+- An internal util, `kept-disabled.ts`, repeats each Button variant's `disabled:` look for `aria-disabled`. A Chromium test compares the two, so a change to one without the other fails.
+- Navbar keeps its own tabbable check for its menu.
 - Callout's change ships as a patch release of `@amerfathullah/myds-react`: no props or types change.

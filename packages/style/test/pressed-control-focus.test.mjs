@@ -1,0 +1,228 @@
+// Focus after a press that removes, hides or disables the pressed control, in
+// Chromium with real keys and clicks (#498, ADR-0019). A Pill's remove button
+// and DataTable's "Clear selection" pass focus to the next control.
+// SearchBarClearButton passes it to the bar's input. Previous and Next keep
+// it at their end of the range, where they look as a natively disabled button
+// does. A dialog that closes with what was pressed returns focus to its own
+// opener. The unit tests check more cases in happy-dom, where a click moves
+// no focus and hiding or disabling an element doesn't drop it.
+//
+// The page is pressed-control-focus.page.jsx: the React components
+// themselves, bundled with esbuild, on the stylesheet the Tailwind import
+// compiles for full.css's sources.
+import assert from "node:assert/strict";
+import { after, before, test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+import { build } from "esbuild";
+import { chromium } from "playwright";
+
+import { registryDefine } from "../../react/registry-define.mjs";
+import { compile, fullCssSources } from "./compile.mjs";
+
+const pageSource = fileURLToPath(
+  new URL("./pressed-control-focus.page.jsx", import.meta.url),
+);
+// The page imports React and the components' dependencies from where the
+// components resolve them, so the bundle has one copy of React
+const reactModules = fileURLToPath(
+  new URL("../../react/node_modules", import.meta.url),
+);
+
+let browser;
+let css;
+let script;
+before(async () => {
+  const [bundle, compiled] = await Promise.all([
+    build({
+      entryPoints: [pageSource],
+      bundle: true,
+      write: false,
+      format: "iife",
+      jsx: "automatic",
+      nodePaths: [reactModules],
+      // React's development build, so the test sees its warnings
+      define: { ...registryDefine, "process.env.NODE_ENV": '"development"' },
+      logLevel: "silent",
+    }),
+    compile(`${fullCssSources()}\n@source "${pageSource}";`),
+  ]);
+  css = compiled;
+  script = bundle.outputFiles[0].text.replaceAll("</script", "<\\/script");
+  browser = await chromium.launch();
+});
+after(() => browser?.close());
+
+const still =
+  "*,::before,::after{transition:none!important;animation:none!important}";
+
+// Opens the page as `scenario` and runs `use` on it once React has rendered
+// it, with transitions and animations off unless `animated`. Nothing logs an
+// error or a warning.
+async function withPage(
+  scenario,
+  use,
+  { animated = false, theme = "light", ...options } = {},
+) {
+  const context = await browser.newContext({
+    viewport: { width: 1024, height: 768 },
+    ...options,
+  });
+  try {
+    const page = await context.newPage();
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("console", (message) => {
+      if (["error", "warning"].includes(message.type()))
+        errors.push(message.text());
+    });
+    await page.setContent(
+      `<!doctype html><html lang="ms" class="${theme}"><head><style>${css}${animated ? "" : still}</style></head><body class="bg-bg-white"><div id="root"></div><script>window.scenario=${JSON.stringify(scenario)}</script><script>${script}</script></body></html>`,
+    );
+    await page.waitForFunction(() => window.ready.length === 1);
+    await use(page);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+}
+
+const button = (page, name) => page.getByRole("button", { name, exact: true });
+
+// The name of the element that has focus
+const focused = (page) =>
+  page.evaluate(() => {
+    const active = document.activeElement;
+    return active === document.body
+      ? "<body>"
+      : active.getAttribute("aria-label") || active.textContent.trim();
+  });
+
+// Presses `target` with a key or a click
+const press = (target, input) =>
+  input === "click" ? target.click() : target.press(input);
+
+// The page the pagination is on
+const current = (page) => page.locator("output").textContent();
+
+for (const input of ["Enter", "click"]) {
+  test(`${input} on a Pill's remove button moves focus to the next control`, () =>
+    withPage("pills", async (page) => {
+      await press(button(page, "Buang A"), input);
+      assert.equal(await focused(page), "Buang B");
+      await press(button(page, "Buang B"), input);
+      assert.equal(await focused(page), "After");
+    }));
+
+  test(`in an open Dialog, ${input} on a Pill's remove button keeps focus among the dialog's controls`, () =>
+    withPage("pill-dialog", async (page) => {
+      await button(page, "Open").click();
+      await press(button(page, "Buang B"), input);
+      assert.equal(await focused(page), "Close");
+      await page.keyboard.press("Shift+Tab");
+      assert.equal(await focused(page), "Buang A");
+    }));
+
+  test(`${input} on SearchBar's clear button clears the query and moves focus to the input`, () =>
+    withPage("search", async (page) => {
+      await press(button(page, "Clear"), input);
+      assert.equal(await focused(page), "Cari");
+      await page.keyboard.type("lesen");
+      assert.equal(await page.getByRole("combobox").inputValue(), "lesen");
+    }));
+
+  test(`${input} on DataTable's "Clear selection" moves focus to the first row's radio, and selects nothing`, () =>
+    withPage(
+      "table",
+      async (page) => {
+        const radios = page.getByRole("radio");
+        await radios.nth(1).click();
+        await press(button(page, "Clear selection"), input);
+        // Once the button's transition has hidden it
+        await button(page, "Clear selection").waitFor({ state: "hidden" });
+        assert.equal(
+          await radios.first().evaluate((el) => el === document.activeElement),
+          true,
+        );
+        assert.equal(
+          await page.getByRole("radio", { checked: true }).count(),
+          0,
+        );
+      },
+      { animated: true },
+    ));
+
+  for (const [name, back, end, other] of [
+    ["Previous", "Tab", "1", "Next"],
+    ["Next", "Shift+Tab", "3", "Previous"],
+  ])
+    test(`${input} on ${name} keeps focus on it at its end, where more presses do nothing, and Tab moves on`, () =>
+      withPage("pagination", async (page) => {
+        const target = button(page, name);
+        await press(target, input);
+        assert.equal(await focused(page), name);
+        await page.keyboard.press("Enter");
+        await page.keyboard.press("Space");
+        assert.equal(await current(page), end);
+        assert.equal(await focused(page), name);
+        assert.equal(await target.getAttribute("aria-disabled"), "true");
+        await page.keyboard.press(back);
+        assert.equal(await focused(page), other);
+        assert.equal(await target.evaluate((el) => el.disabled), true);
+        assert.equal(await target.getAttribute("aria-disabled"), null);
+      }));
+}
+
+for (const [what, animated] of [
+  ["pill", false],
+  ["pill", true],
+  ["callout", false],
+  ["callout", true],
+])
+  test(`a ${what} whose \`onDismiss\` closes its Dialog leaves focus on the Dialog's opener, with animations ${animated ? "on" : "off"}`, () =>
+    withPage(
+      `${what}-closes-dialog`,
+      async (page) => {
+        await button(page, "Open").click();
+        await button(page, "Buang A").press("Enter");
+        await page.getByRole("dialog").waitFor({ state: "detached" });
+        await page.waitForTimeout(20);
+        assert.equal(await focused(page), "Open");
+      },
+      { animated },
+    ));
+
+for (const theme of ["light", "dark"])
+  for (const forcedColors of ["none", "active"])
+    test(`a kept disabled button looks as a natively disabled one does, in every variant, in ${theme}${forcedColors === "active" ? " under forced colours" : ""}`, () =>
+      withPage(
+        "looks",
+        async (page) => {
+          const looks = () =>
+            page.locator("[data-variant]").evaluateAll((rows) =>
+              rows.map((row) => [
+                row.dataset.variant,
+                ...[...row.children].map((el) => {
+                  const { color, backgroundColor, borderColor, cursor } =
+                    getComputedStyle(el);
+                  return { color, backgroundColor, borderColor, cursor };
+                }),
+              ]),
+            );
+          const rows = await looks();
+          assert.equal(rows.length, 8);
+          for (const [variant, native, kept] of rows)
+            assert.deepEqual(kept, native, variant);
+          // Hovered, it doesn't take the hover colours
+          for (const [i, [variant, native]] of rows.entries()) {
+            await page
+              .locator("[data-variant]")
+              .nth(i)
+              .locator("button")
+              .nth(1)
+              .hover();
+            assert.deepEqual((await looks())[i][2], native, variant);
+          }
+        },
+        { theme, forcedColors },
+      ));

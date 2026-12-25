@@ -160,11 +160,10 @@ DialogOverlay.displayName = "DialogOverlay";
 
 // Returns focus to `opener` as its dialog closes, else, if it has gone or
 // can't take focus, moves focus to its place (ADR-0019). Returns whether
-// focus is where it should be. If the opener's own dialog has gone too, that
-// dialog moves focus.
+// focus is where it should be.
 function returnFocus({ element, place }: Opener) {
   if (element.isConnected && focusWithoutScroll(element)) return true;
-  if (place.scope.isConnected) moveFocusToPlace(place);
+  moveFocusToPlace(place);
   return document.activeElement !== document.body;
 }
 

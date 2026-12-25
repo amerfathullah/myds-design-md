@@ -160,13 +160,13 @@ Children name `PaginationPrevious` and `PaginationNext` in place of the default,
 </Pagination>
 ```
 
-A click on `PaginationNumber` calls `onPageChange` with its `number`, one on `PaginationPrevious` with `page - 1`, and one on `PaginationNext` with `page + 1`. `PaginationPrevious` is disabled on the first page, and `PaginationNext` on the last page, or when there are no pages. An `onClick` you pass any of these parts runs first, and then the page changes, so don't call `onPageChange` from it, or it's called twice. Call `event.preventDefault()` in it to stay on the page.
+A click on `PaginationNumber` calls `onPageChange` with its `number`, one on `PaginationPrevious` with `page - 1`, and one on `PaginationNext` with `page + 1`. `PaginationPrevious` is disabled on the first page, and `PaginationNext` on the last page, or when there are no pages. A press that reaches that page leaves focus on the button: it's `aria-disabled="true"`, looks disabled and does nothing, and gets the native `disabled` once focus moves on. An `onClick` you pass any of these parts runs first, and then the page changes, so don't call `onPageChange` from it, or it's called twice. Call `event.preventDefault()` in it to stay on the page.
 
 With `asChild`, your own element replaces the button and keeps all of this:
 
 - **The page change.** A click on your element changes the page. Your element's own `onClick` runs first, then the part's, and calling `event.preventDefault()` in either keeps the page.
-- **The disabled state.** On the first page for `PaginationPrevious`, or the last for `PaginationNext`, a `<button>`, or a MYDS `Button` without `asChild`, gets `disabled`. Any other element, such as a link or a router's `Link`, gets `aria-disabled="true"`, and a click on it is prevented, so it doesn't navigate. A `disabled` or `aria-disabled` you pass the part, or set on your element, replaces it.
-- **No name or classes.** `asChild` adds no name and no classes, so name and style your own element.
+- **The disabled state.** On the first page for `PaginationPrevious`, or the last for `PaginationNext`, a `<button>`, or a MYDS `Button` without `asChild`, gets `disabled`. Any other element, such as a link or a router's `Link`, gets `aria-disabled="true"`, and a click on it is prevented, so it doesn't navigate. A `<button>` or `Button` that has focus when it reaches that page keeps focus, and gets `aria-disabled="true"` instead of `disabled` until focus moves on, so style a `<button>` of your own for both. A `disabled` or `aria-disabled` you pass the part, or set on your element, replaces it.
+- **No name or classes.** `asChild` adds no name and no classes, so name and style your own element. The one exception is a MYDS `Button` that keeps focus on the first or last page, which is drawn as disabled.
 
 ```tsx copy title="asChild"
 import { Button } from "@amerfathullah/myds-react/button";

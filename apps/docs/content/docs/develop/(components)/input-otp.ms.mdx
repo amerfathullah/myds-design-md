@@ -6,28 +6,35 @@ description: Komponen Input OTP (One-Time Password) membenarkan pengguna memasuk
 import { Quicklinks } from "@/components/quicklinks";
 import { TypeTable } from "fumadocs-ui/components/type-table";
 import { Tab, Tabs } from "fumadocs-ui/components/tabs";
-import { InputOTP, InputOTPSlot } from "@/components/myds";
+import { InputOTP, InputOTPSlot, Label } from "@/components/myds";
 import { InputOTPControlledExample } from "./input-otp.client";
 
 <Tabs items={["Preview", "Code"]}>
   <Tab value="Preview" className="not-prose flex justify-center">
-    <InputOTP maxLength={4}>
-      <InputOTPSlot index={0} />
-      <InputOTPSlot index={1} />
-      <InputOTPSlot index={2} />
-      <InputOTPSlot index={3} />
-    </InputOTP>
+    <div className="flex flex-col gap-2">
+      <Label htmlFor="input-otp">Kata laluan sekali guna</Label>
+      <InputOTP id="input-otp" maxLength={4}>
+        <InputOTPSlot index={0} />
+        <InputOTPSlot index={1} />
+        <InputOTPSlot index={2} />
+        <InputOTPSlot index={3} />
+      </InputOTP>
+    </div>
   </Tab>
   <Tab value="Code">
     ```tsx
     import { InputOTP, InputOTPSlot } from "@amerfathullah/myds-react/input-otp"
+    import { Label } from "@amerfathullah/myds-react/label"
 
-    <InputOTP maxLength={4}>
-      <InputOTPSlot index={0} />
-      <InputOTPSlot index={1} />
-      <InputOTPSlot index={2} />
-      <InputOTPSlot index={3} />
-    </InputOTP>
+    <>
+      <Label htmlFor="input-otp">Kata laluan sekali guna</Label>
+      <InputOTP id="input-otp" maxLength={4}>
+        <InputOTPSlot index={0} />
+        <InputOTPSlot index={1} />
+        <InputOTPSlot index={2} />
+        <InputOTPSlot index={3} />
+      </InputOTP>
+    </>
     ```
 
   </Tab>
@@ -46,16 +53,24 @@ import { InputOTPControlledExample } from "./input-otp.client";
 
 ```ts copy title="Import"
 import { InputOTP, InputOTPSlot } from "@amerfathullah/myds-react/input-otp";
+import { Label } from "@amerfathullah/myds-react/label";
 ```
 
 ```tsx copy title="Anatomi"
-<InputOTP maxLength={4}>
-  <InputOTPSlot index={0} />
-  <InputOTPSlot index={1} />
-  <InputOTPSlot index={2} />
-  <InputOTPSlot index={3} />
-</InputOTP>
+<>
+  <Label htmlFor="input-otp">Kata laluan sekali guna</Label>
+  <InputOTP id="input-otp" maxLength={4}>
+    <InputOTPSlot index={0} />
+    <InputOTPSlot index={1} />
+    <InputOTPSlot index={2} />
+    <InputOTPSlot index={3} />
+  </InputOTP>
+</>
 ```
+
+`InputOTP` tidak mempunyai nama lalai, jadi namakan setiap satu. Berikan `id` kepadanya, dan hantar id yang sama kepada `htmlFor` pada `Label`, seperti di atas. Pembaca skrin kemudian menyebut medan itu dengan teks label tersebut. Jangan letakkan `InputOTP` di dalam `Label`: aksara dalam slotnya akan menjadi sebahagian daripada namanya.
+
+Jika tiada label yang kelihatan menamakan medan itu, hantar `aria-label` kepada `InputOTP` untuk menamakannya dalam bahasa laman anda, contohnya `aria-label="Kata laluan sekali guna"`. Atau hantar `aria-labelledby` dengan id elemen yang teksnya menamakannya. `aria-label` menggantikan teks `Label`, jadi jangan hantar `aria-label` kepada medan yang sudah dinamakan oleh `Label`.
 
 ## Contoh
 
@@ -65,23 +80,30 @@ Tetapkan prop `invalid` kepada true untuk menandakan input sebagai tidak sah.
 
 <Tabs items={["Preview", "Code"]}>
   <Tab value="Preview" className="not-prose flex justify-center">
-    <InputOTP maxLength={4} invalid>
-      <InputOTPSlot index={0} />
-      <InputOTPSlot index={1} />
-      <InputOTPSlot index={2} />
-      <InputOTPSlot index={3} />
-    </InputOTP>
+    <div className="flex flex-col gap-2">
+      <Label htmlFor="input-otp-invalid">Kata laluan sekali guna</Label>
+      <InputOTP id="input-otp-invalid" maxLength={4} invalid>
+        <InputOTPSlot index={0} />
+        <InputOTPSlot index={1} />
+        <InputOTPSlot index={2} />
+        <InputOTPSlot index={3} />
+      </InputOTP>
+    </div>
   </Tab>
   <Tab value="Code">
     ```tsx
     import { InputOTP, InputOTPSlot } from "@amerfathullah/myds-react/input-otp"
+    import { Label } from "@amerfathullah/myds-react/label"
 
-    <InputOTP maxLength={4} invalid>
-      <InputOTPSlot index={0} />
-      <InputOTPSlot index={1} />
-      <InputOTPSlot index={2} />
-      <InputOTPSlot index={3} />
-    </InputOTP>
+    <>
+      <Label htmlFor="input-otp-invalid">Kata laluan sekali guna</Label>
+      <InputOTP id="input-otp-invalid" maxLength={4} invalid>
+        <InputOTPSlot index={0} />
+        <InputOTPSlot index={1} />
+        <InputOTPSlot index={2} />
+        <InputOTPSlot index={3} />
+      </InputOTP>
+    </>
     ```
 
   </Tab>
@@ -93,23 +115,30 @@ Nyahaktifkan input dengan menetapkan prop `disabled` kepada true.
 
 <Tabs items={["Preview", "Code"]}>
   <Tab value="Preview" className="not-prose flex justify-center">
-    <InputOTP maxLength={4} disabled defaultValue="AB12">
-      <InputOTPSlot index={0} />
-      <InputOTPSlot index={1} />
-      <InputOTPSlot index={2} />
-      <InputOTPSlot index={3} />
-    </InputOTP>
+    <div className="flex flex-col gap-2">
+      <Label htmlFor="input-otp-disabled" disabled>Kata laluan sekali guna</Label>
+      <InputOTP id="input-otp-disabled" maxLength={4} disabled defaultValue="AB12">
+        <InputOTPSlot index={0} />
+        <InputOTPSlot index={1} />
+        <InputOTPSlot index={2} />
+        <InputOTPSlot index={3} />
+      </InputOTP>
+    </div>
   </Tab>
   <Tab value="Code">
     ```tsx
     import { InputOTP, InputOTPSlot } from "@amerfathullah/myds-react/input-otp"
+    import { Label } from "@amerfathullah/myds-react/label"
 
-    <InputOTP maxLength={4} disabled defaultValue="AB12">
-      <InputOTPSlot index={0} />
-      <InputOTPSlot index={1} />
-      <InputOTPSlot index={2} />
-      <InputOTPSlot index={3} />
-    </InputOTP>
+    <>
+      <Label htmlFor="input-otp-disabled" disabled>Kata laluan sekali guna</Label>
+      <InputOTP id="input-otp-disabled" maxLength={4} disabled defaultValue="AB12">
+        <InputOTPSlot index={0} />
+        <InputOTPSlot index={1} />
+        <InputOTPSlot index={2} />
+        <InputOTPSlot index={3} />
+      </InputOTP>
+    </>
     ```
 
   </Tab>
@@ -121,26 +150,34 @@ Input boleh dikawal dengan menetapkan props `value` dan `onChange`. Dalam contoh
 
 <Tabs items={["Preview", "Code"]}>
   <Tab value="Preview" className="not-prose flex justify-center">
-    <InputOTPControlledExample />
+    <div className="flex flex-col gap-2">
+      <Label htmlFor="input-otp-controlled">Kata laluan sekali guna</Label>
+      <InputOTPControlledExample id="input-otp-controlled" />
+    </div>
   </Tab>
   <Tab value="Code">
     ```tsx
     import { InputOTP, InputOTPSlot } from "@amerfathullah/myds-react/input-otp"
+    import { Label } from "@amerfathullah/myds-react/label"
 
     const [value, setValue] = useState("");
 
-    <InputOTP
-      maxLength={4}
-      value={value}
-      onChange={(value) => {
-        setValue(value.toUpperCase());
-      }}
-    >
-      <InputOTPSlot index={0} />
-      <InputOTPSlot index={1} />
-      <InputOTPSlot index={2} />
-      <InputOTPSlot index={3} />
-    </InputOTP>
+    <>
+      <Label htmlFor="input-otp-controlled">Kata laluan sekali guna</Label>
+      <InputOTP
+        id="input-otp-controlled"
+        maxLength={4}
+        value={value}
+        onChange={(value) => {
+          setValue(value.toUpperCase());
+        }}
+      >
+        <InputOTPSlot index={0} />
+        <InputOTPSlot index={1} />
+        <InputOTPSlot index={2} />
+        <InputOTPSlot index={3} />
+      </InputOTP>
+    </>
     ```
 
   </Tab>
@@ -152,23 +189,30 @@ Hantar regex kepada prop `pattern` untuk hanya menerima nilai corak tertentu. Se
 
 <Tabs items={["Preview", "Code"]}>
   <Tab value="Preview" className="not-prose flex justify-center">
-    <InputOTP maxLength={4} pattern="^[0-9]{0,4}$">
-      <InputOTPSlot index={0} />
-      <InputOTPSlot index={1} />
-      <InputOTPSlot index={2} />
-      <InputOTPSlot index={3} />
-    </InputOTP>
+    <div className="flex flex-col gap-2">
+      <Label htmlFor="input-otp-pattern">Kata laluan sekali guna</Label>
+      <InputOTP id="input-otp-pattern" maxLength={4} pattern="^[0-9]{0,4}$">
+        <InputOTPSlot index={0} />
+        <InputOTPSlot index={1} />
+        <InputOTPSlot index={2} />
+        <InputOTPSlot index={3} />
+      </InputOTP>
+    </div>
   </Tab>
   <Tab value="Code">
     ```tsx
     import { InputOTP, InputOTPSlot } from "@amerfathullah/myds-react/input-otp"
+    import { Label } from "@amerfathullah/myds-react/label"
 
-    <InputOTP maxLength={4} pattern="^[0-9]{0,4}$">
-      <InputOTPSlot index={0} />
-      <InputOTPSlot index={1} />
-      <InputOTPSlot index={2} />
-      <InputOTPSlot index={3} />
-    </InputOTP>
+    <>
+      <Label htmlFor="input-otp-pattern">Kata laluan sekali guna</Label>
+      <InputOTP id="input-otp-pattern" maxLength={4} pattern="^[0-9]{0,4}$">
+        <InputOTPSlot index={0} />
+        <InputOTPSlot index={1} />
+        <InputOTPSlot index={2} />
+        <InputOTPSlot index={3} />
+      </InputOTP>
+    </>
     ```
 
   </Tab>
@@ -178,7 +222,9 @@ Hantar regex kepada prop `pattern` untuk hanya menerima nilai corak tertentu. Se
 
 ### InputOTP
 
-`InputOTP` menggunakan `OTInput` input-otp. Sila rujuk rujukan API dalam [dokumentasi ini](https://github.com/guilhermerodz/input-otp?tab=readme-ov-file#otpinput).
+`InputOTP` menggunakan `OTPInput` input-otp. Sila rujuk rujukan API dalam [dokumentasi ini](https://github.com/guilhermerodz/input-otp?tab=readme-ov-file#otpinput).
+
+Prop `<input>` yang lain, seperti `id`, `aria-label` dan `aria-labelledby`, dihantar kepada `<input>` yang dipaparkan oleh `InputOTP`.
 
 <TypeTable
   type={{

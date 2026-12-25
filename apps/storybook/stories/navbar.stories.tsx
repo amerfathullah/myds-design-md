@@ -28,85 +28,78 @@ import { ThemeSwitch } from "@amerfathullah/myds-react/theme-switch";
  *
  * ### Usage
  * ```tsx
+ * import {
+ *   Navbar,
+ *   NavbarLogo,
+ *   NavbarMenu,
+ *   NavbarMenuItem,
+ *   NavbarMenuDropdown,
+ *   NavbarAction,
+ * } from "@amerfathullah/myds-react/navbar";
+ * import { Button, ButtonIcon } from "@amerfathullah/myds-react/button";
+ * import {
+ *   Select,
+ *   SelectTrigger,
+ *   SelectValue,
+ *   SelectContent,
+ *   SelectItem,
+ * } from "@amerfathullah/myds-react/select";
+ * import { GlobeIcon, SearchIcon } from "@amerfathullah/myds-react/icon";
+ * import { ThemeSwitch } from "@amerfathullah/myds-react/theme-switch";
+ * // Your application needs one ThemeProvider at its root, above every ThemeSwitch.
+ * import { ThemeProvider } from "@amerfathullah/myds-react/hooks";
+ *
+ * <ThemeProvider>
  *   <Navbar>
- *      <NavbarLogo src="/common/logo.svg">MYDS</NavbarLogo>
- *         <NavbarMenu>
- *             <NavbarMenuItem href="/menu1">
- *                 MinistryProfile
- *             </NavbarMenuItem>
- *             <NavbarMenuItem href="/menu2">
- *                 Policy
- *             </NavbarMenuItem>
- *             <NavbarMenuItem href="/menu3">
- *                 Achievements
- *             </NavbarMenuItem>
- *             <NavbarMenuItem href="/menu4">
- *                 Media
- *             </NavbarMenuItem>
- *             <NavbarMenuItem href="/menu5">
- *                 Directory
- *             </NavbarMenuItem>
- *             <NavbarMenuItem href="/menu6">
- *                 Contact Us
- *             </NavbarMenuItem>
+ *     <NavbarLogo
+ *       src="/common/logo.svg"
+ *       alt="Malaysian Government Design System"
+ *     >
+ *       MYDS
+ *     </NavbarLogo>
+ *     <NavbarMenu>
+ *       <NavbarMenuItem href="/menu1">Menu 1</NavbarMenuItem>
+ *       <NavbarMenuItem href="/menu2">Menu 2</NavbarMenuItem>
+ *       <NavbarMenuDropdown title="Menu Dropdown">
+ *         <NavbarMenuItem href="/submenu1">Submenu 1</NavbarMenuItem>
+ *         <NavbarMenuItem href="/submenu2">Submenu 2</NavbarMenuItem>
+ *         <NavbarMenuItem href="/submenu3">Submenu 3</NavbarMenuItem>
+ *         <NavbarMenuItem href="/submenu1">Submenu 4</NavbarMenuItem>
+ *       </NavbarMenuDropdown>
+ *       <NavbarMenuItem href="/menu3">Menu 3</NavbarMenuItem>
+ *     </NavbarMenu>
+ *     <NavbarAction>
+ *       <Button
+ *         variant="default-ghost"
+ *         iconOnly
+ *         aria-label="Search"
+ *         size={"small"}
+ *       >
+ *         <ButtonIcon>
+ *           <SearchIcon />
+ *         </ButtonIcon>
+ *       </Button>
  *
- *             <NavbarMenuDropdown title="Departments & Agencies">
- *                 <NavbarMenuItem href="/submenu1">
- *                     National Digital Department
- *                 </NavbarMenuItem>
- *                 <NavbarMenuItem href="/submenu2">
- *                     Personal Data Protection Department
- *                 </NavbarMenuItem>
- *                 <NavbarMenuItem href="/submenu3">
- *                     Cybersecurity Malaysia
- *                 </NavbarMenuItem>
- *                 <NavbarMenuItem href="/submenu4">
- *                     Digital Nasional Berhad
- *                 </NavbarMenuItem>
- *                 <NavbarMenuItem href="/submenu5">
- *                     Malaysia Digital Economy Corporation (MDEC)
- *                 </NavbarMenuItem>
- *                 <NavbarMenuItem href="/submenu6">
- *                     MyDIGITAL Corporation
- *                 </NavbarMenuItem>
- *                 <NavbarMenuItem href="/submenu6">
- *                     MYNIC Berhad
- *                 </NavbarMenuItem>
- *             </NavItemsDropdown>
- *         </NavbarMenu>
+ *       <ThemeSwitch as="toggle" />
  *
- *     <NavbarAction showtitle={showMenu} settitle={setMenu}>
- *         <Button variant="default-ghost" className="p-2">
- *             <SearchIcon></SearchIcon>
- *         </Button>
- *
- *         <Button
- *             variant="default-ghost"
- *             className="p-2"
- *             onClick={handleToggle}
- *         >
- *             {isDarkMode ? <SunIcon /> : <MoonIcon />}
- *         </Button>
- *
- *         <Select
- *             value={value}
- *             onValueChange={setValue}
- *             defaultValue="EN"
- *             multiple={false}
- *             variant="outline"
- *             size="medium"
- *         >
- *             <SelectTrigger>
- *                 <GlobeIcon className="h-4 w-4"></GlobeIcon>
- *                 <SelectValue>{(value) => value || "EN"}</SelectValue>
- *             </SelectTrigger>
- *             <SelectContent className="font-body rounded-[4px] py-1">
- *                 <SelectItem value="EN">EN</SelectItem>
- *                 <SelectItem value="BM">BM</SelectItem>
- *             </SelectContent>
+ *       <div className="hidden sm:block">
+ *         <Select defaultValue="EN" variant="outline" size="small">
+ *           <SelectTrigger aria-label="Language">
+ *             <GlobeIcon className="h-4 w-4"></GlobeIcon>
+ *             <SelectValue />
+ *           </SelectTrigger>
+ *           <SelectContent
+ *             align="end"
+ *             className="font-body rounded-[4px] py-1"
+ *           >
+ *             <SelectItem value="EN">EN</SelectItem>
+ *             <SelectItem value="BM">BM</SelectItem>
+ *           </SelectContent>
  *         </Select>
+ *       </div>
  *     </NavbarAction>
- * </Navbar>
+ *   </Navbar>
+ * </ThemeProvider>
  * ```
  */
 

@@ -27,7 +27,7 @@ There are two (2) key products in MYDS:
 
 ## Running and testing the apps
 
-This is a [pnpm](https://pnpm.io/) + [Turborepo](https://turbo.build/) monorepo. You need Node.js 26 (see [`.nvmrc`](./.nvmrc)) and pnpm 12.16.1 (pinned in `packageManager`).
+This is a [pnpm](https://pnpm.io/) + [Turborepo](https://turbo.build/) monorepo. You need Node.js 26 (see [`.nvmrc`](./.nvmrc)) and pnpm 12.30.1 (pinned in `packageManager`).
 
 ```sh
 nvm use               # Node.js 26

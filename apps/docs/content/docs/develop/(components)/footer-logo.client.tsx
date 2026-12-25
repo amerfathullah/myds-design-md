@@ -131,6 +131,7 @@ export const FooterComponent = () => {
               <Link
                 href="#"
                 target="_blank"
+                aria-label="Facebook"
                 className="bg-bg-washed flex h-8 w-8 items-center justify-center rounded-full bg-[#F1F5FF] p-2 hover:bg-gray-200 hover:shadow-md hover:shadow-gray-300 md:h-10 md:w-10"
               >
                 <FacebookIcon
@@ -141,6 +142,7 @@ export const FooterComponent = () => {
               <Link
                 href={"#"}
                 target="_blank"
+                aria-label="X"
                 className="bg-bg-washed flex h-8 w-8 items-center justify-center rounded-full bg-[#F1F5FF] p-2 hover:bg-gray-200 hover:shadow-md hover:shadow-gray-300 md:h-10 md:w-10"
               >
                 <TwitterXIcon
@@ -151,6 +153,7 @@ export const FooterComponent = () => {
               <Link
                 href={"#"}
                 target="_blank"
+                aria-label="Instagram"
                 className="bg-bg-washed flex h-8 w-8 items-center justify-center rounded-full bg-[#F1F5FF] p-2 hover:bg-gray-200 hover:shadow-md hover:shadow-gray-300 md:h-10 md:w-10"
               >
                 <InstagramIcon
@@ -161,6 +164,7 @@ export const FooterComponent = () => {
               <Link
                 href={"#"}
                 target="_blank"
+                aria-label="TikTok"
                 className="bg-bg-washed flex h-8 w-8 items-center justify-center rounded-full bg-[#F1F5FF] p-2 hover:bg-gray-200 hover:shadow-md hover:shadow-gray-300 md:h-10 md:w-10"
               >
                 <TiktokIcon scale={32} className="md:scale-40 text-[#2563EB]" />
@@ -168,6 +172,7 @@ export const FooterComponent = () => {
               <Link
                 href={"#"}
                 target="_blank"
+                aria-label="LinkedIn"
                 className="bg-bg-washed flex h-8 w-8 items-center justify-center rounded-full bg-[#F1F5FF] p-2 hover:bg-gray-200 hover:shadow-md hover:shadow-gray-300 md:h-10 md:w-10"
               >
                 <LinkedinIcon

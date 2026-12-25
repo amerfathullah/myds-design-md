@@ -11,6 +11,9 @@ import {
   JSXElementConstructor,
   ReactNode,
   useContext,
+  useEffect,
+  useLayoutEffect,
+  useState,
   LegacyRef,
 } from "react";
 import { CrossIcon } from "../icons/cross";
@@ -20,6 +23,11 @@ import { Button } from "./button";
 import { cva } from "class-variance-authority";
 import { Slot } from "@radix-ui/react-slot";
 import { sharedContext } from "../utils/registry";
+
+// Runs before the browser paints, as a layout effect. On the server, where
+// DialogBody renders nothing, it never runs, so React 18 doesn't warn.
+const useBeforePaint =
+  typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 const Dialog = DialogPrimitive.Root;
 
@@ -101,6 +109,14 @@ const DialogBody: ForwardRefExoticComponent<DialogBodyProps> = forwardRef(
     },
     ref,
   ) => {
+    // Since @radix-ui/react-portal 1.3, a portal renders its content at once,
+    // so when nested dialogs mount open together the inner one is added to
+    // the page first, and the outer one, with the same z-index, covers it.
+    // Waiting for DialogBody to mount adds the outer dialog first.
+    const [mounted, setMounted] = useState(false);
+    useBeforePaint(() => setMounted(true), []);
+    if (!mounted) return null;
+
     return (
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay

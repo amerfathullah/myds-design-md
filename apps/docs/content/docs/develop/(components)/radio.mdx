@@ -400,7 +400,7 @@ Each part forwards its `ref` to the element it renders.
 
 ### RadioButton
 
-`RadioButton` is abstracted from Radix UI's `RadioGroup.Item`. Please refer to the API references in [this documentation](https://www.radix-ui.com/primitives/docs/components/radio-group#item).
+`RadioButton` is abstracted from Radix UI's `RadioGroup.Item`. Please refer to the API references in [this documentation](https://www.radix-ui.com/primitives/docs/components/radio-group#item). It takes those props except `children` and `asChild`, because it renders its own indicator. Name it with a `RadioLabel`: give the `RadioButton` an `id`, and pass the same id to the `RadioLabel`'s `htmlFor`.
 
 ### RadioItem
 

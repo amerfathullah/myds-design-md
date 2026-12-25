@@ -58,8 +58,13 @@ const checkbox_icon_cva = cva(
   },
 );
 
+/**
+ * Radix's checkbox props and `size`. Checkbox renders its own indicator, so
+ * it takes no `children` or `asChild`. Put its text in a `Label`.
+ */
 interface CheckboxProps
-  extends ComponentProps<typeof CheckboxRoot>,
+  extends
+    Omit<ComponentProps<typeof CheckboxRoot>, "children" | "asChild">,
     VariantProps<typeof checkbox_cva> {}
 
 const Checkbox: ForwardRefExoticComponent<CheckboxProps> = forwardRef(
@@ -70,6 +75,9 @@ const Checkbox: ForwardRefExoticComponent<CheckboxProps> = forwardRef(
         className={clx(checkbox_cva({ size }), className)}
         role="checkbox"
         {...props}
+        // After the props, so an untyped `asChild` can't replace the button
+        // with the indicator, which an unchecked checkbox doesn't render (#330)
+        asChild={false}
       >
         <CheckboxIndicator className={checkbox_icon_cva({ size })}>
           <MinusIcon className="minus-icon" />

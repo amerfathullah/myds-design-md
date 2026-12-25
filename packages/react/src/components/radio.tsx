@@ -208,12 +208,17 @@ RadioItem.displayName = "RadioItem";
 
 /**
  * Uses RadixUI's RadioGroup.Item API. Its `aria-describedby` lists the ids of
- * the RadioHintTexts in its RadioItem, in document order, then your own.
+ * the RadioHintTexts in its RadioItem, in document order, then your own. It
+ * renders its own indicator, so it takes no `children` or `asChild`. Name it
+ * with a `RadioLabel`.
  * @see https://www.radix-ui.com/primitives/docs/components/radio-group#item
  */
 const RadioButton = React.forwardRef<
   React.ElementRef<typeof RadioGroupPrimitive.Item>,
-  React.ComponentPropsWithoutRef<typeof RadioGroupPrimitive.Item>
+  Omit<
+    React.ComponentPropsWithoutRef<typeof RadioGroupPrimitive.Item>,
+    "children" | "asChild"
+  >
 >(({ className, ...props }, ref) => {
   const radioContext = useContext(RadioContext);
   const { size } = radioContext;
@@ -265,6 +270,9 @@ const RadioButton = React.forwardRef<
       )}
       disabled={props.disabled ?? disabled}
       {...props}
+      // After the spread, so an untyped `asChild` can't replace the button
+      // with the indicator, which renders only while selected (#335)
+      asChild={false}
       // After the spread, so `aria-describedby={undefined}` keeps the hints
       aria-describedby={describedBy}
     >

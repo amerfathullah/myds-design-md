@@ -148,7 +148,7 @@ return (
 
 ```jsx
 // When custom widgets are necessary, use appropriate ARIA roles and properties
-<div role="tablist" aria-label="Application Tabs">
+<div role="tablist" aria-label="Settings">
   <button
     role="tab" // [!code highlight]
     aria-selected={selectedTab === "tab1"} // [!code highlight]
@@ -450,7 +450,7 @@ const PageLayout = ({ children }) => (
       Skip to main content
     </a>
     <header>
-      <nav aria-label="Main Navigation">{/* Navigation items */}</nav>
+      <nav aria-label="Main">{/* Navigation items */}</nav>
     </header>
     <main id="main-content" tabIndex={-1}>{children}</main>
     <aside aria-label="Related Information">{/* Sidebar content */}</aside>

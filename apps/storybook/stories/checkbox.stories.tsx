@@ -22,21 +22,37 @@ import { Label } from "@amerfathullah/myds-react/label";
  * ### Usage
  * ```tsx
  * import { Checkbox } from "@amerfathullah/myds-react/checkbox";
+ * import { Label } from "@amerfathullah/myds-react/label";
  *
  * // Default checkbox (small size)
- * <Checkbox>Default Checkbox</Checkbox>
+ * <Label className="flex items-center gap-2">
+ *   <Checkbox />
+ *   <span>Auto-delete notifications</span>
+ * </Label>
  *
  * // Medium checkbox
- * <Checkbox size="medium">Medium Checkbox</Checkbox>
+ * <Label className="flex items-center gap-2">
+ *   <Checkbox size="medium" />
+ *   <span>Auto-delete notifications</span>
+ * </Label>
  *
  * // Checked checkbox
- * <Checkbox checked>Checked Checkbox</Checkbox>
+ * <Label className="flex items-center gap-2">
+ *   <Checkbox checked />
+ *   <span>Auto-delete notifications</span>
+ * </Label>
  *
  * // Indeterminate checkbox
- * <Checkbox checked="indeterminate">Indeterminate Checkbox</Checkbox>
+ * <Label className="flex items-center gap-2">
+ *   <Checkbox checked="indeterminate" />
+ *   <span>Auto-delete notifications</span>
+ * </Label>
  *
  * // Disabled checkbox
- * <Checkbox disabled>Disabled Checkbox</Checkbox>
+ * <Label disabled className="flex items-center gap-2">
+ *   <Checkbox disabled />
+ *   <span>Auto-delete notifications</span>
+ * </Label>
  * ```
  */
 const meta: Meta<typeof Checkbox> = {
@@ -44,6 +60,10 @@ const meta: Meta<typeof Checkbox> = {
   component: Checkbox,
   parameters: {
     layout: "centered",
+  },
+  args: {
+    // Stories render the checkbox alone, so name it here; in an app, pair it with a `Label` instead.
+    "aria-label": "Auto-delete notifications",
   },
   argTypes: {
     checked: {
@@ -83,57 +103,49 @@ const meta: Meta<typeof Checkbox> = {
 export default meta;
 type Story = StoryObj<typeof Checkbox>;
 
-export const Default: Story = createStory({ "aria-label": "checkbox" });
+export const Default: Story = createStory({});
 
-export const DefaultDark: Story = createStory(
-  { className: "dark", "aria-label": "checkbox" },
-  "dark",
-);
+export const DefaultDark: Story = createStory({ className: "dark" }, "dark");
 
 export const Medium: Story = createStory({
   size: "medium",
-  "aria-label": "checkbox",
 });
 
 export const MediumDark: Story = createStory(
-  { size: "medium", className: "dark", "aria-label": "checkbox" },
+  { size: "medium", className: "dark" },
   "dark",
 );
 
 export const Checked: Story = createStory({
   checked: true,
-  "aria-label": "checkbox",
 });
 
 export const CheckedDark: Story = createStory(
-  { checked: true, className: "dark", "aria-label": "checkbox" },
+  { checked: true, className: "dark" },
   "dark",
 );
 
 export const Indeterminate: Story = createStory({
   checked: "indeterminate",
-  "aria-label": "checkbox",
 });
 
 export const IndeterminateDark: Story = createStory(
-  { checked: "indeterminate", className: "dark", "aria-label": "checkbox" },
+  { checked: "indeterminate", className: "dark" },
   "dark",
 );
 
 export const Disabled: Story = createStory({
   disabled: true,
-  "aria-label": "checkbox",
 });
 
 export const DisabledDark: Story = createStory(
-  { disabled: true, className: "dark", "aria-label": "checkbox" },
+  { disabled: true, className: "dark" },
   "dark",
 );
 
 export const DisabledChecked: Story = createStory({
   disabled: true,
   checked: true,
-  "aria-label": "checkbox",
 });
 
 export const DisabledCheckedDark: Story = createStory(
@@ -141,7 +153,6 @@ export const DisabledCheckedDark: Story = createStory(
     disabled: true,
     checked: true,
     className: "dark",
-    "aria-label": "checkbox",
   },
   "dark",
 );
@@ -149,7 +160,6 @@ export const DisabledCheckedDark: Story = createStory(
 export const DisabledIndeterminate: Story = createStory({
   disabled: true,
   checked: "indeterminate",
-  "aria-label": "checkbox",
 });
 
 export const DisabledIndeterminateDark: Story = createStory(
@@ -157,7 +167,6 @@ export const DisabledIndeterminateDark: Story = createStory(
     disabled: true,
     checked: "indeterminate",
     className: "dark",
-    "aria-label": "checkbox",
   },
   "dark",
 );

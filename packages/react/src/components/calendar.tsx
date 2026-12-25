@@ -189,7 +189,8 @@ const components: DayPickerProps["components"] = {
         className={clx(
           "px-1.5 py-1 text-base font-semibold",
           view === monthOrYear
-            ? "text-txt-primary bg-bg-primary-50 ring-fr-primary focus-visible:ring-3"
+            ? // Forced colours paint the transparent underline, as today's
+              "text-txt-primary bg-bg-primary-50 ring-fr-primary underline decoration-transparent decoration-2 underline-offset-4 focus-visible:ring-3"
             : "border-none",
         )}
         onClick={() => switchView(view === monthOrYear ? "day" : monthOrYear)}
@@ -340,8 +341,9 @@ const components: DayPickerProps["components"] = {
                     variant={cell.filled ? "primary-fill" : "default-ghost"}
                     disabled={cell.disabled}
                     tabIndex={cell.value === tabStop ? 0 : -1}
-                    // Lifted while focused, as a day is
-                    className="h-full w-full justify-center focus:relative focus:z-10 disabled:data-[selected=false]:bg-transparent"
+                    // Lifted while focused, and boxed under forced colours
+                    // only if filled, as a day is
+                    className="h-full w-full justify-center focus:relative focus:z-10 disabled:data-[selected=false]:bg-transparent forced-colors:data-[selected=false]:not-hover:border-[Canvas]"
                     onClick={(e) => {
                       state.setMonth(cell.date);
                       switchView("day");
@@ -387,8 +389,9 @@ const components: DayPickerProps["components"] = {
                       // Lifted while focused, as a day is. The
                       // keyboard scrolls it 4px clear of the scroll
                       // box's top or bottom, room for the selected
-                      // year's band and ring (#284).
-                      className="h-full min-h-11 w-full scroll-my-1 justify-center focus:relative focus:z-10 disabled:data-[selected=false]:bg-transparent"
+                      // year's band and ring (#284). Boxed under forced
+                      // colours only if filled.
+                      className="h-full min-h-11 w-full scroll-my-1 justify-center focus:relative focus:z-10 disabled:data-[selected=false]:bg-transparent forced-colors:data-[selected=false]:not-hover:border-[Canvas]"
                       disabled={cell.disabled}
                       onClick={(e) => {
                         // A new Date, cut to the month's length:
@@ -632,7 +635,17 @@ const Calendar: FC<CalendarProps> = (calendarProps) => {
             // The selected day and a range's ends are filled, so their ring is
             // 2px, outside a 2px fr-gap band that separates it from the fill
             "[.selected:not(.in-range)_&]:focus-visible:ring-2 [.selected:not(.in-range)_&]:focus-visible:ring-offset-2 [.selected:not(.in-range)_&]:focus-visible:ring-offset-fr-gap",
-            "[.today:not(.selected)_&]:text-txt-primary [.today:selected)_&]:text-white",
+            "[.today:not(.selected)_&]:text-txt-primary",
+            // Forced colours paint every fill as Canvas, and Button's
+            // transparent border in the text colour, on every day. Paint that
+            // border Canvas on days not picked, so only picked days are boxed,
+            // and on the sides of a range's middle, so lines join its ends. A
+            // transparent border can add a mark there, but not hide one that
+            // is already drawn, hence `forced-colors:` (#355).
+            "forced-colors:[td:not(.selected)>&]:not-hover:border-[Canvas]",
+            "forced-colors:[.in-range_&]:rounded-none forced-colors:[.in-range_&]:not-hover:border-x-[Canvas]",
+            // A transparent underline marks today, which only forced colours paint
+            "[.today_&]:underline [.today_&]:decoration-transparent [.today_&]:decoration-2 [.today_&]:underline-offset-4",
           ),
           selected: clx(
             "selected",

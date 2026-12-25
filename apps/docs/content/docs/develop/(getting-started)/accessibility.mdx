@@ -148,31 +148,55 @@ return (
 
 ```jsx
 // When custom widgets are necessary, use appropriate ARIA roles and properties
-<div role="tablist" aria-label="Settings">
-  <button
-    role="tab" // [!code highlight]
-    aria-selected={selectedTab === "tab1"} // [!code highlight]
-    aria-controls="tab1-panel" // [!code highlight]
-    onClick={() => selectTab("tab1")} // [!code highlight]
+const handleKeyDown = (e) => { ... }; // The arrow keys, Home and End move between tabs [!code highlight]
+
+<>
+  <div
+    role="tablist" // [!code highlight]
+    aria-label="Settings"
+    onKeyDown={handleKeyDown} // [!code highlight]
   >
-    Tab 1
-  </button>
+    <button
+      type="button"
+      id="tab1" // [!code highlight]
+      role="tab" // [!code highlight]
+      aria-selected={selectedTab === "tab1"} // [!code highlight]
+      aria-controls="tab1-panel" // [!code highlight]
+      tabIndex={selectedTab === "tab1" ? 0 : -1} // [!code highlight]
+      onClick={() => selectTab("tab1")}
+    >
+      Tab 1
+    </button>
+    {/* Tab 2 is built the same way */}
+  </div>
   <div
     id="tab1-panel"
     role="tabpanel" // [!code highlight]
     aria-labelledby="tab1" // [!code highlight]
+    tabIndex={0}
     hidden={selectedTab !== "tab1"}
   >
     Tab 1 content
   </div>
-</div>
+  {/* So is Tab 2's panel */}
+</>
 ```
+
+<Callout
+  type="info"
+  title="Note"
+  className="bg-bg-primary-50 text-txt-primary border-transparent"
+  icon={<InfoIcon className="size-5" />}
+>
+  Using `Tabs` component from MYDS handles all of this for you! You only need to name the list, with `aria-label` on `TabsList`.
+</Callout>
 
 **Testing Tips**
 
 - Validate your ARIA usage with automated tools
 - Test with screen readers to ensure ARIA conveys the intended information
 - Verify that all custom components have appropriate roles and states
+- Verify that the arrow keys move between tabs, and that Tab moves from the selected tab to its panel
 
 ## Forms and Validation
 

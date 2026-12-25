@@ -44,9 +44,13 @@ AccordionItem.displayName = "AccordionItem";
 const AccordionTrigger = React.forwardRef<
   React.ComponentRef<typeof AccordionBase.Trigger>,
   React.ComponentPropsWithoutRef<typeof AccordionBase.Trigger>
->(({ children, className, ...props }, forwardedRef) => (
+>(({ children, className, disabled, ...props }, forwardedRef) => (
   <AccordionBase.Header className="flex">
     <AccordionBase.Trigger
+      // `disabled` only adds. Radix lets a `false` or `undefined` here enable
+      // a trigger that its item or Accordion disables, so pass only a true
+      // one (#432).
+      {...(disabled && { disabled })}
       className={clx(
         "text-txt-black-700 font-body bg-bg-white hover:text-txt-black-900 data-[state=open]:text-txt-black-900 group flex flex-1 cursor-pointer items-center justify-between py-4 text-base font-medium leading-none hover:underline",
         "focus-visible:underline focus-visible:outline-hidden",

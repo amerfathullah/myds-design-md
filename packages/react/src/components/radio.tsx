@@ -228,12 +228,11 @@ const RadioButton = React.forwardRef<
     radioContext: itemRadioContext,
     registerButton,
   } = useContext(RadioItemContext);
-  // Whether Radix disables the button: its Radio's `disabled`, or the
-  // `disabled` it's given, which is yours when you pass one, even
-  // `undefined`, and else the item's
-  const buttonDisabled =
-    radioContext.disabled ||
-    Boolean("disabled" in props ? props.disabled : disabled);
+  // `disabled` only adds: a `false` or `undefined` of yours, as a wrapper that
+  // forwards `disabled` passes, doesn't enable what the item disables (#428)
+  const ownDisabled = disabled || Boolean(props.disabled);
+  // Whether Radix disables the button, which its Radio's `disabled` does too
+  const buttonDisabled = radioContext.disabled || ownDisabled;
   // Tell the item before the browser paints, so its label and hint dim with
   // the button. Only to an item of this button's own Radio: in a Radio
   // nested in an option, a bare RadioButton doesn't speak for that option.
@@ -271,8 +270,8 @@ const RadioButton = React.forwardRef<
         size === "large" && "w-5",
         className,
       )}
-      disabled={props.disabled ?? disabled}
       {...props}
+      disabled={ownDisabled}
       // After the spread, so an untyped `asChild` can't replace the button
       // with the indicator, which renders only while selected (#335)
       asChild={false}

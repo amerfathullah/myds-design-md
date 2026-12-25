@@ -281,7 +281,7 @@ Use the `collapsible` prop to determine whether all the accordion is collapsible
 
 The `disabled` prop exists in both `Accordion` and `AccordionItem` components.
 
-Setting `disabled` to `true` in `Accordion` will disable all the `AccordionItem` components, while in `AccordionItem` will disable the respective `AccordionItem`. A disabled `<fieldset>` around the `Accordion` disables its triggers too.
+Setting `disabled` to `true` in `Accordion` will disable all the `AccordionItem` components, while in `AccordionItem` will disable the respective `AccordionItem`. A disabled `<fieldset>` around the `Accordion` disables its triggers too. Setting `disabled` on an `AccordionTrigger` disables just that trigger, but `disabled={false}` on it doesn't enable a trigger that its `AccordionItem` or `Accordion` disables.
 
 <Tabs items={["Preview", "Code"]}>
   <Tab value="Preview" className="not-prose">

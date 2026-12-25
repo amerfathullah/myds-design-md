@@ -955,6 +955,26 @@ describe("Previous and next", () => {
       });
     });
 
+    // As a wrapper that forwards an optional prop it wasn't given passes it
+    test(`stays disabled on page ${end} when the author passes \`undefined\` (#528)`, async () => {
+      for (const [props, child] of [
+        [{}, undefined],
+        [{ asChild: true }, button()],
+        [{ asChild: true }, mydsButton()],
+      ] as const) {
+        const { element } = await render(
+          end,
+          part({ ...props, disabled: undefined }, child),
+        );
+        expect((element as HTMLButtonElement).disabled).toBe(true);
+      }
+      const { element } = await render(
+        end,
+        part({ asChild: true, "aria-disabled": undefined }, link()),
+      );
+      expect(element.getAttribute("aria-disabled")).toBe("true");
+    });
+
     test("is disabled in a Pagination with no pages", async () => {
       for (const [props, child] of [
         [{}, undefined],

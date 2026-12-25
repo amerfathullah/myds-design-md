@@ -3,15 +3,15 @@
 // `otl-gray-300`, in both themes, exactly when its own radio button is
 // `:disabled`, whatever disabled it: `disabled` on Radio, RadioItem or
 // RadioButton, #357's `<Radio disabled>` with `<RadioItem disabled={false}>`,
-// or a `<fieldset disabled>` (plain, `group`, nested in or around another,
-// or disabled after mount, and the text comes back when it's enabled again),
-// with the label and hint in RadioItem or in one wrapper, and over a colour
-// class of their own. They never dim beside an enabled radio: with
-// `disabled={false}` or `{undefined}` on RadioButton in a disabled RadioItem,
-// beside disabled controls in a consumer's `group`, beside a disabled library
-// Button, in the first `<legend>` of a disabled fieldset, around or inside a
-// nested Radio whose own radios are disabled or enabled. happy-dom ignores a
-// disabled fieldset and applies no CSS, so this needs a real browser.
+// #428's `disabled={false}` or `{undefined}` on RadioButton in a disabled
+// RadioItem, or a `<fieldset disabled>` (plain, `group`, nested in or around
+// another, or disabled after mount, and the text comes back when it's enabled
+// again), with the label and hint in RadioItem or in one wrapper, and over a
+// colour class of their own. They never dim beside an enabled radio: beside
+// disabled controls in a consumer's `group`, beside a disabled library Button,
+// in the first `<legend>` of a disabled fieldset, around or inside a nested
+// Radio whose own radios are disabled or enabled. happy-dom ignores a disabled
+// fieldset and applies no CSS, so this needs a real browser.
 //
 // The hint is marked `aria-disabled` exactly when props disable its radio,
 // unless its author passes `true` or `false`, and it dims only where axe-core
@@ -20,11 +20,11 @@
 // theme, nor in the server HTML of a radio disabled by RadioButton alone,
 // before and after hydration, which logs nothing and recovers from nothing.
 // Every radio is `:disabled`, and reads in Chromium's accessibility tree, as
-// on main. Nothing logs an error or a warning, even with two RadioButtons in
+// on main, but for #428's, which main enables. Nothing logs an error or a warning, even with two RadioButtons in
 // one RadioItem.
 //
-// Each test checks either only cases #225 changes, and fails on main, or only
-// cases it leaves as they were, and passes on main too.
+// "On main" is main before #225. Each test of the looks checks either only
+// cases #225 changes, or only cases it leaves as they were.
 //
 // The page is radio-disabled.page.jsx: the React components themselves,
 // bundled with esbuild, on the stylesheet the Tailwind import compiles for
@@ -256,7 +256,7 @@ const keeps = (what) => (option) => !option.changes.includes(what);
 const topics = {
   prop: [
     "the label and hint dim, in both themes, with `disabled` on RadioButton, and in #357's case: a disabled Radio with RadioItem `disabled={false}`",
-    "the label and hint dim, in both themes, with `disabled` on Radio or RadioItem, as on main",
+    "the label and hint dim, in both themes, with `disabled` on Radio or RadioItem, whatever RadioButton passes, as on main",
   ],
   fieldset: [
     "the label and hint dim, in both themes, in a disabled fieldset: plain, group, nested in or around another, around a small Radio with the text flat in RadioItem, and disabled after mount",
@@ -266,7 +266,7 @@ const topics = {
     "the label's and hint's own colour class applies, in both themes, in an enabled option, as on main",
   ],
   never: [
-    "the label and hint don't dim, in both themes, with RadioButton `disabled={false}` or `{undefined}` in a disabled RadioItem, which leave the radio enabled",
+    undefined,
     "the label and hint don't dim, in both themes, in an enabled option: at rest, beside disabled controls in a group or group/radio-item with data-disabled, beside a disabled library Button, and in the first legend of a disabled fieldset, as on main",
   ],
   nested: [
@@ -285,16 +285,18 @@ const topics = {
 
 for (const [topic, names] of Object.entries(topics)) {
   const inTopic = fixtures.filter((fixture) => fixture.topic === topic);
-  const picks = [changes("look"), keeps("look")];
-  names.forEach((name, index) =>
-    test(name, () =>
-      withPage(async (page) =>
-        assert.deepEqual(
-          ...(await looks(page, optionsOf(inTopic, picks[index]))),
+  [changes("look"), keeps("look")].forEach((pick, index) => {
+    const options = optionsOf(inTopic, pick);
+    const name = names[index];
+    // Every option is in a test
+    assert.equal(!!name, options.length > 0, `${topic} ${index}`);
+    if (name)
+      test(name, () =>
+        withPage(async (page) =>
+          assert.deepEqual(...(await looks(page, options))),
         ),
-      ),
-    ),
-  );
+      );
+  });
 }
 
 test("the text a disabled-after-mount fieldset dims comes back when it's enabled again, and dims when it's disabled again", () =>
@@ -341,7 +343,7 @@ async function marks(page, pick) {
   return [actual, want];
 }
 
-test("the hint is marked `aria-disabled` with RadioButton's `disabled` and in #357's case, keeps it with the author's `undefined`, and isn't marked with RadioButton `disabled={false}` or `{undefined}` in a disabled RadioItem", () =>
+test("the hint is marked `aria-disabled` with RadioButton's `disabled` and in #357's case, and keeps it with the author's `undefined`", () =>
   withPage(async (page) =>
     assert.deepEqual(...(await marks(page, changes("aria")))),
   ));

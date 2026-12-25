@@ -662,9 +662,8 @@ const enabled = {
 // It's marked `aria-disabled`, which assistive technology and accessibility
 // checkers such as axe read as inherited, so axe exempts its dimmed colour
 // from contrast, as it did when the hint was a label of the disabled radio.
-// The option is disabled when its radio button is, as Radix makes it: by the
-// Radio's `disabled`, or by the `disabled` the RadioButton passes, or else by
-// its RadioItem's (#225).
+// The option is disabled when its radio button is: by the `disabled` of its
+// Radio, its RadioItem or the RadioButton (#225, #428).
 describe("the hint's aria-disabled", () => {
   const hintOf = async (
     props: RadioProps,
@@ -727,11 +726,17 @@ describe("the hint's aria-disabled", () => {
     ["`disabled={false}`", { disabled: false }],
     ["`disabled={undefined}`", { disabled: undefined }],
   ] as const)(
-    "is left off, and nothing dims, when a disabled RadioItem's RadioButton passes %s, which enables its radio",
+    "is \"true\", and the label and hint dim, when a disabled RadioItem's RadioButton passes %s, which doesn't enable its radio (#428)",
     async (_, buttonProps) => {
-      expect(await stateOf({}, true, buttonProps)).toEqual(enabled);
+      expect(await stateOf({}, true, buttonProps)).toEqual(dimmed);
     },
   );
+
+  test("is left off, and nothing dims, when an enabled RadioItem's RadioButton passes `disabled={undefined}`", async () => {
+    expect(await stateOf({}, undefined, { disabled: undefined })).toEqual(
+      enabled,
+    );
+  });
 
   test("follows the RadioButton's `disabled` as it changes", async () => {
     const tree = (disabled: boolean) =>
@@ -789,6 +794,29 @@ describe("the hint's aria-disabled", () => {
       ),
     ).toBe("true");
   });
+});
+
+// An author's own part, which forwards an optional `disabled` it wasn't given
+test("a RadioButton in a wrapper that forwards `disabled` can't be chosen in a disabled RadioItem (#428)", async () => {
+  const MyRadioButton = ({
+    disabled,
+    ...props
+  }: ComponentProps<typeof RadioButton>) =>
+    createElement(RadioButton, { ...props, disabled });
+  const { container } = await mount(
+    radio(
+      {},
+      createElement(
+        RadioItem,
+        { disabled: true },
+        createElement(MyRadioButton, { value: "email", id: "email" }),
+      ),
+    ),
+  );
+  const email = button(container, "email");
+  expect(email.disabled).toBe(true);
+  await act(async () => email.click());
+  expect(email.getAttribute("aria-checked")).toBe("false");
 });
 
 describe("a RadioLabel and RadioHintText", () => {

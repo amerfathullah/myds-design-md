@@ -5,15 +5,14 @@
 // AccordionItem or AccordionTrigger, or a `<fieldset disabled>` (plain,
 // `group`, nested in another or disabled after mount, even with
 // `disabled={false}` on Accordion and AccordionItem, and the enabled look
-// comes back when it's enabled again). Radix sets `data-disabled` only from
+// comes back when it's enabled again). `disabled={false}` or `{undefined}` on
+// AccordionTrigger doesn't enable what the others disable (#432). Radix sets `data-disabled` only from
 // the props, and a fieldset sets none, so the look keys on `:disabled`.
 // happy-dom ignores a disabled fieldset and applies no CSS, so this needs a
 // real browser.
 //
-// A trigger that isn't `:disabled` looks enabled, even with `data-disabled`:
-// `disabled={false}` or `{undefined}` on AccordionTrigger under a disabled
-// AccordionItem or Accordion (#432), or a hand-passed `data-disabled`. So
-// does one in the first `<legend>` of a disabled fieldset and a
+// A trigger that isn't `:disabled` looks enabled, even with a hand-passed
+// `data-disabled`. So does one in the first `<legend>` of a disabled fieldset and a
 // non-collapsible Accordion's open trigger, which is `aria-disabled` but not
 // `:disabled`. No ancestor dims an enabled trigger's chevron: not a disabled
 // outer AccordionItem, not a consumer's `group` with `data-disabled`, not one
@@ -22,12 +21,13 @@
 // applies while it's enabled and gives way to the dim while it's disabled.
 //
 // Every trigger is `:disabled`, opens on a click, takes a Tab stop, reads in
-// Chromium's accessibility tree and turns its chevron as on main. axe-core
+// Chromium's accessibility tree and turns its chevron as on main, but for
+// #432's, which main enables. axe-core
 // 4.14.1's color-contrast rule finds no violation in any fixture, in either
 // theme. Nothing logs an error or a warning.
 //
-// Each test checks either only cases #226 changes, and fails on main, or
-// only cases it leaves as they were, and passes on main too.
+// "On main" is main before #226. Each test of the looks checks either only
+// cases #226 changes, or only cases it leaves as they were.
 //
 // The page is accordion-disabled.page.jsx: the React components themselves,
 // bundled with esbuild, on the stylesheet the Tailwind import compiles for
@@ -251,8 +251,8 @@ async function looks(page, list) {
 // changes, and one of those it keeps, where the topic has any
 const topics = {
   prop: [
-    "a trigger looks disabled, in both themes, at rest and on hover, with `disabled` on AccordionTrigger, and open with `disabled` on Accordion or AccordionItem: txt-black-disabled text and chevron, a not-allowed cursor and no underline",
-    "a closed trigger looks disabled, in both themes, at rest and on hover, with `disabled` on Accordion or AccordionItem, as on main",
+    "a trigger looks disabled, in both themes, at rest and on hover, with `disabled` on AccordionTrigger, and open with `disabled` on Accordion or AccordionItem, whatever the trigger passes: txt-black-disabled text and chevron, a not-allowed cursor and no underline",
+    "a closed trigger looks disabled, in both themes, at rest and on hover, with `disabled` on Accordion or AccordionItem, whatever the trigger passes, as on main",
   ],
   fieldset: [
     "a trigger looks disabled, in both themes, at rest and on hover, closed and open, in a disabled fieldset: plain, group, around an enabled one, disabled after mount, and with `disabled={false}` on Accordion and AccordionItem",
@@ -261,8 +261,8 @@ const topics = {
     undefined,
     "an enabled trigger looks enabled, in both themes, at rest and on hover, closed and open, as on main: at rest, in the first legend of a disabled fieldset (plain, group or named group), and as a non-collapsible Accordion's open trigger",
   ],
-  "re-enabled": [
-    "a trigger that isn't :disabled looks enabled, in both themes, at rest and on hover, closed and open, though it has data-disabled: AccordionTrigger `disabled={false}` or `{undefined}` under a disabled AccordionItem or Accordion, or a hand-passed data-disabled",
+  "data-disabled": [
+    "a trigger that isn't :disabled looks enabled, in both themes, at rest and on hover, closed and open, with a hand-passed data-disabled",
   ],
   chevron: [
     "an enabled trigger's chevron keeps txt-black-500, in both themes, at rest and on hover, inside the open item of a disabled outer Accordion and inside a group with data-disabled, and the open outer trigger looks disabled",

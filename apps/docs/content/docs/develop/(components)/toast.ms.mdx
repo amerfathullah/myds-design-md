@@ -177,10 +177,10 @@ Pembaca skrin menyebut `ToastClose` sebagai "Close". Hantar `aria-label` untuk m
   <div className="space-y-2">
   <div className="flex justify-center items-center h-fit gap-1">
       <ToastTriggerButton toastVariant="message" text="Message" variant="default-outline"/>
-      <ToastTriggerButton toastVariant="success" text="Success" variant="default-outline"/>
-      <ToastTriggerButton toastVariant="info" text="Info" variant="default-outline"/>
-      <ToastTriggerButton toastVariant="warning" text="Warning" variant="default-outline"/>
-      <ToastTriggerButton toastVariant="error" text="Error" variant="default-outline"/>
+      <ToastTriggerButton toastVariant="success" text="Success" toastTitle="Berjaya: Data disimpan" toastDescription="Perubahan anda telah disimpan." variant="default-outline"/>
+      <ToastTriggerButton toastVariant="info" text="Info" toastTitle="Maklumat: Permohonan sedang disemak" toastDescription="Kami akan menghantar e-mel kepada anda apabila keputusan dibuat." variant="default-outline"/>
+      <ToastTriggerButton toastVariant="warning" text="Warning" toastTitle="Amaran: Sesi akan tamat" toastDescription="Simpan kerja anda sebelum sesi tamat." variant="default-outline"/>
+      <ToastTriggerButton toastVariant="error" text="Error" toastTitle="Ralat: Borang tidak dihantar" toastDescription="Semak butiran anda dan cuba lagi." variant="default-outline"/>
   </div>
   </div>
   </Tab>
@@ -216,6 +216,8 @@ const { toast } = useToast();
 </Tabs>
 
 ### Pembaca skrin [#screen-readers]
+
+Ikon dan warna menunjukkan varian, tetapi kedua-duanya tidak sampai kepada pembaca skrin. Oleh itu, perkataan dalam tajuk mesti menyebut varian, dalam bahasa laman anda. Sama ada tulis tajuk supaya perkataannya menyebut varian, seperti "Draf anda tidak disimpan", atau mulakan tajuk dengan nama varian: Maklumat (`info`), Berjaya (`success`), Amaran (`warning`) atau Ralat (`error`). Contohnya `title: "Berjaya: Data disimpan"`. Toast `message` tidak mempunyai varian untuk disebut.
 
 Secara lalai, hanya toast `error` yang memotong bacaan pembaca skrin. Toast bagi setiap varian lain disebut pada jeda seterusnya, seperti di hujung ayat yang sedang dibaca oleh pembaca skrin.
 
@@ -306,7 +308,8 @@ Prop `label` pada `ToastViewport` menamakan kawasan yang memuatkan toast, iaitu 
 <TypeTable
   type={{
     variant: {
-      description: "Style variant of the toast",
+      description:
+        'Warna dan ikon toast. Pembaca skrin tidak menerima kedua-duanya, jadi tajuk mesti menyebut varian, contohnya "Ralat: Borang tidak dihantar".',
       type: "enum",
       typeDescription:
         "message | success | info | warning | error",

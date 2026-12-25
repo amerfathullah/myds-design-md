@@ -7,6 +7,7 @@ import {
   DialogBody,
   DialogContent,
   DialogHeader,
+  DialogTitle,
   DialogTrigger,
   DialogFooter,
   DialogClose,
@@ -135,9 +136,9 @@ export function FeaturesCarousel() {
                 </div>
 
                 <div>
-                  <h2 className="mb-4 text-base font-semibold">
+                  <DialogTitle className="mb-4 text-base font-semibold">
                     {features[currentFeatureIndex]?.title ?? ""}
-                  </h2>
+                  </DialogTitle>
                   <p className="mt-4 font-normal max-w-sm">
                     {features[currentFeatureIndex]?.desc ?? ""}
                   </p>

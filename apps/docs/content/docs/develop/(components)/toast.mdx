@@ -177,10 +177,10 @@ Screen readers announce `ToastClose` as "Close". Pass an `aria-label` to name it
   <div className="space-y-2">
   <div className="flex justify-center items-center h-fit gap-1">
       <ToastTriggerButton toastVariant="message" text="Message" variant="default-outline"/>
-      <ToastTriggerButton toastVariant="success" text="Success" variant="default-outline"/>
-      <ToastTriggerButton toastVariant="info" text="Info" variant="default-outline"/>
-      <ToastTriggerButton toastVariant="warning" text="Warning" variant="default-outline"/>
-      <ToastTriggerButton toastVariant="error" text="Error" variant="default-outline"/>
+      <ToastTriggerButton toastVariant="success" text="Success" toastTitle="Success: Data saved" toastDescription="Your changes have been saved." variant="default-outline"/>
+      <ToastTriggerButton toastVariant="info" text="Info" toastTitle="Information: Application under review" toastDescription="We'll email you when there's a decision." variant="default-outline"/>
+      <ToastTriggerButton toastVariant="warning" text="Warning" toastTitle="Warning: Session ends soon" toastDescription="Save your work before it ends." variant="default-outline"/>
+      <ToastTriggerButton toastVariant="error" text="Error" toastTitle="Error: Form not sent" toastDescription="Check your details and try again." variant="default-outline"/>
   </div>
   </div>
   </Tab>
@@ -216,6 +216,8 @@ const { toast } = useToast();
 </Tabs>
 
 ### Screen readers
+
+The icon and the colour show the Variant, but neither reaches screen readers. So the title's words must say the Variant, in your site's language. Either word the title so it says it, as "Your draft wasn't saved" does, or start it with the Variant's name: Information (`info`), Success (`success`), Warning (`warning`) or Error (`error`). For example `title: "Success: Data saved"`, or `title: "Berjaya: Data disimpan"` on a Malay page. A `message` toast has no Variant to say.
 
 By default, only an `error` toast interrupts the screen reader. A toast of every other Variant is announced at the next pause, such as the end of the sentence the screen reader is reading.
 
@@ -306,7 +308,8 @@ Its `label` names the region that holds the toasts, `Notifications ({hotkey})` b
 <TypeTable
   type={{
     variant: {
-      description: "Style variant of the toast",
+      description:
+        'Colour and icon of the toast. Screen readers get neither, so the title must say the Variant, e.g. "Error: Form not sent".',
       type: "enum",
       typeDescription:
         "message | success | info | warning | error",

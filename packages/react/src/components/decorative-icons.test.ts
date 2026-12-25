@@ -1,20 +1,25 @@
 // @vitest-environment happy-dom
 /**
- * An icon inside a named control, and the Masthead's flag, are decoration, so
- * assistive technology skips them (ADR-0013, #532). `accessible-names.test.ts`
+ * An icon inside a named control, an alert dialog's status icon and the
+ * Masthead's flag are decoration, so assistive technology skips them
+ * (ADR-0013, #388, #532). `accessible-names.test.ts`
  * checks the crosses in close and clear buttons, and
  * `decorative-icons.guard.test.ts` reads the source for icons that no test
  * here renders.
  */
 import { act, createElement, type ReactElement } from "react";
 import { createRoot } from "react-dom/client";
-import { computeAccessibleName } from "dom-accessibility-api";
+import {
+  computeAccessibleDescription,
+  computeAccessibleName,
+} from "dom-accessibility-api";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 import { ThemeProvider } from "../hooks/use-theme";
 import {
   BellIcon,
   CalendarIcon,
+  CheckCircleIcon,
   CheckIcon,
   ChevronDownIcon,
   ChevronLeftIcon,
@@ -22,17 +27,26 @@ import {
   CrossIcon,
   DesktopIcon,
   HamburgerMenuIcon,
+  InfoIcon,
   MinusIcon,
   MoonIcon,
   QuestionCircleIcon,
   ReloadIcon,
   SearchIcon,
   SunIcon,
+  WarningCircleIcon,
+  WarningDiamondIcon,
 } from "../icons";
 import { MalaysiaFlag } from "../national-marks/malaysia-flag";
 import { isIcon, type Icon } from "../svg/icon-test-markup";
-import { Checkbox } from "./checkbox";
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogTitle,
+} from "./alert-dialog";
 import { Calendar } from "./calendar";
+import { Checkbox } from "./checkbox";
 import { Cell, DataTable } from "./data-table";
 import { DatePicker } from "./date-picker";
 import { DateRangePicker } from "./daterange-picker";
@@ -121,6 +135,39 @@ const copiesOf = (icon: Icon) =>
 // What `copiesOf` returns for one hidden copy in each control named here
 const hiddenIn = (...controls: (string | null)[]) =>
   controls.map((control) => ({ hidden: true, control }));
+
+describe("AlertDialog", () => {
+  // Its title or its description says the Variant (ADR-0013)
+  test.each([
+    ["info", InfoIcon],
+    ["success", CheckCircleIcon],
+    ["warning", WarningCircleIcon],
+    ["danger", WarningDiamondIcon],
+  ] as const)("hides the status icon of a %s dialog", async (variant, icon) => {
+    await mount(
+      createElement(
+        AlertDialog,
+        { variant, open: true },
+        createElement(
+          AlertDialogContent,
+          null,
+          createElement(AlertDialogTitle, null, "Padam draf ini?"),
+          createElement(
+            AlertDialogDescription,
+            null,
+            "Tindakan ini tidak boleh dibatalkan.",
+          ),
+        ),
+      ),
+    );
+    expect(copiesOf(icon)).toEqual(hiddenIn(null));
+    const dialog = document.querySelector('[role="alertdialog"]')!;
+    expect(computeAccessibleName(dialog)).toBe("Padam draf ini?");
+    expect(computeAccessibleDescription(dialog)).toBe(
+      "Tindakan ini tidak boleh dibatalkan.",
+    );
+  });
+});
 
 describe("Checkbox", () => {
   // Both are in the page while it's checked, and CSS shows one

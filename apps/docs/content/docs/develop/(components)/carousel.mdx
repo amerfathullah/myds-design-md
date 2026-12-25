@@ -59,6 +59,7 @@ This is useful when you want to display multiple features, showcasing product hi
     DialogBody,
     DialogContent,
     DialogHeader,
+    DialogTitle,
     DialogTrigger,
     DialogFooter,
     DialogClose,
@@ -187,9 +188,9 @@ This is useful when you want to display multiple features, showcasing product hi
                   </div>
 
                   <div>
-                    <h2 className="mb-4 text-base font-semibold">
+                    <DialogTitle className="mb-4 text-base font-semibold">
                       {features[currentFeatureIndex]?.title ?? ""}
-                    </h2>
+                    </DialogTitle>
                     <p className="mt-4 font-normal max-w-sm">
                       {features[currentFeatureIndex]?.desc ?? ""}
                     </p>
@@ -265,7 +266,7 @@ This is useful when you want to display multiple features, showcasing product hi
 
 2. **Dialog**
    - Used to show the feature details in a modal view.
-   - Contains `DialogTrigger`, `DialogBody`, `DialogContent`, and `DialogClose`.
+   - Contains `DialogTrigger`, `DialogBody`, `DialogContent`, `DialogTitle`, and `DialogClose`. `DialogTitle` names the modal for screen readers.
 
 3. **FeaturesCarousel**
    - Wraps multiple feature cards inside `HorizontalCard`.
@@ -296,6 +297,7 @@ import {
   DialogBody,
   DialogContent,
   DialogHeader,
+  DialogTitle,
   DialogTrigger,
   DialogFooter,
   DialogClose,
@@ -331,6 +333,7 @@ import {
   DialogBody,
   DialogContent,
   DialogHeader,
+  DialogTitle,
   DialogTrigger,
   DialogFooter,
   DialogClose,
@@ -440,9 +443,9 @@ export default function App() {
                     height={275}
                   />
                   <div>
-                    <h2 className="mb-4 text-base font-semibold">
+                    <DialogTitle className="mb-4 text-base font-semibold">
                       {features[currentFeatureIndex].title}
-                    </h2>
+                    </DialogTitle>
                     <p className="max-w-sm">
                       {features[currentFeatureIndex].desc}
                     </p>

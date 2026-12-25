@@ -625,6 +625,8 @@ Anda boleh menambah tindakan khas pada dialog dengan menggunakan prop `action` p
 
 `DialogBody` dipaparkan dengan `role="dialog"`. Gunakan Dialog untuk borang, tetapan dan kandungan interaktif lain yang diisi oleh pengguna. Untuk pengesahan, ralat atau mesej lain yang mesti dijawab oleh pengguna, gunakan [AlertDialog](/docs/develop/alert-dialog), yang disebut oleh pembaca skrin sebagai dialog amaran (`role="alertdialog"`).
 
+Sentiasa sertakan `DialogTitle`. `DialogBody` memaparkan dialog yang dinamakan oleh tajuknya, jadi pembaca skrin menyebut dialog itu dengan nama tersebut apabila ia dibuka, dan membaca `DialogDescription` sebagai keterangannya. Jika reka bentuk tidak memaparkan tajuk, jadikan `DialogTitle` teks tersembunyi dengan `className="sr-only"`, dan letakkannya secara terus di dalam `DialogBody`, bukan di dalam `DialogHeader`, kerana ruang dalamnya akan meninggalkan jalur kosong. `aria-label` pada `DialogBody` menamakan dialog itu hanya apabila ia tiada tajuk. `aria-labelledby` yang anda hantar menamakannya sebagai ganti tajuk. Tanpa tajuk, `aria-label` atau `aria-labelledby`, atau dengan tajuk kosong, dialog itu tidak mempunyai nama.
+
 ## Props
 
 ### Dialog

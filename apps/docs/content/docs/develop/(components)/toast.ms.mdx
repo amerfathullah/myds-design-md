@@ -159,6 +159,8 @@ export default function Toaster() {
 
 Pembaca skrin menyebut `ToastClose` sebagai "Close". Hantar `aria-label` untuk menamakannya dalam bahasa laman anda, contohnya `<ToastClose aria-label="Tutup" />`.
 
+`AutoToast` mengeluarkan setiap toast daripada senarainya selepas toast itu ditutup. Toaster ini menyimpan semuanya: `toasts` mengandungi setiap toast sejak `subscribe()`, dan toast yang telah ditutup tidak memaparkan apa-apa tetapi kekal dalam senarai.
+
 ## Contoh
 
 ### Variant
@@ -251,7 +253,7 @@ Elakkan memaparkan dua toast `error` serentak: setiap satu boleh memotong sebuta
 ## Props
 
 ### AutoToast
-`AutoToast` menghantar prop selain `closeLabel`, `viewportLabel` dan `announceLabel` kepada `ToastRoot` setiap toast. `type`nya hanya digunakan untuk toast yang tidak menetapkan `type` sendiri.
+`AutoToast` menghantar prop selain `closeLabel`, `viewportLabel`, `announceLabel` dan `id` kepada `ToastRoot` setiap toast. `type`nya hanya digunakan untuk toast yang tidak menetapkan `type` sendiri.
 <TypeTable
   type={{
     closeLabel: {
@@ -278,6 +280,11 @@ Elakkan memaparkan dua toast `error` serentak: setiap satu boleh memotong sebuta
       type: "enum",
       typeDescription: "foreground | background",
       default: "foreground untuk error, background untuk yang lain",
+    },
+    id: {
+      description:
+        "id senarai yang memuatkan toast, yang sudah ada sebelum toast pertama. Tiada toast yang menerimanya.",
+      type: "string",
     },
   }}
 />

@@ -98,20 +98,30 @@ useEffect(() => {
 }, []);
 ```
 
-### Accessing Active Toasts
+### Accessing Received Toasts
 
-Toasts can be accessed through the `toasts` object provided by the `useToast` hook. This object contains an array of active toast events.
+`toasts` is an array of every toast event received since `subscribe()`, including toasts that have closed. Each `useToast()` call has its own `toasts`, which stays empty until that call subscribes.
 
 ```ts title="Example"
+import { useEffect } from "react";
 import { useToast } from "@amerfathullah/myds-react/hooks";
 
-const { toasts } = useToast();
+//... inside your component
+const { toasts, subscribe, unsubscribe } = useToast();
+
+useEffect(() => {
+  subscribe(); // From here on, toasts fills
+  return () => {
+    unsubscribe();
+  };
+}, []);
+
 console.log(toasts);
 ```
 
 ## API
 
-### useTheme
+### useToast
 
 <TypeTable
   type={{
@@ -126,7 +136,8 @@ console.log(toasts);
 };`,
     },
     toasts: {
-      description: "Active toast events.",
+      description:
+        "Every toast event received since this call's subscribe(), including toasts that have closed. Empty until it subscribes.",
       type: "ToastEvent[]",
       typeDescription: `type ToastEvent = {
     variant: "success" | "message" | "info" | "warning" | "error";

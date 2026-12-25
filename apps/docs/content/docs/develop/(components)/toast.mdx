@@ -159,6 +159,8 @@ export default function Toaster() {
 
 Screen readers announce `ToastClose` as "Close". Pass an `aria-label` to name it in your site's language, for example `<ToastClose aria-label="Tutup" />`.
 
+`AutoToast` drops each toast from its list once it has closed. This toaster keeps them all: `toasts` holds every toast since `subscribe()`, and a closed one shows nothing but stays in the list.
+
 ## Examples
 
 ### Variant
@@ -251,7 +253,7 @@ Avoid showing two `error` toasts at once: each can interrupt the other.
 ## Props
 
 ### AutoToast
-`AutoToast` passes any props other than `closeLabel`, `viewportLabel` and `announceLabel` to each toast's `ToastRoot`. Its `type` applies only to a toast that doesn't set its own.
+`AutoToast` passes any props other than `closeLabel`, `viewportLabel`, `announceLabel` and `id` to each toast's `ToastRoot`. Its `type` applies only to a toast that doesn't set its own.
 <TypeTable
   type={{
     closeLabel: {
@@ -278,6 +280,11 @@ Avoid showing two `error` toasts at once: each can interrupt the other.
       type: "enum",
       typeDescription: "foreground | background",
       default: "foreground for error, background for the rest",
+    },
+    id: {
+      description:
+        "The id of the list that holds the toasts, which is there before the first toast. No toast gets it.",
+      type: "string",
     },
   }}
 />

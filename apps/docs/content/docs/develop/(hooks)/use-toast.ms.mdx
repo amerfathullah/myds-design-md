@@ -98,20 +98,30 @@ useEffect(() => {
 }, []);
 ```
 
-### Mengakses Toast Aktif
+### Mengakses Toast yang Diterima
 
-Toast boleh diakses melalui objek `toasts` yang disediakan oleh hook `useToast`. Objek ini mengandungi array acara toast aktif.
+`toasts` ialah array setiap acara toast yang diterima sejak `subscribe()`, termasuk toast yang telah ditutup. Setiap panggilan `useToast()` mempunyai `toasts`nya sendiri, yang kekal kosong sehingga panggilan itu melanggan.
 
 ```ts title="Contoh"
+import { useEffect } from "react";
 import { useToast } from "@amerfathullah/myds-react/hooks";
 
-const { toasts } = useToast();
+//... dalam komponen anda
+const { toasts, subscribe, unsubscribe } = useToast();
+
+useEffect(() => {
+  subscribe(); // Mulai sini, toasts akan diisi
+  return () => {
+    unsubscribe();
+  };
+}, []);
+
 console.log(toasts);
 ```
 
 ## API
 
-### useTheme
+### useToast
 
 <TypeTable
   type={{
@@ -126,7 +136,8 @@ console.log(toasts);
 };`,
     },
     toasts: {
-      description: "Acara toast aktif.",
+      description:
+        "Setiap acara toast yang diterima sejak subscribe() panggilan ini, termasuk toast yang telah ditutup. Kosong sehingga ia melanggan.",
       type: "ToastEvent[]",
       typeDescription: `type ToastEvent = {
     variant: "success" | "message" | "info" | "warning" | "error";

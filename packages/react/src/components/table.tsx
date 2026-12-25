@@ -405,7 +405,10 @@ const TableTooltip: ForwardRefExoticComponent<
           )}
           {...props}
         >
-          <QuestionCircleIcon className="text-txt-black-500 size-4" />
+          <QuestionCircleIcon
+            aria-hidden="true"
+            className="text-txt-black-500 size-4"
+          />
         </TooltipTrigger>
         <TooltipContent side="top" align="center">
           {children}

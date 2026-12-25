@@ -13,7 +13,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
 import { describe, expect, test } from "vitest";
 
-import { marks, mastheadFlagClass } from "./national-marks-test-cases";
+import { marks, mastheadFlagProps } from "./national-marks-test-cases";
 
 const root = resolve(__dirname, "../..");
 const pkg = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8")) as {
@@ -25,11 +25,7 @@ const entries = Object.keys(pkg.exports).map((key) =>
   key.replace(/^\./, pkg.name),
 );
 
-const propSets = [
-  {},
-  { className: "h-8 w-auto" },
-  { className: mastheadFlagClass },
-];
+const propSets = [{}, { className: "h-8 w-auto" }, mastheadFlagProps];
 const iconExports = marks.map(({ iconExport }) => iconExport);
 
 // A Node program that loads every entry through the `import` or `require`

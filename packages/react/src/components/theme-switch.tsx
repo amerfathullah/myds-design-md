@@ -51,7 +51,12 @@ const ThemeSwitch: FunctionComponent<ThemeSwitch> = ({
   // such as an emoji, as given
   const styledIcon = (icon: ReactNode) =>
     isValidElement(icon) ? (
-      <Slot className={"text-txt-black-900 size-4 flex-shrink-0"}>{icon}</Slot>
+      <Slot
+        aria-hidden="true"
+        className={"text-txt-black-900 size-4 flex-shrink-0"}
+      >
+        {icon}
+      </Slot>
     ) : (
       icon
     );

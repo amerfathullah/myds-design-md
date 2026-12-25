@@ -80,8 +80,8 @@ const Checkbox: ForwardRefExoticComponent<CheckboxProps> = forwardRef(
         asChild={false}
       >
         <CheckboxIndicator className={checkbox_icon_cva({ size })}>
-          <MinusIcon className="minus-icon" />
-          <CheckIcon className="checked-icon" />
+          <MinusIcon aria-hidden="true" className="minus-icon" />
+          <CheckIcon aria-hidden="true" className="checked-icon" />
         </CheckboxIndicator>
       </CheckboxRoot>
     );

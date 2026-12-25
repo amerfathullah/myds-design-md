@@ -773,7 +773,10 @@ const RadioColumn = <TData extends Record<string, any>>() => {
             data-selected={table.getIsSomeRowsSelected()}
             aria-label={selection?.clearLabel ?? "Clear selection"}
           >
-            <ReloadIcon className="text-txt-black-500 size-4 rotate-45" />
+            <ReloadIcon
+              aria-hidden="true"
+              className="text-txt-black-500 size-4 rotate-45"
+            />
           </Button>
         </div>
       );
@@ -882,7 +885,7 @@ const ExpandCell = <TData extends Record<string, any>>(
             data-expanded={row.getIsExpanded()}
             className="transform transition-transform data-[expanded=true]:rotate-90"
           >
-            <ChevronRightIcon />
+            <ChevronRightIcon aria-hidden="true" />
           </ButtonIcon>
         </Button>
       )}

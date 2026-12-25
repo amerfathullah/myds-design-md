@@ -802,7 +802,11 @@ const NavbarAction: ForwardRefExoticComponent<NavbarActionProps> = forwardRef(
           onClick={handleToggle}
           onKeyDown={composeEventHandlers(onKeyDown, enterMenu)}
         >
-          {show ? <CrossIcon /> : <HamburgerMenuIcon />}
+          {show ? (
+            <CrossIcon aria-hidden="true" />
+          ) : (
+            <HamburgerMenuIcon aria-hidden="true" />
+          )}
         </Button>
       </div>
     );

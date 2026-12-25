@@ -16,7 +16,7 @@ import { describe, expect, test } from "vitest";
 import { MastheadHeader } from "../components/masthead";
 import * as icons from "../icons";
 import { MalaysiaFlag } from "./malaysia-flag";
-import { marks, mastheadFlagClass } from "./national-marks-test-cases";
+import { marks, mastheadFlagProps } from "./national-marks-test-cases";
 
 const src = resolve(__dirname, "..");
 
@@ -62,8 +62,6 @@ test("the Masthead's header shows the flag", () => {
       createElement(MastheadHeader, null, "An official website"),
     ),
   ).toContain(
-    renderToStaticMarkup(
-      createElement(MalaysiaFlag, { className: mastheadFlagClass }),
-    ),
+    renderToStaticMarkup(createElement(MalaysiaFlag, mastheadFlagProps)),
   );
 });

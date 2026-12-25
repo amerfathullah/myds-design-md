@@ -2,6 +2,7 @@
 import {
   act,
   createElement,
+  createRef,
   useContext,
   type ComponentProps,
   type ReactElement,
@@ -106,6 +107,26 @@ function unnamed(within: ParentNode) {
     .filter((element) => !element.closest('[aria-hidden="true"]'))
     .filter((element) => computeAccessibleName(element) === "")
     .map((element) => element.outerHTML);
+}
+
+// Every `<svg>` in `within` that assistive technology meets as an image with
+// no name. The cross in a close button is decoration: the button has the name
+// (ADR-0013).
+const unnamedIcons = (within: ParentNode) =>
+  [...within.querySelectorAll("svg")]
+    .filter((svg) => !svg.closest('[aria-hidden="true"]'))
+    .filter((svg) => computeAccessibleName(svg) === "")
+    .map((svg) => svg.outerHTML);
+
+// The text of the one announcement Radix makes for the toast `show` shows.
+// Radix fills it in on the next animation frame and removes it a second
+// later, so it's read 100ms after the toast shows.
+async function announcement(show: () => Promise<unknown>) {
+  await show();
+  await act(() => new Promise((resolve) => setTimeout(resolve, 100)));
+  const [status, ...others] = document.querySelectorAll('[role="status"]');
+  expect(others).toEqual([]);
+  return status!.textContent;
 }
 
 beforeEach(() => {
@@ -215,13 +236,14 @@ describe("AutoToast", () => {
   // no name or value to give, and the title carries the toast's meaning, so
   // assistive technology skips them.
   test.each(variants.map((variant, index) => [variant, index] as const))(
-    "hides a %s toast's status icon and countdown bar",
+    "hides a %s toast's status icon, close cross and countdown bar",
     async (variant, index) => {
       const root = (await autoToast({}))[index]!;
       const statusIcons = [...root.querySelectorAll("svg")].filter(
         (svg) => !isIcon(svg, CrossIcon),
       );
       expect(statusIcons).toHaveLength(variant === "message" ? 0 : 1);
+      expect(unnamedIcons(root)).toEqual([]);
       const countdown = root.querySelector(".animate-expire");
       for (const hidden of [
         ...statusIcons.map((svg) => svg.parentElement),
@@ -279,20 +301,11 @@ describe("AutoToast's region and announcement", () => {
     );
     const [region, ...others] = page.querySelectorAll('[role="region"]');
     expect(others).toEqual([]);
-    const fire = () =>
-      act(async () => toast({ variant: "success", title: "Disimpan" }));
+    const fire = (description?: string) =>
+      act(async () =>
+        toast({ variant: "success", title: "Disimpan", description }),
+      );
     return { region: region!, fire };
-  }
-
-  // The text of the one announcement Radix makes for the toast `fire` fires.
-  // Radix fills it in on the next animation frame and removes it a second
-  // later, so it's read 100ms after the toast fires.
-  async function announcement(fire: () => Promise<void>) {
-    await fire();
-    await act(() => new Promise((resolve) => setTimeout(resolve, 100)));
-    const [status, ...others] = document.querySelectorAll('[role="status"]');
-    expect(others).toEqual([]);
-    return status!.textContent;
   }
 
   test('names the region "Notifications (F8)" by default', async () => {
@@ -324,6 +337,14 @@ describe("AutoToast's region and announcement", () => {
     expect(await announcement(fire)).toBe("Pemberitahuan Disimpan");
     expect(strayLabels()).toBe(0);
   });
+
+  // Radix announces a toast's pieces of text with nothing between them
+  test("announces a toast's title and description with a space between them", async () => {
+    const { fire } = await autoToast({});
+    expect(await announcement(() => fire("Perubahan anda disimpan."))).toBe(
+      "Notification Disimpan Perubahan anda disimpan.",
+    );
+  });
 });
 
 describe("CookieBanner's close cross", () => {
@@ -346,6 +367,12 @@ describe("CookieBanner's close cross", () => {
     expect(computeAccessibleName(region)).toBe("This site uses cookies");
     expect(nameOf(region)).toBe("Close");
     expect(unnamed(region)).toEqual([]);
+  });
+
+  test("is hidden inside its button", async () => {
+    const region = await cookieBanner({});
+    expect(region.querySelectorAll("button svg")).toHaveLength(1);
+    expect(unnamedIcons(region)).toEqual([]);
   });
 
   test("takes its name from `closeLabel`", async () => {
@@ -387,6 +414,12 @@ describe("DialogBody's close button", () => {
     const body = await dialog({});
     expect(nameOf(body)).toBe("Close");
     expect(unnamed(body)).toEqual([]);
+  });
+
+  test("hides its cross", async () => {
+    const body = await dialog({});
+    expect(body.querySelectorAll("button svg")).toHaveLength(1);
+    expect(unnamedIcons(body)).toEqual([]);
   });
 
   test("takes its name from `closeLabel`", async () => {
@@ -438,6 +471,13 @@ describe("AlertDialogContent's close button", () => {
     const content = await alertDialog({});
     expect(nameOf(content)).toBe("Close");
     expect(unnamed(content)).toEqual([]);
+  });
+
+  // Its status icon isn't hidden yet (#388), so this looks only in the button
+  test("hides its cross", async () => {
+    const button = (await alertDialog({})).querySelector("button")!;
+    expect(button.querySelectorAll("svg")).toHaveLength(1);
+    expect(unnamedIcons(button)).toEqual([]);
   });
 
   test("takes its name from `closeLabel`", async () => {
@@ -586,6 +626,12 @@ describe("SearchBar's buttons", () => {
   test("lets an `aria-label` rename the clear button", async () => {
     const { clear } = await searchBar("medium", { clear: "Kosongkan" });
     expect(computeAccessibleName(clear)).toBe("Kosongkan");
+  });
+
+  test("hides the clear button's cross", async () => {
+    const { clear } = await searchBar("medium");
+    expect(clear.querySelectorAll("svg")).toHaveLength(1);
+    expect(unnamedIcons(clear)).toEqual([]);
   });
 });
 
@@ -884,8 +930,9 @@ describe("A toast composed by hand", () => {
   });
 
   // As in AutoToast's toasts, the title carries the toast's meaning
-  test("hides its ToastIcon and ToastProgress", async () => {
+  test("hides its ToastIcon, its ToastClose's cross and its ToastProgress", async () => {
     const root = await toast();
+    expect(unnamedIcons(root)).toEqual([]);
     const [statusIcon, ...others] = [...root.querySelectorAll("svg")].filter(
       (svg) => !isIcon(svg, CrossIcon),
     );
@@ -897,6 +944,48 @@ describe("A toast composed by hand", () => {
       root.querySelectorAll('[role="img"], [role="progressbar"]'),
     ).toHaveLength(0);
   });
+
+  test("is announced with a space between its title and description", async () => {
+    expect(await announcement(() => toast())).toBe(
+      "Notification Saved Your changes are saved.",
+    );
+  });
+
+  // The space goes before ToastDescription's element, not in it
+  test.each([
+    ["", {}, "DIV"],
+    [" with `asChild`", { asChild: true }, "P"],
+  ])(
+    "gives ToastDescription's ref its element, with only its own text%s",
+    async (_, props, tagName) => {
+      const ref = createRef<HTMLDivElement>();
+      const show = () =>
+        mount(
+          createElement(
+            ToastProvider,
+            null,
+            createElement(
+              ToastRoot,
+              { variant: "success" },
+              createElement(ToastTitle, null, "Saved"),
+              createElement(
+                ToastDescription,
+                { ...props, ref },
+                "asChild" in props
+                  ? createElement("p", null, "Your changes are saved.")
+                  : "Your changes are saved.",
+              ),
+            ),
+            createElement(ToastViewport),
+          ),
+        );
+      expect(await announcement(show)).toBe(
+        "Notification Saved Your changes are saved.",
+      );
+      expect(ref.current!.tagName).toBe(tagName);
+      expect(ref.current!.textContent).toBe("Your changes are saved.");
+    },
+  );
 });
 
 // The props that name NavbarMenu's `<nav>` landmark, and the classes it

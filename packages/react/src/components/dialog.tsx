@@ -170,7 +170,10 @@ const DialogBody: ForwardRefExoticComponent<DialogBodyProps> = forwardRef(
                 )}
               >
                 <Button variant="default-outline" size={"small"} iconOnly>
-                  <CrossIcon className="size-5 stroke-current" />
+                  <CrossIcon
+                    aria-hidden="true"
+                    className="size-5 stroke-current"
+                  />
                   <span className="sr-only">{closeLabel}</span>
                 </Button>
               </DialogClose>

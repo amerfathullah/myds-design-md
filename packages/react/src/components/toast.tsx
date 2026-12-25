@@ -233,7 +233,7 @@ const ToastClose = React.forwardRef<
     aria-label="Close"
     {...props}
   >
-    <CrossIcon className="size-5 shrink-0" />
+    <CrossIcon aria-hidden="true" className="size-5 shrink-0" />
   </ToastPrimitives.Close>
 ));
 ToastClose.displayName = ToastPrimitives.Close.displayName;
@@ -274,11 +274,16 @@ const ToastDescription = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof ToastPrimitives.Description>
 >(({ className, ...props }, ref) => {
   return (
-    <ToastPrimitives.Description
-      ref={ref}
-      className={clx("text-txt-black-700 text-body-sm", className)}
-      {...props}
-    />
+    <>
+      {/* Radix announces the toast's pieces of text with nothing between
+          them. This space keeps the title's last word apart from the
+          description's first. It doesn't show, as it's between two blocks. */}{" "}
+      <ToastPrimitives.Description
+        ref={ref}
+        className={clx("text-txt-black-700 text-body-sm", className)}
+        {...props}
+      />
+    </>
   );
 });
 ToastDescription.displayName = ToastPrimitives.Description.displayName;

@@ -11,6 +11,9 @@
 // test reads the full tree through the Chrome DevTools Protocol. The unit
 // tests check the same, and every Variant, by the span's `aria-live`.
 //
+// The last test covers a toast's exit animation: AutoToast drops a toast from
+// its list once it has closed, and must not cut the animation off (#362).
+//
 // The page is toast.page.jsx: the React components themselves, bundled with
 // esbuild, on the stylesheet the Tailwind import compiles for full.css's
 // sources. It fires each toast through the library's toast hook.
@@ -129,4 +132,35 @@ test("a success toast's announcement is a polite live region, announced at the n
     assert.deepEqual(await fireAndReadAnnouncements(page, "success", title), [
       { text: `Notification ${title}`, live: "polite" },
     ]);
+  }));
+
+test("a closed toast's exit animation plays to its end, even when another toast arrives during it", () =>
+  withPage(async (page) => {
+    await page.evaluate(() => window.fire("info", "A"));
+    const toasts = page.locator("ol > li");
+    await toasts.getByRole("button").click();
+    const closing = page.locator('ol > li[data-state="closed"]');
+    // Held half way, so the other toast arrives during it however slow the
+    // page is
+    const animation = await closing.evaluateHandle((toast) => {
+      const [exit, ...others] = toast.getAnimations();
+      if (others.length || exit?.animationName !== "exit")
+        throw new Error("The toast has no exit animation of its own");
+      exit.pause();
+      exit.currentTime = exit.effect.getComputedTiming().duration / 2;
+      return exit;
+    });
+    await page.evaluate(() => window.fire("info", "B"));
+    await toasts.nth(1).waitFor();
+    // Two frames, for anything B's arrival set off
+    await page.evaluate(
+      () =>
+        new Promise((done) =>
+          requestAnimationFrame(() => requestAnimationFrame(done)),
+        ),
+    );
+    assert.deepEqual(await toasts.allInnerTexts(), ["A", "B"]);
+    await animation.evaluate((exit) => exit.play());
+    await closing.waitFor({ state: "detached" });
+    assert.deepEqual(await toasts.allInnerTexts(), ["B"]);
   }));

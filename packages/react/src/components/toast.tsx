@@ -8,7 +8,8 @@ import { InfoIcon } from "../icons/info";
 import { WarningCircleIcon } from "../icons/warning-circle";
 import { WarningIcon } from "../icons/warning";
 import { CrossIcon } from "../icons/cross";
-import { useToast } from "../hooks";
+import { useCallbackRef } from "../hooks";
+import { useToastList } from "../hooks/use-toast";
 import { sharedContext } from "../utils/registry";
 
 /*========================================================================================================================*/
@@ -378,16 +379,36 @@ interface AutoToastProps
    * `"foreground"`, and every other Variant to `"background"`.
    */
   type?: "foreground" | "background" | undefined;
+  /**
+   * The id of the list that holds the toasts, which is there before the first
+   * toast. No toast gets it, so it stays unique.
+   */
+  id?: string | undefined;
 }
+
+// Renders nothing. Calls `onUnmount` when the toast it's in leaves the page,
+// after any exit animation.
+const ToastUnmount = ({ onUnmount }: { onUnmount: () => void }) => {
+  const handleUnmount = useCallbackRef(onUnmount);
+  useEffect(() => () => handleUnmount(), [handleUnmount]);
+  return null;
+};
 
 const AutoToast: FunctionComponent<AutoToastProps> = ({
   closeLabel = "Close",
   viewportLabel = "Notifications ({hotkey})",
   announceLabel = "Notification",
   type,
+  id,
+  onOpenChange,
   ...props
 }) => {
-  const { toasts, subscribe, unsubscribe } = useToast();
+  const { entries, remove, subscribe, unsubscribe } = useToastList();
+  // The keys of the toasts that have closed, by their duration or by the
+  // reader. Each is removed once Radix unmounts it: any sooner would cut off
+  // its exit animation. A toast can unmount without having closed, as
+  // StrictMode does once to each, and then it stays.
+  const closed = React.useRef(new Set<number>());
 
   useEffect(() => {
     subscribe();
@@ -398,9 +419,9 @@ const AutoToast: FunctionComponent<AutoToastProps> = ({
 
   return (
     <ToastProvider label={announceLabel}>
-      {toasts.map((toast, index) => (
+      {entries.map(({ key, toast }) => (
         <ToastRoot
-          key={props.id || index}
+          key={key}
           variant={toast.variant || "message"}
           // AutoToast's other props apply to every toast, over what it sets
           // for each. `type` is the one where a toast's own value wins: it
@@ -408,7 +429,17 @@ const AutoToast: FunctionComponent<AutoToastProps> = ({
           // ToastRoot picks it by Variant (ADR-0014).
           type={toast.type ?? type}
           {...props}
+          onOpenChange={(open) => {
+            if (open) closed.current.delete(key);
+            else closed.current.add(key);
+            onOpenChange?.(open);
+          }}
         >
+          <ToastUnmount
+            onUnmount={() => {
+              if (closed.current.delete(key)) remove(key);
+            }}
+          />
           <ToastIcon />
           <div className="space-y-1">
             <ToastTitle>{toast.title}</ToastTitle>
@@ -421,7 +452,7 @@ const AutoToast: FunctionComponent<AutoToastProps> = ({
         </ToastRoot>
       ))}
 
-      <ToastViewport label={viewportLabel} />
+      <ToastViewport id={id} label={viewportLabel} />
     </ToastProvider>
   );
 };

@@ -14,10 +14,6 @@ import { describe, expect, test } from "vitest";
 // Icons with no `aria-hidden` around them in the source, each with the reason
 // that's allowed. Take an entry out once its icon has one.
 const exceptions: Record<string, string> = {
-  "alert-dialog.tsx CheckCircleIcon": "a status icon, left to #388",
-  "alert-dialog.tsx InfoIcon": "a status icon, left to #388",
-  "alert-dialog.tsx WarningCircleIcon": "a status icon, left to #388",
-  "alert-dialog.tsx WarningDiamondIcon": "a status icon, left to #388",
   "select.tsx CheckCircleFillIcon": "Radix's ItemIndicator hides it",
   "theme-switch.tsx DesktopIcon": "`styledIcon` hides it",
   "theme-switch.tsx MoonIcon": "`styledIcon` hides it",

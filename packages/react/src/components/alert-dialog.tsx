@@ -92,19 +92,19 @@ const AlertDialogContent: ForwardRefExoticComponent<
     },
     success: {
       variant: "success",
-      icon: <CheckCircleIcon />,
+      icon: <CheckCircleIcon aria-hidden="true" />,
     },
     info: {
       variant: "primary",
-      icon: <InfoIcon />,
+      icon: <InfoIcon aria-hidden="true" />,
     },
     warning: {
       variant: "warning",
-      icon: <WarningCircleIcon />,
+      icon: <WarningCircleIcon aria-hidden="true" />,
     },
     danger: {
       variant: "danger",
-      icon: <WarningDiamondIcon />,
+      icon: <WarningDiamondIcon aria-hidden="true" />,
     },
   } as const;
 

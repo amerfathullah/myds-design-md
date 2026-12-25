@@ -635,6 +635,8 @@ You can add special actions to the dialog by utilising the `action` prop on the 
 
 `DialogBody` renders `role="dialog"`. Use Dialog for forms, settings and other interactive content the user fills in. For a confirmation, an error or another message the user must respond to, use [AlertDialog](/docs/develop/alert-dialog), which screen readers present as an alert dialog (`role="alertdialog"`).
 
+Always include a `DialogTitle`. `DialogBody` renders a dialog named by its title, so screen readers announce the dialog with that name when it opens, and read its `DialogDescription` as its description. If the design shows no title, hide the `DialogTitle` visually with `className="sr-only"`, and put it straight inside `DialogBody`, not in `DialogHeader`, whose padding would leave an empty band. An `aria-label` on `DialogBody` names the dialog only when it has no title. An `aria-labelledby` you pass names it instead of the title. With no title, `aria-label` or `aria-labelledby`, or with an empty title, the dialog has no name.
+
 ## Props
 
 ### Dialog

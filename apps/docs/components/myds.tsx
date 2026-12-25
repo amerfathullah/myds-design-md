@@ -125,28 +125,36 @@ interface PreviewButtonProps extends ComponentProps<typeof Button> {
 interface ToastTriggerButtonProps extends ComponentProps<typeof Button> {
   toastVariant: "message" | "success" | "info" | "warning" | "error";
   text?: string;
+  /** The toast's title, in the page's language. It says the toast's Variant. */
+  toastTitle?: string;
+  /** The toast's description, in the page's language */
+  toastDescription?: string;
 }
 
 export const PreviewButton: FunctionComponent<PreviewButtonProps> = (props) => {
   return <Button {...props} onClick={() => alert(props.pantun)} />;
 };
 
-export const ToastTriggerButton: FunctionComponent<ToastTriggerButtonProps> = (
-  props,
-) => {
+export const ToastTriggerButton: FunctionComponent<ToastTriggerButtonProps> = ({
+  toastVariant,
+  text,
+  toastTitle = "Hello, world!",
+  toastDescription = "this is a description",
+  ...props
+}) => {
   const { toast } = useToast();
   return (
     <Button
       {...props}
       onClick={() => {
         toast({
-          variant: props.toastVariant,
-          title: "Hello, world!",
-          description: "this is a description",
+          variant: toastVariant,
+          title: toastTitle,
+          description: toastDescription,
         });
       }}
     >
-      {props.text}
+      {text}
     </Button>
   );
 };
@@ -323,29 +331,43 @@ export const DismissibleDialog: FunctionComponent = () => {
   );
 };
 
-export const DismissibleAlertDialog: FunctionComponent = () => {
+interface DismissibleAlertDialogProps {
+  /** The title and the description, in the page's language */
+  title: string;
+  description: string;
+  /** The buttons' text, in the page's language */
+  triggerText?: string;
+  secondaryText?: string;
+  primaryText?: string;
+  /** The text `onDismiss` alerts, in the page's language */
+  alertText?: string;
+}
+
+export const DismissibleAlertDialog: FunctionComponent<
+  DismissibleAlertDialogProps
+> = ({
+  title,
+  description,
+  triggerText = "Dismissible + onDismiss AlertDialog",
+  secondaryText = "Secondary Action",
+  primaryText = "Primary Action",
+  alertText = "AlertDialog dismissed...",
+}) => {
   return (
     <AlertDialog variant="warning">
       <AlertDialogTrigger>
-        <Button variant="primary-fill">
-          Dismissible + onDismiss AlertDialog
-        </Button>
+        <Button variant="primary-fill">{triggerText}</Button>
       </AlertDialogTrigger>
-      <AlertDialogContent
-        dismissible={true}
-        onDismiss={() => alert("AlertDialog dismissed...")}
-      >
-        <AlertDialogTitle>AlertDialog Title</AlertDialogTitle>
-        <AlertDialogDescription>
-          AlertDialog content goes here.
-        </AlertDialogDescription>
+      <AlertDialogContent dismissible={true} onDismiss={() => alert(alertText)}>
+        <AlertDialogTitle>{title}</AlertDialogTitle>
+        <AlertDialogDescription>{description}</AlertDialogDescription>
 
         <AlertDialogAction>
           <AlertDialogClose>
-            <Button variant="default-outline">Secondary Action</Button>
+            <Button variant="default-outline">{secondaryText}</Button>
           </AlertDialogClose>
           <AlertDialogClose>
-            <Button variant="primary-fill">Primary Action</Button>
+            <Button variant="primary-fill">{primaryText}</Button>
           </AlertDialogClose>
         </AlertDialogAction>
       </AlertDialogContent>

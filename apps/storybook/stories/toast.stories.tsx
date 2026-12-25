@@ -28,8 +28,8 @@ const DemoToast = (props: any) => {
         onClick={() => {
           toast({
             variant: "info",
-            title: "Quick info toast",
-            description: "this is a description",
+            title: "Information: Application under review",
+            description: "We'll email you when there's a decision.",
           });
         }}
       >
@@ -40,8 +40,8 @@ const DemoToast = (props: any) => {
         onClick={() => {
           toast({
             variant: "success",
-            title: "Success",
-            description: "this is a description",
+            title: "Success: Data saved",
+            description: "Your changes have been saved.",
           });
         }}
       >
@@ -52,8 +52,8 @@ const DemoToast = (props: any) => {
         onClick={() => {
           toast({
             variant: "warning",
-            title: "Warning",
-            description: "this is a description",
+            title: "Warning: Session ends soon",
+            description: "Save your work before it ends.",
           });
         }}
       >
@@ -64,8 +64,8 @@ const DemoToast = (props: any) => {
         onClick={() => {
           toast({
             variant: "error",
-            title: "Error",
-            description: "this is a description",
+            title: "Error: Form not sent",
+            description: "Check your details and try again.",
           });
         }}
       >

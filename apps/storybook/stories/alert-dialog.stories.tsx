@@ -29,11 +29,11 @@ import { createStory } from "../utils";
  *       </AlertDialogTrigger>
  *       <AlertDialogContent>
  *         <AlertDialogTitle>
- *          Berjaya
+ *          Berjaya: Data disimpan
  *         </AlertDialogTitle>
  *
  *         <AlertDialogDescription>
- *           Tindakan anda berjaya dilaksanakan.
+ *           Perubahan anda telah disimpan.
  *         </AlertDialogDescription>
  *
  *         <AlertDialogAction>
@@ -55,10 +55,36 @@ import { createStory } from "../utils";
  *     </AlertDialog>
  * ```
  */
+type Variant = NonNullable<ComponentProps<typeof AlertDialog>["variant"]>;
+
+// Each Variant's title and description. Screen readers get neither the icon
+// nor its colour, so one of the two says what kind of message it is
+// (ADR-0013).
+const text: Record<Variant, [title: string, description: string]> = {
+  default: [
+    "Adakah anda pasti?",
+    "Perubahan ini akan dipaparkan kepada semua pengguna.",
+  ],
+  info: [
+    "Maklumat: Permohonan sedang disemak",
+    "Kami akan menghantar e-mel kepada anda apabila keputusan dibuat.",
+  ],
+  success: ["Berjaya: Data disimpan", "Perubahan anda telah disimpan."],
+  warning: [
+    "Amaran: Tetapan akan berubah",
+    "Mengubah tetapan ini akan mempengaruhi cara perisian anda berfungsi. Adakah anda mahu meneruskan?",
+  ],
+  danger: [
+    "Padam data ini?",
+    "Tindakan ini akan memadamkan data secara kekal dan tidak dapat dikembalikan. Adakah anda mahu meneruskan?",
+  ],
+};
+
 const meta: Meta = {
   title: "@amerfathullah/myds-react/AlertDialog",
   component: AlertDialog,
   render: ({ dismissible, align, variant }) => {
+    const [title, description] = text[variant as Variant];
     return (
       <AlertDialog variant={variant}>
         <AlertDialogTrigger>
@@ -67,25 +93,9 @@ const meta: Meta = {
           </Button>
         </AlertDialogTrigger>
         <AlertDialogContent dismissible={dismissible}>
-          <AlertDialogTitle>
-            {variant === "success"
-              ? "Berjaya"
-              : variant === "warning"
-                ? "Perhatian"
-                : variant === "danger"
-                  ? "Bahaya"
-                  : null}
-          </AlertDialogTitle>
+          <AlertDialogTitle>{title}</AlertDialogTitle>
 
-          <AlertDialogDescription>
-            {variant === "success"
-              ? "Dialog sedang ditunjukkan tanpa sebarang masalah."
-              : variant === "warning"
-                ? "Mengubah tetapan ini akan mempengaruhi cara perisian anda berfungsi. Adakah anda mahu meneruskan?"
-                : variant === "danger"
-                  ? "Tindakan ini akan memadamkan data secara kekal dan tidak dapat dikembalikan. Adakah anda mahu meneruskan?"
-                  : null}
-          </AlertDialogDescription>
+          <AlertDialogDescription>{description}</AlertDialogDescription>
           <AlertDialogAction align={align}>
             <AlertDialogClose>
               <Button variant="default-outline" size="medium">
@@ -120,7 +130,8 @@ const meta: Meta = {
 
   argTypes: {
     variant: {
-      description: "The variant of the alert dialog",
+      description:
+        "The status icon and its colour; `default` draws none. Screen readers get neither, so the title or the description must say what kind of message it is.",
       control: "inline-radio",
       options: ["default", "success", "info", "warning", "danger"],
     },

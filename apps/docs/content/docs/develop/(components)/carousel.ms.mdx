@@ -58,6 +58,7 @@ Komponen ini berguna apabila anda ingin memaparkan pelbagai ciri, kelebihan, ata
     DialogBody,
     DialogContent,
     DialogHeader,
+    DialogTitle,
     DialogTrigger,
     DialogFooter,
     DialogClose,
@@ -186,9 +187,9 @@ Komponen ini berguna apabila anda ingin memaparkan pelbagai ciri, kelebihan, ata
                   </div>
 
                   <div>
-                    <h2 className="mb-4 text-base font-semibold">
+                    <DialogTitle className="mb-4 text-base font-semibold">
                       {features[currentFeatureIndex]?.title ?? ""}
-                    </h2>
+                    </DialogTitle>
                     <p className="mt-4 font-normal max-w-sm">
                       {features[currentFeatureIndex]?.desc ?? ""}
                     </p>
@@ -264,7 +265,7 @@ Komponen ini berguna apabila anda ingin memaparkan pelbagai ciri, kelebihan, ata
 
 2. **Dialog**
    - Digunakan untuk memaparkan butiran ciri dalam paparan modal.
-   - Mengandungi `DialogTrigger`, `DialogBody`, `DialogContent`, dan `DialogClose`.
+   - Mengandungi `DialogTrigger`, `DialogBody`, `DialogContent`, `DialogTitle`, dan `DialogClose`. `DialogTitle` menamakan modal itu untuk pembaca skrin.
 3. **FeaturesCarousel**
    - Membungkus beberapa kad ciri di dalam `HorizontalKad`.
    - Setiap kad boleh ditekan untuk membuka modal (`Dialog`).
@@ -294,6 +295,7 @@ import {
   DialogBody,
   DialogContent,
   DialogHeader,
+  DialogTitle,
   DialogTrigger,
   DialogFooter,
   DialogClose,
@@ -329,6 +331,7 @@ import {
   DialogBody,
   DialogContent,
   DialogHeader,
+  DialogTitle,
   DialogTrigger,
   DialogFooter,
   DialogClose,
@@ -438,9 +441,9 @@ export default function App() {
                     height={275}
                   />
                   <div>
-                    <h2 className="mb-4 text-base font-semibold">
+                    <DialogTitle className="mb-4 text-base font-semibold">
                       {features[currentFeatureIndex].title}
-                    </h2>
+                    </DialogTitle>
                     <p className="max-w-sm">
                       {features[currentFeatureIndex].desc}
                     </p>

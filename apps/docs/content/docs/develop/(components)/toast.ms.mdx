@@ -294,6 +294,8 @@ Elakkan memaparkan dua toast `error` serentak: setiap satu boleh memotong sebuta
 
 Prop `label` pada `ToastProvider` menetapkan perkataan yang disebut oleh pembaca skrin sebelum teks setiap toast, iaitu "Notification" secara lalai. Tetapkannya dalam bahasa laman anda, contohnya `<ToastProvider label="Pemberitahuan">`. Jangan hantar nilai kosong: Radix akan mencatat ralat.
 
+Prop `duration` pada `ToastProvider` menetapkan tempoh setiap toast kekal terbuka, dalam milisaat, apabila `ToastRoot`nya tidak menetapkan tempohnya sendiri: 5000 secara lalai.
+
 ### ToastViewport
 `ToastViewport` menggunakan `ToastViewport` dari komponen perpustakaan Radiux UI. Sila rujuk kepada rujukan API dalam  [dokumentasi ini](https://www.radix-ui.com/primitives/docs/components/toast#viewport).
 
@@ -311,9 +313,10 @@ Prop `label` pada `ToastViewport` menamakan kawasan yang memuatkan toast, iaitu 
       default: "message",
     },
     duration: {
-      description: "Time (ms) before toast disappears",
+      description:
+        "Tempoh (ms) sebelum toast tertutup. Infinity mengekalkannya terbuka, tanpa bar kiraan detik. 0 sama seperti tidak menetapkannya.",
       type: "number",
-      default: "5000"
+      default: "duration ToastProvider, atau 5000",
     },
     type: {
       description:
@@ -343,6 +346,8 @@ Ia disembunyikan daripada teknologi bantuan (`aria-hidden="true"`), kerana tajuk
 Nama boleh capainya ialah "Close" secara lalai. Hantar `aria-label` untuk menggantikannya, contohnya `aria-label="Tutup"`. Ia sentiasa memaparkan ikon silang dan mengabaikan `children`, jadi namakannya dengan `aria-label`.
 
 ### ToastProgress
-`ToastProgress` melukis bar kiraan detik setebal 4px di sepanjang tepi bawah toast, diisi dengan warna varian. Paparkannya di dalam `ToastRoot`, yang memberikan varian dan tempohnya: bar itu memendek hingga hilang sepanjang `duration` `ToastRoot` (lalai 5000ms), dan berhenti seketika semasa penuding berada di atas toast. Di luar `ToastRoot`, ia melukis bar `message` selama 5000ms.
+`ToastProgress` melukis bar kiraan detik setebal 4px di sepanjang tepi bawah toast, diisi dengan warna varian. Paparkannya di dalam `ToastRoot`, yang memberikan varian dan tempohnya: bar itu memendek hingga hilang sepanjang `duration` `ToastRoot`, kemudian kekal kosong. Di luar `ToastRoot`, ia melukis bar `message` selama 5000ms.
+
+Bar itu berhenti seketika apabila pemasa toast berhenti seketika: semasa penuding atau fokus berada pada mana-mana toast, dan semasa tetingkap tidak difokuskan. Toast dengan `duration={Infinity}` tidak akan tertutup sendiri, jadi ia tidak mempunyai bar.
 
 Ia disembunyikan daripada teknologi bantuan (`aria-hidden="true"`), kerana tajuk toast membawa maksudnya. Ia menerima prop `<div>`, kecuali `children`. `className` ditambah kepada kelas bar itu sendiri, dan `style` kepada tempoh animasinya.

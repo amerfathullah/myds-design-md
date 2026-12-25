@@ -11,8 +11,13 @@
 // test reads the full tree through the Chrome DevTools Protocol. The unit
 // tests check the same, and every Variant, by the span's `aria-live`.
 //
-// The last test covers a toast's exit animation: AutoToast drops a toast from
+// Another test covers a toast's exit animation: AutoToast drops a toast from
 // its list once it has closed, and must not cut the animation off (#362).
+//
+// The rest cover the countdown bar, which follows the timer that closes the
+// toast (#359). Radix pauses the timers of all the toasts together. The tests
+// read the bar's own animation, not its width at a given time, so they don't
+// depend on how fast the page runs.
 //
 // The page is toast.page.jsx: the React components themselves, bundled with
 // esbuild, on the stylesheet the Tailwind import compiles for full.css's
@@ -61,8 +66,9 @@ before(async () => {
 after(() => browser?.close());
 
 // Opens the page and runs `use` on it once React has rendered it and
-// AutoToast listens for toasts. Nothing logs an error or a warning.
-async function withPage(use) {
+// AutoToast, with `toastProps`, listens for toasts. Nothing logs an error or
+// a warning.
+async function withPage(use, toastProps = {}) {
   const context = await browser.newContext({
     viewport: { width: 1024, height: 768 },
   });
@@ -74,7 +80,13 @@ async function withPage(use) {
       if (["error", "warning"].includes(message.type()))
         errors.push(message.text());
     });
-    await page.setContent(html);
+    await page.setContent(
+      html.replace(
+        "<script>",
+        () =>
+          `<script>window.toastProps = ${JSON.stringify(toastProps)}</script><script>`,
+      ),
+    );
     await page.waitForFunction(() => window.ready.length === 1);
     const result = await use(page);
     assert.deepEqual(errors, []);
@@ -164,3 +176,167 @@ test("a closed toast's exit animation plays to its end, even when another toast 
     await closing.waitFor({ state: "detached" });
     assert.deepEqual(await toasts.allInnerTexts(), ["B"]);
   }));
+
+// Each toast's countdown bar, in the order the toasts are shown: whether its
+// animation is running, paused or finished ("none" if it has no animation),
+// how far through it is in ms, and the bar's share of the toast's width
+const readBars = (page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll("ol > li")].map((toast) => {
+      const bar = toast.querySelector(".animate-expire");
+      const [animation] = bar.getAnimations();
+      return {
+        state: animation?.playState ?? "none",
+        time: animation?.currentTime ?? null,
+        width: bar.getBoundingClientRect().width / toast.clientWidth,
+      };
+    }),
+  );
+
+// Waits until every bar's animation is in `state`, and has settled there
+const barsAre = (page, state) =>
+  page.waitForFunction(
+    (state) => {
+      const bars = [...document.querySelectorAll("ol > li .animate-expire")];
+      return (
+        bars.length > 0 &&
+        bars.every((bar) => {
+          const [animation] = bar.getAnimations();
+          return animation?.playState === state && !animation.pending;
+        })
+      );
+    },
+    state,
+    { timeout: 2000 },
+  );
+
+const fire = (page, title) =>
+  page.evaluate((title) => window.fire("info", title), title);
+
+// Fires the page's first toast and waits until Radix listens for pauses. It
+// starts a few ms after the toast appears, and a pause before that is missed,
+// by the timer as by the bar. So this blurs the window until the bar pauses,
+// and then resumes it.
+async function fireFirst(page, title) {
+  await fire(page, title);
+  await page.waitForFunction(
+    () => {
+      window.dispatchEvent(new Event("blur"));
+      const bar = document.querySelector("ol > li .animate-expire");
+      return bar?.getAnimations()[0]?.playState === "paused";
+    },
+    undefined,
+    { timeout: 2000 },
+  );
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await barsAre(page, "running");
+}
+
+// Each way Radix pauses the toasts' timers, and the way it resumes them
+const pauses = {
+  "the focus is on the toasts": [
+    (page) => page.keyboard.press("F8"),
+    (page) => page.locator("#outside").focus(),
+  ],
+  "the pointer is on one of the toasts": [
+    async (page) => {
+      const box = await page.locator("ol > li").first().boundingBox();
+      await page.mouse.move(box.x + 20, box.y + 10);
+      await page.mouse.move(box.x + 24, box.y + 12);
+    },
+    (page) => page.mouse.move(5, 5),
+  ],
+  "the window isn't focused": [
+    (page) => page.evaluate(() => window.dispatchEvent(new Event("blur"))),
+    (page) => page.evaluate(() => window.dispatchEvent(new Event("focus"))),
+  ],
+};
+
+for (const [when, [pause, resume]] of Object.entries(pauses))
+  test(`every toast's countdown bar pauses while ${when}, and then goes on`, () =>
+    withPage(
+      async (page) => {
+        await fireFirst(page, "A");
+        await fire(page, "B");
+        await page.locator("ol > li").nth(1).waitFor();
+        await barsAre(page, "running");
+        await pause(page);
+        await barsAre(page, "paused");
+        const paused = await readBars(page);
+        assert.equal(paused.length, 2);
+        await page.waitForTimeout(200);
+        assert.deepEqual(await readBars(page), paused);
+        // A bar that started again would have a new animation
+        const animations = await page.evaluateHandle(() =>
+          [...document.querySelectorAll("ol > li .animate-expire")].map(
+            (bar) => bar.getAnimations()[0],
+          ),
+        );
+        await resume(page);
+        await barsAre(page, "running");
+        assert.deepEqual(
+          await animations.evaluate((animations) =>
+            animations.map((animation) => animation.playState),
+          ),
+          ["running", "running"],
+        );
+      },
+      { duration: 20_000 },
+    ));
+
+test("a toast that arrives during a pause has a full, paused countdown bar", () =>
+  withPage(async (page) => {
+    await fireFirst(page, "A");
+    await page.keyboard.press("F8");
+    await barsAre(page, "paused");
+    await fire(page, "B");
+    await page.locator("ol > li").nth(1).waitFor();
+    const { state, time, width } = (await readBars(page))[1];
+    assert.deepEqual(
+      { state, time, width },
+      { state: "paused", time: 0, width: 1 },
+    );
+    await page.locator("#outside").focus();
+    await barsAre(page, "running");
+  }));
+
+// Closing the only toast with its button moves the focus to the viewport,
+// which pauses the timers. Radix stops listening once no toast is left, so
+// it doesn't resume them when the focus moves on. The next toast stays open,
+// and its bar must not run out.
+test("a toast that arrives after Radix has left the timers paused has a full, paused countdown bar", () =>
+  withPage(async (page) => {
+    await fireFirst(page, "A");
+    const toasts = page.locator("ol > li");
+    await toasts.getByRole("button").click();
+    await toasts.waitFor({ state: "detached" });
+    await page.locator("#outside").focus();
+    await page.mouse.move(5, 5);
+    await fire(page, "B");
+    await toasts.waitFor();
+    assert.deepEqual(await readBars(page), [
+      { state: "paused", time: 0, width: 1 },
+    ]);
+  }));
+
+test("a countdown bar is empty while its toast's exit animation plays", () =>
+  withPage(
+    async (page) => {
+      // Holds the exit animation at its start, however slow the page is
+      await page.evaluate(() => {
+        document.addEventListener("animationstart", (event) => {
+          if (event.animationName !== "exit") return;
+          for (const animation of event.target.getAnimations())
+            animation.pause();
+        });
+      });
+      await fire(page, "A");
+      await page.locator('ol > li[data-state="closed"]').waitFor();
+      // The bar and the timer start a few ms apart, so the bar may have a
+      // little left when the toast closes
+      await barsAre(page, "finished");
+      const [bar] = await readBars(page);
+      assert.equal(bar.width, 0);
+    },
+    { duration: 500 },
+  ));

@@ -14,6 +14,10 @@ Focus moves without scrolling (`focus({ preventScroll: true })`), whatever input
 
 - **CookieBanner** (ADR-0009) was the first, and follows the rule in part: closing it with focus inside returns focus to the control that reopened it, else to the first focusable element after it, else `<body>`. It doesn't fall back to the last element before it, and it never sits in a dialog. It shares the helpers, and its behaviour is unchanged.
 - **Callout** (#310): the cross and a CalloutClose remember the callout's place, as a live `Range` collapsed before its root, before it goes. Once it has gone, focus moves there by the rule above. A live range follows the page's changes, so when `onDismiss` swaps the callout for other content, such as the docs' "Show Callout" button, focus goes to what is then in its place. It works too when `onDismiss` unmounts the whole Callout. A dismissal with focus outside the callout, or a parent removing it some other way, doesn't move focus.
+- **Dialog and AlertDialog** (#371): closing one returns focus to what opened it, which is what had focus as it opened: the DialogTrigger pressed, which takes focus on a press if the browser doesn't give it, as Safari doesn't, or the control that set `open`. Radix keeps one trigger ref per dialog, so it returned focus to whichever DialogTrigger mounted last, and to `<body>` with none. DialogBody records the opener before the content mounts, so an `autoFocus` inside can't hide it.
+  - **From a menu's item,** the button that opened the menu stands for the item, which goes with the menu.
+  - **An opener that has gone, or can't take focus,** by the time the dialog closes leaves its place: focus moves there by the rule above. If the opener's own dialog has gone too, that dialog moves focus.
+  - **Focus that is already elsewhere stays,** as after a press on a control outside a `modal={false}` dialog, or an `onCloseAutoFocus` that moved it.
 
 ## Considered Options
 
@@ -27,5 +31,5 @@ Focus moves without scrolling (`focus({ preventScroll: true })`), whatever input
 - After a click on a callout's cross, the next control has focus without a ring; after Tab then Enter, it has the ring. In an open Dialog, Shift+Tab after a dismissal moves backwards at once.
 - A popover that holds only the callout takes focus itself after the dismissal. Its element draws no focus indicator and keeps Tab until Escape closes it.
 - The selector doesn't reach a contenteditable region or a scroll box that Tab reaches without a `tabindex`; focus skips them.
-- #498 applies the rule to the components that still drop focus to `<body>`: Pill, SearchBarClearButton, Pagination and DataTable's "Clear selection". Dialog's return of focus to its trigger is #371. Navbar keeps its own tabbable check for its menu.
+- #498 applies the rule to the components that still drop focus to `<body>`: Pill, SearchBarClearButton, Pagination and DataTable's "Clear selection". Navbar keeps its own tabbable check for its menu.
 - Callout's change ships as a patch release of `@amerfathullah/myds-react`: no props or types change.

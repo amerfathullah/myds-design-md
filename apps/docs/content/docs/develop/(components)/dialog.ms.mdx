@@ -109,7 +109,7 @@ export default () => (
 
 ### Pencetus
 
-Gunakan `DialogTrigger` untuk membungkus elemen pencetus yang membuka dialog. Contoh di bawah menunjukkan tiga butang yang berbeza membuka dialog yang sama.
+Gunakan `DialogTrigger` untuk membungkus elemen pencetus yang membuka dialog. Contoh di bawah menunjukkan tiga butang yang berbeza membuka dialog yang sama. Menutup dialog mengembalikan fokus kepada butang yang membukanya.
 
 <Tabs items={["Pratonton", "Kod"]}>
   <Tab value="Pratonton">
@@ -185,6 +185,8 @@ Gunakan `DialogTrigger` untuk membungkus elemen pencetus yang membuka dialog. Co
 Untuk menggunakan dialog dalam keadaan tidak terkawal, tetapkan prop `defaultOpen` kepada keadaan awal dialog.
 
 Untuk menggunakan dialog dalam keadaan terkawal, gunakan prop `open` dan `onOpenChange` untuk mengendalikan keadaan secara programatik.
+
+Apabila dialog ditutup, fokus kembali kepada kawalan yang mempunyai fokus semasa ia dibuka, seperti butang yang menetapkan `open`. Jika item dropdown yang membukanya, fokus kembali kepada pencetus dropdown itu. Jika kawalan itu sudah tiada, contohnya kerana dialog itu memadamkan barisnya, fokus beralih ke kawalan seterusnya. Untuk mengalihkan fokus ke tempat lain, panggil `event.preventDefault()` dalam `onCloseAutoFocus` pada `DialogBody`, dan fokuskan elemen anda sendiri di situ.
 
 <Tabs items={["Pratonton", "Kod"]}>
   <Tab value="Pratonton">

@@ -119,7 +119,7 @@ export default () => (
 
 ### Trigger
 
-Use the `DialogTrigger` to wrap the trigger element that opens the dialog. The example below shows three different (3) buttons opening the same dialog.
+Use the `DialogTrigger` to wrap the trigger element that opens the dialog. The example below shows three different (3) buttons opening the same dialog. Closing the dialog returns focus to the button that opened it.
 
 <Tabs items={["Preview", "Code"]}>
   <Tab value="Preview">
@@ -195,6 +195,8 @@ Use the `DialogTrigger` to wrap the trigger element that opens the dialog. The e
 To use the dialog in an uncontrolled state, set the `defaultOpen` prop to the initial state of the dialog.
 
 To use the dialog in the controlled state, utilize the `open` and `onOpenChange` prop to handle the state programmatically.
+
+When the dialog closes, focus returns to what had focus when it opened, such as the button that set `open`. If a dropdown item opened it, focus returns to the dropdown's trigger. If that control has gone, for example because the dialog deleted its row, focus moves to the next control. To move focus somewhere else, call `event.preventDefault()` in `onCloseAutoFocus` on `DialogBody`, and focus your own element there.
 
 <Tabs items={["Preview", "Code"]}>
   <Tab value="Preview">

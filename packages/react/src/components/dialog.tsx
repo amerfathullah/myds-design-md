@@ -13,6 +13,7 @@ import {
   useContext,
   useEffect,
   useLayoutEffect,
+  useRef,
   useState,
   LegacyRef,
 } from "react";
@@ -23,6 +24,12 @@ import { Button } from "./button";
 import { cva } from "class-variance-authority";
 import { Slot } from "@radix-ui/react-slot";
 import { sharedContext } from "../utils/registry";
+import {
+  focusWithoutScroll,
+  moveFocusToPlace,
+  rememberPlace,
+  type RemovedPlace,
+} from "../utils/focus";
 
 // Runs before the browser paints, as a layout effect. On the server, where
 // DialogBody renders nothing, it never runs, so React 18 doesn't warn.
@@ -35,8 +42,22 @@ const Dialog = DialogPrimitive.Root;
 
 const DialogTrigger: ForwardRefExoticComponent<
   ComponentProps<typeof DialogPrimitive.Trigger>
-> = forwardRef((props, ref) => {
-  return <DialogPrimitive.Trigger ref={ref} {...props} asChild />;
+> = forwardRef(({ onClick, ...props }, ref) => {
+  return (
+    <DialogPrimitive.Trigger
+      ref={ref}
+      {...props}
+      asChild
+      // Safari doesn't focus a button you click, so the trigger takes focus
+      // as it opens the dialog, and DialogBody returns focus to it. The
+      // consumer's `onClick` runs first, and a `preventDefault()` in it stops
+      // both.
+      onClick={composeEventHandlers(
+        onClick,
+        (event) => void focusWithoutScroll(event.currentTarget),
+      )}
+    />
+  );
 });
 
 /*========================================================================================================================*/
@@ -94,6 +115,59 @@ const DialogBodyContext = sharedContext<DialogBodyContextProps>(
   },
 );
 
+/** What opened a dialog, and its place, for when it has gone by the close */
+interface Opener {
+  element: HTMLElement;
+  place: RemovedPlace;
+}
+
+// What has focus as a dialog opens: the DialogTrigger the user pressed, or
+// the control that set `open`. A menu's item goes with its menu, so the
+// button that opened the menu stands for it.
+function findOpener(): Opener | null {
+  let element = document.activeElement;
+  for (;;) {
+    const labelledBy = element
+      ?.closest('[role="menu"]')
+      ?.getAttribute("aria-labelledby");
+    const trigger = labelledBy ? document.getElementById(labelledBy) : null;
+    if (!trigger?.matches('[aria-haspopup="menu"]')) break;
+    element = trigger;
+  }
+  if (!(element instanceof HTMLElement) || element === document.body)
+    return null;
+  return { element, place: rememberPlace(element) };
+}
+
+// The overlay, which also records the dialog's opener as the dialog opens.
+// It comes before the content, so its layout effect runs before an
+// `autoFocus` inside the content moves focus. An opener already recorded
+// stays: StrictMode runs the effect twice, and a dialog can open again while
+// it animates closed. A non-modal dialog draws no overlay, but this still
+// mounts and records.
+const DialogOverlay = forwardRef<
+  HTMLDivElement,
+  ComponentProps<typeof DialogPrimitive.Overlay> & {
+    opener: { current: Opener | null };
+  }
+>(({ opener, ...props }, ref) => {
+  useBeforePaint(() => {
+    opener.current ??= findOpener();
+  }, [opener]);
+  return <DialogPrimitive.Overlay ref={ref} {...props} />;
+});
+DialogOverlay.displayName = "DialogOverlay";
+
+// Returns focus to `opener` as its dialog closes, else, if it has gone or
+// can't take focus, moves focus to its place (ADR-0019). Returns whether
+// focus is where it should be. If the opener's own dialog has gone too, that
+// dialog moves focus.
+function returnFocus({ element, place }: Opener) {
+  if (element.isConnected && focusWithoutScroll(element)) return true;
+  if (place.scope.isConnected) moveFocusToPlace(place);
+  return document.activeElement !== document.body;
+}
+
 const DialogBody: ForwardRefExoticComponent<DialogBodyProps> = forwardRef(
   (
     {
@@ -105,6 +179,7 @@ const DialogBody: ForwardRefExoticComponent<DialogBodyProps> = forwardRef(
       closeLabel = "Close",
       onInteractOutside,
       onEscapeKeyDown,
+      onCloseAutoFocus,
       ...props
     },
     ref,
@@ -115,11 +190,17 @@ const DialogBody: ForwardRefExoticComponent<DialogBodyProps> = forwardRef(
     // Waiting for DialogBody to mount adds the outer dialog first.
     const [mounted, setMounted] = useState(false);
     useBeforePaint(() => setMounted(true), []);
+    const opener = useRef<Opener | null>(null);
     if (!mounted) return null;
 
     return (
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay
+        <DialogOverlay
+          opener={opener}
+          // The overlay can't take focus, so a press on it would move focus
+          // to `<body>`, also when the dialog stays open (#492). Radix acts
+          // on `pointerdown` and `click`, which this leaves alone.
+          onMouseDown={(event) => event.preventDefault()}
           className={clx(
             "fixed inset-0 z-[900]",
             "h-full w-full",
@@ -157,6 +238,19 @@ const DialogBody: ForwardRefExoticComponent<DialogBodyProps> = forwardRef(
           onEscapeKeyDown={composeEventHandlers(onEscapeKeyDown, () =>
             onDismiss?.(),
           )}
+          // Radix would focus the DialogTrigger that mounted last (#371). The
+          // consumer's `onCloseAutoFocus` runs first. Focus it moved, or that
+          // is already on a control outside a non-modal dialog, stays.
+          onCloseAutoFocus={(event) => {
+            const recorded = opener.current;
+            opener.current = null;
+            onCloseAutoFocus?.(event);
+            if (event.defaultPrevented) return;
+            const { activeElement, body } = document;
+            const moved = activeElement !== null && activeElement !== body;
+            if (moved || (recorded && returnFocus(recorded)))
+              event.preventDefault();
+          }}
         >
           <DialogBodyContext.Provider value={{ dismissible, onDismiss }}>
             {children}

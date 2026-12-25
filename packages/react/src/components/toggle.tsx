@@ -20,16 +20,22 @@ const thumbVariants = cva(
     "before:content-[''] before:left-[3px] before:bottom-[3px] before:bg-white before:absolute before:rounded-full before:transition-all before:duration-200",
     "peer-disabled:data-[state=checked]:bg-bg-primary-disabled peer-disabled:cursor-not-allowed peer-disabled:data-[state=checked]:before:bg-bg-white",
     "peer-disabled:data-[state=unchecked]:bg-bg-washed peer-disabled:data-[state=unchecked]:before:bg-bg-white",
+    // Forced colours paint the track and the thumb as Canvas, but borders in
+    // the text colour, so transparent borders draw both there: they outline
+    // the track and fill the thumb, and, checked, fill the track and leave the
+    // thumb Canvas. GrayText, a system colour, stays as it is there, so a
+    // disabled switch looks disabled; the track has no text to colour (#334)
+    "border border-transparent before:border-transparent data-[state=checked]:before:border-0 peer-disabled:text-[color:GrayText]",
   ],
   {
     variants: {
       size: {
         small:
-          "h-[16px] w-[24px] before:size-[10px] data-[state=checked]:before:translate-x-2",
+          "h-[16px] w-[24px] data-[state=checked]:border-8 before:size-[10px] before:border-[5px] data-[state=checked]:before:translate-x-2",
         medium:
-          "h-[20px] w-[30px] before:size-[14px] data-[state=checked]:before:translate-x-[10px]",
+          "h-[20px] w-[30px] data-[state=checked]:border-10 before:size-[14px] before:border-[7px] data-[state=checked]:before:translate-x-[10px]",
         large:
-          "h-[24px] w-[36px] before:size-[18px] data-[state=checked]:before:translate-x-3",
+          "h-[24px] w-[36px] data-[state=checked]:border-12 before:size-[18px] before:border-[9px] data-[state=checked]:before:translate-x-3",
       },
     },
     defaultVariants: {

@@ -802,8 +802,10 @@ const RadioColumn = <TData extends Record<string, any>>() => {
             // its input does
             "has-[:focus-visible]:ring-fr-primary focus:outline-hidden has-[:focus-visible]:ring-3",
             // As Radio: checked, it's primary-600, faded when disabled;
-            // unchecked, its input is bg-washed when disabled
-            "has-[:checked]:bg-primary-600 has-[:checked]:border-none has-[:disabled]:has-[:checked]:opacity-30",
+            // unchecked, its input is bg-washed when disabled. The transparent
+            // borders, here and on the dot, show under forced colours, in
+            // GrayText when disabled (#334)
+            "has-[:checked]:bg-primary-600 has-[:checked]:border-transparent has-[:disabled]:text-[color:GrayText] has-[:disabled]:has-[:checked]:opacity-30",
             // Checked, it's filled, so the ring is 2px, outside a 2px fr-gap
             // band that separates it from the fill
             "has-[:checked:focus-visible]:ring-2 has-[:checked:focus-visible]:ring-offset-2 has-[:checked:focus-visible]:ring-offset-fr-gap",
@@ -820,7 +822,7 @@ const RadioColumn = <TData extends Record<string, any>>() => {
             onChange={row.getToggleSelectedHandler()}
             className={clx(
               "disabled:not-checked:bg-bg-washed relative h-full w-full rounded-full focus-visible:outline-hidden disabled:cursor-not-allowed",
-              "checked:before:bg-bg-white appearance-none before:absolute before:top-[5px] before:left-[5px] before:size-[6px] before:rounded-full",
+              "checked:before:bg-bg-white appearance-none before:absolute before:top-[4px] before:left-[4px] before:size-[6px] before:rounded-full before:border-transparent checked:before:border-[3px]",
             )}
           />
         </div>

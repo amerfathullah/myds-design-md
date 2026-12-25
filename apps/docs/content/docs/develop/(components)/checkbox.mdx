@@ -10,11 +10,17 @@ import { Tab, Tabs } from "fumadocs-ui/components/tabs";
 
 <Tabs items={["Preview", "Code"]}>
   <Tab value="Preview" className="not-prose flex justify-center">
-    <Checkbox defaultChecked />
+    <Label className="flex items-center gap-2">
+      <Checkbox defaultChecked />
+      <span>Auto-delete notifications</span>
+    </Label>
   </Tab>
   <Tab value="Code">
     ```tsx
-    <Checkbox defaultChecked />
+    <Label className="flex items-center gap-2">
+      <Checkbox defaultChecked />
+      <span>Auto-delete notifications</span>
+    </Label>
     ```
   </Tab>
 </Tabs>
@@ -32,31 +38,61 @@ import { Tab, Tabs } from "fumadocs-ui/components/tabs";
 
 ```ts copy title="Import"
 import { Checkbox } from "@amerfathullah/myds-react/checkbox";
+import { Label } from "@amerfathullah/myds-react/label";
 ```
 
 ```tsx copy title="Anatomy"
-export default () => <Checkbox />;
+export default () => (
+  <Label className="flex items-center gap-2">
+    <Checkbox />
+    <span>Auto-delete notifications</span>
+  </Label>
+);
 ```
+
+The checkbox has no default name, so name each one. Wrap it and its text in a `Label`, as in the examples below, or give the `Checkbox` an `id` and pass the same id to a `Label`'s `htmlFor`.
+
+If no visible label names the checkbox, pass an `aria-label` to `Checkbox` to name it in your site's language, for example `<Checkbox aria-label="Padamkan notifikasi secara automatik" />`. Or pass `aria-labelledby` with the id of an element whose text names it. An `aria-label` replaces a `Label`'s text, so don't pass one to a checkbox that a `Label` already names.
 
 ## Examples
 
 ### Size
 
-Use the `size` prop to change the checkbox size!
+Use the `size` prop to change the checkbox size! Give its `Label` the same `size`.
 
 <Tabs items={["Preview", "Code"]}>
   <Tab value="Preview">
     <div className="not-prose flex flex-col items-center gap-3">
-      <Checkbox defaultChecked size="small" />
-      <Checkbox defaultChecked size="medium" />
-      <Checkbox defaultChecked size="large" />
+      <Label className="flex items-center gap-2" size="small">
+        <Checkbox defaultChecked size="small" />
+        <span>Auto-delete notifications</span>
+      </Label>
+      <Label className="flex items-center gap-2" size="medium">
+        <Checkbox defaultChecked size="medium" />
+        <span>Auto-delete notifications</span>
+      </Label>
+      <Label className="flex items-center gap-2" size="large">
+        <Checkbox defaultChecked size="large" />
+        <span>Auto-delete notifications</span>
+      </Label>
     </div>
   </Tab>
   <Tab value="Code">
     ```tsx
-    <Checkbox defaultChecked size="small" />
-    <Checkbox defaultChecked size="medium" />
-    <Checkbox defaultChecked size="large" />
+    <>
+      <Label className="flex items-center gap-2" size="small">
+        <Checkbox defaultChecked size="small" />
+        <span>Auto-delete notifications</span>
+      </Label>
+      <Label className="flex items-center gap-2" size="medium">
+        <Checkbox defaultChecked size="medium" />
+        <span>Auto-delete notifications</span>
+      </Label>
+      <Label className="flex items-center gap-2" size="large">
+        <Checkbox defaultChecked size="large" />
+        <span>Auto-delete notifications</span>
+      </Label>
+    </>
     ```
   </Tab>
 </Tabs>

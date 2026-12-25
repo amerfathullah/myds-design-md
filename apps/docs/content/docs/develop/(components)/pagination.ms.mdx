@@ -160,7 +160,7 @@ Setiap subkomponen mempunyai nama dalam bahasa Inggeris untuk pembaca skrin, dan
 </Pagination>
 ```
 
-Klik pada `PaginationPrevious` memanggil `onPageChange` dengan `page - 1`, dan klik pada `PaginationNext` dengan `page + 1`. `PaginationPrevious` dilumpuhkan pada halaman pertama, dan `PaginationNext` pada halaman terakhir, atau apabila tiada halaman. `onClick` yang anda hantar kepada mana-mana subkomponen ini dijalankan dahulu, kemudian halaman ditukar, jadi jangan panggil `onPageChange` daripadanya, atau ia dipanggil dua kali. Panggil `event.preventDefault()` di dalamnya untuk kekal pada halaman itu.
+Klik pada `PaginationNumber` memanggil `onPageChange` dengan `number` butang itu, klik pada `PaginationPrevious` dengan `page - 1`, dan klik pada `PaginationNext` dengan `page + 1`. `PaginationPrevious` dilumpuhkan pada halaman pertama, dan `PaginationNext` pada halaman terakhir, atau apabila tiada halaman. `onClick` yang anda hantar kepada mana-mana subkomponen ini dijalankan dahulu, kemudian halaman ditukar, jadi jangan panggil `onPageChange` daripadanya, atau ia dipanggil dua kali. Panggil `event.preventDefault()` di dalamnya untuk kekal pada halaman itu.
 
 Dengan `asChild`, elemen anda sendiri menggantikan butang dan mengekalkan semua ini:
 

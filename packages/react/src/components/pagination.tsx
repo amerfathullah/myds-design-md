@@ -165,7 +165,7 @@ const disabledStateOf = (disabled: boolean, child: ReactNode) => {
 };
 
 const PaginationPrevious: ForwardRefExoticComponent<PreviousNextProps> =
-  forwardRef(({ asChild, children, onClick, ...props }, ref) => {
+  forwardRef(({ asChild, children, className, onClick, ...props }, ref) => {
     const { page, onPageChange } = useContext(PaginationContext);
     const disabled = page <= 1;
     const handleClick = onClickTo(onClick, disabled, page - 1, onPageChange);
@@ -178,6 +178,7 @@ const PaginationPrevious: ForwardRefExoticComponent<PreviousNextProps> =
           ref={ref}
           {...disabledStateOf(disabled, children)}
           {...props}
+          className={className}
           onClick={handleClick}
         >
           {children}
@@ -190,7 +191,7 @@ const PaginationPrevious: ForwardRefExoticComponent<PreviousNextProps> =
         variant={"default-outline"}
         size={"medium"}
         disabled={disabled}
-        className={clx(disabled && "shadow-transparent")}
+        className={clx(disabled && "shadow-transparent", className)}
         // Children name the button. With none, it shows only the chevron.
         aria-label={children ? undefined : PREVIOUS_LABEL}
         {...props}
@@ -207,7 +208,7 @@ const PaginationPrevious: ForwardRefExoticComponent<PreviousNextProps> =
 PaginationPrevious.displayName = "PaginationPrevious";
 
 const PaginationNext: ForwardRefExoticComponent<PreviousNextProps> = forwardRef(
-  ({ asChild, children, onClick, ...props }, ref) => {
+  ({ asChild, children, className, onClick, ...props }, ref) => {
     const { page, totalPages, onPageChange } = useContext(PaginationContext);
     // The last page, or past it, as page 1 is with no pages
     const disabled = page >= totalPages;
@@ -221,6 +222,7 @@ const PaginationNext: ForwardRefExoticComponent<PreviousNextProps> = forwardRef(
           ref={ref}
           {...disabledStateOf(disabled, children)}
           {...props}
+          className={className}
           onClick={handleClick}
         >
           {children}
@@ -233,7 +235,7 @@ const PaginationNext: ForwardRefExoticComponent<PreviousNextProps> = forwardRef(
         variant={"default-outline"}
         size={"medium"}
         disabled={disabled}
-        className={clx(disabled && "shadow-transparent")}
+        className={clx(disabled && "shadow-transparent", className)}
         // Children name the button. With none, it shows only the chevron.
         aria-label={children ? undefined : NEXT_LABEL}
         {...props}
@@ -252,7 +254,7 @@ PaginationNext.displayName = "PaginationNext";
 
 const PaginationNumber: ForwardRefExoticComponent<
   ComponentProps<"button"> & { number: number }
-> = forwardRef(({ number, ...props }, ref) => {
+> = forwardRef(({ number, className, onClick, ...props }, ref) => {
   const { page, onPageChange } = useContext(PaginationContext);
   const isActive = page === number;
   const handleClickPage = () => {
@@ -261,7 +263,6 @@ const PaginationNumber: ForwardRefExoticComponent<
   return (
     <Button
       ref={ref}
-      onClick={handleClickPage}
       variant={"default-ghost"}
       size={"medium"}
       className={clx(
@@ -272,6 +273,7 @@ const PaginationNumber: ForwardRefExoticComponent<
           ? "bg-bg-washed-active"
           : "forced-colors:not-hover:border-[Canvas]",
         "h-10 w-10 items-center justify-center",
+        className,
       )}
       aria-label={pageLabelOf(number)}
       // Screen readers announce which page is current, which the fill shows
@@ -279,6 +281,7 @@ const PaginationNumber: ForwardRefExoticComponent<
       // follows the current page.
       aria-current={isActive ? "page" : undefined}
       {...props}
+      onClick={composeEventHandlers(onClick, handleClickPage)}
     >
       {number}
     </Button>

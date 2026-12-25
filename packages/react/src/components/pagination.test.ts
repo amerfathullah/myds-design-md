@@ -1003,3 +1003,54 @@ describe("Previous and next", () => {
     expect(onPageChange.mock.calls).toEqual([[2]]);
   });
 });
+
+describe("A page number's `onClick`", () => {
+  // Clicks page 3's button, given `props`, in a Pagination on page 5, and
+  // returns the calls, in order, to the author's `onClick` and `onPageChange`
+  async function callsOfClick(
+    props: (log: (call: string) => void) => {
+      onClick?: ComponentProps<"button">["onClick"];
+    },
+  ) {
+    const calls: string[] = [];
+    const container = await mount(
+      createElement(
+        Pagination,
+        { ...pages, onPageChange: (page) => calls.push(`page ${page}`) },
+        createElement(PaginationNumber, {
+          number: 3,
+          ...props((call) => calls.push(call)),
+        }),
+      ),
+    );
+    await act(async () => container.querySelector("button")!.click());
+    return calls;
+  }
+
+  test("isn't needed for a click to change the page", async () => {
+    expect(await callsOfClick(() => ({}))).toEqual(["page 3"]);
+  });
+
+  test("runs, and then the page changes once", async () => {
+    expect(
+      await callsOfClick((log) => ({ onClick: () => log("author") })),
+    ).toEqual(["author", "page 3"]);
+  });
+
+  test("that calls `preventDefault()` keeps the page", async () => {
+    expect(
+      await callsOfClick((log) => ({
+        onClick: (event) => {
+          log("author");
+          event.preventDefault();
+        },
+      })),
+    ).toEqual(["author"]);
+  });
+
+  test("of `undefined` leaves the page change", async () => {
+    expect(await callsOfClick(() => ({ onClick: undefined }))).toEqual([
+      "page 3",
+    ]);
+  });
+});

@@ -457,7 +457,7 @@ const CookieBanner: ForwardRefExoticComponent<
               aria-label={closeLabel}
               onClick={close}
             >
-              <CrossIcon className="size-4 shrink-0" />
+              <CrossIcon aria-hidden="true" className="size-4 shrink-0" />
             </button>
             {children}
           </section>

@@ -389,8 +389,9 @@ describe.each([
 });
 
 // AutoToast's toasts as they rendered on main (4812005), before ToastIcon
-// and ToastProgress were exported, recorded from its markup. Only the bar's
-// classes have changed since: it follows the toast's timer (#359). Each line is an
+// and ToastProgress were exported, recorded from its markup. Since
+// then, the bar's classes have changed, as it follows the toast's timer
+// (#359), and the close button's cross is hidden (#393). Each line is an
 // element of a toast's root, in document order: its tag, its `aria-hidden`,
 // its inline animation duration and its class tokens, sorted, or "(no class)"
 // for an element with no class attribute. Each toast is titled "Disimpan",
@@ -411,7 +412,7 @@ const mainMarkup = (duration: string) => {
   ];
   const close = [
     "button .absolute .focus-visible:outline-hidden .focus-visible:ring-3 .focus-visible:ring-fr-primary .hover:text-txt-black-700 .p-1 .right-1 .rounded-md .text-txt-black-500 .top-1",
-    "svg .shrink-0 .size-5",
+    'svg aria-hidden="true" .shrink-0 .size-5',
     "g (no class)",
     "path (no class)",
   ];

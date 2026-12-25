@@ -648,7 +648,9 @@ describe.each(["en", "ms"] as const)(
 
         const [toastRoot, ...others] = container.querySelectorAll("li");
         expect(others).toEqual([]);
-        expect(toastRoot!.textContent).toBe("DisimpanPerubahan anda disimpan.");
+        expect(toastRoot!.textContent).toBe(
+          "Disimpan Perubahan anda disimpan.",
+        );
         const [close, ...otherButtons] = toastRoot!.querySelectorAll("button");
         expect(otherButtons).toEqual([]);
         expect(computeAccessibleName(close!)).toBe("Close");
@@ -659,6 +661,9 @@ describe.each(["en", "ms"] as const)(
         expect(statusIcons[0]!.parentElement!.getAttribute("aria-hidden")).toBe(
           "true",
         );
+        const [cross, ...otherCrosses] = close!.querySelectorAll("svg");
+        expect(otherCrosses).toEqual([]);
+        expect(cross!.getAttribute("aria-hidden")).toBe("true");
         const [bar, ...otherBars] =
           toastRoot!.querySelectorAll(".animate-expire");
         expect(otherBars).toEqual([]);

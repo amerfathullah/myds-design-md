@@ -309,7 +309,9 @@ describe.each(conditions)(
 
     test("toast() from useToast shows in a mounted AutoToast", async () => {
       const { title, description } = toastText("Saved");
-      expect(resultOf((await built()).toast)).toEqual([title + description]);
+      expect(resultOf((await built()).toast)).toEqual([
+        `${title} ${description}`,
+      ]);
     });
 
     test("DialogClose closes an AlertDialogContent and calls its onDismiss once", async () => {
@@ -387,7 +389,7 @@ describe(
       async (from, to) => {
         const results = (await mixedRun()).directions[`${from} to ${to}`];
         const { title, description } = toastText(`${from} to ${to}`);
-        expect(resultOf(results.toast)).toEqual([title + description]);
+        expect(resultOf(results.toast)).toEqual([`${title} ${description}`]);
       },
     );
 

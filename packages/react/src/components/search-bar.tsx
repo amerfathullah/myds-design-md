@@ -595,7 +595,7 @@ export const SearchBarClearButton: ForwardRefExoticComponent<ButtonProps> =
         aria-label="Clear"
         {...props}
       >
-        <CrossIcon className="text-txt-black-500" />
+        <CrossIcon aria-hidden="true" className="text-txt-black-500" />
       </Button>
     );
   });

@@ -241,7 +241,7 @@ Use the `size` prop to change the search bar's size.
 
 ### Clear Button
 
-You can use `SearchBarClearButton` to show a clear button.
+You can use `SearchBarClearButton` to show a clear button. After your `onClick` runs, it moves focus to the bar's input. If your `onClick` moves focus itself, or calls `event.preventDefault()`, it doesn't.
 
 <Tabs items={["Preview", "Code"]}>
   <Tab value="Preview" className="not-prose">

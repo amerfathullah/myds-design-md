@@ -160,13 +160,13 @@ Setiap subkomponen mempunyai nama dalam bahasa Inggeris untuk pembaca skrin, dan
 </Pagination>
 ```
 
-Klik pada `PaginationNumber` memanggil `onPageChange` dengan `number` butang itu, klik pada `PaginationPrevious` dengan `page - 1`, dan klik pada `PaginationNext` dengan `page + 1`. `PaginationPrevious` dilumpuhkan pada halaman pertama, dan `PaginationNext` pada halaman terakhir, atau apabila tiada halaman. `onClick` yang anda hantar kepada mana-mana subkomponen ini dijalankan dahulu, kemudian halaman ditukar, jadi jangan panggil `onPageChange` daripadanya, atau ia dipanggil dua kali. Panggil `event.preventDefault()` di dalamnya untuk kekal pada halaman itu.
+Klik pada `PaginationNumber` memanggil `onPageChange` dengan `number` butang itu, klik pada `PaginationPrevious` dengan `page - 1`, dan klik pada `PaginationNext` dengan `page + 1`. `PaginationPrevious` dilumpuhkan pada halaman pertama, dan `PaginationNext` pada halaman terakhir, atau apabila tiada halaman. Tekanan yang sampai ke halaman itu mengekalkan fokus pada butang: ia `aria-disabled="true"`, kelihatan dilumpuhkan dan tidak melakukan apa-apa, dan mendapat `disabled` apabila fokus beralih. `onClick` yang anda hantar kepada mana-mana subkomponen ini dijalankan dahulu, kemudian halaman ditukar, jadi jangan panggil `onPageChange` daripadanya, atau ia dipanggil dua kali. Panggil `event.preventDefault()` di dalamnya untuk kekal pada halaman itu.
 
 Dengan `asChild`, elemen anda sendiri menggantikan butang dan mengekalkan semua ini:
 
 - **Pertukaran halaman.** Klik pada elemen anda menukar halaman. `onClick` elemen anda sendiri dijalankan dahulu, kemudian `onClick` subkomponen, dan memanggil `event.preventDefault()` dalam mana-mana satu mengekalkan halaman.
-- **Keadaan dilumpuhkan.** Pada halaman pertama bagi `PaginationPrevious`, atau halaman terakhir bagi `PaginationNext`, `<button>`, atau `Button` MYDS tanpa `asChild`, mendapat `disabled`. Elemen lain, seperti pautan atau `Link` penghala, mendapat `aria-disabled="true"`, dan klik padanya dihalang, jadi ia tidak menavigasi. `disabled` atau `aria-disabled` yang anda hantar kepada subkomponen, atau tetapkan pada elemen anda, menggantikannya.
-- **Tiada nama atau kelas.** `asChild` tidak menambah nama dan kelas, jadi namakan dan gayakan elemen anda sendiri.
+- **Keadaan dilumpuhkan.** Pada halaman pertama bagi `PaginationPrevious`, atau halaman terakhir bagi `PaginationNext`, `<button>`, atau `Button` MYDS tanpa `asChild`, mendapat `disabled`. Elemen lain, seperti pautan atau `Link` penghala, mendapat `aria-disabled="true"`, dan klik padanya dihalang, jadi ia tidak menavigasi. `<button>` atau `Button` yang mempunyai fokus semasa sampai ke halaman itu mengekalkan fokus, dan mendapat `aria-disabled="true"` sebagai ganti `disabled` sehingga fokus beralih, jadi gayakan `<button>` anda sendiri untuk kedua-duanya. `disabled` atau `aria-disabled` yang anda hantar kepada subkomponen, atau tetapkan pada elemen anda, menggantikannya.
+- **Tiada nama atau kelas.** `asChild` tidak menambah nama dan kelas, jadi namakan dan gayakan elemen anda sendiri. Satu-satunya pengecualian ialah `Button` MYDS yang mengekalkan fokus pada halaman pertama atau terakhir, yang dipaparkan sebagai dilumpuhkan.
 
 ```tsx copy title="asChild"
 import { Button } from "@amerfathullah/myds-react/button";

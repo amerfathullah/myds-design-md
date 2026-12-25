@@ -68,19 +68,39 @@ export function rememberPlace(content: Element): RemovedPlace {
 }
 
 /**
- * Once the content at `range` has gone, moves focus, without scrolling, to
+ * Once the content at the place has gone, moves focus, without scrolling, to
  * the first element Tab reaches after its place, else the last one before
  * it, counting only the dialog's own elements when it was in one, else to
  * the dialog itself. With nothing to take it, focus stays on `<body>`. Focus
- * that something has moved by then stays where it was put.
+ * that something has moved by then stays where it was put. When the dialog
+ * has gone too, focus is left to it: it returns focus to what opened it.
  */
-export function moveFocusToPlace({ range, scope }: RemovedPlace) {
+export function moveFocusToPlace(place: RemovedPlace) {
+  const { scope } = place;
+  if (!scope.isConnected) return;
   const document =
     scope instanceof Element ? scope.ownerDocument : (scope as Document);
   const active = document.activeElement;
   if (active && active !== document.body) return;
-  const within = scope.isConnected ? scope : document;
-  const tabbables = [...within.querySelectorAll(FOCUSABLE)].filter(isTabbable);
+  focusNear(place);
+}
+
+/**
+ * Moves focus from `element`, which is about to be hidden, as
+ * `moveFocusToPlace` does once content has gone. It doesn't wait for the
+ * browser to drop focus, which a transition can delay.
+ */
+export function moveFocusPast(element: Element) {
+  focusNear(rememberPlace(element), element);
+}
+
+// Focuses the first element Tab reaches after the place, else the last one
+// before it, except `leaving`, else the dialog the place is in
+function focusNear({ range, scope }: RemovedPlace, leaving?: Element) {
+  const tabbables = [...scope.querySelectorAll(FOCUSABLE)].filter(
+    (element): element is HTMLElement =>
+      isTabbable(element) && element !== leaving,
+  );
   const after = tabbables.filter(
     (element) => range.comparePoint(element, 0) > 0,
   );
@@ -89,5 +109,5 @@ export function moveFocusToPlace({ range, scope }: RemovedPlace) {
   );
   for (const element of [...after, ...before.reverse()])
     if (focusWithoutScroll(element)) return;
-  if (within instanceof HTMLElement) focusWithoutScroll(within);
+  if (scope instanceof HTMLElement) focusWithoutScroll(scope);
 }

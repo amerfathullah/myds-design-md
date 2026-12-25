@@ -3,6 +3,7 @@ import React, {
   ForwardRefExoticComponent,
   Dispatch,
   KeyboardEvent,
+  MouseEvent,
   RefObject,
   SetStateAction,
   useContext,
@@ -20,6 +21,8 @@ import { CrossIcon, SearchIcon } from "../icons";
 import { clx } from "../utils";
 import { cva } from "class-variance-authority";
 import { sharedContext } from "../utils/registry";
+import { composeEventHandlers } from "../utils/compose-event-handlers";
+import { focusWithoutScroll } from "../utils/focus";
 
 type SearchBarSize = "small" | "medium" | "large";
 const DEFAULT_SIZE: SearchBarSize = "medium";
@@ -586,7 +589,24 @@ SearchBarSearchButton.displayName = "SearchBarSearchButton";
  * `aria-label` to name it in your site's language.
  */
 export const SearchBarClearButton: ForwardRefExoticComponent<ButtonProps> =
-  forwardRef(({ className, ...props }, ref) => {
+  forwardRef(({ className, onClick, ...props }, ref) => {
+    // The button usually goes with the query it clears, so focus returns to
+    // the input, as with a browser's own search field, not to the button's
+    // place (ADR-0019). The author's `onClick` runs first. Focus it moved
+    // stays.
+    const focusInput = ({ currentTarget }: MouseEvent<HTMLButtonElement>) => {
+      const { activeElement, body } = currentTarget.ownerDocument;
+      if (
+        activeElement &&
+        activeElement !== body &&
+        activeElement !== currentTarget
+      )
+        return;
+      const input = currentTarget
+        .closest("[cmdk-root]")
+        ?.querySelector<HTMLInputElement>("[cmdk-input]");
+      if (input) focusWithoutScroll(input);
+    };
     return (
       <Button
         ref={ref}
@@ -594,6 +614,7 @@ export const SearchBarClearButton: ForwardRefExoticComponent<ButtonProps> =
         className={clx("p-0", className)}
         aria-label="Clear"
         {...props}
+        onClick={composeEventHandlers(onClick, focusInput)}
       >
         <CrossIcon aria-hidden="true" className="text-txt-black-500" />
       </Button>

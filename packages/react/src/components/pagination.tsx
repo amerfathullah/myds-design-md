@@ -1,15 +1,17 @@
 import React, {
   ComponentProps,
+  FocusEvent,
   forwardRef,
   ForwardRefExoticComponent,
   isValidElement,
   MouseEvent,
   ReactNode,
   useContext,
+  useState,
 } from "react";
 import { clx } from "../utils";
 import { EllipsisIcon } from "../icons/ellipsis";
-import { Button, ButtonIcon } from "./button";
+import { Button, ButtonIcon, type ButtonProps } from "./button";
 import { ChevronLeftIcon } from "../icons/chevron-left";
 import { ChevronRightIcon } from "../icons/chevron-right";
 import { Slot } from "@radix-ui/react-slot";
@@ -17,6 +19,7 @@ import { usePagination } from "../hooks/use-pagination";
 import { sharedContext } from "../utils/registry";
 import { isButton } from "../utils/button-mark";
 import { composeEventHandlers } from "../utils/compose-event-handlers";
+import { keptDisabledLook } from "../utils/kept-disabled";
 
 // The English default names. The parts set them, and AutoPagination sets
 // them again where it passes a label prop through to a part.
@@ -150,18 +153,68 @@ const onClickTo = (
     else onPageChange(to);
   });
 
+// Whether PaginationPrevious or PaginationNext has focus, and the handlers
+// that follow it, which run the author's first. A press that reaches the end
+// of the range disables the button that has focus, and native `disabled`
+// would drop focus to `<body>`. So while it has focus it's `aria-disabled`
+// instead, and does nothing on a press. Moving focus to its place would let
+// the next Enter press the opposite button, and go back a page (ADR-0019).
+const useFocused = ({
+  onFocus,
+  onBlur,
+}: Pick<PreviousNextProps, "onFocus" | "onBlur">) => {
+  const [focused, setFocused] = useState(false);
+  // A window that loses focus sends its focused element a `blur` too, but
+  // the element stays the document's active one
+  const follow = ({ currentTarget }: FocusEvent<HTMLButtonElement>) =>
+    setFocused(currentTarget.ownerDocument.activeElement === currentTarget);
+  return {
+    focused,
+    handlers: {
+      onFocus: (event: FocusEvent<HTMLButtonElement>) => {
+        onFocus?.(event);
+        follow(event);
+      },
+      onBlur: (event: FocusEvent<HTMLButtonElement>) => {
+        onBlur?.(event);
+        follow(event);
+      },
+    },
+  };
+};
+
 // The disabled state an `asChild` PaginationPrevious or PaginationNext gives
 // `child` at its end of the range: native `disabled` when the child renders
 // a <button>, which is a <button> or a MYDS Button that isn't itself
 // `asChild`, and `aria-disabled` on any other child, such as a link, which
-// `disabled` isn't valid on. Set before the props, so the author's own
+// `disabled` isn't valid on, or on a button that has focus, which a MYDS
+// Button then draws as disabled. Set before the props, so the author's own
 // `disabled` or `aria-disabled` wins, and the child's own wins over both.
-const disabledStateOf = (disabled: boolean, child: ReactNode) => {
+const disabledStateOf = (
+  disabled: boolean,
+  focused: boolean,
+  child: ReactNode,
+  authorsDisabled: boolean | undefined,
+): Pick<
+  ComponentProps<"button">,
+  "disabled" | "aria-disabled" | "className"
+> => {
   if (!disabled) return {};
-  const rendersButton =
-    isValidElement<{ asChild?: unknown }>(child) &&
-    (child.type === "button" || (isButton(child.type) && !child.props.asChild));
-  return rendersButton ? { disabled } : { "aria-disabled": disabled };
+  if (
+    !isValidElement<ButtonProps>(child) ||
+    (child.type !== "button" && (!isButton(child.type) || child.props.asChild))
+  )
+    return { "aria-disabled": true };
+  const kept =
+    focused && (child.props.disabled ?? authorsDisabled) === undefined;
+  if (!kept) return { disabled };
+  return {
+    "aria-disabled": true,
+    className:
+      child.type === "button"
+        ? undefined
+        : keptDisabledLook(child.props.variant),
+  };
 };
 
 // The props an author gives PaginationPrevious or PaginationNext, without a
@@ -185,30 +238,41 @@ const PaginationPrevious: ForwardRefExoticComponent<PreviousNextProps> =
     const disabled = page <= 1;
     const handleClick = onClickTo(onClick, disabled, page - 1, onPageChange);
 
-    const props = withoutUndefinedState(rest);
+    const { focused, handlers } = useFocused(rest);
+    const props = { ...withoutUndefinedState(rest), ...handlers };
 
     // The child keeps the page change and the disabled state. It gets no
     // name and no classes: name and style your own element.
-    if (asChild)
+    if (asChild) {
+      const state = disabledStateOf(disabled, focused, children, rest.disabled);
       return (
         <Slot
           ref={ref}
-          {...disabledStateOf(disabled, children)}
+          {...state}
           {...props}
-          className={className}
+          className={
+            state.className ? clx(state.className, className) : className
+          }
           onClick={handleClick}
         >
           {children}
         </Slot>
       );
+    }
+    const kept = disabled && focused && rest.disabled === undefined;
 
     return (
       <Button
         ref={ref}
         variant={"default-outline"}
         size={"medium"}
-        disabled={disabled}
-        className={clx(disabled && "shadow-transparent", className)}
+        disabled={disabled && !kept}
+        aria-disabled={kept || undefined}
+        className={clx(
+          disabled && "shadow-transparent",
+          kept && keptDisabledLook("default-outline"),
+          className,
+        )}
         // Children name the button. With none, it shows only the chevron.
         aria-label={children ? undefined : PREVIOUS_LABEL}
         {...props}
@@ -231,30 +295,41 @@ const PaginationNext: ForwardRefExoticComponent<PreviousNextProps> = forwardRef(
     const disabled = page >= totalPages;
     const handleClick = onClickTo(onClick, disabled, page + 1, onPageChange);
 
-    const props = withoutUndefinedState(rest);
+    const { focused, handlers } = useFocused(rest);
+    const props = { ...withoutUndefinedState(rest), ...handlers };
 
     // The child keeps the page change and the disabled state. It gets no
     // name and no classes: name and style your own element.
-    if (asChild)
+    if (asChild) {
+      const state = disabledStateOf(disabled, focused, children, rest.disabled);
       return (
         <Slot
           ref={ref}
-          {...disabledStateOf(disabled, children)}
+          {...state}
           {...props}
-          className={className}
+          className={
+            state.className ? clx(state.className, className) : className
+          }
           onClick={handleClick}
         >
           {children}
         </Slot>
       );
+    }
+    const kept = disabled && focused && rest.disabled === undefined;
 
     return (
       <Button
         ref={ref}
         variant={"default-outline"}
         size={"medium"}
-        disabled={disabled}
-        className={clx(disabled && "shadow-transparent", className)}
+        disabled={disabled && !kept}
+        aria-disabled={kept || undefined}
+        className={clx(
+          disabled && "shadow-transparent",
+          kept && keptDisabledLook("default-outline"),
+          className,
+        )}
         // Children name the button. With none, it shows only the chevron.
         aria-label={children ? undefined : NEXT_LABEL}
         {...props}

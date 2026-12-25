@@ -55,6 +55,7 @@ import {
 import { ColumnCollapseIcon } from "../icons/column-collapse";
 import { ColumnExpandIcon } from "../icons/column-expand";
 import { clx } from "../utils";
+import { moveFocusPast } from "../utils/focus";
 import { Button, ButtonIcon } from "./button";
 import {
   ChevronRightIcon,
@@ -768,7 +769,14 @@ const RadioColumn = <TData extends Record<string, any>>() => {
             type="button"
             size="small"
             variant="default-ghost"
-            onClick={() => table.resetRowSelection(false)}
+            onClick={(event) => {
+              const button = event.currentTarget;
+              table.resetRowSelection(false);
+              // With no selection the button is hidden, so focus moves on,
+              // such as to the first row's radio (ADR-0019)
+              if (button.ownerDocument.activeElement === button)
+                moveFocusPast(button);
+            }}
             className="invisible px-1 py-0 transition data-[selected=true]:visible"
             data-selected={table.getIsSomeRowsSelected()}
             aria-label={selection?.clearLabel ?? "Clear selection"}

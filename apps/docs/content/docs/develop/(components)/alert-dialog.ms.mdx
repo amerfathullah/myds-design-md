@@ -305,7 +305,7 @@ Gunakan prop `variant` untuk menetapkan tema dialog amaran. Variasi lalai adalah
 
 ### Pencetus
 
-Gunakan `AlertDialogTrigger` untuk membungkus elemen pencetus yang membuka dialog. Contoh di bawah menunjukkan tiga (3) butang yang membuka dialog amaran yang sama.
+Gunakan `AlertDialogTrigger` untuk membungkus elemen pencetus yang membuka dialog. Contoh di bawah menunjukkan tiga (3) butang yang membuka dialog amaran yang sama. Menutup dialog amaran mengembalikan fokus kepada butang yang membukanya.
 
 <Tabs items={["Pratonton", "Kod"]}>
   <Tab value="Pratonton">
@@ -372,6 +372,8 @@ Gunakan `AlertDialogTrigger` untuk membungkus elemen pencetus yang membuka dialo
 Untuk menggunakan dialog amaran dalam keadaan tidak terkawal, tetapkan prop `defaultOpen` kepada keadaan awal dialog.
 
 Untuk menggunakan dialog amaran dalam keadaan terkawal, gunakan prop `open` dan `onOpenChange` untuk mengendalikan keadaan secara programatik.
+
+Apabila dialog amaran ditutup, fokus kembali kepada kawalan yang mempunyai fokus semasa ia dibuka, seperti butang yang menetapkan `open`. Jika item dropdown yang membukanya, fokus kembali kepada pencetus dropdown itu. Jika kawalan itu sudah tiada, contohnya kerana dialog amaran itu memadamkan barisnya, fokus beralih ke kawalan seterusnya. Untuk mengalihkan fokus ke tempat lain, panggil `event.preventDefault()` dalam `onCloseAutoFocus` pada `AlertDialogContent`, dan fokuskan elemen anda sendiri di situ.
 
 <Tabs items={["Pratonton", "Kod"]}>
   <Tab value="Pratonton">

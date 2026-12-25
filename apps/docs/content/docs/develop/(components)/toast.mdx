@@ -294,6 +294,8 @@ Avoid showing two `error` toasts at once: each can interrupt the other.
 
 Its `label` sets what screen readers announce before each toast's text, "Notification" by default. Set it in your site's language, for example `<ToastProvider label="Pemberitahuan">`. Don't pass an empty one: Radix logs an error.
 
+Its `duration` sets how long each toast stays open, in milliseconds, when its `ToastRoot` doesn't set its own: 5000 by default.
+
 ### ToastViewport
 `ToastViewport` is abstracted from Radix UI's `ToastViewport`. Please refer to the API references in this [documentation](https://www.radix-ui.com/primitives/docs/components/toast#viewport).
 
@@ -311,9 +313,10 @@ Its `label` names the region that holds the toasts, `Notifications ({hotkey})` b
       default: "message",
     },
     duration: {
-      description: "Time (ms) before toast disappears",
+      description:
+        "Time (ms) before the toast closes. Infinity keeps it open, with no countdown bar. 0 is the same as leaving it out.",
       type: "number",
-      default: "5000"
+      default: "ToastProvider's duration, or 5000",
     },
     type: {
       description:
@@ -343,6 +346,8 @@ It is hidden from assistive technology (`aria-hidden="true"`), because the toast
 Its accessible name is "Close" by default. Pass an `aria-label` to replace it, for example `aria-label="Tutup"`. It always shows a cross icon and ignores `children`, so name it with `aria-label`.
 
 ### ToastProgress
-`ToastProgress` draws the 4px countdown bar along the toast's bottom edge, filled in the variant's colour. Render it inside `ToastRoot`, which gives it its variant and its duration: the bar shrinks to nothing over `ToastRoot`'s `duration` (default 5000ms), and pauses while the pointer is over the toast. Outside a `ToastRoot` it draws the `message` bar over 5000ms.
+`ToastProgress` draws the 4px countdown bar along the toast's bottom edge, filled in the variant's colour. Render it inside `ToastRoot`, which gives it its variant and its duration: the bar shrinks to nothing over `ToastRoot`'s `duration`, then stays empty. Outside a `ToastRoot` it draws the `message` bar over 5000ms.
+
+The bar pauses when the toast's timer does: while the pointer or the focus is on any of the toasts, and while the window isn't focused. A toast with `duration={Infinity}` never closes, so it has no bar.
 
 It is hidden from assistive technology (`aria-hidden="true"`), because the toast's title carries its meaning. It takes a `<div>`'s props, apart from `children`. A `className` adds to the bar's own classes, and a `style` to its animation duration.

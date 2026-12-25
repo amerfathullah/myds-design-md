@@ -61,6 +61,7 @@ const sharedNames = [
   "TabsContext",
   "ThemeContext",
   "ToastContext",
+  "ToastProviderContext",
   "ToggleContext",
   "emitter",
 ];
@@ -428,12 +429,12 @@ describe.each(conditions)(
     });
 
     // A place made a context twice when two bundled copies of its module ran
-    test("makes 20 React contexts, each in a different place in src", async () => {
+    test("makes 21 React contexts, each in a different place in src", async () => {
       const { contexts } = await census();
       expect({
         made: contexts.length,
         again: contexts.filter((place, i) => contexts.indexOf(place) !== i),
-      }).toEqual({ made: 20, again: [] });
+      }).toEqual({ made: 21, again: [] });
     });
 
     test("makes one toast emitter", async () => {

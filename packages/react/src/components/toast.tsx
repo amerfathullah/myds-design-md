@@ -38,10 +38,43 @@ export type ToastEvent = {
 
 /*========================================================================================================================*/
 
-const ToastProvider = ToastPrimitives.Provider;
+// What ToastProvider gives its toasts: its `duration`, and whether Radix has
+// paused their close timers, which it does for all of them together. It's
+// kept here, not in each toast, because a toast that arrives during a pause
+// isn't told of it, and a pause can outlast the toast it began with.
+const ToastProviderContext = sharedContext<{
+  duration: number | undefined;
+  paused: boolean;
+  setPaused: (paused: boolean) => void;
+} | null>("ToastProviderContext", null);
+
+/**
+ * Holds the toasts and their `ToastViewport`. Its `duration` applies to each
+ * `ToastRoot` without one of its own (default 5000ms).
+ */
+const ToastProvider: FunctionComponent<ToastPrimitives.ToastProviderProps> = ({
+  children,
+  ...props
+}) => {
+  const { duration } = props;
+  const [paused, setPaused] = React.useState(false);
+  const value = React.useMemo(
+    () => ({ duration, paused, setPaused }),
+    [duration, paused],
+  );
+
+  return (
+    <ToastProviderContext.Provider value={value}>
+      <ToastPrimitives.Provider {...props}>{children}</ToastPrimitives.Provider>
+    </ToastProviderContext.Provider>
+  );
+};
+ToastProvider.displayName = "ToastProvider";
 
 const ToastContext = sharedContext<{
   variant: ToastEvent["variant"];
+  // Whether the toast's close timer is paused, by the pointer or anything
+  // else. The name can't change within a major (`registry.ts`).
   isHover: boolean;
   duration: number;
 }>("ToastContext", {
@@ -112,20 +145,36 @@ const ToastRoot = React.forwardRef<
     {
       className,
       variant = "message",
-      duration = 5000,
+      duration: ownDuration,
       type = variant === "error" ? "foreground" : "background",
+      onPause,
+      onResume,
       ...props
     },
     ref,
   ) => {
-    const [isHover, setIsHover] = React.useState(false);
+    // The toast's own state is for one in a provider that isn't this file's:
+    // Radix's, or an older copy of the library's
+    const provider = React.useContext(ToastProviderContext);
+    const [ownPaused, setOwnPaused] = React.useState(false);
+    const isHover = provider?.paused ?? ownPaused;
+    const setPaused = provider?.setPaused ?? setOwnPaused;
+    // Radix takes a `duration` of 0 as none
+    const duration = ownDuration || provider?.duration || 5000;
+
     return (
       <ToastContext.Provider value={{ variant, isHover, duration }}>
         <ToastPrimitives.Root
           ref={ref}
           className={toast_cva({ className })}
-          onPause={() => setIsHover(true)}
-          onResume={() => setIsHover(false)}
+          onPause={() => {
+            setPaused(true);
+            onPause?.();
+          }}
+          onResume={() => {
+            setPaused(false);
+            onResume?.();
+          }}
           duration={duration}
           type={type}
           {...props}
@@ -311,7 +360,10 @@ const toast_progress_cva = cva("w-full h-1", {
 /**
  * The toast's 4px countdown bar, along its bottom edge. It is filled in the
  * variant's colour, or `bg-washed` for `message`, and shrinks to nothing over
- * the toast's `duration`, pausing while the pointer is over the toast.
+ * the toast's `duration`, then stays empty. It pauses when the toast's timer
+ * does: while the pointer or the focus is on any of the toasts, and while the
+ * window isn't focused. A toast with `duration={Infinity}` never closes, so
+ * it has no bar.
  *
  * Render it inside a `ToastRoot`, which gives it its variant and its duration
  * (default 5000ms). Outside one it draws the `message` bar over 5000ms.
@@ -324,7 +376,9 @@ const toast_progress_cva = cva("w-full h-1", {
  */
 const ToastProgress = React.forwardRef<HTMLDivElement, ToastPartProps>(
   ({ className, style, ...props }, ref) => {
-    const { variant, duration } = React.useContext(ToastContext);
+    const { variant, duration, isHover } = React.useContext(ToastContext);
+
+    if (duration === Infinity) return null;
 
     return (
       <div
@@ -332,7 +386,8 @@ const ToastProgress = React.forwardRef<HTMLDivElement, ToastPartProps>(
         {...props}
         ref={ref}
         className={clx(
-          "animate-expire group-hover:paused absolute bottom-0 left-0 w-full group-hover:transition-none",
+          "animate-expire fill-mode-forwards absolute bottom-0 left-0 w-full",
+          isHover && "paused",
           className,
         )}
         style={{ animationDuration: `${duration}ms`, ...style }}

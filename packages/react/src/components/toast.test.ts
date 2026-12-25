@@ -195,14 +195,14 @@ describe("ToastProgress", () => {
     expect(bar(root).style.animationDuration).toBe("5000ms");
   });
 
-  // The classes that put the bar along the toast's bottom edge and run and
-  // pause its countdown
+  // The classes that put the bar along the toast's bottom edge, run its
+  // countdown and keep it empty once that ends. `paused` joins them while the
+  // toasts' timers are paused.
   const barClasses = [
     "absolute",
     "animate-expire",
     "bottom-0",
-    "group-hover:paused",
-    "group-hover:transition-none",
+    "fill-mode-forwards",
     "left-0",
     "w-full",
   ];
@@ -255,6 +255,100 @@ describe("ToastProgress", () => {
   );
 });
 
+// Radix pauses and resumes the timers of all the toasts together. The bar
+// follows them (#359); the style package's toast test covers how it looks.
+describe("a toast's countdown", () => {
+  type ProviderProps = Omit<ComponentProps<typeof ToastProvider>, "children">;
+
+  // A ToastRoot with `rootProps`, holding a ToastProgress, in a ToastProvider
+  // with `providerProps`. Returns the page, and the bar's ref.
+  async function countdown(rootProps: RootProps, providerProps: ProviderProps) {
+    const ref = createRef<HTMLDivElement>();
+    const page = await mount(
+      createElement(
+        ToastProvider,
+        providerProps,
+        createElement(
+          ToastRoot,
+          rootProps,
+          createElement(ToastTitle, null, "Disimpan"),
+          createElement(ToastProgress, { ref }),
+        ),
+        createElement(ToastViewport),
+      ),
+    );
+    return { page, bar: ref };
+  }
+
+  const wait = (ms: number) =>
+    act(async () => {
+      await vi.advanceTimersByTimeAsync(ms);
+    });
+
+  // [the toast's own `duration`, the provider's, the time it stays open]
+  test.each([
+    [undefined, undefined, 5000],
+    [undefined, 2000, 2000],
+    [0, undefined, 5000],
+    [0, 2000, 2000],
+    [3000, 2000, 3000],
+    [3000, Infinity, 3000],
+  ])(
+    "with `duration` %s in a provider with %s, lasts %sms, for the bar and the toast",
+    async (own, provider, lasts) => {
+      vi.useFakeTimers();
+      try {
+        const { page, bar } = await countdown(
+          { variant: "info", duration: own },
+          provider === undefined ? {} : { duration: provider },
+        );
+        expect(bar.current!.style.animationDuration).toBe(`${lasts}ms`);
+        await wait(lasts - 100);
+        expect(page.querySelectorAll("li")).toHaveLength(1);
+        await wait(200);
+        expect(page.querySelectorAll("li")).toHaveLength(0);
+      } finally {
+        vi.useRealTimers();
+      }
+    },
+  );
+
+  test.each([
+    ["itself", { duration: Infinity }, {}],
+    ["its provider", {}, { duration: Infinity }],
+  ])(
+    "has no bar when `duration={Infinity}` on %s keeps the toast open",
+    async (_, rootProps, providerProps) => {
+      vi.useFakeTimers();
+      try {
+        const { page, bar } = await countdown(
+          { variant: "info", ...rootProps },
+          providerProps,
+        );
+        expect(bar.current).toBeNull();
+        await wait(60_000);
+        expect(page.querySelectorAll("li")).toHaveLength(1);
+      } finally {
+        vi.useRealTimers();
+      }
+    },
+  );
+
+  test("pauses the bar as well as calling an `onPause` and `onResume` passed to ToastRoot", async () => {
+    const onPause = vi.fn();
+    const onResume = vi.fn();
+    const { bar } = await countdown({ variant: "info", onPause, onResume }, {});
+    const paused = () => bar.current!.classList.contains("paused");
+    expect(paused()).toBe(false);
+    await act(async () => window.dispatchEvent(new Event("blur")));
+    expect([paused(), onPause.mock.calls.length]).toEqual([true, 1]);
+    expect(onResume).not.toHaveBeenCalled();
+    await act(async () => window.dispatchEvent(new Event("focus")));
+    expect([paused(), onPause.mock.calls.length]).toEqual([false, 1]);
+    expect(onResume).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe.each([
   ["ToastIcon", ToastIcon],
   ["ToastProgress", ToastProgress],
@@ -295,7 +389,8 @@ describe.each([
 });
 
 // AutoToast's toasts as they rendered on main (4812005), before ToastIcon
-// and ToastProgress were exported, recorded from its markup. Each line is an
+// and ToastProgress were exported, recorded from its markup. Only the bar's
+// classes have changed since: it follows the toast's timer (#359). Each line is an
 // element of a toast's root, in document order: its tag, its `aria-hidden`,
 // its inline animation duration and its class tokens, sorted, or "(no class)"
 // for an element with no class attribute. Each toast is titled "Disimpan",
@@ -321,7 +416,7 @@ const mainMarkup = (duration: string) => {
     "path (no class)",
   ];
   const bar = (fill: string) => [
-    `div aria-hidden="true" animation-duration: ${duration} .absolute .animate-expire .bottom-0 .group-hover:paused .group-hover:transition-none .left-0 .w-full`,
+    `div aria-hidden="true" animation-duration: ${duration} .absolute .animate-expire .bottom-0 .fill-mode-forwards .left-0 .w-full`,
     `div .${fill} .h-1 .w-full`,
   ];
   return {

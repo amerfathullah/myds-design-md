@@ -25,10 +25,10 @@ import { QuestionCircleIcon } from "@amerfathullah/myds-react/icon";
  * import { Tooltip, TooltipTrigger, TooltipContent } from "@amerfathullah/myds-react/tooltip";
  *
  * <Tooltip>
- *     <TooltipTrigger aria-label="Tooltip">
+ *     <TooltipTrigger aria-label="More information">
  *      <QuestionCircleIcon />
  *    </TooltipTrigger>
- *    <TooltipContent>What does the fox says?</TooltipContent>,
+ *    <TooltipContent>What does the fox says?</TooltipContent>
  * </Tooltip>
  * ```
  */
@@ -60,13 +60,13 @@ const meta = {
       ],
       mapping: {
         basic: [
-          <TooltipTrigger aria-label="Tooltip">
+          <TooltipTrigger aria-label="More information">
             <QuestionCircleIcon />
           </TooltipTrigger>,
           <TooltipContent>What does the fox says?</TooltipContent>,
         ],
         top: [
-          <TooltipTrigger aria-label="Tooltip">
+          <TooltipTrigger aria-label="More information">
             <QuestionCircleIcon />
           </TooltipTrigger>,
           <TooltipContent side="top" align="center">
@@ -74,7 +74,7 @@ const meta = {
           </TooltipContent>,
         ],
         bottom: [
-          <TooltipTrigger aria-label="Tooltip">
+          <TooltipTrigger aria-label="More information">
             <QuestionCircleIcon />
           </TooltipTrigger>,
           <TooltipContent side="bottom" align="center">
@@ -82,7 +82,7 @@ const meta = {
           </TooltipContent>,
         ],
         left: [
-          <TooltipTrigger aria-label="Tooltip">
+          <TooltipTrigger aria-label="More information">
             <QuestionCircleIcon />
           </TooltipTrigger>,
           <TooltipContent side="left" align="center">
@@ -90,7 +90,7 @@ const meta = {
           </TooltipContent>,
         ],
         right: [
-          <TooltipTrigger aria-label="Tooltip">
+          <TooltipTrigger aria-label="More information">
             <QuestionCircleIcon />
           </TooltipTrigger>,
           <TooltipContent side="right" align="center">
@@ -98,7 +98,7 @@ const meta = {
           </TooltipContent>,
         ],
         basicDark: [
-          <TooltipTrigger aria-label="Tooltip">
+          <TooltipTrigger aria-label="More information">
             <QuestionCircleIcon className="text-bg-white" />
           </TooltipTrigger>,
           <TooltipContent className="dark" side="right">
@@ -140,7 +140,7 @@ const EdgeTooltipDemo = (props: any) => {
       <div className="flex w-full">
         <div className="flex-1" />
         <Tooltip>
-          <TooltipTrigger aria-label="Tooltip">
+          <TooltipTrigger aria-label="More information">
             <QuestionCircleIcon />
           </TooltipTrigger>
           <TooltipContent side="right">
@@ -152,7 +152,7 @@ const EdgeTooltipDemo = (props: any) => {
       <div className="flex w-full">
         <div className="flex-1" />
         <Tooltip>
-          <TooltipTrigger aria-label="Tooltip">
+          <TooltipTrigger aria-label="More information">
             <QuestionCircleIcon />
           </TooltipTrigger>
           <TooltipContent side="bottom" align="end">
@@ -161,13 +161,13 @@ const EdgeTooltipDemo = (props: any) => {
         </Tooltip>
       </div>
       <Tooltip>
-        <TooltipTrigger aria-label="Tooltip">
+        <TooltipTrigger aria-label="More information">
           <QuestionCircleIcon />
         </TooltipTrigger>
         <TooltipContent>Hello world</TooltipContent>
       </Tooltip>
       <Tooltip>
-        <TooltipTrigger aria-label="Tooltip">
+        <TooltipTrigger aria-label="More information">
           <QuestionCircleIcon />
         </TooltipTrigger>
         <TooltipContent side="right">
@@ -176,7 +176,7 @@ const EdgeTooltipDemo = (props: any) => {
         </TooltipContent>
       </Tooltip>
       <Tooltip>
-        <TooltipTrigger aria-label="Tooltip">
+        <TooltipTrigger aria-label="More information">
           <QuestionCircleIcon />
         </TooltipTrigger>
         <TooltipContent side="left">
@@ -185,14 +185,14 @@ const EdgeTooltipDemo = (props: any) => {
         </TooltipContent>
       </Tooltip>
       <Tooltip>
-        <TooltipTrigger aria-label="Tooltip">
+        <TooltipTrigger aria-label="More information">
           <QuestionCircleIcon />
         </TooltipTrigger>
         <TooltipContent side="bottom">Hello world</TooltipContent>
       </Tooltip>
       <div className="w-full">
         <Tooltip>
-          <TooltipTrigger aria-label="Tooltip">
+          <TooltipTrigger aria-label="More information">
             <QuestionCircleIcon />
           </TooltipTrigger>
           <TooltipContent side="left">Hello world</TooltipContent>
@@ -200,7 +200,7 @@ const EdgeTooltipDemo = (props: any) => {
       </div>
       <div className="w-full">
         <Tooltip>
-          <TooltipTrigger aria-label="Tooltip">
+          <TooltipTrigger aria-label="More information">
             <QuestionCircleIcon />
           </TooltipTrigger>
           <TooltipContent side="top" align="start">

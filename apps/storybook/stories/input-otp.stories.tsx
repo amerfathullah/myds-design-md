@@ -18,7 +18,7 @@ import { InputOTP, InputOTPSlot } from "@amerfathullah/myds-react/input-otp";
  * ```tsx
  * import { InputOTP, InputOTPSlot } from "@amerfathullah/myds-react/input-otp";
  *
- * <InputOTP maxLength={4}>
+ * <InputOTP maxLength={4} aria-label="One-time password">
  *   <InputOTPSlot index={0} />
  *   <InputOTPSlot index={1} />
  *   <InputOTPSlot index={2} />
@@ -68,7 +68,7 @@ export const Light = createRender(() => {
   return (
     <InputOTP
       maxLength={4}
-      aria-label="input-otp"
+      aria-label="One-time password"
       aria-description="Enter a 4-character code. Each character appears in a separate box."
     >
       <InputOTPSlot index={0} />
@@ -84,7 +84,7 @@ export const LightInvalid = createRender(() => {
     <InputOTP
       maxLength={4}
       invalid
-      aria-label="input-otp"
+      aria-label="One-time password"
       aria-description="Enter a 4-character code. Each character appears in a separate box."
     >
       <InputOTPSlot index={0} />
@@ -101,7 +101,7 @@ export const LightDisabled = createRender(() => {
       maxLength={4}
       disabled
       defaultValue="G31D"
-      aria-label="input-otp"
+      aria-label="One-time password"
       aria-description="Enter a 4-character code. Each character appears in a separate box."
     >
       <InputOTPSlot index={0} />
@@ -117,7 +117,7 @@ export const Dark = createRender(() => {
     <InputOTP
       maxLength={4}
       className="dark"
-      aria-label="input-otp"
+      aria-label="One-time password"
       aria-description="Enter a 4-character code. Each character appears in a separate box."
     >
       <InputOTPSlot index={0} className="dark" />
@@ -134,7 +134,7 @@ export const DarkInvalid = createRender(() => {
       maxLength={4}
       className="dark"
       invalid
-      aria-label="input-otp"
+      aria-label="One-time password"
       aria-description="Enter a 4-character code. Each character appears in a separate box."
     >
       <InputOTPSlot index={0} className="dark" />
@@ -152,7 +152,7 @@ export const DarkDisabled = createRender(() => {
       disabled
       defaultValue="G31D"
       className="dark"
-      aria-label="input-otp"
+      aria-label="One-time password"
       aria-description="Enter a 4-character code. Each character appears in a separate box."
     >
       <InputOTPSlot index={0} className="dark" />
@@ -173,7 +173,7 @@ export const NumbersOnly = createRender(() => {
     <InputOTP
       maxLength={4}
       pattern="^[0-9]{0,4}$"
-      aria-label="input-otp"
+      aria-label="One-time password"
       aria-description="Enter a 4-character code. Each character appears in a separate box."
     >
       <InputOTPSlot index={0} />

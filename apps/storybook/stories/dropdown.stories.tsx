@@ -43,11 +43,11 @@ import { ButtonIcon } from "@amerfathullah/myds-react/button";
  *
 * //* Basic
  * <Dropdown>
- *   <DropdownTrigger>
+ *   <DropdownTrigger aria-label="Options">
 *      <ButtonIcon>
 *        <EllipsisIcon />
 *      </ButtonIcon>
-*    </DropdownTrigger>,
+*    </DropdownTrigger>
 *    <DropdownContent>
 *      <DropdownItem>Profile</DropdownItem>
 *      <DropdownItem disabled>Billing</DropdownItem>
@@ -58,11 +58,11 @@ import { ButtonIcon } from "@amerfathullah/myds-react/button";
 * 
 * //* With icon
 * <Dropdown>
-*   <DropdownTrigger>
+*   <DropdownTrigger aria-label="Options">
 *      <ButtonIcon>
 *        <EllipsisIcon />
 *      </ButtonIcon>
-*    </DropdownTrigger>,
+*    </DropdownTrigger>
 *   <DropdownContent side="bottom" align="end">
 *       <DropdownItem>
 *        <DropdownItemIcon>
@@ -89,7 +89,6 @@ import { ButtonIcon } from "@amerfathullah/myds-react/button";
 *        Logout
 *      </DropdownItem>
 *    </DropdownContent>
-*   </DropdownContent>
  * </Dropdown>
  * ```
  */
@@ -133,8 +132,8 @@ const meta = {
           </DropdownContent>,
         ],
         with_icon: [
-          <DropdownTrigger>
-            <ButtonIcon aria-label="options button">
+          <DropdownTrigger aria-label="Options">
+            <ButtonIcon>
               <EllipsisIcon />
             </ButtonIcon>
           </DropdownTrigger>,

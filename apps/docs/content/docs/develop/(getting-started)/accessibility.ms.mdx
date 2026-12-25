@@ -148,7 +148,7 @@ return (
 
 ```jsx
 // Apabila widget tersuai diperlukan, gunakan peranan dan sifat ARIA yang sesuai
-<div role="tablist" aria-label="Tab Aplikasi">
+<div role="tablist" aria-label="Tetapan">
   <button
     role="tab" // [!code highlight]
     aria-selected={selectedTab === "tab1"} // [!code highlight]
@@ -450,7 +450,7 @@ const PageLayout = ({ children }) => (
       Langkau ke kandungan utama
     </a>
     <header>
-      <nav aria-label="Navigasi Utama">{/* Item navigasi */}</nav>
+      <nav aria-label="Utama">{/* Item navigasi */}</nav>
     </header>
     <main id="main-content" tabIndex={-1}>{children}</main>
     <aside aria-label="Maklumat Berkaitan">{/* Kandungan sidebar */}</aside>

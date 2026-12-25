@@ -1,13 +1,19 @@
 "use client";
 
 import { InputOTP, InputOTPSlot } from "@/components/myds";
-import { useState } from "react";
+import { ComponentProps, useState } from "react";
 
-export function InputOTPControlledExample() {
+export function InputOTPControlledExample(
+  props: Omit<
+    ComponentProps<typeof InputOTP>,
+    "maxLength" | "value" | "onChange" | "children"
+  >,
+) {
   const [value, setValue] = useState("");
 
   return (
     <InputOTP
+      {...props}
       maxLength={4}
       value={value}
       onChange={(value) => {

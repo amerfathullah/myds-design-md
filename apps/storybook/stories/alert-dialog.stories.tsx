@@ -55,7 +55,6 @@ import { createStory } from "../utils";
  *     </AlertDialog>
  * ```
  */
-// @ts-expect-error
 const meta: Meta = {
   title: "@amerfathullah/myds-react/AlertDialog",
   component: AlertDialog,

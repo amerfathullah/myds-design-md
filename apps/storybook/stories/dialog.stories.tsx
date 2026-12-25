@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, type ComponentProps } from "react";
 import { Button } from "@amerfathullah/myds-react/button";
 import {
   Dialog,
@@ -11,10 +11,6 @@ import {
   DialogBody,
   DialogTitle,
   DialogTrigger,
-  DialogProps,
-  DialogBodyProps,
-  DialogFooterProps,
-  DialogHeaderProps,
 } from "@amerfathullah/myds-react/dialog";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { createStory } from "../utils";
@@ -230,9 +226,11 @@ const meta: Meta = {
     },
   },
 } satisfies Meta<
-  DialogProps &
-    DialogBodyProps &
-    DialogFooterProps & { border_header: DialogHeaderProps["border"] }
+  ComponentProps<typeof Dialog> &
+    ComponentProps<typeof DialogBody> &
+    ComponentProps<typeof DialogFooter> & {
+      border_header: ComponentProps<typeof DialogHeader>["border"];
+    }
 >;
 
 export default meta;

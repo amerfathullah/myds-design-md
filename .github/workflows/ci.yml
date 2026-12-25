@@ -55,6 +55,10 @@ jobs:
       - name: Type-check @amerfathullah/myds-react against React 18 and 19 types
         run: pnpm --filter @amerfathullah/myds-react check-types
 
+      # The stories resolve the library to the build above (#517)
+      - name: Type-check the Storybook stories
+        run: pnpm --filter @govtechmy/myds-storybook check-types
+
       - name: Test @amerfathullah/myds-react
         run: pnpm --filter @amerfathullah/myds-react test
 

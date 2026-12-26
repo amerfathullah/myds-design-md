@@ -847,189 +847,191 @@ Aktifkan mod pemilihan dengan menghantar prop `selection` kepada komponen `DataT
   </Tab>
   <Tab value="Kod">
     ```tsx
-    // Pemilihan Checkbox
-    <DataTable
-      data={[
-        {
-          age: 25,
-          id: 1,
-          name: "John Doe",
-          position: "Jurutera Perisian",
-        },
-        {
-          age: 30,
-          id: 2,
-          name: "Jane Doe",
-          position: "Pengurus Produk",
-        },
-        {
-          age: 22,
-          id: 3,
-          name: "Alice",
-          position: "Pereka",
-        },
-        {
-          age: 35,
-          id: 4,
-          name: "Bob 'Dengan Nama Tengah Yang Sangat Panjang' Smith",
-          position: "Jurutera Perisian",
-        },
-        {
-          age: 28,
-          id: 5,
-          name: "Charlie",
-          position: "Saintis Data",
-        },
-      ]}
-      columns={[
-        {
-          accessorKey: "name",
-          header: "Nama",
-          id: "name",
-          meta: {
-            expandable: true,
+    <>
+      {/* Pemilihan Checkbox */}
+      <DataTable
+        data={[
+          {
+            age: 25,
+            id: 1,
+            name: "John Doe",
+            position: "Jurutera Perisian",
           },
-        },
-        {
-          accessorKey: "age",
-          header: "Umur",
-          id: "age",
-          meta: {
-            expandable: false,
-            tooltip: "Umur pekerja",
+          {
+            age: 30,
+            id: 2,
+            name: "Jane Doe",
+            position: "Pengurus Produk",
           },
-        },
-        {
-          accessorKey: "position",
-          header: "Jawatan",
-          id: "position",
-          meta: {
-            expandable: true,
-            sortable: true,
-            tooltip: "Jawatan pekerja",
+          {
+            age: 22,
+            id: 3,
+            name: "Alice",
+            position: "Pereka",
           },
-        },
-        {
-          cell: () => {
-            return (
-                <Tag variant="success" size={"small"} mode="pill">
-                Berjaya
-                </Tag>
-            );
+          {
+            age: 35,
+            id: 4,
+            name: "Bob 'Dengan Nama Tengah Yang Sangat Panjang' Smith",
+            position: "Jurutera Perisian",
           },
-          header: "Status",
-          id: "status",
-        },
-        {
-          cell: () => {
-            return <Button variant="default-outline">Edit</Button>;
+          {
+            age: 28,
+            id: 5,
+            name: "Charlie",
+            position: "Saintis Data",
           },
-          header: "Tindakan",
-          id: "action",
-        },
-      ]}
-      selection={
-        {
-          mode: "checkbox",
-          onSelectionChange: (id: string) => {
-            console.log("Baris Terpilih: ", id);
+        ]}
+        columns={[
+          {
+            accessorKey: "name",
+            header: "Nama",
+            id: "name",
+            meta: {
+              expandable: true,
+            },
           },
-          rowId: "id",
+          {
+            accessorKey: "age",
+            header: "Umur",
+            id: "age",
+            meta: {
+              expandable: false,
+              tooltip: "Umur pekerja",
+            },
+          },
+          {
+            accessorKey: "position",
+            header: "Jawatan",
+            id: "position",
+            meta: {
+              expandable: true,
+              sortable: true,
+              tooltip: "Jawatan pekerja",
+            },
+          },
+          {
+            cell: () => {
+              return (
+                  <Tag variant="success" size={"small"} mode="pill">
+                  Berjaya
+                  </Tag>
+              );
+            },
+            header: "Status",
+            id: "status",
+          },
+          {
+            cell: () => {
+              return <Button variant="default-outline">Edit</Button>;
+            },
+            header: "Tindakan",
+            id: "action",
+          },
+        ]}
+        selection={
+          {
+            mode: "checkbox",
+            onSelectionChange: (id: string) => {
+              console.log("Baris Terpilih: ", id);
+            },
+            rowId: "id",
+          }
         }
-      }
-    />
+      />
 
-    // Pemilihan Radio
-    <DataTable
-      data={[
-        {
-          age: 25,
-          id: 1,
-          name: "John Doe",
-          position: "Jurutera Perisian",
-        },
-        {
-          age: 30,
-          id: 2,
-          name: "Jane Doe",
-          position: "Pengurus Produk",
-        },
-        {
-          age: 22,
-          id: 3,
-          name: "Alice",
-          position: "Pereka",
-        },
-        {
-          age: 35,
-          id: 4,
-          name: "Bob 'Dengan Nama Tengah Yang Sangat Panjang' Smith",
-          position: "Jurutera Perisian",
-        },
-        {
-          age: 28,
-          id: 5,
-          name: "Charlie",
-          position: "Saintis Data",
-        },
-      ]}
-      columns={[
-        {
-          accessorKey: "name",
-          header: "Nama",
-          id: "name",
-          meta: {
-            expandable: true,
+      {/* Pemilihan Radio */}
+      <DataTable
+        data={[
+          {
+            age: 25,
+            id: 1,
+            name: "John Doe",
+            position: "Jurutera Perisian",
           },
-        },
-        {
-          accessorKey: "age",
-          header: "Umur",
-          id: "age",
-          meta: {
-            expandable: false,
-            tooltip: "Umur pekerja",
+          {
+            age: 30,
+            id: 2,
+            name: "Jane Doe",
+            position: "Pengurus Produk",
           },
-        },
-        {
-          accessorKey: "position",
-          header: "Jawatan",
-          id: "position",
-          meta: {
-            expandable: true,
-            sortable: true,
-            tooltip: "Jawatan pekerja",
+          {
+            age: 22,
+            id: 3,
+            name: "Alice",
+            position: "Pereka",
           },
-        },
-        {
-          cell: () => {
-            return (
-                <Tag variant="success" size={"small"} mode="pill">
-                Berjaya
-                </Tag>
-            );
+          {
+            age: 35,
+            id: 4,
+            name: "Bob 'Dengan Nama Tengah Yang Sangat Panjang' Smith",
+            position: "Jurutera Perisian",
           },
-          header: "Status",
-          id: "status",
-        },
-        {
-          cell: () => {
-            return <Button variant="default-outline">Edit</Button>;
+          {
+            age: 28,
+            id: 5,
+            name: "Charlie",
+            position: "Saintis Data",
           },
-          header: "Tindakan",
-          id: "action",
-        },
-      ]}
-      selection={
-        {
-          mode: "radio",
-          onSelectionChange: (id: string) => {
-            console.log("Baris Terpilih: ", id);
+        ]}
+        columns={[
+          {
+            accessorKey: "name",
+            header: "Nama",
+            id: "name",
+            meta: {
+              expandable: true,
+            },
           },
-          rowId: "id",
+          {
+            accessorKey: "age",
+            header: "Umur",
+            id: "age",
+            meta: {
+              expandable: false,
+              tooltip: "Umur pekerja",
+            },
+          },
+          {
+            accessorKey: "position",
+            header: "Jawatan",
+            id: "position",
+            meta: {
+              expandable: true,
+              sortable: true,
+              tooltip: "Jawatan pekerja",
+            },
+          },
+          {
+            cell: () => {
+              return (
+                  <Tag variant="success" size={"small"} mode="pill">
+                  Berjaya
+                  </Tag>
+              );
+            },
+            header: "Status",
+            id: "status",
+          },
+          {
+            cell: () => {
+              return <Button variant="default-outline">Edit</Button>;
+            },
+            header: "Tindakan",
+            id: "action",
+          },
+        ]}
+        selection={
+          {
+            mode: "radio",
+            onSelectionChange: (id: string) => {
+              console.log("Baris Terpilih: ", id);
+            },
+            rowId: "id",
+          }
         }
-      }
-    />
+      />
+    </>
     ```
 
   </Tab>

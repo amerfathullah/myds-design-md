@@ -13,11 +13,11 @@ import { clx } from "@amerfathullah/myds-react/utils";
  * > Pengguna melayari tanpa frustrasi. -- Claude
  *
  * ### Usage
- * ```ts
- * import Skiplink from "@amerfathullah/myds-react/skiplink";
+ * ```tsx
+ * import { Skiplink } from "@amerfathullah/myds-react/skiplink";
  *
  * <Skiplink href="#main-content">
- * <span>Skip to main content</span>
+ *   <span>Skip to main content</span>
  * </Skiplink>
  * ```
  */

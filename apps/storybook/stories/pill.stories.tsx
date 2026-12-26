@@ -9,9 +9,9 @@ import { Pill } from "@amerfathullah/myds-react/pill";
  *
  * ### Usage
  * ```tsx
- * import Pill from "@amerfathullah/myds-react/pill";
+ * import { Pill } from "@amerfathullah/myds-react/pill";
  *
- * <Pill size="large" disabled={false} onDismiss={() => {}}/>
+ * <Pill size="large" disabled={false} onDismiss={() => {}} />
  * ```
  */
 const meta = {

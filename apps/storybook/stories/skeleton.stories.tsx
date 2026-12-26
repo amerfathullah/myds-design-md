@@ -12,9 +12,11 @@ import { Skeleton } from "@amerfathullah/myds-react/skeleton";
  * ```tsx
  * import { Skeleton } from "@amerfathullah/myds-react/skeleton";
  *
- * <Skeleton />
- * <Skeleton shape="circle" className="size-10" />
- * <Skeleton shape="block" className="h-32 w-48" />
+ * <>
+ *   <Skeleton />
+ *   <Skeleton shape="circle" className="size-10" />
+ *   <Skeleton shape="block" className="h-32 w-48" />
+ * </>
  * ```
  */
 const meta = {

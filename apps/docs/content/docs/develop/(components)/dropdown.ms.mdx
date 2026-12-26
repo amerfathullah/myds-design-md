@@ -168,31 +168,33 @@ Untuk menggunakan menu dropdown dalam keadaan terkawal, gunakan prop `open` dan 
   </Tab>
   <Tab value="Kod">
     ```tsx
-    // Keadaan tidak terkawal
-    <Dropdown defaultOpen={false}>
-        <DropdownTrigger asChild>
-            <Button variant="primary-fill">Menu Dropdown</Button>
-        </DropdownTrigger>
-        <DropdownContent>
-            <DropdownItem>Profil</DropdownItem>
-            <DropdownItem>Pengebilan</DropdownItem>
-            <DropdownItem>Pasukan</DropdownItem>
-            <DropdownItem>Langganan</DropdownItem>
-        </DropdownContent>
-    </Dropdown>
+    <>
+        {/* Keadaan tidak terkawal */}
+        <Dropdown defaultOpen={false}>
+            <DropdownTrigger asChild>
+                <Button variant="primary-fill">Menu Dropdown</Button>
+            </DropdownTrigger>
+            <DropdownContent>
+                <DropdownItem>Profil</DropdownItem>
+                <DropdownItem>Pengebilan</DropdownItem>
+                <DropdownItem>Pasukan</DropdownItem>
+                <DropdownItem>Langganan</DropdownItem>
+            </DropdownContent>
+        </Dropdown>
 
-    // Keadaan terkawal
-    <Dropdown open={false}>
-        <DropdownTrigger asChild>
-            <Button variant="primary-fill">Menu Dropdown</Button>
-        </DropdownTrigger>
-        <DropdownContent>
-            <DropdownItem>Profil</DropdownItem>
-            <DropdownItem>Pengebilan</DropdownItem>
-            <DropdownItem>Pasukan</DropdownItem>
-            <DropdownItem>Langganan</DropdownItem>
-        </DropdownContent>
-    </Dropdown>
+        {/* Keadaan terkawal */}
+        <Dropdown open={false}>
+            <DropdownTrigger asChild>
+                <Button variant="primary-fill">Menu Dropdown</Button>
+            </DropdownTrigger>
+            <DropdownContent>
+                <DropdownItem>Profil</DropdownItem>
+                <DropdownItem>Pengebilan</DropdownItem>
+                <DropdownItem>Pasukan</DropdownItem>
+                <DropdownItem>Langganan</DropdownItem>
+            </DropdownContent>
+        </Dropdown>
+    </>
     ```
 
   </Tab>
@@ -416,43 +418,45 @@ Anda boleh menetapkan `align` pada `DialogContent` untuk menjajarkan di mana pap
   </Tab>
   <Tab value="Kod">
 ```tsx
-// Mula
-<Dropdown>
+<>
+  {/* Mula */}
+  <Dropdown>
+      <DropdownTrigger asChild>
+          <Button variant="primary-fill">Penjajaran: Mula </Button>
+      </DropdownTrigger>
+      <DropdownContent align="start">
+          <DropdownItem>Pilihan 1</DropdownItem>
+          <DropdownItem>Pilihan 2</DropdownItem>
+          <DropdownItem>Pilihan 3</DropdownItem>
+      </DropdownContent>
+  </Dropdown>
+
+  {/* Tengah */}
+
+  <Dropdown>
     <DropdownTrigger asChild>
-        <Button variant="primary-fill">Penjajaran: Mula </Button>
+      <Button variant="primary-fill">Penjajaran: Tengah </Button>
     </DropdownTrigger>
-    <DropdownContent align="start">
-        <DropdownItem>Pilihan 1</DropdownItem>
-        <DropdownItem>Pilihan 2</DropdownItem>
-        <DropdownItem>Pilihan 3</DropdownItem>
+    <DropdownContent align="center">
+      <DropdownItem>Pilihan 1</DropdownItem>
+      <DropdownItem>Pilihan 2</DropdownItem>
+      <DropdownItem>Pilihan 3</DropdownItem>
     </DropdownContent>
-</Dropdown>
+  </Dropdown>
 
-// Tengah
+  {/* Akhir */}
 
-<Dropdown>
-  <DropdownTrigger asChild>
-    <Button variant="primary-fill">Penjajaran: Tengah </Button>
-  </DropdownTrigger>
-  <DropdownContent align="center">
-    <DropdownItem>Pilihan 1</DropdownItem>
-    <DropdownItem>Pilihan 2</DropdownItem>
-    <DropdownItem>Pilihan 3</DropdownItem>
-  </DropdownContent>
-</Dropdown>
-
-// Akhir
-
-<Dropdown>
-  <DropdownTrigger asChild>
-    <Button variant="primary-fill">Penjajaran: Akhir </Button>
-  </DropdownTrigger>
-  <DropdownContent align="end">
-    <DropdownItem>Pilihan 1</DropdownItem>
-    <DropdownItem>Pilihan 2</DropdownItem>
-    <DropdownItem>Pilihan 3</DropdownItem>
-  </DropdownContent>
-</Dropdown>
+  <Dropdown>
+    <DropdownTrigger asChild>
+      <Button variant="primary-fill">Penjajaran: Akhir </Button>
+    </DropdownTrigger>
+    <DropdownContent align="end">
+      <DropdownItem>Pilihan 1</DropdownItem>
+      <DropdownItem>Pilihan 2</DropdownItem>
+      <DropdownItem>Pilihan 3</DropdownItem>
+    </DropdownContent>
+  </Dropdown>
+</>
 ```
 
   </Tab>
@@ -522,56 +526,58 @@ Anda boleh menetapkan `side` pada `DialogContent` untuk meletakkan di mana papar
   </Tab>
   <Tab value="Kod">
 ```tsx
-// Bawah
- <Dropdown>
+<>
+  {/* Bawah */}
+   <Dropdown>
+      <DropdownTrigger asChild>
+          <Button variant="primary-fill">Sisi: Bawah </Button>
+      </DropdownTrigger>
+      <DropdownContent side="bottom">
+          <DropdownItem>Pilihan 1</DropdownItem>
+          <DropdownItem>Pilihan 2</DropdownItem>
+          <DropdownItem>Pilihan 3</DropdownItem>
+      </DropdownContent>
+  </Dropdown>
+
+  {/* Atas */}
+
+  <Dropdown>
     <DropdownTrigger asChild>
-        <Button variant="primary-fill">Sisi: Bawah </Button>
+      <Button variant="primary-fill">Sisi: Atas </Button>
     </DropdownTrigger>
-    <DropdownContent side="bottom">
-        <DropdownItem>Pilihan 1</DropdownItem>
-        <DropdownItem>Pilihan 2</DropdownItem>
-        <DropdownItem>Pilihan 3</DropdownItem>
+    <DropdownContent side="top">
+      <DropdownItem>Pilihan 1</DropdownItem>
+      <DropdownItem>Pilihan 2</DropdownItem>
+      <DropdownItem>Pilihan 3</DropdownItem>
     </DropdownContent>
-</Dropdown>
+  </Dropdown>
 
-// Atas
+  {/* Kiri */}
 
-<Dropdown>
-  <DropdownTrigger asChild>
-    <Button variant="primary-fill">Sisi: Atas </Button>
-  </DropdownTrigger>
-  <DropdownContent side="top">
-    <DropdownItem>Pilihan 1</DropdownItem>
-    <DropdownItem>Pilihan 2</DropdownItem>
-    <DropdownItem>Pilihan 3</DropdownItem>
-  </DropdownContent>
-</Dropdown>
+  <Dropdown>
+    <DropdownTrigger asChild>
+      <Button variant="primary-fill">Sisi: Kiri </Button>
+    </DropdownTrigger>
+    <DropdownContent side="left">
+      <DropdownItem>Pilihan 1</DropdownItem>
+      <DropdownItem>Pilihan 2</DropdownItem>
+      <DropdownItem>Pilihan 3</DropdownItem>
+    </DropdownContent>
+  </Dropdown>
 
-// Kiri
+  {/* Kanan */}
 
-<Dropdown>
-  <DropdownTrigger asChild>
-    <Button variant="primary-fill">Sisi: Kiri </Button>
-  </DropdownTrigger>
-  <DropdownContent side="left">
-    <DropdownItem>Pilihan 1</DropdownItem>
-    <DropdownItem>Pilihan 2</DropdownItem>
-    <DropdownItem>Pilihan 3</DropdownItem>
-  </DropdownContent>
-</Dropdown>
-
-// Kanan
-
-<Dropdown>
-  <DropdownTrigger asChild>
-    <Button variant="primary-fill">Sisi: Kanan </Button>
-  </DropdownTrigger>
-  <DropdownContent side="right">
-    <DropdownItem>Pilihan 1</DropdownItem>
-    <DropdownItem>Pilihan 2</DropdownItem>
-    <DropdownItem>Pilihan 3</DropdownItem>
-  </DropdownContent>
-</Dropdown>
+  <Dropdown>
+    <DropdownTrigger asChild>
+      <Button variant="primary-fill">Sisi: Kanan </Button>
+    </DropdownTrigger>
+    <DropdownContent side="right">
+      <DropdownItem>Pilihan 1</DropdownItem>
+      <DropdownItem>Pilihan 2</DropdownItem>
+      <DropdownItem>Pilihan 3</DropdownItem>
+    </DropdownContent>
+  </Dropdown>
+</>
 ```
 
   </Tab>

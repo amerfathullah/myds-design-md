@@ -116,17 +116,19 @@ To manage the state of controlled checkboxes, you need to provide the `checked` 
   </Tab>
   <Tab value="Code">
     ```tsx
-    // Uncontrolled state
-    <Label>
-      <Checkbox defaultChecked />
-      <span>Uncontrolled state</span>
-    </Label>
+    <>
+      {/* Uncontrolled state */}
+      <Label>
+        <Checkbox defaultChecked />
+        <span>Uncontrolled state</span>
+      </Label>
 
-    // Controlled state
-    <Label>
-      <Checkbox checked={true} />
-      <span>Controlled state</span>
-    </Label>
+      {/* Controlled state */}
+      <Label>
+        <Checkbox checked={true} />
+        <span>Controlled state</span>
+      </Label>
+    </>
     ```
 
   </Tab>

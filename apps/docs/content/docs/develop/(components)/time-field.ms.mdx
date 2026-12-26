@@ -25,8 +25,10 @@ import { Tab, Tabs } from "fumadocs-ui/components/tabs";
   </Tab>
   <Tab value="Kod">
     ```tsx
-    <Label htmlFor="time-field" size="small">Masa temu janji</Label>
-    <TimeField id="time-field" />
+    <>
+        <Label htmlFor="time-field" size="small">Masa temu janji</Label>
+        <TimeField id="time-field" />
+    </>
     ```
   </Tab>
 </Tabs>
@@ -90,12 +92,14 @@ Gunakan prop `size` untuk menukar saiz medan masa.
   </Tab>
   <Tab value="Kod">
     ```tsx
-    <Label htmlFor="time-field-small" size="small">Masa temu janji</Label>
-    <TimeField id="time-field-small" size="small" />
-    <Label htmlFor="time-field-medium" size="medium">Masa temu janji</Label>
-    <TimeField id="time-field-medium" size="medium" />
-    <Label htmlFor="time-field-large" size="large">Masa temu janji</Label>
-    <TimeField id="time-field-large" size="large" />
+    <>
+        <Label htmlFor="time-field-small" size="small">Masa temu janji</Label>
+        <TimeField id="time-field-small" size="small" />
+        <Label htmlFor="time-field-medium" size="medium">Masa temu janji</Label>
+        <TimeField id="time-field-medium" size="medium" />
+        <Label htmlFor="time-field-large" size="large">Masa temu janji</Label>
+        <TimeField id="time-field-large" size="large" />
+    </>
     ```
   </Tab>
 </Tabs>
@@ -118,18 +122,22 @@ Untuk menggunakan medan masa dalam keadaan terkawal, tetapkan prop `value` dan k
   <Tab value="Kod">
     ```tsx
     // Keadaan tidak terkawal
-    <Label htmlFor="time-field-uncontrolled" size="small">Tidak terkawal</Label>
-    <TimeField id="time-field-uncontrolled" defaultValue="16:30" />
+    <>
+        <Label htmlFor="time-field-uncontrolled" size="small">Tidak terkawal</Label>
+        <TimeField id="time-field-uncontrolled" defaultValue="16:30" />
+    </>
 
     // Keadaan terkawal
     const [time, setTime] = useState("16:30");
 
-    <Label htmlFor="time-field-controlled" size="small">Terkawal</Label>
-    <TimeField
-      id="time-field-controlled"
-      value={time}
-      onChange={(e) => setTime(e.target.value)}
-    />
+    <>
+      <Label htmlFor="time-field-controlled" size="small">Terkawal</Label>
+      <TimeField
+        id="time-field-controlled"
+        value={time}
+        onChange={(e) => setTime(e.target.value)}
+      />
+    </>
     ```
 
   </Tab>
@@ -152,8 +160,10 @@ Pelayar menganggap `step` sebagai peraturan pengesahan. Tidak semua pelayar meng
   </Tab>
   <Tab value="Kod">
     ```tsx
-    <Label htmlFor="time-field-step" size="small">Masa temu janji</Label>
-    <TimeField id="time-field-step" step={900} defaultValue="16:00" />
+    <>
+        <Label htmlFor="time-field-step" size="small">Masa temu janji</Label>
+        <TimeField id="time-field-step" step={900} defaultValue="16:00" />
+    </>
     ```
   </Tab>
 </Tabs>
@@ -173,8 +183,10 @@ Medan masa boleh dilumpuhkan dengan menetapkan prop `disabled` kepada `true`. Ap
   </Tab>
   <Tab value="Kod">
     ```tsx
-    <Label htmlFor="time-field-disabled" size="small" disabled>Masa temu janji</Label>
-    <TimeField id="time-field-disabled" defaultValue="16:30" disabled />
+    <>
+        <Label htmlFor="time-field-disabled" size="small" disabled>Masa temu janji</Label>
+        <TimeField id="time-field-disabled" defaultValue="16:30" disabled />
+    </>
     ```
   </Tab>
 </Tabs>
@@ -194,8 +206,10 @@ Untuk menanda medan masa yang gagal pengesahan, tetapkan prop `invalid` kepada `
   </Tab>
   <Tab value="Kod">
     ```tsx
-    <Label htmlFor="time-field-invalid" size="small">Masa temu janji</Label>
-    <TimeField id="time-field-invalid" defaultValue="16:30" invalid />
+    <>
+        <Label htmlFor="time-field-invalid" size="small">Masa temu janji</Label>
+        <TimeField id="time-field-invalid" defaultValue="16:30" invalid />
+    </>
     ```
   </Tab>
 </Tabs>
@@ -228,19 +242,21 @@ Gunakan masa 24 jam `HH:mm` sebagai `value` setiap pilihan, dan tulis labelnya m
   </Tab>
   <Tab value="Kod">
     ```tsx
-    <Label htmlFor="time-slot" size="small">Masa temu janji</Label>
-    <Select size="small" variant="outline">
-      <SelectTrigger id="time-slot">
-        <SelectValue placeholder="Pilih masa" />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectItem value="16:00">4:00 PTG</SelectItem>
-        <SelectItem value="16:15">4:15 PTG</SelectItem>
-        <SelectItem value="16:30">4:30 PTG</SelectItem>
-        <SelectItem value="16:45">4:45 PTG</SelectItem>
-        <SelectItem value="17:00">5:00 PTG</SelectItem>
-      </SelectContent>
-    </Select>
+    <>
+      <Label htmlFor="time-slot" size="small">Masa temu janji</Label>
+      <Select size="small" variant="outline">
+        <SelectTrigger id="time-slot">
+          <SelectValue placeholder="Pilih masa" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="16:00">4:00 PTG</SelectItem>
+          <SelectItem value="16:15">4:15 PTG</SelectItem>
+          <SelectItem value="16:30">4:30 PTG</SelectItem>
+          <SelectItem value="16:45">4:45 PTG</SelectItem>
+          <SelectItem value="17:00">5:00 PTG</SelectItem>
+        </SelectContent>
+      </Select>
+    </>
     ```
   </Tab>
 </Tabs>

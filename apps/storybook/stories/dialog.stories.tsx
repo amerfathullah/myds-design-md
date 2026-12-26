@@ -24,53 +24,56 @@ import { createStory } from "../utils";
  * import { Button } from "@amerfathullah/myds-react/button";
  * import {
  *   Dialog,
+ *   DialogBody,
+ *   DialogClose,
  *   DialogContent,
  *   DialogDescription,
+ *   DialogFooter,
  *   DialogHeader,
  *   DialogTitle,
  *   DialogTrigger,
  * } from "@amerfathullah/myds-react/dialog";
  *
- *    <Dialog>
- *       <DialogTrigger>
- *         <Button variant="danger-fill" size="medium">
- *           Padam data
+ * <Dialog>
+ *   <DialogTrigger>
+ *     <Button variant="danger-fill" size="medium">
+ *       Padam data
+ *     </Button>
+ *   </DialogTrigger>
+ *   <DialogBody>
+ *     <DialogHeader>
+ *       <DialogTitle>Adakah anda pasti?</DialogTitle>
+ *     </DialogHeader>
+ *
+ *     <DialogContent>
+ *       <DialogDescription>
+ *         Tindakan ini tidak boleh dibatalkan. Ini akan menghapuskan data
+ *         anda dari pelayar anda.
+ *       </DialogDescription>
+ *     </DialogContent>
+ *
+ *     <DialogFooter
+ *       action={
+ *         <DialogClose asChild>
+ *           <Button variant="danger-ghost" size="small">
+ *             Lapor kejadian
+ *           </Button>
+ *         </DialogClose>
+ *       }
+ *     >
+ *       <DialogClose asChild>
+ *         <Button variant="default-outline" size="medium">
+ *           Batal
  *         </Button>
- *       </DialogTrigger>
- *       <DialogBody>
- *         <DialogHeader>
- *           <DialogTitle>Adakah anda pasti?</DialogTitle>
- *         </DialogHeader>
- *
- *         <DialogContent>
- *           <DialogDescription>
- *             Tindakan ini tidak boleh dibatalkan. Ini akan menghapuskan data
- *             anda dari pelayar anda.
- *           </DialogDescription>
- *         </DialogContent>
- *
- *         <DialogFooter
- *           action={
- *             <DialogClose asChild>
- *               <Button variant="danger-ghost" size="small">
- *                 Lapor kejadian
- *               </Button>
- *             </DialogClose>
- *           }
- *         >
- *           <DialogClose asChild>
- *             <Button variant="default-outline" size="medium">
- *               Batal
- *             </Button>
- *           </DialogClose>
- *           <DialogClose asChild>
- *             <Button variant="danger-fill" size="medium">
- *               Ya, teruskan
- *             </Button>
- *           </DialogClose>
- *         </DialogFooter>
- *       </DialogBody>
- *     </Dialog>
+ *       </DialogClose>
+ *       <DialogClose asChild>
+ *         <Button variant="danger-fill" size="medium">
+ *           Ya, teruskan
+ *         </Button>
+ *       </DialogClose>
+ *     </DialogFooter>
+ *   </DialogBody>
+ * </Dialog>
  * ```
  */
 // @ts-expect-error

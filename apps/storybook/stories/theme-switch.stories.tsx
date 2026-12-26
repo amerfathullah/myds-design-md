@@ -9,6 +9,7 @@ import { createStory } from "../utils";
  * It cycles through a list of provided themes, each represented by an icon.
  * ### Usage
  * ```tsx
+ * import { ThemeProvider } from "@amerfathullah/myds-react/hooks";
  * import { ThemeSwitch } from "@amerfathullah/myds-react/theme-switch";
  *
  * <ThemeProvider>

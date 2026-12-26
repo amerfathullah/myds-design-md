@@ -39,10 +39,12 @@ import { Tag } from "@amerfathullah/myds-react/tag";
 
 ```tsx copy title="Anatomy"
 export default () => (
-  <Tag size="medium" dot={true}>Default</Tag>
-  <Tag size="small" dot={false} variant="warning" mode="default">
-    <span>Default</span>
-  </Tag>
+  <>
+    <Tag size="medium" dot={true}>Default</Tag>
+    <Tag size="small" dot={false} variant="warning" mode="default">
+      <span>Default</span>
+    </Tag>
+  </>
 );
 ```
 
@@ -75,21 +77,23 @@ Use the `variant` props to change the visual style variant of the tag. The curre
   ```tsx 
 import { Tag } from "@amerfathullah/myds-react/tag";
 
-<Tag size="medium" dot={true} variant="default">
-  Default
-</Tag>
-<Tag size="medium" dot={true} variant="primary">
-  Primary
-</Tag>
-<Tag size="medium" dot={true} variant="success">
-  Success
-</Tag>
-<Tag size="medium" dot={true} variant="danger">
-  Danger
-</Tag>
-<Tag size="medium" dot={true} variant="warning">
-  Warning
-</Tag>
+<>
+  <Tag size="medium" dot={true} variant="default">
+    Default
+  </Tag>
+  <Tag size="medium" dot={true} variant="primary">
+    Primary
+  </Tag>
+  <Tag size="medium" dot={true} variant="success">
+    Success
+  </Tag>
+  <Tag size="medium" dot={true} variant="danger">
+    Danger
+  </Tag>
+  <Tag size="medium" dot={true} variant="warning">
+    Warning
+  </Tag>
+</>
 
 ````
   </Tab>
@@ -112,9 +116,11 @@ Use the `size` props to change the size of the tag component. The current option
   ```tsx
 import { Tag } from "@amerfathullah/myds-react/tag";
 
-<Tag size="small" dot={true} variant="primary">Small</Tag>
-<Tag size="medium" dot={true} variant="primary">Medium</Tag>
-<Tag size="large" dot={true} variant="primary">Large</Tag>
+<>
+    <Tag size="small" dot={true} variant="primary">Small</Tag>
+    <Tag size="medium" dot={true} variant="primary">Medium</Tag>
+    <Tag size="large" dot={true} variant="primary">Large</Tag>
+</>
 
 ````
 
@@ -138,12 +144,14 @@ Use the `mode` props to change the type of the tag component. The `default` mode
   ```tsx 
 import { Tag } from "@amerfathullah/myds-react/tag";
 
-<Tag size="medium" dot={true} variant="success" mode="default">
-  Default
-</Tag>
-<Tag size="medium" dot={true} variant="success" mode="pill">
-  Pill
-</Tag>
+<>
+  <Tag size="medium" dot={true} variant="success" mode="default">
+    Default
+  </Tag>
+  <Tag size="medium" dot={true} variant="success" mode="pill">
+    Pill
+  </Tag>
+</>
 
 ````
   </Tab>
@@ -165,8 +173,10 @@ The `dot` props to toggle the dot appearance. The optional status dot can act as
   ```tsx
 import { Tag } from "@amerfathullah/myds-react/tag";
 
-<Tag size="medium" dot={false} variant="warning" mode="default">No Dot</Tag>
-<Tag size="medium" dot={true} variant="warning" mode="default">Dot</Tag>
+<>
+    <Tag size="medium" dot={false} variant="warning" mode="default">No Dot</Tag>
+    <Tag size="medium" dot={true} variant="warning" mode="default">Dot</Tag>
+</>
 
 ````
 

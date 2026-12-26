@@ -15,13 +15,20 @@ import { TimeField } from "@amerfathullah/myds-react/time-field";
  *
  * ### Usage
  * ```tsx
- * import { TimeField } from "@amerfathullah/myds-react/time-field";
+ * import { useState } from "react";
  * import { Label } from "@amerfathullah/myds-react/label";
+ * import { TimeField } from "@amerfathullah/myds-react/time-field";
  *
- * const [time, setTime] = useState("16:30");
+ * function AppointmentTime() {
+ *   const [time, setTime] = useState("16:30");
  *
- * <Label htmlFor="appointment-time">Appointment time</Label>
- * <TimeField id="appointment-time" value={time} onChange={(e) => setTime(e.target.value)} />
+ *   return (
+ *     <>
+ *       <Label htmlFor="appointment-time">Appointment time</Label>
+ *       <TimeField id="appointment-time" value={time} onChange={(e) => setTime(e.target.value)} />
+ *     </>
+ *   );
+ * }
  * ```
  */
 const meta = {

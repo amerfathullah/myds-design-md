@@ -212,36 +212,38 @@ const handleKeyDown = (e) => { ... }; // Kekunci anak panah, Home dan End berger
 **Petua Pelaksanaan**
 
 ```jsx
-// ✅ PATUT: Kaitkan label dengan input menggunakan htmlFor
-<div>
-  {/* [!code ++] */}
-  <label htmlFor="username">Nama Pengguna</label>
-  <input
-    id="username"
-    type="text"
-    aria-required="true"
-    aria-describedby="username-hint"
-  />
-  <p id="username-hint">Pilih nama pengguna dengan sekurang-kurangnya 5 aksara</p>
-</div>
+<>
+  {/* ✅ PATUT: Kaitkan label dengan input menggunakan htmlFor */}
+  <div>
+    {/* [!code ++] */}
+    <label htmlFor="username">Nama Pengguna</label>
+    <input
+      id="username"
+      type="text"
+      aria-required="true"
+      aria-describedby="username-hint"
+    />
+    <p id="username-hint">Pilih nama pengguna dengan sekurang-kurangnya 5 aksara</p>
+  </div>
 
-// Untuk ralat pengesahan
-<div>
-  {/* [!code ++] */}
-  <label htmlFor="email">Emel</label>
-  <input
-    id="email"
-    type="email"
-    aria-invalid={emailError ? "true" : "false"}
-    aria-describedby={emailError ? "email-error" : undefined}
-  />
-  {emailError && (
-    // [!code ++]
-    <p id="email-error" role="alert">
-      {emailError}
-    </p>
-  )}
-</div>
+  {/* Untuk ralat pengesahan */}
+  <div>
+    {/* [!code ++] */}
+    <label htmlFor="email">Emel</label>
+    <input
+      id="email"
+      type="email"
+      aria-invalid={emailError ? "true" : "false"}
+      aria-describedby={emailError ? "email-error" : undefined}
+    />
+    {emailError && (
+      // [!code ++]
+      <p id="email-error" role="alert">
+        {emailError}
+      </p>
+    )}
+  </div>
+</>
 ```
 
 **Petua Pengujian**
@@ -263,24 +265,27 @@ const handleKeyDown = (e) => { ... }; // Kekunci anak panah, Home dan End berger
 **Petua Pelaksanaan**
 
 ```jsx
-// ✅ PATUT: Tambah teks alt yang sesuai
-<img src="logo.png" alt="Logo Syarikat" /> // [!code word:alt]
+<>
+  {/* ✅ PATUT: Tambah teks alt yang sesuai */}
+  {/* [!code word:alt] */}
+  <img src="logo.png" alt="Logo Syarikat" />
 
-// Untuk imej hiasan, gunakan alt kosong
-<img src="decorative-line.png" alt="" role="presentation" />
+  {/* Untuk imej hiasan, gunakan alt kosong */}
+  <img src="decorative-line.png" alt="" role="presentation" />
 
-// Untuk SVG, pastikan kebolehcapaian
-<svg aria-hidden="true" focusable="false">
-  {/* Kandungan SVG */}
-</svg>
+  {/* Untuk SVG, pastikan kebolehcapaian */}
+  <svg aria-hidden="true" focusable="false">
+    {/* Kandungan SVG */}
+  </svg>
 
-// Untuk imej kompleks
-<figure>
-  <img src="chart.png" alt="Carta bar menunjukkan pertumbuhan jualan" />
-  <figcaption>
-    Rajah 1: Pertumbuhan jualan dari 2020-2023, dengan peningkatan 15% setiap tahun
-  </figcaption>
-</figure>
+  {/* Untuk imej kompleks */}
+  <figure>
+    <img src="chart.png" alt="Carta bar menunjukkan pertumbuhan jualan" />
+    <figcaption>
+      Rajah 1: Pertumbuhan jualan dari 2020-2023, dengan peningkatan 15% setiap tahun
+    </figcaption>
+  </figure>
+</>
 ```
 
 **Petua Pengujian**

@@ -244,51 +244,53 @@ Apabila dialog ditutup, fokus kembali kepada kawalan yang mempunyai fokus semasa
   </Tab>
   <Tab value="Kod">
     ```tsx
-    // Keadaan tidak terkawal
-    <Dialog defaultOpen={false}>
-      <DialogTrigger>
-        <Button variant="primary-fill">Buka Dialog (Tidak Terkawal)</Button>
-      </DialogTrigger>
-      <DialogBody>
-        <DialogHeader>
-          <DialogTitle>Tajuk Dialog</DialogTitle>
-        </DialogHeader>
-        <DialogContent>
-          <DialogDescription>Kandungan dialog di sini.</DialogDescription>
-        </DialogContent>
-        <DialogFooter>
-          <DialogClose>
-            <Button variant="default-outline">Tindakan Sekunder</Button>
-          </DialogClose>
-          <DialogClose>
-            <Button variant="primary-fill">Tindakan Utama</Button>
-          </DialogClose>
-        </DialogFooter>
-      </DialogBody>
-    </Dialog>
+    <>
+      {/* Keadaan tidak terkawal */}
+      <Dialog defaultOpen={false}>
+        <DialogTrigger>
+          <Button variant="primary-fill">Buka Dialog (Tidak Terkawal)</Button>
+        </DialogTrigger>
+        <DialogBody>
+          <DialogHeader>
+            <DialogTitle>Tajuk Dialog</DialogTitle>
+          </DialogHeader>
+          <DialogContent>
+            <DialogDescription>Kandungan dialog di sini.</DialogDescription>
+          </DialogContent>
+          <DialogFooter>
+            <DialogClose>
+              <Button variant="default-outline">Tindakan Sekunder</Button>
+            </DialogClose>
+            <DialogClose>
+              <Button variant="primary-fill">Tindakan Utama</Button>
+            </DialogClose>
+          </DialogFooter>
+        </DialogBody>
+      </Dialog>
 
-    // Keadaan terkawal
-    <Dialog open={false}>
-      <DialogTrigger>
-        <Button variant="primary-fill">Buka Dialog (Terkawal)</Button>
-      </DialogTrigger>
-      <DialogBody>
-        <DialogHeader>
-          <DialogTitle>Tajuk Dialog</DialogTitle>
-        </DialogHeader>
-        <DialogContent>
-          <DialogDescription>Kandungan dialog di sini.</DialogDescription>
-        </DialogContent>
-        <DialogFooter>
-          <DialogClose>
-            <Button variant="default-outline">Tindakan Sekunder</Button>
-          </DialogClose>
-          <DialogClose>
-            <Button variant="primary-fill">Tindakan Utama</Button>
-          </DialogClose>
-        </DialogFooter>
-      </DialogBody>
-    </Dialog>
+      {/* Keadaan terkawal */}
+      <Dialog open={false}>
+        <DialogTrigger>
+          <Button variant="primary-fill">Buka Dialog (Terkawal)</Button>
+        </DialogTrigger>
+        <DialogBody>
+          <DialogHeader>
+            <DialogTitle>Tajuk Dialog</DialogTitle>
+          </DialogHeader>
+          <DialogContent>
+            <DialogDescription>Kandungan dialog di sini.</DialogDescription>
+          </DialogContent>
+          <DialogFooter>
+            <DialogClose>
+              <Button variant="default-outline">Tindakan Sekunder</Button>
+            </DialogClose>
+            <DialogClose>
+              <Button variant="primary-fill">Tindakan Utama</Button>
+            </DialogClose>
+          </DialogFooter>
+        </DialogBody>
+      </Dialog>
+    </>
     ```
 
   </Tab>
@@ -488,76 +490,78 @@ Anda boleh menetapkan `align` pada `DialogFooter` untuk menjajarkan anak kepada 
   </Tab>
   <Tab value="Kod">
 ```tsx
-// Mula
-<Dialog>
-  <DialogTrigger>
-    <Button variant="primary-fill">Jajarkan Dialog (mula)</Button>
-  </DialogTrigger>
-  <DialogBody>
-    <DialogHeader border>
-      <DialogTitle>Tajuk Dialog</DialogTitle>
-    </DialogHeader>
-    <DialogContent>
-      <DialogDescription>Kandungan dialog di sini.</DialogDescription>
-    </DialogContent>
-    <DialogFooter border align="start">
-      <DialogClose>
-        <Button variant="default-outline">Tindakan Sekunder</Button>
-      </DialogClose>
-      <DialogClose>
-        <Button variant="primary-fill">Tindakan Utama</Button>
-      </DialogClose>
-    </DialogFooter>
-  </DialogBody>
-</Dialog>
+<>
+  {/* Mula */}
+  <Dialog>
+    <DialogTrigger>
+      <Button variant="primary-fill">Jajarkan Dialog (mula)</Button>
+    </DialogTrigger>
+    <DialogBody>
+      <DialogHeader border>
+        <DialogTitle>Tajuk Dialog</DialogTitle>
+      </DialogHeader>
+      <DialogContent>
+        <DialogDescription>Kandungan dialog di sini.</DialogDescription>
+      </DialogContent>
+      <DialogFooter border align="start">
+        <DialogClose>
+          <Button variant="default-outline">Tindakan Sekunder</Button>
+        </DialogClose>
+        <DialogClose>
+          <Button variant="primary-fill">Tindakan Utama</Button>
+        </DialogClose>
+      </DialogFooter>
+    </DialogBody>
+  </Dialog>
 
-// Penuh
+  {/* Penuh */}
 
-<Dialog>
-  <DialogTrigger>
-    <Button variant="primary-fill">Jajarkan Dialog (penuh)</Button>
-  </DialogTrigger>
-  <DialogBody>
-    <DialogHeader border>
-      <DialogTitle>Tajuk Dialog</DialogTitle>
-    </DialogHeader>
-    <DialogContent>
-      <DialogDescription>Kandungan dialog di sini.</DialogDescription>
-    </DialogContent>
-    <DialogFooter border align="full">
-      <DialogClose>
-        <Button variant="default-outline">Tindakan Sekunder</Button>
-      </DialogClose>
-      <DialogClose>
-        <Button variant="primary-fill">Tindakan Utama</Button>
-      </DialogClose>
-    </DialogFooter>
-  </DialogBody>
-</Dialog>
+  <Dialog>
+    <DialogTrigger>
+      <Button variant="primary-fill">Jajarkan Dialog (penuh)</Button>
+    </DialogTrigger>
+    <DialogBody>
+      <DialogHeader border>
+        <DialogTitle>Tajuk Dialog</DialogTitle>
+      </DialogHeader>
+      <DialogContent>
+        <DialogDescription>Kandungan dialog di sini.</DialogDescription>
+      </DialogContent>
+      <DialogFooter border align="full">
+        <DialogClose>
+          <Button variant="default-outline">Tindakan Sekunder</Button>
+        </DialogClose>
+        <DialogClose>
+          <Button variant="primary-fill">Tindakan Utama</Button>
+        </DialogClose>
+      </DialogFooter>
+    </DialogBody>
+  </Dialog>
 
-// Akhir
+  {/* Akhir */}
 
-<Dialog>
-  <DialogTrigger>
-    <Button variant="primary-fill">Jajarkan Dialog (akhir)</Button>
-  </DialogTrigger>
-  <DialogBody>
-    <DialogHeader border>
-      <DialogTitle>Tajuk Dialog</DialogTitle>
-    </DialogHeader>
-    <DialogContent>
-      <DialogDescription>Kandungan dialog di sini.</DialogDescription>
-    </DialogContent>
-    <DialogFooter border align="end">
-      <DialogClose>
-        <Button variant="default-outline">Tindakan Sekunder</Button>
-      </DialogClose>
-      <DialogClose>
-        <Button variant="primary-fill">Tindakan Utama</Button>
-      </DialogClose>
-    </DialogFooter>
-  </DialogBody>
-</Dialog>
+  <Dialog>
+    <DialogTrigger>
+      <Button variant="primary-fill">Jajarkan Dialog (akhir)</Button>
+    </DialogTrigger>
+    <DialogBody>
+      <DialogHeader border>
+        <DialogTitle>Tajuk Dialog</DialogTitle>
+      </DialogHeader>
+      <DialogContent>
+        <DialogDescription>Kandungan dialog di sini.</DialogDescription>
+      </DialogContent>
+      <DialogFooter border align="end">
+        <DialogClose>
+          <Button variant="default-outline">Tindakan Sekunder</Button>
+        </DialogClose>
+        <DialogClose>
+          <Button variant="primary-fill">Tindakan Utama</Button>
+        </DialogClose>
+      </DialogFooter>
+    </DialogBody>
+  </Dialog>
+</>
 ```
 
   </Tab>

@@ -1,4 +1,5 @@
-// The docs site's pages, for the tests that check all of them
+// The docs site's pages and their code samples, for the tests that check all of
+// them
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -24,3 +25,18 @@ export const pages = fs
         code.replace(/[^\n]/g, ""),
       ),
   }));
+
+// Every `tsx` and `jsx` code block on every page: its page's file, the line
+// its fence opens on, and its code
+export const samples = pages.flatMap(({ file }) => {
+  const text = fs.readFileSync(`${contentDir}${file}`, "utf8");
+  return [
+    ...text.matchAll(
+      /^[ \t]*(`{3,})[ \t]*[tj]sx\b.*\n([\s\S]*?)^[ \t]*\1`*[ \t]*$/gm,
+    ),
+  ].map(({ index, 2: code }) => ({
+    file,
+    line: text.slice(0, index).split("\n").length,
+    code,
+  }));
+});

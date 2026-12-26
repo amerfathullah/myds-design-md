@@ -144,68 +144,70 @@ Use the `size` prop to change the radio size.
       RadioLabel,
     } from "@amerfathullah/myds-react/radio";
 
-    <Radio size="small">
-      <RadioItem>
-        <RadioButton value="email" id="email-small" />
-        <div className="grid">
-          <RadioLabel htmlFor="email-small">Email</RadioLabel>
-          <RadioHintText>
-            We will send notifications to your registered email address.
-          </RadioHintText>
-        </div>
-      </RadioItem>
-      <RadioItem>
-        <RadioButton value="phone_call" id="phone_call-small" />
-        <div className="grid">
-          <RadioLabel htmlFor="phone_call-small">Phone Call</RadioLabel>
-          <RadioHintText>
-            Our representative will call you on your provided phone number.
-          </RadioHintText>
-        </div>
-      </RadioItem>
-    </Radio>
+    <>
+      <Radio size="small">
+        <RadioItem>
+          <RadioButton value="email" id="email-small" />
+          <div className="grid">
+            <RadioLabel htmlFor="email-small">Email</RadioLabel>
+            <RadioHintText>
+              We will send notifications to your registered email address.
+            </RadioHintText>
+          </div>
+        </RadioItem>
+        <RadioItem>
+          <RadioButton value="phone_call" id="phone_call-small" />
+          <div className="grid">
+            <RadioLabel htmlFor="phone_call-small">Phone Call</RadioLabel>
+            <RadioHintText>
+              Our representative will call you on your provided phone number.
+            </RadioHintText>
+          </div>
+        </RadioItem>
+      </Radio>
 
-    <Radio size="medium">
-      <RadioItem>
-        <RadioButton value="email" id="email-medium" />
-        <div className="grid">
-          <RadioLabel htmlFor="email-medium">Email</RadioLabel>
-          <RadioHintText>
-            We will send notifications to your registered email address.
-          </RadioHintText>
-        </div>
-      </RadioItem>
-      <RadioItem>
-        <RadioButton value="phone_call" id="phone_call-medium" />
-        <div className="grid">
-          <RadioLabel htmlFor="phone_call-medium">Phone Call</RadioLabel>
-          <RadioHintText>
-            Our representative will call you on your provided phone number.
-          </RadioHintText>
-        </div>
-      </RadioItem>
-    </Radio>
+      <Radio size="medium">
+        <RadioItem>
+          <RadioButton value="email" id="email-medium" />
+          <div className="grid">
+            <RadioLabel htmlFor="email-medium">Email</RadioLabel>
+            <RadioHintText>
+              We will send notifications to your registered email address.
+            </RadioHintText>
+          </div>
+        </RadioItem>
+        <RadioItem>
+          <RadioButton value="phone_call" id="phone_call-medium" />
+          <div className="grid">
+            <RadioLabel htmlFor="phone_call-medium">Phone Call</RadioLabel>
+            <RadioHintText>
+              Our representative will call you on your provided phone number.
+            </RadioHintText>
+          </div>
+        </RadioItem>
+      </Radio>
 
-    <Radio size="large">
-      <RadioItem>
-        <RadioButton value="email" id="email-large" />
-        <div className="grid">
-          <RadioLabel htmlFor="email-large">Email</RadioLabel>
-          <RadioHintText>
-            We will send notifications to your registered email address.
-          </RadioHintText>
-        </div>
-      </RadioItem>
-      <RadioItem>
-        <RadioButton value="phone_call" id="phone_call-large" />
-        <div className="grid">
-          <RadioLabel htmlFor="phone_call-large">Phone Call</RadioLabel>
-          <RadioHintText>
-            Our representative will call you on your provided phone number.
-          </RadioHintText>
-        </div>
-      </RadioItem>
-    </Radio>
+      <Radio size="large">
+        <RadioItem>
+          <RadioButton value="email" id="email-large" />
+          <div className="grid">
+            <RadioLabel htmlFor="email-large">Email</RadioLabel>
+            <RadioHintText>
+              We will send notifications to your registered email address.
+            </RadioHintText>
+          </div>
+        </RadioItem>
+        <RadioItem>
+          <RadioButton value="phone_call" id="phone_call-large" />
+          <div className="grid">
+            <RadioLabel htmlFor="phone_call-large">Phone Call</RadioLabel>
+            <RadioHintText>
+              Our representative will call you on your provided phone number.
+            </RadioHintText>
+          </div>
+        </RadioItem>
+      </Radio>
+    </>
     ```
 
   </Tab>
@@ -354,7 +356,7 @@ Disable individual radio items by setting the `disabled` prop to true on the `Ra
 To use `Radio` as a controlled component, set the `value` and `onValueChange` props.
 
 ```tsx
-const [value, setValue] = useState("")
+const [value, setValue] = useState("");
 
 <Radio value={value} onValueChange={setValue}>
   {/* ... */}

@@ -13,48 +13,6 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ComponentProps } from "react";
 import { createStory } from "../utils";
 
-/**
- * ### Overview
- * A dialog that displays a message with an optional action.
- *
- * ### Usage
- * ```tsx
- * import { AlertDialog, AlertDialogTrigger } from "@amerfathullah/myds-react/alert-dialog";
- *
- *  <AlertDialog variant={variant}>
- *       <AlertDialogTrigger>
- *         <Button variant="primary-fill" size="medium">
- *           Lihat Dialog
- *         </Button>
- *       </AlertDialogTrigger>
- *       <AlertDialogContent>
- *         <AlertDialogTitle>
- *          Berjaya: Data disimpan
- *         </AlertDialogTitle>
- *
- *         <AlertDialogDescription>
- *           Perubahan anda telah disimpan.
- *         </AlertDialogDescription>
- *
- *         <AlertDialogAction>
- *           <AlertDialogClose>
- *             <Button variant="default-outline" size="medium">
- *               Batal
- *             </Button>
- *           </AlertDialogClose>
- *           <AlertDialogClose>
- *             <Button
- *               variant="primary-fill"
- *               size="medium"
- *             >
- *               Teruskan
- *             </Button>
- *           </AlertDialogClose>
- *         </AlertDialogAction>
- *       </AlertDialogContent>
- *     </AlertDialog>
- * ```
- */
 type Variant = NonNullable<ComponentProps<typeof AlertDialog>["variant"]>;
 
 // Each Variant's title and description. Screen readers get neither the icon
@@ -80,6 +38,52 @@ const text: Record<Variant, [title: string, description: string]> = {
   ],
 };
 
+/**
+ * ### Overview
+ * A dialog that displays a message with an optional action.
+ *
+ * ### Usage
+ * ```tsx
+ * import {
+ *   AlertDialog,
+ *   AlertDialogAction,
+ *   AlertDialogClose,
+ *   AlertDialogContent,
+ *   AlertDialogDescription,
+ *   AlertDialogTitle,
+ *   AlertDialogTrigger,
+ * } from "@amerfathullah/myds-react/alert-dialog";
+ * import { Button } from "@amerfathullah/myds-react/button";
+ *
+ * <AlertDialog variant="success">
+ *   <AlertDialogTrigger>
+ *     <Button variant="primary-fill" size="medium">
+ *       Lihat Dialog
+ *     </Button>
+ *   </AlertDialogTrigger>
+ *   <AlertDialogContent>
+ *     <AlertDialogTitle>Berjaya: Data disimpan</AlertDialogTitle>
+ *
+ *     <AlertDialogDescription>
+ *       Perubahan anda telah disimpan.
+ *     </AlertDialogDescription>
+ *
+ *     <AlertDialogAction>
+ *       <AlertDialogClose>
+ *         <Button variant="default-outline" size="medium">
+ *           Batal
+ *         </Button>
+ *       </AlertDialogClose>
+ *       <AlertDialogClose>
+ *         <Button variant="primary-fill" size="medium">
+ *           Teruskan
+ *         </Button>
+ *       </AlertDialogClose>
+ *     </AlertDialogAction>
+ *   </AlertDialogContent>
+ * </AlertDialog>
+ * ```
+ */
 const meta: Meta = {
   title: "@amerfathullah/myds-react/AlertDialog",
   component: AlertDialog,

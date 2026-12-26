@@ -132,30 +132,32 @@ The `side` props can be used to manually adjust the placement of the `TooltipCon
     import { Tooltip, TooltipTrigger, TooltipContent } from "@amerfathullah/myds-react/tooltip";
     import { QuestionCircleIcon } from "@amerfathullah/myds-react/icon";
 
-    <Tooltip>
-      <TooltipTrigger aria-label="More information">
-          <QuestionCircleIcon />
-      </TooltipTrigger>
-      <TooltipContent side={"left"}>This helpful description is placed on the left.</TooltipContent>
-    </Tooltip>
-    <Tooltip>
-      <TooltipTrigger aria-label="More information">
-          <QuestionCircleIcon />
-      </TooltipTrigger>
-      <TooltipContent side={"right"}>This helpful description is placed on the right.</TooltipContent>
-    </Tooltip>
-    <Tooltip>
-      <TooltipTrigger aria-label="More information">
-          <QuestionCircleIcon />
-      </TooltipTrigger>
-      <TooltipContent side={"top"}>This helpful description is placed on the top.</TooltipContent>
-    </Tooltip>
-    <Tooltip>
-      <TooltipTrigger aria-label="More information">
-          <QuestionCircleIcon />
-      </TooltipTrigger>
-      <TooltipContent side={"bottom"}>This helpful description is placed on the bottom.</TooltipContent>
-    </Tooltip>
+    <>
+      <Tooltip>
+        <TooltipTrigger aria-label="More information">
+            <QuestionCircleIcon />
+        </TooltipTrigger>
+        <TooltipContent side={"left"}>This helpful description is placed on the left.</TooltipContent>
+      </Tooltip>
+      <Tooltip>
+        <TooltipTrigger aria-label="More information">
+            <QuestionCircleIcon />
+        </TooltipTrigger>
+        <TooltipContent side={"right"}>This helpful description is placed on the right.</TooltipContent>
+      </Tooltip>
+      <Tooltip>
+        <TooltipTrigger aria-label="More information">
+            <QuestionCircleIcon />
+        </TooltipTrigger>
+        <TooltipContent side={"top"}>This helpful description is placed on the top.</TooltipContent>
+      </Tooltip>
+      <Tooltip>
+        <TooltipTrigger aria-label="More information">
+            <QuestionCircleIcon />
+        </TooltipTrigger>
+        <TooltipContent side={"bottom"}>This helpful description is placed on the bottom.</TooltipContent>
+      </Tooltip>
+    </>
     ```
 
   </Tab>

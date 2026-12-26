@@ -29,10 +29,12 @@ export const DEFAULT_DATERANGE = { from: YESTERDAY, to: TOMORROW };
   </Tab>
   <Tab value="Code">
     ```tsx
-    <Label id="travel-dates" size="small">
-      Travel dates
-    </Label>
-    <DateRangePicker aria-labelledby="travel-dates" />
+    <>
+      <Label id="travel-dates" size="small">
+        Travel dates
+      </Label>
+      <DateRangePicker aria-labelledby="travel-dates" />
+    </>
     ```
   </Tab>
 </Tabs>
@@ -84,9 +86,11 @@ Use the `size` prop to change the date range picker size!
   </Tab>
   <Tab value="Code">
     ```tsx
-    <DateRangePicker size="small" />
-    <DateRangePicker size="medium" />
-    <DateRangePicker size="large" />
+    <>
+        <DateRangePicker size="small" />
+        <DateRangePicker size="medium" />
+        <DateRangePicker size="large" />
+    </>
     ```
   </Tab>
 </Tabs>
@@ -112,11 +116,13 @@ To use the daterange picker in the controlled state, set the `value` prop to the
   </Tab>
   <Tab value="Code">
     ```tsx
-    // Uncontrolled state
-    <DatePicker defaultValue={{ from: new Date(/* yesterday */), to: new Date(/* tomorrow */) }} />
+    <>
+        {/* Uncontrolled state */}
+        <DatePicker defaultValue={{ from: new Date(/* yesterday */), to: new Date(/* tomorrow */) }} />
 
-    // Controlled state
-    <DatePicker value={{ from: new Date(/* yesterday */), to: new Date(/* tomorrow */) }} />
+        {/* Controlled state */}
+        <DatePicker value={{ from: new Date(/* yesterday */), to: new Date(/* tomorrow */) }} />
+    </>
     ```
 
   </Tab>
@@ -170,37 +176,39 @@ For a finer control on which dates to disable, you can pass a `Matcher | Matcher
   </Tab>
   <Tab value="Code">
     ```tsx
-    // Disable all dates
-    <DateRangePicker defaultValue={{ from: new Date(/* yesterday */), to: new Date(/* tomorrow */) }} disabled />
+    <>
+      {/* Disable all dates */}
+      <DateRangePicker defaultValue={{ from: new Date(/* yesterday */), to: new Date(/* tomorrow */) }} disabled />
     
-    // Disable dates before yesterday
-    <DateRangePicker defaultValue={{ from: new Date(/* yesterday */), to: new Date(/* tomorrow */) }} disabled={{ before: new Date(/* yesterday */) }} />
+      {/* Disable dates before yesterday */}
+      <DateRangePicker defaultValue={{ from: new Date(/* yesterday */), to: new Date(/* tomorrow */) }} disabled={{ before: new Date(/* yesterday */) }} />
 
-    // Disable dates after tomorrow
-    <DateRangePicker defaultValue={{ from: new Date(/* yesterday */), to: new Date(/* tomorrow */) }} disabled={{ after: new Date(/* tomorrow */) }} />
+      {/* Disable dates after tomorrow */}
+      <DateRangePicker defaultValue={{ from: new Date(/* yesterday */), to: new Date(/* tomorrow */) }} disabled={{ after: new Date(/* tomorrow */) }} />
 
-    // Disable dates outside of range
-    <DateRangePicker
-      defaultValue={{ from: new Date(/* yesterday */), to: new Date(/* tomorrow */) }}
-      disabled={{
-        before: new Date().setDate(new Date().getDate() - 1),
-        after: new Date().setDate(new Date().getDate() + 1),
-      }}
-    />
+      {/* Disable dates outside of range */}
+      <DateRangePicker
+        defaultValue={{ from: new Date(/* yesterday */), to: new Date(/* tomorrow */) }}
+        disabled={{
+          before: new Date().setDate(new Date().getDate() - 1),
+          after: new Date().setDate(new Date().getDate() + 1),
+        }}
+      />
 
-    // Disable dates by days of week (eg. Saturday and Sunday)
-    <DateRangePicker
-      defaultValue={{ from: new Date(/* yesterday */), to: new Date(/* tomorrow */) }}
-      disabled={{
-        dayOfWeek: [0, 6],
-      }}
-    />
+      {/* Disable dates by days of week (eg. Saturday and Sunday) */}
+      <DateRangePicker
+        defaultValue={{ from: new Date(/* yesterday */), to: new Date(/* tomorrow */) }}
+        disabled={{
+          dayOfWeek: [0, 6],
+        }}
+      />
 
-    // Disable dates by callback function (eg. disable every 13th of the month)
-    <DateRangePicker
-      defaultValue={{ from: new Date(/* yesterday */), to: new Date(/* tomorrow */) }}
-      disabled={(date) => date.getDate() === 13}
-    />
+      {/* Disable dates by callback function (eg. disable every 13th of the month) */}
+      <DateRangePicker
+        defaultValue={{ from: new Date(/* yesterday */), to: new Date(/* tomorrow */) }}
+        disabled={(date) => date.getDate() === 13}
+      />
+    </>
     ```
 
   </Tab>
@@ -253,9 +261,11 @@ You can set the sorting order of the years in the year dropdown by passing the `
   </Tab>
   <Tab value="Code">
 ```tsx
-<DatePicker defaultValue={{ from: new Date(/* yesterday */), to: new Date(/* tomorrow */) }} yearOrder="asc" />
+<>
+    <DatePicker defaultValue={{ from: new Date(/* yesterday */), to: new Date(/* tomorrow */) }} yearOrder="asc" />
 
-<DatePicker defaultValue={{ from: new Date(/* yesterday */), to: new Date(/* tomorrow */) }} yearOrder="desc" />
+    <DatePicker defaultValue={{ from: new Date(/* yesterday */), to: new Date(/* tomorrow */) }} yearOrder="desc" />
+</>
 ```
   </Tab>
 </Tabs>
@@ -285,9 +295,11 @@ Default value is `en`. To switch to Bahasa Melayu, pass `ms`.
   </Tab>
   <Tab value="Code">
 ```tsx
-<DatePicker defaultValue={{ from: new Date(/* yesterday */), to: new Date(/* tomorrow */) }} locale="en" />
+<>
+    <DatePicker defaultValue={{ from: new Date(/* yesterday */), to: new Date(/* tomorrow */) }} locale="en" />
 
-<DatePicker defaultValue={{ from: new Date(/* yesterday */), to: new Date(/* tomorrow */) }} locale="ms" />
+    <DatePicker defaultValue={{ from: new Date(/* yesterday */), to: new Date(/* tomorrow */) }} locale="ms" />
+</>
 ```
   </Tab>
 </Tabs>

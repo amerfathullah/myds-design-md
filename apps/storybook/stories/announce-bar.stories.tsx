@@ -19,15 +19,20 @@ import { Link } from "@amerfathullah/myds-react/link";
  *
  * ### Usage
  * ```tsx
- * import { AnnounceBar, AnnounceBarDescription, AnnounceBarTag } from "@amerfathullah/myds-react/announce-bar";
+ * import {
+ *   AnnounceBar,
+ *   AnnounceBarDescription,
+ *   AnnounceBarTag,
+ * } from "@amerfathullah/myds-react/announce-bar";
+ * import { Link } from "@amerfathullah/myds-react/link";
  *
- * <AnnounceBar {...args}>
- *       <AnnounceBarTag variant="primary" mode="pill">
- *         Alpha
- *       </AnnounceBarTag>
- *       <AnnounceBarDescription>
- *         <p>This is a new service. Help us improve it. <Link underline="always" primary href="#">Send us your feedback here.</Link></p>
- *       </AnnounceBarDescription>
+ * <AnnounceBar>
+ *   <AnnounceBarTag variant="primary" mode="pill">
+ *     Alpha
+ *   </AnnounceBarTag>
+ *   <AnnounceBarDescription>
+ *     <p>This is a new service. Help us improve it. <Link underline="always" primary href="#">Send us your feedback here.</Link></p>
+ *   </AnnounceBarDescription>
  * </AnnounceBar>
  * ```
  */

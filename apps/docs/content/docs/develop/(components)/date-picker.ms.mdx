@@ -21,10 +21,12 @@ export const NOW = new Date();
   </Tab>
   <Tab value="Kod">
     ```tsx
-    <Label id="tarikh-lahir" size="small">
-      Tarikh lahir
-    </Label>
-    <DatePicker locale="ms" aria-labelledby="tarikh-lahir" />
+    <>
+      <Label id="tarikh-lahir" size="small">
+        Tarikh lahir
+      </Label>
+      <DatePicker locale="ms" aria-labelledby="tarikh-lahir" />
+    </>
     ```
   </Tab>
 </Tabs>
@@ -76,9 +78,11 @@ Gunakan prop `size` untuk menukar saiz pemilih tarikh!
   </Tab>
   <Tab value="Kod">
     ```tsx
-    <DatePicker size="small" />
-    <DatePicker size="medium" />
-    <DatePicker size="large" />
+    <>
+        <DatePicker size="small" />
+        <DatePicker size="medium" />
+        <DatePicker size="large" />
+    </>
     ```
   </Tab>
 </Tabs>
@@ -104,11 +108,13 @@ Untuk menggunakan pemilih tarikh dalam keadaan terkawal, tetapkan prop `value` k
   </Tab>
   <Tab value="Kod">
     ```tsx
-    // Keadaan tidak terkawal
-    <DatePicker defaultValue={new Date().toISOString().split("T")[0]} />
+    <>
+        {/* Keadaan tidak terkawal */}
+        <DatePicker defaultValue={new Date().toISOString().split("T")[0]} />
 
-    // Keadaan terkawal
-    <DatePicker value={new Date().toISOString().split("T")[0]} />
+        {/* Keadaan terkawal */}
+        <DatePicker value={new Date().toISOString().split("T")[0]} />
+    </>
     ```
 
   </Tab>
@@ -162,37 +168,39 @@ Untuk kawalan yang lebih halus pada tarikh yang hendak dilumpuhkan, anda boleh m
   </Tab>
   <Tab value="Kod">
     ```tsx
-    // Lumpuhkan semua tarikh
-    <DatePicker defaultValue={new Date()} disabled />
+    <>
+      {/* Lumpuhkan semua tarikh */}
+      <DatePicker defaultValue={new Date()} disabled />
     
-    // Lumpuhkan tarikh sebelum hari ini
-    <DatePicker defaultValue={new Date()} disabled={{ before: new Date() }} />
+      {/* Lumpuhkan tarikh sebelum hari ini */}
+      <DatePicker defaultValue={new Date()} disabled={{ before: new Date() }} />
 
-    // Lumpuhkan tarikh selepas hari ini
-    <DatePicker defaultValue={new Date()} disabled={{ after: new Date() }} />
+      {/* Lumpuhkan tarikh selepas hari ini */}
+      <DatePicker defaultValue={new Date()} disabled={{ after: new Date() }} />
 
-    // Lumpuhkan tarikh di luar julat
-    <DatePicker
-      defaultValue={new Date()}
-      disabled={{
-        before: new Date().setDate(new Date().getDate() - 1),
-        after: new Date().setDate(new Date().getDate() + 1),
-      }}
-    />
+      {/* Lumpuhkan tarikh di luar julat */}
+      <DatePicker
+        defaultValue={new Date()}
+        disabled={{
+          before: new Date().setDate(new Date().getDate() - 1),
+          after: new Date().setDate(new Date().getDate() + 1),
+        }}
+      />
 
-    // Lumpuhkan tarikh mengikut hari dalam minggu (cth. Sabtu dan Ahad)
-    <DatePicker
-      defaultValue={new Date()}
-      disabled={{
-        dayOfWeek: [0, 6],
-      }}
-    />
+      {/* Lumpuhkan tarikh mengikut hari dalam minggu (cth. Sabtu dan Ahad) */}
+      <DatePicker
+        defaultValue={new Date()}
+        disabled={{
+          dayOfWeek: [0, 6],
+        }}
+      />
 
-    // Lumpuhkan tarikh mengikut fungsi panggilan balik (cth. lumpuhkan setiap 13hb bulan)
-    <DatePicker
-      defaultValue={new Date()}
-      disabled={(date) => date.getDate() === 13}
-    />
+      {/* Lumpuhkan tarikh mengikut fungsi panggilan balik (cth. lumpuhkan setiap 13hb bulan) */}
+      <DatePicker
+        defaultValue={new Date()}
+        disabled={(date) => date.getDate() === 13}
+      />
+    </>
     ```
 
   </Tab>
@@ -234,9 +242,11 @@ Anda boleh menetapkan susunan pengisihan tahun dalam dropdown tahun dengan mengh
   </Tab>
   <Tab value="Kod">
 ```tsx
-<DatePicker defaultValue={new Date()} yearOrder="asc" />
+<>
+    <DatePicker defaultValue={new Date()} yearOrder="asc" />
 
-<DatePicker defaultValue={new Date()} yearOrder="desc" />
+    <DatePicker defaultValue={new Date()} yearOrder="desc" />
+</>
 ```
   </Tab>
 </Tabs>
@@ -266,9 +276,11 @@ Nilai lalai adalah `en` untuk English. Untuk menukar kepada Bahasa Melayu, tetap
   </Tab>
   <Tab value="Code">
 ```tsx
-<DatePicker defaultValue={new Date()} locale="en" />
+<>
+    <DatePicker defaultValue={new Date()} locale="en" />
 
-<DatePicker defaultValue={new Date()} locale="ms" />
+    <DatePicker defaultValue={new Date()} locale="ms" />
+</>
 ```
   </Tab>
 </Tabs>

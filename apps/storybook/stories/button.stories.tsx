@@ -21,39 +21,57 @@ import React from "react";
  *
  * ### Usage
  * ```tsx
- * import { Button, ButtonIcon, ButtonCounter } from "@amerfathullah/myds-react/button"
+ * import {
+ *   Button,
+ *   ButtonCounter,
+ *   ButtonIcon,
+ * } from "@amerfathullah/myds-react/button";
+ * import {
+ *   ArrowBackIcon,
+ *   ArrowForwardIcon,
+ * } from "@amerfathullah/myds-react/icon";
  *
- * //* Text only
- * <Button variant="primary-fill" size="medium">Welcome</Button>
+ * // Text only
+ * const TextOnly = () => (
+ *   <Button variant="primary-fill" size="medium">Welcome</Button>
+ * );
  *
- * //* Text + Right Icon
- * <Button variant="primary-fill" size="medium">
- *    <span>Go forward</span>
- *    <ButtonIcon>
- *      <ArrowForward />
- *    </ButtonIcon>
- * </Button>
+ * // Text + Right Icon
+ * const RightIcon = () => (
+ *   <Button variant="primary-fill" size="medium">
+ *     <span>Go forward</span>
+ *     <ButtonIcon>
+ *       <ArrowForwardIcon />
+ *     </ButtonIcon>
+ *   </Button>
+ * );
  *
- * //* Text + Left Icon
- * <Button variant="primary-fill" size="medium">
- *    <ButtonIcon>
- *      <ArrowBack />
- *    </ButtonIcon>
- *    <span>Go back</span>
- * </Button>
+ * // Text + Left Icon
+ * const LeftIcon = () => (
+ *   <Button variant="primary-fill" size="medium">
+ *     <ButtonIcon>
+ *       <ArrowBackIcon />
+ *     </ButtonIcon>
+ *     <span>Go back</span>
+ *   </Button>
+ * );
  *
- * //* Icon only
- * <Button variant="primary-fill" size="medium" iconOnly aria-label="Go back">
- *    <ButtonIcon>
- *      <ArrowBack />
- *    </ButtonIcon>
- * </Button>
- 
-* //* Text + Counter only
- * <Button variant="primary-fill" size="medium">
- *   Counter: 
- *   <ButtonCounter>3</ButtonCounter>
- * </Button>
+ * // Icon only
+ * const IconOnly = () => (
+ *   <Button variant="primary-fill" size="medium" iconOnly aria-label="Go back">
+ *     <ButtonIcon>
+ *       <ArrowBackIcon />
+ *     </ButtonIcon>
+ *   </Button>
+ * );
+ *
+ * // Text + Counter only
+ * const Counter = () => (
+ *   <Button variant="primary-fill" size="medium">
+ *     Counter:
+ *     <ButtonCounter>3</ButtonCounter>
+ *   </Button>
+ * );
  * ```
  */
 const meta = {

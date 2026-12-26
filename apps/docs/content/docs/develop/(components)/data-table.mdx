@@ -847,189 +847,191 @@ Enable selection mode by passing a `selection` prop to the `DataTable` component
   </Tab>
   <Tab value="Code">
     ```tsx
-    // Checkbox Selection
-    <DataTable
-      data={[
-        {
-          age: 25,
-          id: 1,
-          name: "John Doe",
-          position: "Software Engineer",
-        },
-        {
-          age: 30,
-          id: 2,
-          name: "Jane Doe",
-          position: "Product Manager",
-        },
-        {
-          age: 22,
-          id: 3,
-          name: "Alice",
-          position: "Designer",
-        },
-        {
-          age: 35,
-          id: 4,
-          name: "Bob 'With A Very Long Middle Name' Smith",
-          position: "Software Engineer",
-        },
-        {
-          age: 28,
-          id: 5,
-          name: "Charlie",
-          position: "Data Scientist",
-        },
-      ]}
-      columns={[
-        {
-          accessorKey: "name",
-          header: "Name",
-          id: "name",
-          meta: {
-            expandable: true,
+    <>
+      {/* Checkbox Selection */}
+      <DataTable
+        data={[
+          {
+            age: 25,
+            id: 1,
+            name: "John Doe",
+            position: "Software Engineer",
           },
-        },
-        {
-          accessorKey: "age",
-          header: "Age",
-          id: "age",
-          meta: {
-            expandable: false,
-            tooltip: "Age of the employee",
+          {
+            age: 30,
+            id: 2,
+            name: "Jane Doe",
+            position: "Product Manager",
           },
-        },
-        {
-          accessorKey: "position",
-          header: "Position",
-          id: "position",
-          meta: {
-            expandable: true,
-            sortable: true,
-            tooltip: "Position of the employee",
+          {
+            age: 22,
+            id: 3,
+            name: "Alice",
+            position: "Designer",
           },
-        },
-        {
-          cell: () => {
-            return (
-                <Tag variant="success" size={"small"} mode="pill">
-                Success
-                </Tag>
-            );
+          {
+            age: 35,
+            id: 4,
+            name: "Bob 'With A Very Long Middle Name' Smith",
+            position: "Software Engineer",
           },
-          header: "Status",
-          id: "status",
-        },
-        {
-          cell: () => {
-            return <Button variant="default-outline">Edit</Button>;
+          {
+            age: 28,
+            id: 5,
+            name: "Charlie",
+            position: "Data Scientist",
           },
-          header: "Action",
-          id: "action",
-        },
-      ]}
-      selection={
-        {
-          mode: "checkbox",
-          onSelectionChange: (id: string) => {
-            console.log("Selected Rows: ", id);
+        ]}
+        columns={[
+          {
+            accessorKey: "name",
+            header: "Name",
+            id: "name",
+            meta: {
+              expandable: true,
+            },
           },
-          rowId: "id",
+          {
+            accessorKey: "age",
+            header: "Age",
+            id: "age",
+            meta: {
+              expandable: false,
+              tooltip: "Age of the employee",
+            },
+          },
+          {
+            accessorKey: "position",
+            header: "Position",
+            id: "position",
+            meta: {
+              expandable: true,
+              sortable: true,
+              tooltip: "Position of the employee",
+            },
+          },
+          {
+            cell: () => {
+              return (
+                  <Tag variant="success" size={"small"} mode="pill">
+                  Success
+                  </Tag>
+              );
+            },
+            header: "Status",
+            id: "status",
+          },
+          {
+            cell: () => {
+              return <Button variant="default-outline">Edit</Button>;
+            },
+            header: "Action",
+            id: "action",
+          },
+        ]}
+        selection={
+          {
+            mode: "checkbox",
+            onSelectionChange: (id: string) => {
+              console.log("Selected Rows: ", id);
+            },
+            rowId: "id",
+          }
         }
-      }
-    />
+      />
 
-    // Radio Selection
-    <DataTable
-      data={[
-        {
-          age: 25,
-          id: 1,
-          name: "John Doe",
-          position: "Software Engineer",
-        },
-        {
-          age: 30,
-          id: 2,
-          name: "Jane Doe",
-          position: "Product Manager",
-        },
-        {
-          age: 22,
-          id: 3,
-          name: "Alice",
-          position: "Designer",
-        },
-        {
-          age: 35,
-          id: 4,
-          name: "Bob 'With A Very Long Middle Name' Smith",
-          position: "Software Engineer",
-        },
-        {
-          age: 28,
-          id: 5,
-          name: "Charlie",
-          position: "Data Scientist",
-        },
-      ]}
-      columns={[
-        {
-          accessorKey: "name",
-          header: "Name",
-          id: "name",
-          meta: {
-            expandable: true,
+      {/* Radio Selection */}
+      <DataTable
+        data={[
+          {
+            age: 25,
+            id: 1,
+            name: "John Doe",
+            position: "Software Engineer",
           },
-        },
-        {
-          accessorKey: "age",
-          header: "Age",
-          id: "age",
-          meta: {
-            expandable: false,
-            tooltip: "Age of the employee",
+          {
+            age: 30,
+            id: 2,
+            name: "Jane Doe",
+            position: "Product Manager",
           },
-        },
-        {
-          accessorKey: "position",
-          header: "Position",
-          id: "position",
-          meta: {
-            expandable: true,
-            sortable: true,
-            tooltip: "Position of the employee",
+          {
+            age: 22,
+            id: 3,
+            name: "Alice",
+            position: "Designer",
           },
-        },
-        {
-          cell: () => {
-            return (
-                <Tag variant="success" size={"small"} mode="pill">
-                Success
-                </Tag>
-            );
+          {
+            age: 35,
+            id: 4,
+            name: "Bob 'With A Very Long Middle Name' Smith",
+            position: "Software Engineer",
           },
-          header: "Status",
-          id: "status",
-        },
-        {
-          cell: () => {
-            return <Button variant="default-outline">Edit</Button>;
+          {
+            age: 28,
+            id: 5,
+            name: "Charlie",
+            position: "Data Scientist",
           },
-          header: "Action",
-          id: "action",
-        },
-      ]}
-      selection={
-        {
-          mode: "radio",
-          onSelectionChange: (id: string) => {
-            console.log("Selected Rows: ", id);
+        ]}
+        columns={[
+          {
+            accessorKey: "name",
+            header: "Name",
+            id: "name",
+            meta: {
+              expandable: true,
+            },
           },
-          rowId: "id",
+          {
+            accessorKey: "age",
+            header: "Age",
+            id: "age",
+            meta: {
+              expandable: false,
+              tooltip: "Age of the employee",
+            },
+          },
+          {
+            accessorKey: "position",
+            header: "Position",
+            id: "position",
+            meta: {
+              expandable: true,
+              sortable: true,
+              tooltip: "Position of the employee",
+            },
+          },
+          {
+            cell: () => {
+              return (
+                  <Tag variant="success" size={"small"} mode="pill">
+                  Success
+                  </Tag>
+              );
+            },
+            header: "Status",
+            id: "status",
+          },
+          {
+            cell: () => {
+              return <Button variant="default-outline">Edit</Button>;
+            },
+            header: "Action",
+            id: "action",
+          },
+        ]}
+        selection={
+          {
+            mode: "radio",
+            onSelectionChange: (id: string) => {
+              console.log("Selected Rows: ", id);
+            },
+            rowId: "id",
+          }
         }
-      }
-    />
+      />
+    </>
     ```
 
   </Tab>

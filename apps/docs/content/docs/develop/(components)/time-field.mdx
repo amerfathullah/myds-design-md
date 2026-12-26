@@ -25,8 +25,10 @@ import { Tab, Tabs } from "fumadocs-ui/components/tabs";
   </Tab>
   <Tab value="Code">
     ```tsx
-    <Label htmlFor="time-field" size="small">Appointment time</Label>
-    <TimeField id="time-field" />
+    <>
+        <Label htmlFor="time-field" size="small">Appointment time</Label>
+        <TimeField id="time-field" />
+    </>
     ```
   </Tab>
 </Tabs>
@@ -90,12 +92,14 @@ Use the `size` prop to change the time field size.
   </Tab>
   <Tab value="Code">
     ```tsx
-    <Label htmlFor="time-field-small" size="small">Appointment time</Label>
-    <TimeField id="time-field-small" size="small" />
-    <Label htmlFor="time-field-medium" size="medium">Appointment time</Label>
-    <TimeField id="time-field-medium" size="medium" />
-    <Label htmlFor="time-field-large" size="large">Appointment time</Label>
-    <TimeField id="time-field-large" size="large" />
+    <>
+        <Label htmlFor="time-field-small" size="small">Appointment time</Label>
+        <TimeField id="time-field-small" size="small" />
+        <Label htmlFor="time-field-medium" size="medium">Appointment time</Label>
+        <TimeField id="time-field-medium" size="medium" />
+        <Label htmlFor="time-field-large" size="large">Appointment time</Label>
+        <TimeField id="time-field-large" size="large" />
+    </>
     ```
   </Tab>
 </Tabs>
@@ -118,18 +122,22 @@ To use the time field in the controlled state, set the `value` prop and update i
   <Tab value="Code">
     ```tsx
     // Uncontrolled state
-    <Label htmlFor="time-field-uncontrolled" size="small">Uncontrolled</Label>
-    <TimeField id="time-field-uncontrolled" defaultValue="16:30" />
+    <>
+        <Label htmlFor="time-field-uncontrolled" size="small">Uncontrolled</Label>
+        <TimeField id="time-field-uncontrolled" defaultValue="16:30" />
+    </>
 
     // Controlled state
     const [time, setTime] = useState("16:30");
 
-    <Label htmlFor="time-field-controlled" size="small">Controlled</Label>
-    <TimeField
-      id="time-field-controlled"
-      value={time}
-      onChange={(e) => setTime(e.target.value)}
-    />
+    <>
+      <Label htmlFor="time-field-controlled" size="small">Controlled</Label>
+      <TimeField
+        id="time-field-controlled"
+        value={time}
+        onChange={(e) => setTime(e.target.value)}
+      />
+    </>
     ```
 
   </Tab>
@@ -152,8 +160,10 @@ Browsers treat `step` as a validation rule. Not all of them stop the user typing
   </Tab>
   <Tab value="Code">
     ```tsx
-    <Label htmlFor="time-field-step" size="small">Appointment time</Label>
-    <TimeField id="time-field-step" step={900} defaultValue="16:00" />
+    <>
+        <Label htmlFor="time-field-step" size="small">Appointment time</Label>
+        <TimeField id="time-field-step" step={900} defaultValue="16:00" />
+    </>
     ```
   </Tab>
 </Tabs>
@@ -173,8 +183,10 @@ A time field can be disabled by setting the `disabled` prop to `true`. When disa
   </Tab>
   <Tab value="Code">
     ```tsx
-    <Label htmlFor="time-field-disabled" size="small" disabled>Appointment time</Label>
-    <TimeField id="time-field-disabled" defaultValue="16:30" disabled />
+    <>
+        <Label htmlFor="time-field-disabled" size="small" disabled>Appointment time</Label>
+        <TimeField id="time-field-disabled" defaultValue="16:30" disabled />
+    </>
     ```
   </Tab>
 </Tabs>
@@ -194,8 +206,10 @@ To mark a time field that failed validation, set the `invalid` prop to `true`. I
   </Tab>
   <Tab value="Code">
     ```tsx
-    <Label htmlFor="time-field-invalid" size="small">Appointment time</Label>
-    <TimeField id="time-field-invalid" defaultValue="16:30" invalid />
+    <>
+        <Label htmlFor="time-field-invalid" size="small">Appointment time</Label>
+        <TimeField id="time-field-invalid" defaultValue="16:30" invalid />
+    </>
     ```
   </Tab>
 </Tabs>
@@ -228,19 +242,21 @@ Use the 24-hour `HH:mm` time as each option's `value`, and write the label the w
   </Tab>
   <Tab value="Code">
     ```tsx
-    <Label htmlFor="time-slot" size="small">Appointment time</Label>
-    <Select size="small" variant="outline">
-      <SelectTrigger id="time-slot">
-        <SelectValue placeholder="Select a time" />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectItem value="16:00">4:00 PM</SelectItem>
-        <SelectItem value="16:15">4:15 PM</SelectItem>
-        <SelectItem value="16:30">4:30 PM</SelectItem>
-        <SelectItem value="16:45">4:45 PM</SelectItem>
-        <SelectItem value="17:00">5:00 PM</SelectItem>
-      </SelectContent>
-    </Select>
+    <>
+      <Label htmlFor="time-slot" size="small">Appointment time</Label>
+      <Select size="small" variant="outline">
+        <SelectTrigger id="time-slot">
+          <SelectValue placeholder="Select a time" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="16:00">4:00 PM</SelectItem>
+          <SelectItem value="16:15">4:15 PM</SelectItem>
+          <SelectItem value="16:30">4:30 PM</SelectItem>
+          <SelectItem value="16:45">4:45 PM</SelectItem>
+          <SelectItem value="17:00">5:00 PM</SelectItem>
+        </SelectContent>
+      </Select>
+    </>
     ```
   </Tab>
 </Tabs>

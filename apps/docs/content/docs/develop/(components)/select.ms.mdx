@@ -163,48 +163,50 @@ Gunakan prop `size` untuk menukar saiz pilihan! Saiz yang tersedia adalah `small
   </Tab>
   <Tab value="Kod">
     ```tsx
-    // Kecil
-    <Select size="small" variant="outline">
-      <SelectTrigger>
-        <SelectValue label="Buah" placeholder="Pilih" />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectItem value="apple">Epal</SelectItem>
-        <SelectItem value="banana">Pisang</SelectItem>
-        <SelectItem value="blueberry">Blueberry</SelectItem>
-        <SelectItem value="grapes">Anggur</SelectItem>
-        <SelectItem value="pineapple">Nanas</SelectItem>
-      </SelectContent>
-    </Select>
+    <>
+      {/* Kecil */}
+      <Select size="small" variant="outline">
+        <SelectTrigger>
+          <SelectValue label="Buah" placeholder="Pilih" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="apple">Epal</SelectItem>
+          <SelectItem value="banana">Pisang</SelectItem>
+          <SelectItem value="blueberry">Blueberry</SelectItem>
+          <SelectItem value="grapes">Anggur</SelectItem>
+          <SelectItem value="pineapple">Nanas</SelectItem>
+        </SelectContent>
+      </Select>
 
-    // Sederhana
-    <Select size="medium" variant="outline">
-      <SelectTrigger>
-        <SelectValue label="Buah" placeholder="Pilih" />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectItem value="apple">Epal</SelectItem>
-        <SelectItem value="banana">Pisang</SelectItem>
-        <SelectItem value="blueberry">Blueberry</SelectItem>
-        <SelectItem value="grapes">Anggur</SelectItem>
-        <SelectItem value="pineapple">Nanas</SelectItem>
-      </SelectContent>
-    </Select>
+      {/* Sederhana */}
+      <Select size="medium" variant="outline">
+        <SelectTrigger>
+          <SelectValue label="Buah" placeholder="Pilih" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="apple">Epal</SelectItem>
+          <SelectItem value="banana">Pisang</SelectItem>
+          <SelectItem value="blueberry">Blueberry</SelectItem>
+          <SelectItem value="grapes">Anggur</SelectItem>
+          <SelectItem value="pineapple">Nanas</SelectItem>
+        </SelectContent>
+      </Select>
 
 
-    // Besar
-    <Select size="large" variant="outline">
-      <SelectTrigger>
-        <SelectValue label="Buah" placeholder="Pilih" />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectItem value="apple">Epal</SelectItem>
-        <SelectItem value="banana">Pisang</SelectItem>
-        <SelectItem value="blueberry">Blueberry</SelectItem>
-        <SelectItem value="grapes">Anggur</SelectItem>
-        <SelectItem value="pineapple">Nanas</SelectItem>
-      </SelectContent>
-    </Select>
+      {/* Besar */}
+      <Select size="large" variant="outline">
+        <SelectTrigger>
+          <SelectValue label="Buah" placeholder="Pilih" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="apple">Epal</SelectItem>
+          <SelectItem value="banana">Pisang</SelectItem>
+          <SelectItem value="blueberry">Blueberry</SelectItem>
+          <SelectItem value="grapes">Anggur</SelectItem>
+          <SelectItem value="pineapple">Nanas</SelectItem>
+        </SelectContent>
+      </Select>
+    </>
     ```
 
   </Tab>
@@ -247,31 +249,33 @@ Gunakan prop `variant` untuk menukar varian pilihan! Varian yang tersedia adalah
   </Tab>
   <Tab value="Kod">
     ```tsx
-    <Select size="small" variant="outline">
-      <SelectTrigger>
-        <SelectValue label="Buah" placeholder="Pilih" />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectItem value="apple">Epal</SelectItem>
-        <SelectItem value="banana">Pisang</SelectItem>
-        <SelectItem value="blueberry">Blueberry</SelectItem>
-        <SelectItem value="grapes">Anggur</SelectItem>
-        <SelectItem value="pineapple">Nanas</SelectItem>
-      </SelectContent>
-    </Select>
+    <>
+      <Select size="small" variant="outline">
+        <SelectTrigger>
+          <SelectValue label="Buah" placeholder="Pilih" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="apple">Epal</SelectItem>
+          <SelectItem value="banana">Pisang</SelectItem>
+          <SelectItem value="blueberry">Blueberry</SelectItem>
+          <SelectItem value="grapes">Anggur</SelectItem>
+          <SelectItem value="pineapple">Nanas</SelectItem>
+        </SelectContent>
+      </Select>
 
-    <Select size="small" variant="ghost">
-      <SelectTrigger>
-        <SelectValue label="Buah" placeholder="Pilih" />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectItem value="apple">Epal</SelectItem>
-        <SelectItem value="banana">Pisang</SelectItem>
-        <SelectItem value="blueberry">Blueberry</SelectItem>
-        <SelectItem value="grapes">Anggur</SelectItem>
-        <SelectItem value="pineapple">Nanas</SelectItem>
-      </SelectContent>
-    </Select>
+      <Select size="small" variant="ghost">
+        <SelectTrigger>
+          <SelectValue label="Buah" placeholder="Pilih" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="apple">Epal</SelectItem>
+          <SelectItem value="banana">Pisang</SelectItem>
+          <SelectItem value="blueberry">Blueberry</SelectItem>
+          <SelectItem value="grapes">Anggur</SelectItem>
+          <SelectItem value="pineapple">Nanas</SelectItem>
+        </SelectContent>
+      </Select>
+    </>
     ```
 
   </Tab>
@@ -321,33 +325,35 @@ Untuk kawalan yang lebih halus pada pilihan mana yang hendak dinonaktifkan, anda
   </Tab>
   <Tab value="Kod">
     ```tsx
-    // Nonaktifkan keseluruhan pilihan
-    <Select size="small" variant="outline" disabled>
-        <SelectTrigger>
-            <SelectValue label="Buah" placeholder="Pilih" />
-        </SelectTrigger>
-        <SelectContent>
-            <SelectItem value="apple">Epal</SelectItem>
-            <SelectItem value="banana">Pisang</SelectItem>
-            <SelectItem value="blueberry">Blueberry</SelectItem>
-            <SelectItem value="grapes">Anggur</SelectItem>
-            <SelectItem value="pineapple">Nanas</SelectItem>
-        </SelectContent>
-    </Select>
+    <>
+        {/* Nonaktifkan keseluruhan pilihan */}
+        <Select size="small" variant="outline" disabled>
+            <SelectTrigger>
+                <SelectValue label="Buah" placeholder="Pilih" />
+            </SelectTrigger>
+            <SelectContent>
+                <SelectItem value="apple">Epal</SelectItem>
+                <SelectItem value="banana">Pisang</SelectItem>
+                <SelectItem value="blueberry">Blueberry</SelectItem>
+                <SelectItem value="grapes">Anggur</SelectItem>
+                <SelectItem value="pineapple">Nanas</SelectItem>
+            </SelectContent>
+        </Select>
 
-    //  Nonaktifkan pilihan individu
-    <Select size="small" variant="outline">
-        <SelectTrigger>
-            <SelectValue label="Buah" placeholder="Pilih" />
-        </SelectTrigger>
-        <SelectContent>
-            <SelectItem value="apple" disabled>Epal</SelectItem>
-            <SelectItem value="banana">Pisang</SelectItem>
-            <SelectItem value="blueberry" disabled>Blueberry</SelectItem>
-            <SelectItem value="grapes">Anggur</SelectItem>
-            <SelectItem value="pineapple">Nanas</SelectItem>
-        </SelectContent>
-    </Select>
+        {/* Nonaktifkan pilihan individu */}
+        <Select size="small" variant="outline">
+            <SelectTrigger>
+                <SelectValue label="Buah" placeholder="Pilih" />
+            </SelectTrigger>
+            <SelectContent>
+                <SelectItem value="apple" disabled>Epal</SelectItem>
+                <SelectItem value="banana">Pisang</SelectItem>
+                <SelectItem value="blueberry" disabled>Blueberry</SelectItem>
+                <SelectItem value="grapes">Anggur</SelectItem>
+                <SelectItem value="pineapple">Nanas</SelectItem>
+            </SelectContent>
+        </Select>
+    </>
     ```
 
   </Tab>

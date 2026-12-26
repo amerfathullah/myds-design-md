@@ -16,7 +16,7 @@ import { TextArea } from "@amerfathullah/myds-react/textarea";
  *
  * ### Usage
  * ```tsx
- * import TextArea from "@amerfathullah/myds-react/text-area";
+ * import { TextArea } from "@amerfathullah/myds-react/textarea";
  *
  * <TextArea />
  * ```

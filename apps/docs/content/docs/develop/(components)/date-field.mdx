@@ -19,8 +19,10 @@ export const NOW = new Date().toISOString().split("T")[0];
   </Tab>
   <Tab value="Code">
     ```tsx
-    <Label htmlFor="date-field" size="small">Date of birth</Label>
-    <DateField id="date-field" />
+    <>
+        <Label htmlFor="date-field" size="small">Date of birth</Label>
+        <DateField id="date-field" />
+    </>
     ```
   </Tab>
 </Tabs>
@@ -73,12 +75,14 @@ Use the `size` prop to change the checkbox size!
   </Tab>
   <Tab value="Code">
     ```tsx
-    <Label htmlFor="date-field-small" size="small">Date of birth</Label>
-    <DateField id="date-field-small" size="small" />
-    <Label htmlFor="date-field-medium" size="medium">Date of birth</Label>
-    <DateField id="date-field-medium" size="medium" />
-    <Label htmlFor="date-field-large" size="large">Date of birth</Label>
-    <DateField id="date-field-large" size="large" />
+    <>
+        <Label htmlFor="date-field-small" size="small">Date of birth</Label>
+        <DateField id="date-field-small" size="small" />
+        <Label htmlFor="date-field-medium" size="medium">Date of birth</Label>
+        <DateField id="date-field-medium" size="medium" />
+        <Label htmlFor="date-field-large" size="large">Date of birth</Label>
+        <DateField id="date-field-large" size="large" />
+    </>
     ```
   </Tab>
 </Tabs>
@@ -104,13 +108,15 @@ To use the date field in the controlled state, set the `value` prop to the curre
   </Tab>
   <Tab value="Code">
     ```tsx
-    // Uncontrolled state
-    <Label htmlFor="date-field-uncontrolled" size="small">Uncontrolled</Label>
-    <DateField id="date-field-uncontrolled" defaultValue={new Date().toISOString().split("T")[0]} />
+    <>
+        {/* Uncontrolled state */}
+        <Label htmlFor="date-field-uncontrolled" size="small">Uncontrolled</Label>
+        <DateField id="date-field-uncontrolled" defaultValue={new Date().toISOString().split("T")[0]} />
 
-    // Controlled state
-    <Label htmlFor="date-field-controlled" size="small">Controlled</Label>
-    <DateField id="date-field-controlled" value={new Date().toISOString().split("T")[0]} />
+        {/* Controlled state */}
+        <Label htmlFor="date-field-controlled" size="small">Controlled</Label>
+        <DateField id="date-field-controlled" value={new Date().toISOString().split("T")[0]} />
+    </>
     ```
 
   </Tab>
@@ -131,8 +137,10 @@ Date field can be disabled by setting the `disabled` prop to `true`. When disabl
   </Tab>
   <Tab value="Code">
     ```tsx
-    <Label htmlFor="date-field-disabled" size="small" disabled>Date of birth</Label>
-    <DateField id="date-field-disabled" defaultValue={new Date().toISOString().split("T")[0]} disabled />
+    <>
+        <Label htmlFor="date-field-disabled" size="small" disabled>Date of birth</Label>
+        <DateField id="date-field-disabled" defaultValue={new Date().toISOString().split("T")[0]} disabled />
+    </>
     ```
   </Tab>
 </Tabs>
@@ -152,8 +160,10 @@ Invalid state is triggered when a date field fails validation. To indicate an in
   </Tab>
   <Tab value="Code">
     ```tsx
-    <Label htmlFor="date-field-invalid" size="small">Date of birth</Label>
-    <DateField id="date-field-invalid" defaultValue={new Date().toISOString().split("T")[0]} invalid />
+    <>
+        <Label htmlFor="date-field-invalid" size="small">Date of birth</Label>
+        <DateField id="date-field-invalid" defaultValue={new Date().toISOString().split("T")[0]} invalid />
+    </>
     ```
   </Tab>
 </Tabs>

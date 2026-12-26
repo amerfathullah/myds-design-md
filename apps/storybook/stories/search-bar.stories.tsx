@@ -28,6 +28,8 @@ import { Pill } from "@amerfathullah/myds-react/pill";
  *
  * ### Usage
  * ```tsx
+ * import { useState } from "react";
+ * import { Pill } from "@amerfathullah/myds-react/pill";
  * import {
  *   SearchBar,
  *   SearchBarInput,
@@ -37,40 +39,45 @@ import { Pill } from "@amerfathullah/myds-react/pill";
  *   SearchBarResults,
  *   SearchBarResultsList,
  *   SearchBarResultsItem,
- *   SearchBarResultsGroup,
  *   SearchBarHint,
  * } from "@amerfathullah/myds-react/search-bar";
  *
- * <SearchBar size="large">
- *   <SearchBarInputContainer>
- *     <SearchBarInput
- *       aria-label="Search by name"
- *       value={query}
- *       onValueChange={setQuery}
- *     />
- *     <SearchBarHint>
- *       Press <Pill size="small">/</Pill> to search
- *     </SearchBarHint>
- *     <SearchBarClearButton />
- *     <SearchBarSearchButton />
- *   </SearchBarInputContainer>
- *   <SearchBarResults>
- *     <SearchBarResultsList>
- *       <SearchBarResultsItem
- *         value="foo"
- *         onSelect={(item) => console.log(item)}
- *       >
- *         Foo
- *       </SearchBarResultsItem>
- *       <SearchBarResultsItem
- *         value="bar"
- *         onSelect={(item) => console.log(item)}
- *       >
- *         Bar
- *       </SearchBarResultsItem>
- *     </SearchBarResultsList>
- *   </SearchBarResults>
- * </SearchBar>
+ * function NameSearch() {
+ *   const [query, setQuery] = useState("");
+ *
+ *   return (
+ *     <SearchBar size="large">
+ *       <SearchBarInputContainer>
+ *         <SearchBarInput
+ *           aria-label="Search by name"
+ *           value={query}
+ *           onValueChange={setQuery}
+ *         />
+ *         <SearchBarHint>
+ *           Press <Pill size="small">/</Pill> to search
+ *         </SearchBarHint>
+ *         <SearchBarClearButton />
+ *         <SearchBarSearchButton />
+ *       </SearchBarInputContainer>
+ *       <SearchBarResults open={query !== ""}>
+ *         <SearchBarResultsList>
+ *           <SearchBarResultsItem
+ *             value="foo"
+ *             onSelect={(item) => console.log(item)}
+ *           >
+ *             Foo
+ *           </SearchBarResultsItem>
+ *           <SearchBarResultsItem
+ *             value="bar"
+ *             onSelect={(item) => console.log(item)}
+ *           >
+ *             Bar
+ *           </SearchBarResultsItem>
+ *         </SearchBarResultsList>
+ *       </SearchBarResults>
+ *     </SearchBar>
+ *   );
+ * }
  * ```
  */
 const meta = {

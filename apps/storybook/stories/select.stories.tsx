@@ -46,53 +46,42 @@ const CONTENT = (
  *
  * ### Usage
  * ```tsx
- * import Select from "@amerfathullah/myds-react/select";
+ * import {
+ *   Select,
+ *   SelectContent,
+ *   SelectFooter,
+ *   SelectGroup,
+ *   SelectGroupTitle,
+ *   SelectHeader,
+ *   SelectItem,
+ *   SelectTrigger,
+ *   SelectValue,
+ * } from "@amerfathullah/myds-react/select";
  *
- * <Select
- *  size="small"
- * variant="outline"
- * >
- * <SelectTrigger>
- *    <SelectValue
- *     label="Fruit"
- *     placeholder="Select"
- *   />
- * </SelectTrigger>
- * <SelectContent>
- *   //* Header
- *   <SelectHeader>
- *     <p className="text-body-xs text-txt-black-500 px-2.5 py-1">
- *       Fruits in season
- *     </p>
- *   </SelectHeader>
- *   //* Content
- *   <SelectGroup>
- *     <SelectGroupTitle>
- *       Fruits
- *     </SelectGroupTitle>
- *     <SelectItem value="apple">
- *       Apple
- *     </SelectItem>
- *     <SelectItem value="banana">
- *       Banana
- *     </SelectItem>
- *     <SelectItem value="blueberry">
- *       Blueberry
- *     </SelectItem>
- *     <SelectItem value="grapes">
- *       Grapes
- *     </SelectItem>
- *     <SelectItem value="pineapple1">
- *       Pineapple1
- *     </SelectItem>
- *   </SelectGroup>
- *   //* Footer
- *   <SelectFooter>
- *     <p className="text-body-xs text-txt-black-500 px-2.5 py-1">
- *       Prices are per kilogram
- *     </p>
- *   </SelectFooter>
- * </SelectContent>
+ * <Select size="small" variant="outline">
+ *   <SelectTrigger>
+ *     <SelectValue label="Fruit" placeholder="Select" />
+ *   </SelectTrigger>
+ *   <SelectContent>
+ *     <SelectHeader>
+ *       <p className="text-body-xs text-txt-black-500 px-2.5 py-1">
+ *         Fruits in season
+ *       </p>
+ *     </SelectHeader>
+ *     <SelectGroup>
+ *       <SelectGroupTitle>Fruits</SelectGroupTitle>
+ *       <SelectItem value="apple">Apple</SelectItem>
+ *       <SelectItem value="banana">Banana</SelectItem>
+ *       <SelectItem value="blueberry">Blueberry</SelectItem>
+ *       <SelectItem value="grapes">Grapes</SelectItem>
+ *       <SelectItem value="pineapple1">Pineapple1</SelectItem>
+ *     </SelectGroup>
+ *     <SelectFooter>
+ *       <p className="text-body-xs text-txt-black-500 px-2.5 py-1">
+ *         Prices are per kilogram
+ *       </p>
+ *     </SelectFooter>
+ *   </SelectContent>
  * </Select>
  * ```
  */

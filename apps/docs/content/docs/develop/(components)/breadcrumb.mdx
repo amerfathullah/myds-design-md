@@ -126,35 +126,37 @@ Use the `variant` prop to change the breadcrumb style!
 ```tsx 
 /** Variant: Default **/
 
-<Breadcrumb variant="default">
-  <BreadcrumbItem>
-    <BreadcrumbLink href="#home">Home</BreadcrumbLink>
-  </BreadcrumbItem>
-  <BreadcrumbSeparator />
-  <BreadcrumbItem>
-    <BreadcrumbLink href="#collection">Collection</BreadcrumbLink>
-  </BreadcrumbItem>
-  <BreadcrumbSeparator />
-  <BreadcrumbItem>
-    <BreadcrumbPage>Your Page</BreadcrumbPage>
-  </BreadcrumbItem>
-</Breadcrumb>
+<>
+  <Breadcrumb variant="default">
+    <BreadcrumbItem>
+      <BreadcrumbLink href="#home">Home</BreadcrumbLink>
+    </BreadcrumbItem>
+    <BreadcrumbSeparator />
+    <BreadcrumbItem>
+      <BreadcrumbLink href="#collection">Collection</BreadcrumbLink>
+    </BreadcrumbItem>
+    <BreadcrumbSeparator />
+    <BreadcrumbItem>
+      <BreadcrumbPage>Your Page</BreadcrumbPage>
+    </BreadcrumbItem>
+  </Breadcrumb>
 
-/** Variant: Fill **/
+  {/* Variant: Fill */}
 
-<Breadcrumb variant="fill">
-  <BreadcrumbItem>
-    <BreadcrumbLink href="#home">Home</BreadcrumbLink>
-  </BreadcrumbItem>
-  <BreadcrumbSeparator />
-  <BreadcrumbItem>
-    <BreadcrumbLink href="#collection">Collection</BreadcrumbLink>
-  </BreadcrumbItem>
-  <BreadcrumbSeparator />
-  <BreadcrumbItem>
-    <BreadcrumbPage>Your Page</BreadcrumbPage>
-  </BreadcrumbItem>
-</Breadcrumb>
+  <Breadcrumb variant="fill">
+    <BreadcrumbItem>
+      <BreadcrumbLink href="#home">Home</BreadcrumbLink>
+    </BreadcrumbItem>
+    <BreadcrumbSeparator />
+    <BreadcrumbItem>
+      <BreadcrumbLink href="#collection">Collection</BreadcrumbLink>
+    </BreadcrumbItem>
+    <BreadcrumbSeparator />
+    <BreadcrumbItem>
+      <BreadcrumbPage>Your Page</BreadcrumbPage>
+    </BreadcrumbItem>
+  </Breadcrumb>
+</>
 ```
   </Tab>
 </Tabs>

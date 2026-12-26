@@ -16,9 +16,11 @@ import { Tab, Tabs } from "fumadocs-ui/components/tabs";
   </Tab>
   <Tab value="Code">
     ```tsx
-    <Pill>New</Pill>
-    <Pill>Trending</Pill>
-    <Pill>Popular</Pill>
+    <>
+        <Pill>New</Pill>
+        <Pill>Trending</Pill>
+        <Pill>Popular</Pill>
+    </>
     ```
   </Tab>
 </Tabs>
@@ -107,8 +109,10 @@ Pil boleh dinyahaktifkan dengan menetapkan prop `disabled` kepada `true`. Apabil
     ```tsx 
     import { Pill } from "@amerfathullah/myds-react/pill";
 
-    <Pill onDismiss={...}>Enabled</Pill>
-    <Pill disabled onDismiss={...}>Disabled</Pill>
+    <>
+        <Pill onDismiss={...}>Enabled</Pill>
+        <Pill disabled onDismiss={...}>Disabled</Pill>
+    </>
     ```
 
   </Tab>

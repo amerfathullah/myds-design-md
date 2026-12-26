@@ -116,17 +116,19 @@ Untuk menguruskan keadaan kotak semak terkawal, anda perlu menyediakan prop `che
   </Tab>
   <Tab value="Kod">
     ```tsx
-    // Keadaan tidak terkawal
-    <Label>
-      <Checkbox defaultChecked />
-      <span>Keadaan tidak terkawal</span>
-    </Label>
+    <>
+      {/* Keadaan tidak terkawal */}
+      <Label>
+        <Checkbox defaultChecked />
+        <span>Keadaan tidak terkawal</span>
+      </Label>
 
-    // Keadaan terkawal
-    <Label>
-      <Checkbox checked={true} />
-      <span>Keadaan terkawal</span>
-    </Label>
+      {/* Keadaan terkawal */}
+      <Label>
+        <Checkbox checked={true} />
+        <span>Keadaan terkawal</span>
+      </Label>
+    </>
     ```
 
   </Tab>

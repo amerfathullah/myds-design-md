@@ -1,8 +1,12 @@
 // Reads the code samples the docs pages and the stories' doc comments show,
 // for the tests that check them (`toast.dist.test.ts`, `radio-docs.test.ts`,
-// `sample-imports.dist.test.ts`, `tabs-samples.dist.test.ts`).
+// `sample-imports.dist.test.ts`, `story-samples.dist.test.ts`,
+// `tabs-samples.dist.test.ts`).
 // It's a `.ts` file, so the build, which takes `src/components/**/*.tsx` as
 // entries, leaves it out.
+
+import { resolve } from "node:path";
+import ts from "typescript";
 
 export type Block = { info: string; code: string; line: number };
 
@@ -56,3 +60,49 @@ export const commentText = (comment: string) =>
     .split("\n")
     .map((line) => line.replace(/^\s*\* ?/, ""))
     .join("\n");
+
+// The errors TypeScript finds in each of `samples`, by where it is. Each is
+// type-checked as a file of its own in `folder`, which resolves its imports.
+export function sampleErrors(
+  samples: { where: string; code: string }[],
+  folder: string,
+  options: ts.CompilerOptions = {},
+): Map<string, string[]> {
+  const all: ts.CompilerOptions = {
+    strict: true,
+    noEmit: true,
+    skipLibCheck: true,
+    jsx: ts.JsxEmit.ReactJSX,
+    module: ts.ModuleKind.ESNext,
+    moduleResolution: ts.ModuleResolutionKind.Bundler,
+    target: ts.ScriptTarget.ES2022,
+    types: [],
+    ...options,
+  };
+  const files = new Map(
+    samples.map(({ where, code }, index) => [
+      resolve(folder, `sample-${index}.tsx`),
+      // An `export` makes a sample with no import a module too
+      { where, text: `${code}\nexport {};` },
+    ]),
+  );
+  const host = ts.createCompilerHost(all);
+  const { fileExists, readFile, getSourceFile } = host;
+  host.fileExists = (file) => files.has(file) || fileExists(file);
+  host.readFile = (file) => files.get(file)?.text ?? readFile(file);
+  host.getSourceFile = (file, language, ...rest) =>
+    files.has(file)
+      ? ts.createSourceFile(file, files.get(file)!.text, language, true)
+      : getSourceFile(file, language, ...rest);
+  const program = ts.createProgram([...files.keys()], all, host);
+  return new Map(
+    [...files].map(([file, { where }]) => [
+      where,
+      ts
+        .getPreEmitDiagnostics(program, program.getSourceFile(file))
+        .map(({ messageText }) =>
+          ts.flattenDiagnosticMessageText(messageText, "\n"),
+        ),
+    ]),
+  );
+}

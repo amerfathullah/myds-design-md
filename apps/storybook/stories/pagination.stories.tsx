@@ -22,15 +22,16 @@ import ArrowBack from "../react/arrow-back";
  * > Pagination memudah, kandungan rapi. -- ChatGPT
  *
  * ### Usage
- * ```ts
- * import Pagination from "@amerfathullah/myds-react/pagination";
+ * ```tsx
+ * import { AutoPagination } from "@amerfathullah/myds-react/pagination";
  *
- * <Pagination
- *    page={1}
- *    limit={10}
- *    count={199}
- *    type="simple"
- *    maxDisplay={4}
+ * <AutoPagination
+ *   page={1}
+ *   limit={10}
+ *   count={199}
+ *   type="simple"
+ *   maxDisplay={4}
+ *   onPageChange={(page) => console.log(page)}
  * />
  * ```
  */
@@ -236,27 +237,27 @@ export const CustomizedButtonAndLabel: Story = createStory({
 
 /**
  *
- * ```ts
- * import Pagination from "@amerfathullah/myds-react/pagination";
+ * ```tsx
+ * import { AutoPagination } from "@amerfathullah/myds-react/pagination";
  *
- * const urlParams = new URLSearchParams(document.location.search);
+ * function ServerSidePagination() {
+ *   // In Storybook, the story's parameters set this: { query: { page: "6" } }
+ *   const urlParams = new URLSearchParams(document.location.search);
  *
- *  // In storybook, query params is added here in meta
- *  parameters: { query: { page: "6" } },
- *
- * return (
- *  <Pagination
- *    page={Number(urlParams.get("page")) || 1}
- *    limit={10}
- *    count={199}
- *    type="default"
- *    maxDisplay={4}
- *    onPageChange={(page) => {
- *      console.log("will run this: urlParams.set('page', page.toString());");
- *      urlParams.set("page", page.toString());
- *    }}
- * />
- * );
+ *   return (
+ *     <AutoPagination
+ *       page={Number(urlParams.get("page")) || 1}
+ *       limit={10}
+ *       count={199}
+ *       type="default"
+ *       maxDisplay={4}
+ *       onPageChange={(page) => {
+ *         console.log("will run this: urlParams.set('page', page.toString());");
+ *         urlParams.set("page", page.toString());
+ *       }}
+ *     />
+ *   );
+ * }
  * ```
  */
 

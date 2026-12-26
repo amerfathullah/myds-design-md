@@ -225,26 +225,28 @@ Gunakan prop `size` untuk menukar saiz bar carian.
         SearchBarSearchButton,
     } from "@amerfathullah/myds-react/search-bar";
 
-    <SearchBar size="small">
-      <SearchBarInputContainer>
-        <SearchBarInput aria-label="Cari nama" placeholder="Search by name" />
-        <SearchBarSearchButton />
-      </SearchBarInputContainer>
-    </SearchBar>
+    <>
+      <SearchBar size="small">
+        <SearchBarInputContainer>
+          <SearchBarInput aria-label="Cari nama" placeholder="Search by name" />
+          <SearchBarSearchButton />
+        </SearchBarInputContainer>
+      </SearchBar>
 
-    <SearchBar size="medium">
-      <SearchBarInputContainer>
-        <SearchBarInput aria-label="Cari nama" placeholder="Search by name" />
-        <SearchBarSearchButton />
-      </SearchBarInputContainer>
-    </SearchBar>
+      <SearchBar size="medium">
+        <SearchBarInputContainer>
+          <SearchBarInput aria-label="Cari nama" placeholder="Search by name" />
+          <SearchBarSearchButton />
+        </SearchBarInputContainer>
+      </SearchBar>
 
-    <SearchBar size="large">
-      <SearchBarInputContainer>
-        <SearchBarInput aria-label="Cari nama" placeholder="Search by name" />
-        <SearchBarSearchButton />
-      </SearchBarInputContainer>
-    </SearchBar>
+      <SearchBar size="large">
+        <SearchBarInputContainer>
+          <SearchBarInput aria-label="Cari nama" placeholder="Search by name" />
+          <SearchBarSearchButton />
+        </SearchBarInputContainer>
+      </SearchBar>
+    </>
     ```
 
   </Tab>
@@ -357,15 +359,17 @@ Contoh lain menamakan input carian dengan `aria-label`, yang tidak dipaparkan. U
     } from "@amerfathullah/myds-react/search-bar";
     import { Label } from "@amerfathullah/myds-react/label";
 
-    <Label id="search-by-name" size="small">
-      Cari nama
-    </Label>
-    <SearchBar size="large">
-      <SearchBarInputContainer>
-        <SearchBarInput aria-labelledby="search-by-name" />
-        <SearchBarSearchButton />
-      </SearchBarInputContainer>
-    </SearchBar>
+    <>
+      <Label id="search-by-name" size="small">
+        Cari nama
+      </Label>
+      <SearchBar size="large">
+        <SearchBarInputContainer>
+          <SearchBarInput aria-labelledby="search-by-name" />
+          <SearchBarSearchButton />
+        </SearchBarInputContainer>
+      </SearchBar>
+    </>
     ```
   </Tab>
 </Tabs>

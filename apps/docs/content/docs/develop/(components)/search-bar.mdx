@@ -225,26 +225,28 @@ Use the `size` prop to change the search bar's size.
         SearchBarSearchButton,
     } from "@amerfathullah/myds-react/search-bar";
 
-    <SearchBar size="small">
-      <SearchBarInputContainer>
-        <SearchBarInput aria-label="Search by name" placeholder="Search by name" />
-        <SearchBarSearchButton />
-      </SearchBarInputContainer>
-    </SearchBar>
+    <>
+      <SearchBar size="small">
+        <SearchBarInputContainer>
+          <SearchBarInput aria-label="Search by name" placeholder="Search by name" />
+          <SearchBarSearchButton />
+        </SearchBarInputContainer>
+      </SearchBar>
 
-    <SearchBar size="medium">
-      <SearchBarInputContainer>
-        <SearchBarInput aria-label="Search by name" placeholder="Search by name" />
-        <SearchBarSearchButton />
-      </SearchBarInputContainer>
-    </SearchBar>
+      <SearchBar size="medium">
+        <SearchBarInputContainer>
+          <SearchBarInput aria-label="Search by name" placeholder="Search by name" />
+          <SearchBarSearchButton />
+        </SearchBarInputContainer>
+      </SearchBar>
 
-    <SearchBar size="large">
-      <SearchBarInputContainer>
-        <SearchBarInput aria-label="Search by name" placeholder="Search by name" />
-        <SearchBarSearchButton />
-      </SearchBarInputContainer>
-    </SearchBar>
+      <SearchBar size="large">
+        <SearchBarInputContainer>
+          <SearchBarInput aria-label="Search by name" placeholder="Search by name" />
+          <SearchBarSearchButton />
+        </SearchBarInputContainer>
+      </SearchBar>
+    </>
     ```
 
   </Tab>
@@ -357,15 +359,17 @@ A `Label`'s `htmlFor` doesn't work here: cmdk sets the input's `id` itself, so a
     } from "@amerfathullah/myds-react/search-bar";
     import { Label } from "@amerfathullah/myds-react/label";
 
-    <Label id="search-by-name" size="small">
-      Search by name
-    </Label>
-    <SearchBar size="large">
-      <SearchBarInputContainer>
-        <SearchBarInput aria-labelledby="search-by-name" />
-        <SearchBarSearchButton />
-      </SearchBarInputContainer>
-    </SearchBar>
+    <>
+      <Label id="search-by-name" size="small">
+        Search by name
+      </Label>
+      <SearchBar size="large">
+        <SearchBarInputContainer>
+          <SearchBarInput aria-labelledby="search-by-name" />
+          <SearchBarSearchButton />
+        </SearchBarInputContainer>
+      </SearchBar>
+    </>
     ```
   </Tab>
 </Tabs>

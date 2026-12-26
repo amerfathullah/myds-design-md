@@ -39,10 +39,12 @@ import { Tag } from "@amerfathullah/myds-react/tag";
 
 ```tsx copy title="Anatomi"
 export default () => (
-  <Tag size="medium" dot={true}>Default</Tag>
-  <Tag size="small" dot={false} variant="warning" mode="default">
-    <span>Default</span>
-  </Tag>
+  <>
+    <Tag size="medium" dot={true}>Default</Tag>
+    <Tag size="small" dot={false} variant="warning" mode="default">
+      <span>Default</span>
+    </Tag>
+  </>
 );
 ```
 
@@ -75,21 +77,23 @@ Gunakan props `variant` untuk menukar gaya visual tag. Pilihan yang disokong ada
   ```tsx 
 import { Tag } from "@amerfathullah/myds-react/tag";
 
-<Tag size="medium" dot={true} variant="default">
-  Default
-</Tag>
-<Tag size="medium" dot={true} variant="primary">
-  Primary
-</Tag>
-<Tag size="medium" dot={true} variant="success">
-  Success
-</Tag>
-<Tag size="medium" dot={true} variant="danger">
-  Danger
-</Tag>
-<Tag size="medium" dot={true} variant="warning">
-  Warning
-</Tag>
+<>
+  <Tag size="medium" dot={true} variant="default">
+    Default
+  </Tag>
+  <Tag size="medium" dot={true} variant="primary">
+    Primary
+  </Tag>
+  <Tag size="medium" dot={true} variant="success">
+    Success
+  </Tag>
+  <Tag size="medium" dot={true} variant="danger">
+    Danger
+  </Tag>
+  <Tag size="medium" dot={true} variant="warning">
+    Warning
+  </Tag>
+</>
 
 ````
   </Tab>
@@ -112,9 +116,11 @@ Gunakan props `size` untuk menukar saiz komponen tag. Pilihan yang disokong adal
   ```tsx
 import { Tag } from "@amerfathullah/myds-react/tag";
 
-<Tag size="small" dot={true} variant="primary">Small</Tag>
-<Tag size="medium" dot={true} variant="primary">Medium</Tag>
-<Tag size="large" dot={true} variant="primary">Large</Tag>
+<>
+    <Tag size="small" dot={true} variant="primary">Small</Tag>
+    <Tag size="medium" dot={true} variant="primary">Medium</Tag>
+    <Tag size="large" dot={true} variant="primary">Large</Tag>
+</>
 
 ````
 
@@ -138,12 +144,14 @@ Gunakan props `mode` untuk menukar jenis komponen tag. Mode `default` memberikan
   ```tsx 
 import { Tag } from "@amerfathullah/myds-react/tag";
 
-<Tag size="medium" dot={true} variant="success" mode="default">
-  Default
-</Tag>
-<Tag size="medium" dot={true} variant="success" mode="pill">
-  Pill
-</Tag>
+<>
+  <Tag size="medium" dot={true} variant="success" mode="default">
+    Default
+  </Tag>
+  <Tag size="medium" dot={true} variant="success" mode="pill">
+    Pill
+  </Tag>
+</>
 
 ````
   </Tab>
@@ -165,8 +173,10 @@ Props `dot` digunakan untuk mengubah penampilan titik di dalam komponen `tag`. T
   ```tsx
 import { Tag } from "@amerfathullah/myds-react/tag";
 
-<Tag size="medium" dot={false} variant="warning" mode="default">No Dot</Tag>
-<Tag size="medium" dot={true} variant="warning" mode="default">Dot</Tag>
+<>
+    <Tag size="medium" dot={false} variant="warning" mode="default">No Dot</Tag>
+    <Tag size="medium" dot={true} variant="warning" mode="default">Dot</Tag>
+</>
 
 ````
 

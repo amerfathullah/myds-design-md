@@ -17,12 +17,8 @@ import {
   SelectItem,
   SelectSeparator,
   CustomValueSelect,
-  Button,
-  Input,
-  InputIcon,
   Pill,
 } from "@/components/myds";
-import { SearchIcon } from "@amerfathullah/myds-react/icon";
 import { TypeTable } from "fumadocs-ui/components/type-table";
 import { Tab, Tabs } from "fumadocs-ui/components/tabs";
 
@@ -420,7 +416,9 @@ Grouped options can be created by using the `SelectGroup` and `SelectGroupTitle`
 
 ### With Header
 
-You can add a header to the select by using the `SelectHeader` component. It allows you to add a header to the select, providing additional context, functionality or information to the user.
+Use `SelectHeader` to show a short line of text above the options.
+
+Don't put a button, link or field in it: the keyboard can't reach it, and typing in a field moves focus to a matching option. Screen readers may skip the text too, so don't put anything there that people need in order to choose. To let people search a list, use a [SearchBar](/docs/develop/search-bar).
 
 <Tabs items={["Preview", "Code"]}>
   <Tab value="Preview">
@@ -431,11 +429,7 @@ You can add a header to the select by using the `SelectHeader` component. It all
         </SelectTrigger>
         <SelectContent>
           <SelectHeader>
-            <Input size="small">
-              <InputIcon position="right">
-                <SearchIcon className="text-otl-gray-300" />
-              </InputIcon>
-            </Input>
+            <p className="text-body-xs text-txt-black-500 px-2.5 py-1">Fruits in season</p>
           </SelectHeader>
           <SelectItem value="apple">Apple</SelectItem>
           <SelectItem value="banana">Banana</SelectItem>
@@ -454,11 +448,7 @@ You can add a header to the select by using the `SelectHeader` component. It all
       </SelectTrigger>
       <SelectContent>
         <SelectHeader>
-          <Input size="small">
-            <InputIcon position="right">
-              <SearchIcon className="text-otl-gray-300" />
-            </InputIcon>
-          </Input>
+          <p className="text-body-xs text-txt-black-500 px-2.5 py-1">Fruits in season</p>
         </SelectHeader>
         <SelectItem value="apple">Apple</SelectItem>
         <SelectItem value="banana">Banana</SelectItem>
@@ -473,7 +463,9 @@ You can add a header to the select by using the `SelectHeader` component. It all
 
 ### With Footer
 
-You can add a footer to the select by using the `SelectFooter` component. It allows you to add a footer to the select, providing additional context, functionality or information to the user.
+Use `SelectFooter` to show a short line of text below the options.
+
+As with `SelectHeader`, don't put a button, link or field in it, because the keyboard can't reach it, or anything that people need in order to choose, because screen readers may skip it.
 
 <Tabs items={["Preview", "Code"]}>
   <Tab value="Preview">
@@ -489,9 +481,7 @@ You can add a footer to the select by using the `SelectFooter` component. It all
           <SelectItem value="grapes">Grapes</SelectItem>
           <SelectItem value="pineapple">Pineapple</SelectItem>
           <SelectFooter>
-            <Button variant={"default-ghost"} size={"small"}>
-              Reset
-            </Button>
+            <p className="text-body-xs text-txt-black-500 px-2.5 py-1">Prices are per kilogram</p>
           </SelectFooter>
         </SelectContent>
       </Select>
@@ -510,9 +500,7 @@ You can add a footer to the select by using the `SelectFooter` component. It all
         <SelectItem value="grapes">Grapes</SelectItem>
         <SelectItem value="pineapple">Pineapple</SelectItem>
         <SelectFooter>
-          <Button variant={"default-ghost"} size={"small"}>
-            Reset
-          </Button>
+          <p className="text-body-xs text-txt-black-500 px-2.5 py-1">Prices are per kilogram</p>
         </SelectFooter>
       </SelectContent>
     </Select>

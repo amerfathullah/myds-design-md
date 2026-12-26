@@ -26,6 +26,7 @@ export function ForgotPasswordTemplate() {
               size="medium"
               id="email"
               type="email"
+              autoComplete="email"
               placeholder="yourname@example.gov.my"
             />
           </div>
@@ -100,21 +101,25 @@ export function SetNewPasswordTemplate() {
 
         <form className="space-y-4 text-left">
           <div>
-            <label className="block mb-1 text-sm font-medium">
+            <Label className="pb-2" htmlFor="new-password" size="small">
               New Password
-            </label>
+            </Label>
             <Input
+              id="new-password"
               type="password"
+              autoComplete="new-password"
               placeholder="Enter your new password"
             />
           </div>
 
           <div>
-            <label className="block mb-1 text-sm font-medium">
+            <Label className="pb-2" htmlFor="confirm-password" size="small">
               Confirm new password
-            </label>
+            </Label>
             <Input
+              id="confirm-password"
               type="password"
+              autoComplete="new-password"
               placeholder="Re-enter your new password"
             />
           </div>

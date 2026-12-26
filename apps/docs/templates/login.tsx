@@ -1,6 +1,7 @@
 "use client";
 import { Button } from "@amerfathullah/myds-react/button";
 import { Input } from "@amerfathullah/myds-react/input";
+import { Label } from "@amerfathullah/myds-react/label";
 import { GlobeIcon, GoogleIcon } from "@amerfathullah/myds-react/icon";
 import { Navbar, NavbarLogo } from "@amerfathullah/myds-react/navbar";
 import {
@@ -36,21 +37,23 @@ function BodyLogin() {
         </div>
         <div className="flex w-full flex-col gap-4">
           <div className="flex w-full flex-col gap-1.5">
-            <div className="text-txt-black-500 text-sm">Email</div>
+            <Label htmlFor="email">Email</Label>
             <Input
               size="medium"
               id="email"
               type="email"
+              autoComplete="username"
               placeholder="yourname@example.com"
               required
             />
           </div>
           <div className="flex w-full flex-col gap-1.5">
-            <div className="text-txt-black-500 text-sm">Password</div>
+            <Label htmlFor="password">Password</Label>
             <Input
               size="medium"
               id="password"
               type="password"
+              autoComplete="current-password"
               placeholder="Enter Your Password"
               required
             />

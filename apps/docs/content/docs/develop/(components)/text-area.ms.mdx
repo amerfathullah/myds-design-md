@@ -8,22 +8,32 @@ import Preview from "@/components/preview";
 import { TypeTable } from "fumadocs-ui/components/type-table";
 import { Tab, Tabs } from "fumadocs-ui/components/tabs";
 import { TextArea } from "@amerfathullah/myds-react/textarea";
+import { Label } from "@/components/myds";
 
 <Tabs items={["Pratonton", "Kod"]}>
-  <Tab value="Pratonton">
-  <div className="flex justify-center">
-  <TextArea 
-  placeholder="Placeholder text displayed when the text area is empty." 
-  size={'small'} />    
-  </div>
+  <Tab value="Pratonton" className="not-prose">
+    <div className="flex w-full flex-col gap-2">
+      <Label htmlFor="text-area" size="small">Mesej</Label>
+      <TextArea
+        id="text-area"
+        size="small"
+        placeholder="Placeholder text displayed when the text area is empty."
+      />
+    </div>
   </Tab>
   <Tab value="Kod">
-  ```tsx 
+```tsx
+import { Label } from "@amerfathullah/myds-react/label";
 import { TextArea } from "@amerfathullah/myds-react/textarea";
 
-<TextArea placeholder="Placeholder text displayed when the text area is empty." 
-size={'small'}
-/>
+<div className="flex w-full flex-col gap-2">
+  <Label htmlFor="text-area" size="small">Mesej</Label>
+  <TextArea
+    id="text-area"
+    size="small"
+    placeholder="Placeholder text displayed when the text area is empty."
+  />
+</div>
 ```
   </Tab>
 </Tabs>
@@ -40,18 +50,27 @@ size={'small'}
 ## Penggunaan
 
 ```ts copy title="Import"
+import { Label } from "@amerfathullah/myds-react/label";
 import { TextArea } from "@amerfathullah/myds-react/textarea";
 ```
 
 ```tsx copy title="Anatomi"
 export default () => (
-  <TextArea
-    placeholder="Placeholder text displayed when the text area is empty."
-    size={"small"}
-    disabled={false}
-  />
+  <>
+    <Label htmlFor="text-area" size="small">Mesej</Label>
+    <TextArea
+      id="text-area"
+      placeholder="Placeholder text displayed when the text area is empty."
+      size="small"
+      disabled={false}
+    />
+  </>
 );
 ```
+
+TextArea tidak mempunyai nama lalai, jadi namakan setiap TextArea. Berikan `id` kepada `TextArea`, dan hantar id yang sama kepada `htmlFor` pada `Label`, seperti di atas. Teks placeholder bukan label: ia hilang sebaik sahaja pengguna menaip.
+
+Jika tiada label yang kelihatan menamakan TextArea, hantar `aria-label` kepada `TextArea` untuk menamakannya dalam bahasa laman anda, contohnya `<TextArea aria-label="Mesej" />`. Atau hantar `aria-labelledby` dengan id elemen yang teksnya menamakannya. `aria-label` menggantikan teks `Label`, jadi jangan hantar `aria-label` kepada TextArea yang sudah dinamakan oleh `Label`.
 
 ## Contoh
 
@@ -60,25 +79,65 @@ export default () => (
 Mengawal varian saiz komponen. Menerima nilai `small`, `medium`, atau `large`.
 
 <Tabs items={["Pratonton", "Kod"]}>
-  <Tab value="Pratonton">
-  <div className="space-y-2">
-  <div className="flex flex-col justify-center items-center h-fit gap-5">
-      <TextArea size="small" placeholder="Enter your text for your small TextArea."/>
-      <TextArea size="medium" placeholder="Enter your text for your medium TextArea."/>
-      <TextArea size="large"placeholder="Enter your text for your large TextArea." />
+  <Tab value="Pratonton" className="not-prose">
+    <div className="flex w-full flex-col gap-4">
+      <div className="flex w-full flex-col gap-2">
+        <Label htmlFor="text-area-small" size="small">Mesej</Label>
+        <TextArea
+          id="text-area-small"
+          size="small"
+          placeholder="Enter your text for your small TextArea."
+        />
       </div>
-
-  </div>
+      <div className="flex w-full flex-col gap-2">
+        <Label htmlFor="text-area-medium" size="medium">Mesej</Label>
+        <TextArea
+          id="text-area-medium"
+          size="medium"
+          placeholder="Enter your text for your medium TextArea."
+        />
+      </div>
+      <div className="flex w-full flex-col gap-2">
+        <Label htmlFor="text-area-large" size="large">Mesej</Label>
+        <TextArea
+          id="text-area-large"
+          size="large"
+          placeholder="Enter your text for your large TextArea."
+        />
+      </div>
+    </div>
   </Tab>
   <Tab value="Kod">
-  ```tsx 
+```tsx
+import { Label } from "@amerfathullah/myds-react/label";
 import { TextArea } from "@amerfathullah/myds-react/textarea";
 
-/\*_ Size props_/
-
-<TextArea size="small" placeholder="Enter your text for your small TextArea."/>
-<TextArea size="medium" placeholder="Enter your text for your medium TextArea."/>
-<TextArea size="large"placeholder="Enter your text for your large TextArea." />
+<div className="flex w-full flex-col gap-4">
+  <div className="flex w-full flex-col gap-2">
+    <Label htmlFor="text-area-small" size="small">Mesej</Label>
+    <TextArea
+      id="text-area-small"
+      size="small"
+      placeholder="Enter your text for your small TextArea."
+    />
+  </div>
+  <div className="flex w-full flex-col gap-2">
+    <Label htmlFor="text-area-medium" size="medium">Mesej</Label>
+    <TextArea
+      id="text-area-medium"
+      size="medium"
+      placeholder="Enter your text for your medium TextArea."
+    />
+  </div>
+  <div className="flex w-full flex-col gap-2">
+    <Label htmlFor="text-area-large" size="large">Mesej</Label>
+    <TextArea
+      id="text-area-large"
+      size="large"
+      placeholder="Enter your text for your large TextArea."
+    />
+  </div>
+</div>
 ```
   </Tab>
 </Tabs>
@@ -88,25 +147,71 @@ import { TextArea } from "@amerfathullah/myds-react/textarea";
 Props in boleh digunakan untuk menyahaktifkan input pengguna dan menggunakan gaya visual untuk menunjukkan medan ini tidak boleh disunting.
 
 <Tabs items={["Pratonton", "Kod"]}>
-  <Tab value="Pratonton">
-  <div className="space-y-2">
-  <div className="flex flex-col justify-center items-center h-fit gap-5">
-      <TextArea size="small" placeholder="The TextArea has been disabled." disabled/>
-      <TextArea size="medium" placeholder="The TextArea has been disabled." disabled/>
-      <TextArea size="large"placeholder="The TextArea has been disabled." disabled/>
+  <Tab value="Pratonton" className="not-prose">
+    <div className="flex w-full flex-col gap-4">
+      <div className="flex w-full flex-col gap-2">
+        <Label htmlFor="text-area-disabled-small" size="small" disabled>Mesej</Label>
+        <TextArea
+          id="text-area-disabled-small"
+          size="small"
+          placeholder="The TextArea has been disabled."
+          disabled
+        />
       </div>
-
-  </div>
+      <div className="flex w-full flex-col gap-2">
+        <Label htmlFor="text-area-disabled-medium" size="medium" disabled>Mesej</Label>
+        <TextArea
+          id="text-area-disabled-medium"
+          size="medium"
+          placeholder="The TextArea has been disabled."
+          disabled
+        />
+      </div>
+      <div className="flex w-full flex-col gap-2">
+        <Label htmlFor="text-area-disabled-large" size="large" disabled>Mesej</Label>
+        <TextArea
+          id="text-area-disabled-large"
+          size="large"
+          placeholder="The TextArea has been disabled."
+          disabled
+        />
+      </div>
+    </div>
   </Tab>
   <Tab value="Kod">
-  ```tsx 
+```tsx
+import { Label } from "@amerfathullah/myds-react/label";
 import { TextArea } from "@amerfathullah/myds-react/textarea";
 
-/\*_ Size props_/
-
-<TextArea size="small" placeholder="The TextArea has been disabled." disabled/>
-<TextArea size="medium" placeholder="The TextArea has been disabled." disabled/>
-<TextArea size="large" placeholder="The TextArea has been disabled." disabled/>
+<div className="flex w-full flex-col gap-4">
+  <div className="flex w-full flex-col gap-2">
+    <Label htmlFor="text-area-disabled-small" size="small" disabled>Mesej</Label>
+    <TextArea
+      id="text-area-disabled-small"
+      size="small"
+      placeholder="The TextArea has been disabled."
+      disabled
+    />
+  </div>
+  <div className="flex w-full flex-col gap-2">
+    <Label htmlFor="text-area-disabled-medium" size="medium" disabled>Mesej</Label>
+    <TextArea
+      id="text-area-disabled-medium"
+      size="medium"
+      placeholder="The TextArea has been disabled."
+      disabled
+    />
+  </div>
+  <div className="flex w-full flex-col gap-2">
+    <Label htmlFor="text-area-disabled-large" size="large" disabled>Mesej</Label>
+    <TextArea
+      id="text-area-disabled-large"
+      size="large"
+      placeholder="The TextArea has been disabled."
+      disabled
+    />
+  </div>
+</div>
 ```
   </Tab>
 </Tabs>
@@ -116,16 +221,29 @@ import { TextArea } from "@amerfathullah/myds-react/textarea";
 Keadaan tidak sah dicetuskan apabila TextArea gagal pengesahan. Untuk menunjukkan TextArea tidak sah, tetapkan prop `invalid` kepada `true`. Ia juga menetapkan `aria-invalid` pada TextArea.
 
 <Tabs items={["Pratonton", "Kod"]}>
-  <Tab value="Pratonton">
-  <div className="flex justify-center">
-  <TextArea placeholder="The TextArea has failed validation." invalid />
-  </div>
+  <Tab value="Pratonton" className="not-prose">
+    <div className="flex w-full flex-col gap-2">
+      <Label htmlFor="text-area-invalid">Mesej</Label>
+      <TextArea
+        id="text-area-invalid"
+        placeholder="The TextArea has failed validation."
+        invalid
+      />
+    </div>
   </Tab>
   <Tab value="Kod">
-  ```tsx
+```tsx
+import { Label } from "@amerfathullah/myds-react/label";
 import { TextArea } from "@amerfathullah/myds-react/textarea";
 
-<TextArea placeholder="The TextArea has failed validation." invalid />
+<div className="flex w-full flex-col gap-2">
+  <Label htmlFor="text-area-invalid">Mesej</Label>
+  <TextArea
+    id="text-area-invalid"
+    placeholder="The TextArea has failed validation."
+    invalid
+  />
+</div>
 ```
   </Tab>
 </Tabs>

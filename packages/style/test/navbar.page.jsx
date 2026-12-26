@@ -184,6 +184,17 @@ const menus = {
     </NavbarMenuDropdown>,
     item("Menu 3"),
   ],
+  // Two dropdowns, so one can switch to the other. Each is taller than a
+  // trigger is far from the next, so a switch puts a link where the second
+  // trigger was (#480).
+  two: [
+    item("Menu A"),
+    ...["First", "Second"].map((name) => (
+      <NavbarMenuDropdown key={name} title={name}>
+        {items(4, `${name} link`)}
+      </NavbarMenuDropdown>
+    )),
+  ],
   // Taller than the list's cap at 844×390 once More, the dropdown, is open
   landscape: [
     item("Menu A"),

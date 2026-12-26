@@ -21,8 +21,8 @@
 // applies while it's enabled and gives way to the dim while it's disabled.
 //
 // Every trigger is `:disabled`, opens on a click, takes a Tab stop, reads in
-// Chromium's accessibility tree and turns its chevron as on main, but for
-// #432's, which main enables. axe-core
+// Chromium's accessibility tree as on main, but for #432's, which main
+// enables. Only an open trigger's chevron is turned (#431). axe-core
 // 4.14.1's color-contrast rule finds no violation in any fixture, in either
 // theme. Nothing logs an error or a warning.
 //
@@ -333,11 +333,10 @@ test("the triggers of a fieldset disabled after mount look enabled again once it
     assert.deepEqual(...(await lateLooks(page, (disabled) => !disabled))),
   ));
 
-// Whether each trigger's chevron is turned, as on main: an open trigger's is,
-// and so is the closed inner trigger's in the open item of the outer
-// Accordion. Its unnamed `group-data-[state=open]:` matches that open item, a
-// leak #431 fixes; #226 leaves the rotation alone.
-test("each chevron is turned as on main: an open trigger's, and the closed inner trigger's in an open outer item (#431)", () =>
+// Whether each trigger's chevron is turned: only an open trigger's is. The
+// closed inner trigger's in the open item of the outer Accordion was too,
+// until #431.
+test("only an open trigger's chevron is turned, and not the closed inner trigger's in an open outer item (#431)", () =>
   withPage(async (page) => {
     const actual = {};
     const want = {};
@@ -345,8 +344,7 @@ test("each chevron is turned as on main: an open trigger's, and the closed inner
       actual[trigger.test] = await locate(page, trigger.test).evaluate(
         (button) => getComputedStyle(button.lastElementChild).rotate,
       );
-      want[trigger.test] =
-        trigger.open || trigger.fixture.wrap === "outer" ? "180deg" : "none";
+      want[trigger.test] = trigger.open ? "180deg" : "none";
     }
     assert.deepEqual(actual, want);
   }));

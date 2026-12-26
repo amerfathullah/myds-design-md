@@ -6,25 +6,15 @@ description: Butang radio membolehkan pengguna memilih satu pilihan sahaja darip
 import { Quicklinks } from "@/components/quicklinks";
 import { Tab, Tabs } from "fumadocs-ui/components/tabs";
 import { TypeTable } from "fumadocs-ui/components/type-table";
-import {
-  Radio,
-  RadioButton,
-  RadioHintText,
-  RadioItem,
-  RadioLabel,
-  RadioProps,
-} from "@/components/myds";
-import {
-  RadioExample,
-  RadioSimpleExample,
-} from "./radio.client";
+import { RadioExample, RadioSimpleExample } from "./radio.client";
 
-<Tabs items={["Preview", "Code"]}>
-  <Tab value="Preview" className="not-prose">
-    <RadioExample />
+<Tabs items={["Pratonton", "Kod"]}>
+  <Tab value="Pratonton" className="not-prose">
+    <RadioExample lang="bm" />
   </Tab>
-  <Tab value="Code">
+  <Tab value="Kod">
     ```tsx
+    import { Label } from "@amerfathullah/myds-react/label";
     import {
       Radio,
       RadioButton,
@@ -33,53 +23,58 @@ import {
       RadioLabel,
     } from "@amerfathullah/myds-react/radio";
 
-    <Radio>
-      <RadioItem>
-        <RadioButton value="email" id="email" />
-        <div className="grid">
-          <RadioLabel htmlFor="email">Email</RadioLabel>
-          <RadioHintText>
-            We will send notifications to your registered email address.
-          </RadioHintText>
-        </div>
-      </RadioItem>
-      <RadioItem>
-        <RadioButton value="phone_call" id="phone_call" />
-        <div className="grid">
-          <RadioLabel htmlFor="phone_call">Phone Call</RadioLabel>
-          <RadioHintText>
-            Our representative will call you on your provided phone number.
-          </RadioHintText>
-        </div>
-      </RadioItem>
-      <RadioItem>
-        <RadioButton value="text_message" id="text_message" />
-        <div className="grid">
-          <RadioLabel htmlFor="text_message">Text Message</RadioLabel>
-          <RadioHintText>
-            You will receive SMS updates on your mobile phone.
-          </RadioHintText>
-        </div>
-      </RadioItem>
-      <RadioItem disabled>
-        <RadioButton value="postal_mail" id="postal_mail" />
-        <div className="grid">
-          <RadioLabel htmlFor="postal_mail">Postal Mail</RadioLabel>
-          <RadioHintText>
-            Not available at the moment.
-          </RadioHintText>
-        </div>
-      </RadioItem>
-      <RadioItem>
-        <RadioButton
-          value="disable_notifications"
-          id="disable_notifications"
-        />
-        <RadioLabel htmlFor="disable_notifications">
-          Disable Notifications
-        </RadioLabel>
-      </RadioItem>
-    </Radio>
+    <div className="grid gap-3">
+      <Label id="contact-method">
+        Pilih cara untuk kami menghubungi anda
+      </Label>
+      <Radio aria-labelledby="contact-method">
+        <RadioItem>
+          <RadioButton value="email" id="email" />
+          <div className="grid">
+            <RadioLabel htmlFor="email">E-mel</RadioLabel>
+            <RadioHintText>
+              Kami akan menghantar pemberitahuan ke alamat e-mel anda yang berdaftar.
+            </RadioHintText>
+          </div>
+        </RadioItem>
+        <RadioItem>
+          <RadioButton value="phone_call" id="phone_call" />
+          <div className="grid">
+            <RadioLabel htmlFor="phone_call">Panggilan telefon</RadioLabel>
+            <RadioHintText>
+              Wakil kami akan menghubungi anda di nombor telefon yang anda berikan.
+            </RadioHintText>
+          </div>
+        </RadioItem>
+        <RadioItem>
+          <RadioButton value="text_message" id="text_message" />
+          <div className="grid">
+            <RadioLabel htmlFor="text_message">Mesej teks</RadioLabel>
+            <RadioHintText>
+              Anda akan menerima kemas kini SMS pada telefon bimbit anda.
+            </RadioHintText>
+          </div>
+        </RadioItem>
+        <RadioItem disabled>
+          <RadioButton value="postal_mail" id="postal_mail" />
+          <div className="grid">
+            <RadioLabel htmlFor="postal_mail">Surat pos</RadioLabel>
+            <RadioHintText>
+              Tidak tersedia buat sementara waktu.
+            </RadioHintText>
+          </div>
+        </RadioItem>
+        <RadioItem>
+          <RadioButton
+            value="disable_notifications"
+            id="disable_notifications"
+          />
+          <RadioLabel htmlFor="disable_notifications">
+            Nyahaktifkan pemberitahuan
+          </RadioLabel>
+        </RadioItem>
+      </Radio>
+    </div>
     ```
 
   </Tab>
@@ -92,9 +87,10 @@ import {
   }}
 />
 
-## Usage
+## Penggunaan
 
 ```ts copy title="Import"
+import { Label } from "@amerfathullah/myds-react/label";
 import {
   Radio,
   RadioButton,
@@ -105,20 +101,29 @@ import {
 ```
 
 ```tsx copy title="Anatomi"
-<Radio>
-  <RadioItem>
-    <RadioButton value="apple" id="apple" />
-    <RadioLabel htmlFor="apple">Apple</RadioLabel>
-  </RadioItem>
-  <RadioItem>
-    <RadioButton value="banana" id="banana" />
-    <div>
-      <RadioLabel htmlFor="banana">Banana</RadioLabel>
-      <RadioHintText>Comes pre-packaged.</RadioHintText>
-    </div>
-  </RadioItem>
-</Radio>
+<>
+  <Label id="fruit">Buah</Label>
+  <Radio aria-labelledby="fruit">
+    <RadioItem>
+      <RadioButton value="apple" id="apple" />
+      <RadioLabel htmlFor="apple">Epal</RadioLabel>
+    </RadioItem>
+    <RadioItem>
+      <RadioButton value="banana" id="banana" />
+      <div>
+        <RadioLabel htmlFor="banana">Pisang</RadioLabel>
+        <RadioHintText>Siap dibungkus.</RadioHintText>
+      </div>
+    </RadioItem>
+  </Radio>
+</>
 ```
+
+Namakan setiap kumpulan radio mengikut soalan yang dijawab oleh pilihannya. Berikan `id` kepada `Label`, dan hantar id yang sama kepada `aria-labelledby` pada `Radio`, seperti di atas. Pembaca skrin kemudian menyebut kumpulan itu dengan teks label. Setiap `RadioButton` masih mengambil namanya sendiri daripada `RadioLabel`nya.
+
+`htmlFor` pada `Label` tidak berfungsi di sini: `Radio` memaparkan `<div role="radiogroup">`, yang tidak boleh dinamakan oleh `<label>`. `<legend>` dalam `<fieldset>` di sekeliling `Radio` menamakan fieldset itu, bukan kumpulan radio.
+
+Jika tiada label yang kelihatan menamakan kumpulan itu, hantar `aria-label` kepada `Radio` untuk menamakannya dalam bahasa laman anda, contohnya `<Radio aria-label="Kaedah hubungan">`. Jika anda menghantar kedua-duanya, `aria-labelledby` diutamakan.
 
 ## Contoh
 
@@ -126,16 +131,17 @@ import {
 
 Gunakan prop `size` untuk menukar saiz radio.
 
-<Tabs items={["Preview", "Code"]}>
-  <Tab value="Preview" className="not-prose flex flex-col gap-8">
-    <RadioSimpleExample size="small"/>
+<Tabs items={["Pratonton", "Kod"]}>
+  <Tab value="Pratonton" className="not-prose flex flex-col gap-8">
+    <RadioSimpleExample lang="bm" size="small"/>
     <hr />
-    <RadioSimpleExample size="medium"/>
+    <RadioSimpleExample lang="bm" size="medium"/>
     <hr />
-    <RadioSimpleExample size="large"/>
+    <RadioSimpleExample lang="bm" size="large"/>
   </Tab>
-  <Tab value="Code">
+  <Tab value="Kod">
     ```tsx
+    import { Label } from "@amerfathullah/myds-react/label";
     import {
       Radio,
       RadioButton,
@@ -145,68 +151,83 @@ Gunakan prop `size` untuk menukar saiz radio.
     } from "@amerfathullah/myds-react/radio";
 
     <>
-      <Radio size="small">
-        <RadioItem>
-          <RadioButton value="email" id="email-small" />
-          <div className="grid">
-            <RadioLabel htmlFor="email-small">Email</RadioLabel>
-            <RadioHintText>
-              We will send notifications to your registered email address.
-            </RadioHintText>
-          </div>
-        </RadioItem>
-        <RadioItem>
-          <RadioButton value="phone_call" id="phone_call-small" />
-          <div className="grid">
-            <RadioLabel htmlFor="phone_call-small">Phone Call</RadioLabel>
-            <RadioHintText>
-              Our representative will call you on your provided phone number.
-            </RadioHintText>
-          </div>
-        </RadioItem>
-      </Radio>
+      <div className="grid gap-3">
+        <Label id="contact-method-small" size="small">
+          Pilih cara untuk kami menghubungi anda
+        </Label>
+        <Radio aria-labelledby="contact-method-small" size="small">
+          <RadioItem>
+            <RadioButton value="email" id="email-small" />
+            <div className="grid">
+              <RadioLabel htmlFor="email-small">E-mel</RadioLabel>
+              <RadioHintText>
+                Kami akan menghantar pemberitahuan ke alamat e-mel anda yang berdaftar.
+              </RadioHintText>
+            </div>
+          </RadioItem>
+          <RadioItem>
+            <RadioButton value="phone_call" id="phone_call-small" />
+            <div className="grid">
+              <RadioLabel htmlFor="phone_call-small">Panggilan telefon</RadioLabel>
+              <RadioHintText>
+                Wakil kami akan menghubungi anda di nombor telefon yang anda berikan.
+              </RadioHintText>
+            </div>
+          </RadioItem>
+        </Radio>
+      </div>
 
-      <Radio size="medium">
-        <RadioItem>
-          <RadioButton value="email" id="email-medium" />
-          <div className="grid">
-            <RadioLabel htmlFor="email-medium">Email</RadioLabel>
-            <RadioHintText>
-              We will send notifications to your registered email address.
-            </RadioHintText>
-          </div>
-        </RadioItem>
-        <RadioItem>
-          <RadioButton value="phone_call" id="phone_call-medium" />
-          <div className="grid">
-            <RadioLabel htmlFor="phone_call-medium">Phone Call</RadioLabel>
-            <RadioHintText>
-              Our representative will call you on your provided phone number.
-            </RadioHintText>
-          </div>
-        </RadioItem>
-      </Radio>
+      <div className="grid gap-3">
+        <Label id="contact-method-medium" size="medium">
+          Pilih cara untuk kami menghubungi anda
+        </Label>
+        <Radio aria-labelledby="contact-method-medium" size="medium">
+          <RadioItem>
+            <RadioButton value="email" id="email-medium" />
+            <div className="grid">
+              <RadioLabel htmlFor="email-medium">E-mel</RadioLabel>
+              <RadioHintText>
+                Kami akan menghantar pemberitahuan ke alamat e-mel anda yang berdaftar.
+              </RadioHintText>
+            </div>
+          </RadioItem>
+          <RadioItem>
+            <RadioButton value="phone_call" id="phone_call-medium" />
+            <div className="grid">
+              <RadioLabel htmlFor="phone_call-medium">Panggilan telefon</RadioLabel>
+              <RadioHintText>
+                Wakil kami akan menghubungi anda di nombor telefon yang anda berikan.
+              </RadioHintText>
+            </div>
+          </RadioItem>
+        </Radio>
+      </div>
 
-      <Radio size="large">
-        <RadioItem>
-          <RadioButton value="email" id="email-large" />
-          <div className="grid">
-            <RadioLabel htmlFor="email-large">Email</RadioLabel>
-            <RadioHintText>
-              We will send notifications to your registered email address.
-            </RadioHintText>
-          </div>
-        </RadioItem>
-        <RadioItem>
-          <RadioButton value="phone_call" id="phone_call-large" />
-          <div className="grid">
-            <RadioLabel htmlFor="phone_call-large">Phone Call</RadioLabel>
-            <RadioHintText>
-              Our representative will call you on your provided phone number.
-            </RadioHintText>
-          </div>
-        </RadioItem>
-      </Radio>
+      <div className="grid gap-3">
+        <Label id="contact-method-large" size="large">
+          Pilih cara untuk kami menghubungi anda
+        </Label>
+        <Radio aria-labelledby="contact-method-large" size="large">
+          <RadioItem>
+            <RadioButton value="email" id="email-large" />
+            <div className="grid">
+              <RadioLabel htmlFor="email-large">E-mel</RadioLabel>
+              <RadioHintText>
+                Kami akan menghantar pemberitahuan ke alamat e-mel anda yang berdaftar.
+              </RadioHintText>
+            </div>
+          </RadioItem>
+          <RadioItem>
+            <RadioButton value="phone_call" id="phone_call-large" />
+            <div className="grid">
+              <RadioLabel htmlFor="phone_call-large">Panggilan telefon</RadioLabel>
+              <RadioHintText>
+                Wakil kami akan menghubungi anda di nombor telefon yang anda berikan.
+              </RadioHintText>
+            </div>
+          </RadioItem>
+        </Radio>
+      </div>
     </>
     ```
 
@@ -217,12 +238,13 @@ Gunakan prop `size` untuk menukar saiz radio.
 
 Nyahaktifkan semua item radio dengan menetapkan prop `disabled` kepada true pada komponen `Radio`. `<fieldset>` yang dinyahaktifkan di sekeliling `Radio` turut menyahaktifkan itemnya, dan label serta petunjuknya menjadi malap. Menetapkan `disabled` pada `RadioButton` menyahaktifkan pilihan itu sahaja, seperti pada `RadioItem`nya, tetapi `disabled={false}` padanya tidak mengaktifkan pilihan yang dinyahaktifkan oleh `RadioItem` atau `Radio`nya.
 
-<Tabs items={["Preview", "Code"]}>
-  <Tab value="Preview" className="not-prose">
-    <RadioExample disabled />
+<Tabs items={["Pratonton", "Kod"]}>
+  <Tab value="Pratonton" className="not-prose">
+    <RadioExample lang="bm" disabled />
   </Tab>
-  <Tab value="Code">
+  <Tab value="Kod">
     ```tsx
+    import { Label } from "@amerfathullah/myds-react/label";
     import {
       Radio,
       RadioButton,
@@ -231,53 +253,58 @@ Nyahaktifkan semua item radio dengan menetapkan prop `disabled` kepada true pada
       RadioLabel,
     } from "@amerfathullah/myds-react/radio";
 
-    <Radio disabled>
-      <RadioItem>
-        <RadioButton value="email" id="email" />
-        <div className="grid">
-          <RadioLabel htmlFor="email">Email</RadioLabel>
-          <RadioHintText>
-            We will send notifications to your registered email address.
-          </RadioHintText>
-        </div>
-      </RadioItem>
-      <RadioItem>
-        <RadioButton value="phone_call" id="phone_call" />
-        <div className="grid">
-          <RadioLabel htmlFor="phone_call">Phone Call</RadioLabel>
-          <RadioHintText>
-            Our representative will call you on your provided phone number.
-          </RadioHintText>
-        </div>
-      </RadioItem>
-      <RadioItem>
-        <RadioButton value="text_message" id="text_message" />
-        <div className="grid">
-          <RadioLabel htmlFor="text_message">Text Message</RadioLabel>
-          <RadioHintText>
-            You will receive SMS updates on your mobile phone.
-          </RadioHintText>
-        </div>
-      </RadioItem>
-      <RadioItem>
-        <RadioButton value="postal_mail" id="postal_mail" />
-        <div className="grid">
-          <RadioLabel htmlFor="postal_mail">Postal Mail</RadioLabel>
-          <RadioHintText>
-            Not available at the moment.
-          </RadioHintText>
-        </div>
-      </RadioItem>
-      <RadioItem>
-        <RadioButton
-          value="disable_notifications"
-          id="disable_notifications"
-        />
-        <RadioLabel htmlFor="disable_notifications">
-          Disable Notifications
-        </RadioLabel>
-      </RadioItem>
-    </Radio>
+    <div className="grid gap-3">
+      <Label id="contact-method" disabled>
+        Pilih cara untuk kami menghubungi anda
+      </Label>
+      <Radio aria-labelledby="contact-method" disabled>
+        <RadioItem>
+          <RadioButton value="email" id="email" />
+          <div className="grid">
+            <RadioLabel htmlFor="email">E-mel</RadioLabel>
+            <RadioHintText>
+              Kami akan menghantar pemberitahuan ke alamat e-mel anda yang berdaftar.
+            </RadioHintText>
+          </div>
+        </RadioItem>
+        <RadioItem>
+          <RadioButton value="phone_call" id="phone_call" />
+          <div className="grid">
+            <RadioLabel htmlFor="phone_call">Panggilan telefon</RadioLabel>
+            <RadioHintText>
+              Wakil kami akan menghubungi anda di nombor telefon yang anda berikan.
+            </RadioHintText>
+          </div>
+        </RadioItem>
+        <RadioItem>
+          <RadioButton value="text_message" id="text_message" />
+          <div className="grid">
+            <RadioLabel htmlFor="text_message">Mesej teks</RadioLabel>
+            <RadioHintText>
+              Anda akan menerima kemas kini SMS pada telefon bimbit anda.
+            </RadioHintText>
+          </div>
+        </RadioItem>
+        <RadioItem>
+          <RadioButton value="postal_mail" id="postal_mail" />
+          <div className="grid">
+            <RadioLabel htmlFor="postal_mail">Surat pos</RadioLabel>
+            <RadioHintText>
+              Tidak tersedia buat sementara waktu.
+            </RadioHintText>
+          </div>
+        </RadioItem>
+        <RadioItem>
+          <RadioButton
+            value="disable_notifications"
+            id="disable_notifications"
+          />
+          <RadioLabel htmlFor="disable_notifications">
+            Nyahaktifkan pemberitahuan
+          </RadioLabel>
+        </RadioItem>
+      </Radio>
+    </div>
     ```
 
   </Tab>
@@ -285,12 +312,13 @@ Nyahaktifkan semua item radio dengan menetapkan prop `disabled` kepada true pada
 
 Nyahaktifkan item radio individu dengan menetapkan prop `disabled` kepada true pada komponen `RadioItem`:
 
-<Tabs items={["Preview", "Code"]}>
-  <Tab value="Preview" className="not-prose">
-    <RadioExample />
+<Tabs items={["Pratonton", "Kod"]}>
+  <Tab value="Pratonton" className="not-prose">
+    <RadioExample lang="bm" />
   </Tab>
-  <Tab value="Code">
+  <Tab value="Kod">
     ```tsx
+    import { Label } from "@amerfathullah/myds-react/label";
     import {
       Radio,
       RadioButton,
@@ -299,53 +327,58 @@ Nyahaktifkan item radio individu dengan menetapkan prop `disabled` kepada true p
       RadioLabel,
     } from "@amerfathullah/myds-react/radio";
 
-    <Radio>
-      <RadioItem>
-        <RadioButton value="email" id="email" />
-        <div className="grid">
-          <RadioLabel htmlFor="email">Email</RadioLabel>
-          <RadioHintText>
-            We will send notifications to your registered email address.
-          </RadioHintText>
-        </div>
-      </RadioItem>
-      <RadioItem>
-        <RadioButton value="phone_call" id="phone_call" />
-        <div className="grid">
-          <RadioLabel htmlFor="phone_call">Phone Call</RadioLabel>
-          <RadioHintText>
-            Our representative will call you on your provided phone number.
-          </RadioHintText>
-        </div>
-      </RadioItem>
-      <RadioItem>
-        <RadioButton value="text_message" id="text_message" />
-        <div className="grid">
-          <RadioLabel htmlFor="text_message">Text Message</RadioLabel>
-          <RadioHintText>
-            You will receive SMS updates on your mobile phone.
-          </RadioHintText>
-        </div>
-      </RadioItem>
-      <RadioItem disabled>
-        <RadioButton value="postal_mail" id="postal_mail" />
-        <div className="grid">
-          <RadioLabel htmlFor="postal_mail">Postal Mail</RadioLabel>
-          <RadioHintText>
-            Not available at the moment.
-          </RadioHintText>
-        </div>
-      </RadioItem>
-      <RadioItem>
-        <RadioButton
-          value="disable_notifications"
-          id="disable_notifications"
-        />
-        <RadioLabel htmlFor="disable_notifications">
-          Disable Notifications
-        </RadioLabel>
-      </RadioItem>
-    </Radio>
+    <div className="grid gap-3">
+      <Label id="contact-method">
+        Pilih cara untuk kami menghubungi anda
+      </Label>
+      <Radio aria-labelledby="contact-method">
+        <RadioItem>
+          <RadioButton value="email" id="email" />
+          <div className="grid">
+            <RadioLabel htmlFor="email">E-mel</RadioLabel>
+            <RadioHintText>
+              Kami akan menghantar pemberitahuan ke alamat e-mel anda yang berdaftar.
+            </RadioHintText>
+          </div>
+        </RadioItem>
+        <RadioItem>
+          <RadioButton value="phone_call" id="phone_call" />
+          <div className="grid">
+            <RadioLabel htmlFor="phone_call">Panggilan telefon</RadioLabel>
+            <RadioHintText>
+              Wakil kami akan menghubungi anda di nombor telefon yang anda berikan.
+            </RadioHintText>
+          </div>
+        </RadioItem>
+        <RadioItem>
+          <RadioButton value="text_message" id="text_message" />
+          <div className="grid">
+            <RadioLabel htmlFor="text_message">Mesej teks</RadioLabel>
+            <RadioHintText>
+              Anda akan menerima kemas kini SMS pada telefon bimbit anda.
+            </RadioHintText>
+          </div>
+        </RadioItem>
+        <RadioItem disabled>
+          <RadioButton value="postal_mail" id="postal_mail" />
+          <div className="grid">
+            <RadioLabel htmlFor="postal_mail">Surat pos</RadioLabel>
+            <RadioHintText>
+              Tidak tersedia buat sementara waktu.
+            </RadioHintText>
+          </div>
+        </RadioItem>
+        <RadioItem>
+          <RadioButton
+            value="disable_notifications"
+            id="disable_notifications"
+          />
+          <RadioLabel htmlFor="disable_notifications">
+            Nyahaktifkan pemberitahuan
+          </RadioLabel>
+        </RadioItem>
+      </Radio>
+    </div>
     ```
 
   </Tab>
@@ -362,6 +395,15 @@ const [value, setValue] = useState("");
   {/* ... */}
 </Radio>
 ```
+
+## Kebolehcapaian
+
+Namakan setiap kumpulan radio, seperti yang ditunjukkan dalam [Penggunaan](#penggunaan). Pembaca skrin menyebut setiap `RadioButton` sebagai butang radio dan menyatakan sama ada ia dipilih.
+
+- Kekunci Tab mengalihkan fokus ke butang radio yang dipilih atau, jika tiada yang dipilih, ke butang radio pertama yang tidak dinyahaktifkan. Butang radio lain bukan hentian Tab.
+- Kekunci anak panah bergerak ke butang radio seterusnya atau sebelumnya yang tidak dinyahaktifkan dan memilihnya, berbalik dari butang radio terakhir ke butang radio pertama, dan dari butang radio pertama ke butang radio terakhir. Anak panah bawah dan kanan bergerak ke hadapan. Anak panah atas dan kiri bergerak ke belakang.
+- Space memilih butang radio yang difokus. Enter tidak.
+- `Radio` yang semua pilihannya dinyahaktifkan bukan hentian Tab.
 
 ## Props
 
@@ -393,6 +435,16 @@ Setiap bahagian meneruskan `ref`nya kepada elemen yang dipaparkannya.
       description: "Nyahaktifkan SEMUA item radio jika ditetapkan kepada true",
       type: "boolean",
       default: "false",
+    },
+    "aria-labelledby": {
+      description:
+        "Id `Label`, atau elemen lain, yang teksnya menamakan kumpulan radio: soalan yang dijawab oleh pilihannya. `htmlFor` pada `Label` tidak menamakan kumpulan itu.",
+      type: "string",
+    },
+    "aria-label": {
+      description:
+        "Nama boleh capai kumpulan radio, apabila tiada label yang kelihatan menamakannya. Pembaca skrin menyebutnya; ia tidak dipaparkan.",
+      type: "string",
     },
   }}
 />

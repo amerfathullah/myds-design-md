@@ -1,89 +1,101 @@
 "use client";
 
 import {
+  Label,
   Radio,
   RadioButton,
   RadioHintText,
   RadioItem,
   RadioLabel,
 } from "@/components/myds";
-import { ComponentProps, useId, useState } from "react";
+import { ComponentProps, useId } from "react";
+
+type Lang = "eng" | "bm";
+type Text = Record<Lang, string>;
+type Option = { value: string; label: Text; hint?: Text; disabled?: boolean };
+
+const question: Text = {
+  eng: "Select your preferred method of contact",
+  bm: "Pilih cara untuk kami menghubungi anda",
+};
+
+const options: Option[] = [
+  {
+    value: "email",
+    label: { eng: "Email", bm: "E-mel" },
+    hint: {
+      eng: "We will send notifications to your registered email address.",
+      bm: "Kami akan menghantar pemberitahuan ke alamat e-mel anda yang berdaftar.",
+    },
+  },
+  {
+    value: "phone_call",
+    label: { eng: "Phone Call", bm: "Panggilan telefon" },
+    hint: {
+      eng: "Our representative will call you on your provided phone number.",
+      bm: "Wakil kami akan menghubungi anda di nombor telefon yang anda berikan.",
+    },
+  },
+  {
+    value: "text_message",
+    label: { eng: "Text Message", bm: "Mesej teks" },
+    hint: {
+      eng: "You will receive SMS updates on your mobile phone.",
+      bm: "Anda akan menerima kemas kini SMS pada telefon bimbit anda.",
+    },
+  },
+  {
+    value: "postal_mail",
+    label: { eng: "Postal Mail", bm: "Surat pos" },
+    hint: {
+      eng: "Not available at the moment.",
+      bm: "Tidak tersedia buat sementara waktu.",
+    },
+    disabled: true,
+  },
+  {
+    value: "disable_notifications",
+    label: { eng: "Disable Notifications", bm: "Nyahaktifkan pemberitahuan" },
+  },
+];
+
+// `lang` picks the text. It isn't Radio's HTML attribute, so it stays here.
+type ExampleProps = Omit<ComponentProps<typeof Radio>, "lang"> & {
+  lang?: Lang;
+};
 
 // Each preview prefixes its ids with one of its own, so the several previews
 // on a page never share an id, and each label points at its own radio
-export function RadioExample(props: ComponentProps<typeof Radio>) {
+function Example({
+  lang = "eng",
+  shown,
+  ...props
+}: ExampleProps & { shown: Option[] }) {
   const id = useId();
   return (
-    <Radio {...props}>
-      <RadioItem>
-        <RadioButton value="email" id={`${id}-email`} />
-        <div className="grid">
-          <RadioLabel htmlFor={`${id}-email`}>Email</RadioLabel>
-          <RadioHintText>
-            We will send notifications to your registered email address.
-          </RadioHintText>
-        </div>
-      </RadioItem>
-      <RadioItem>
-        <RadioButton value="phone_call" id={`${id}-phone_call`} />
-        <div className="grid">
-          <RadioLabel htmlFor={`${id}-phone_call`}>Phone Call</RadioLabel>
-          <RadioHintText>
-            Our representative will call you on your provided phone number.
-          </RadioHintText>
-        </div>
-      </RadioItem>
-      <RadioItem>
-        <RadioButton value="text_message" id={`${id}-text_message`} />
-        <div className="grid">
-          <RadioLabel htmlFor={`${id}-text_message`}>Text Message</RadioLabel>
-          <RadioHintText>
-            You will receive SMS updates on your mobile phone.
-          </RadioHintText>
-        </div>
-      </RadioItem>
-      <RadioItem disabled>
-        <RadioButton value="postal_mail" id={`${id}-postal_mail`} />
-        <div className="grid">
-          <RadioLabel htmlFor={`${id}-postal_mail`}>Postal Mail</RadioLabel>
-          <RadioHintText>Not available at the moment.</RadioHintText>
-        </div>
-      </RadioItem>
-      <RadioItem>
-        <RadioButton
-          value="disable_notifications"
-          id={`${id}-disable_notifications`}
-        />
-        <RadioLabel htmlFor={`${id}-disable_notifications`}>
-          Disable Notifications
-        </RadioLabel>
-      </RadioItem>
-    </Radio>
+    <div className="grid gap-3">
+      <Label id={id} size={props.size} disabled={props.disabled}>
+        {question[lang]}
+      </Label>
+      <Radio aria-labelledby={id} {...props}>
+        {shown.map(({ value, label, hint, disabled }) => (
+          <RadioItem key={value} disabled={disabled}>
+            <RadioButton value={value} id={`${id}-${value}`} />
+            <div className="grid">
+              <RadioLabel htmlFor={`${id}-${value}`}>{label[lang]}</RadioLabel>
+              {hint && <RadioHintText>{hint[lang]}</RadioHintText>}
+            </div>
+          </RadioItem>
+        ))}
+      </Radio>
+    </div>
   );
 }
 
-export function RadioSimpleExample(props: ComponentProps<typeof Radio>) {
-  const id = useId();
-  return (
-    <Radio {...props}>
-      <RadioItem>
-        <RadioButton value="email" id={`${id}-email`} />
-        <div className="grid">
-          <RadioLabel htmlFor={`${id}-email`}>Email</RadioLabel>
-          <RadioHintText>
-            We will send notifications to your registered email address.
-          </RadioHintText>
-        </div>
-      </RadioItem>
-      <RadioItem>
-        <RadioButton value="phone_call" id={`${id}-phone_call`} />
-        <div className="grid">
-          <RadioLabel htmlFor={`${id}-phone_call`}>Phone Call</RadioLabel>
-          <RadioHintText>
-            Our representative will call you on your provided phone number.
-          </RadioHintText>
-        </div>
-      </RadioItem>
-    </Radio>
-  );
+export function RadioExample(props: ExampleProps) {
+  return <Example {...props} shown={options} />;
+}
+
+export function RadioSimpleExample(props: ExampleProps) {
+  return <Example {...props} shown={options.slice(0, 2)} />;
 }

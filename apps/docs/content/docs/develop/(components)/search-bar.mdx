@@ -64,9 +64,12 @@ import {
       UserIcon,
     } from "@amerfathullah/myds-react/icon";
 
+    const inputRef = useRef<HTMLInputElement>(null);
     const [hasFocus, setHasFocus] = useState(false);
+    const [dismissed, setDismissed] = useState(false);
     const [query, setQuery] = useState("");
     const hasQuery = query.length > 0;
+    const open = hasQuery && hasFocus && !dismissed;
 
     const results = notableMalaysians.filter((person) =>
       person.name.toLowerCase().includes(query.toLocaleLowerCase()),
@@ -74,30 +77,39 @@ import {
 
     <SearchBar
       size="large"
+      onFocus={() => setHasFocus(true)}
       onBlur={(e) => {
         const blurredByChild = e.currentTarget.contains(e.relatedTarget);
         if (blurredByChild) return;
         setHasFocus(false);
+        setDismissed(false);
+      }}
+      onKeyDown={(e) => {
+        if (e.key !== "Escape" || !open) return;
+        setDismissed(true);
+        inputRef.current?.focus();
       }}
     >
       <SearchBarInputContainer>
         <SearchBarInput
           aria-label="Search by name"
           placeholder="Search by name"
+          ref={inputRef}
           value={query}
-          onValueChange={setQuery}
-          onFocus={() => setHasFocus(true)}
-          onBlur={() => setHasFocus(false)}
+          onValueChange={(value) => {
+            setQuery(value);
+            setDismissed(false);
+          }}
         />
         {query && <SearchBarClearButton onClick={() => setQuery("")} />}
-        <SearchBarSearchButton />
-        {!hasFocus && (
+        {!hasFocus && !hasQuery && (
           <SearchBarHint className="hidden lg:flex">
             Press <Pill size="small">/</Pill> to search
           </SearchBarHint>
         )}
+        <SearchBarSearchButton />
       </SearchBarInputContainer>
-      <SearchBarResults open={hasQuery && hasFocus}>
+      <SearchBarResults open={open}>
         {hasQuery && !results.length && (
           <p className="text-txt-black-900 text-center">No results found</p>
         )}
@@ -120,6 +132,9 @@ import {
           </SearchBarResultsList>
         )}
       </SearchBarResults>
+      <p role="status" className="sr-only">
+        {open && !results.length && "No results found"}
+      </p>
     </SearchBar>
     ```
 
@@ -483,7 +498,12 @@ The search bar must be controlled with props:
 - Set the `value` and `onValueChange` props for `SearchBarInput`
 - Set the `open` prop for `SearchBarResults`
 
-In the example below, we also keep track of whether the search bar is focused or not with a `hasFocus` state. This lets us open or close `SearchBarResults` based on the input's value and focus state.
+In the example below, two more states decide whether `SearchBarResults` is open:
+
+- `hasFocus`: whether focus is anywhere in the search bar. The results stay open while focus moves to the clear or search button, so a click on a button or a result isn't lost, and close when focus leaves the bar.
+- `dismissed`: whether Escape has closed the results. The library doesn't close them on Escape, because `open` is yours. The query stays, focus goes to the input, and changing the query opens the results again.
+
+The example also puts "No results found" in a `role="status"` element, which is empty until then, so that screen readers announce it. Keep that element on the page from the start, outside `SearchBarResults`, which is hidden while closed.
 
 <Tabs items={["Preview", "Code"]}>
   <Tab value="Preview" className="not-prose h-[420px]">
@@ -511,9 +531,12 @@ In the example below, we also keep track of whether the search bar is focused or
       UserIcon,
     } from "@amerfathullah/myds-react/icon";
 
+    const inputRef = useRef<HTMLInputElement>(null);
     const [hasFocus, setHasFocus] = useState(false);
+    const [dismissed, setDismissed] = useState(false);
     const [query, setQuery] = useState("");
     const hasQuery = query.length > 0;
+    const open = hasQuery && hasFocus && !dismissed;
 
     const results = notableMalaysians.filter((person) =>
       person.name.toLowerCase().includes(query.toLocaleLowerCase()),
@@ -521,30 +544,39 @@ In the example below, we also keep track of whether the search bar is focused or
 
     <SearchBar
       size="large"
+      onFocus={() => setHasFocus(true)}
       onBlur={(e) => {
         const blurredByChild = e.currentTarget.contains(e.relatedTarget);
         if (blurredByChild) return;
         setHasFocus(false);
+        setDismissed(false);
+      }}
+      onKeyDown={(e) => {
+        if (e.key !== "Escape" || !open) return;
+        setDismissed(true);
+        inputRef.current?.focus();
       }}
     >
       <SearchBarInputContainer>
         <SearchBarInput
           aria-label="Search by name"
           placeholder="Search by name"
+          ref={inputRef}
           value={query}
-          onValueChange={setQuery}
-          onFocus={() => setHasFocus(true)}
-          onBlur={() => setHasFocus(false)}
+          onValueChange={(value) => {
+            setQuery(value);
+            setDismissed(false);
+          }}
         />
         {query && <SearchBarClearButton onClick={() => setQuery("")} />}
-        <SearchBarSearchButton />
-        {!hasFocus && (
+        {!hasFocus && !hasQuery && (
           <SearchBarHint className="hidden lg:flex">
             Press <Pill size="small">/</Pill> to search
           </SearchBarHint>
         )}
+        <SearchBarSearchButton />
       </SearchBarInputContainer>
-      <SearchBarResults open={hasQuery && hasFocus}>
+      <SearchBarResults open={open}>
         {hasQuery && !results.length && (
           <p className="text-txt-black-900 text-center">No results found</p>
         )}
@@ -567,6 +599,9 @@ In the example below, we also keep track of whether the search bar is focused or
           </SearchBarResultsList>
         )}
       </SearchBarResults>
+      <p role="status" className="sr-only">
+        {open && !results.length && "No results found"}
+      </p>
     </SearchBar>
 
 ```
@@ -670,6 +705,8 @@ type={{
 `SearchBarResultsList` is abstracted from cmdk's `Command.List`. Please refer to the API references in [this documentation](https://github.com/pacocoursey/cmdk#list-cmdk-list)
 
 Its accessible name is "Suggestions" by default. Pass an `aria-label` to replace it, for example `aria-label="Cadangan"`. cmdk's `label` also names it, but an `aria-label` wins when you pass both.
+
+Use at most one `SearchBarResultsList` and one `SearchBarResults` in each `SearchBar`, with the list inside the results panel or on its own. Don't portal the list out of the panel, and don't use cmdk's own `Command.List` in its place. Two lists, or two panels with no `id`, share one id, and the keys reach only one of the lists. With cmdk's list, or a list portalled out of a closed panel, the input reports collapsed and the keys don't reach the results, though they show.
 
 ### SearchBarResultsItem
 

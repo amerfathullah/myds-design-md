@@ -16,7 +16,10 @@
 // diagnostics, not failures. In the docs' controlled composition, typing,
 // ArrowDown and ArrowUp keep `aria-activedescendant` inside the element
 // `aria-controls` names, and a query with no matches leaves the input
-// collapsed with none.
+// collapsed with none. Its results stay open while focus is in the bar, so a
+// click on a result or on Clear lands, close on Escape until the query
+// changes (#404, #407), and "No results found" reaches a status region that's
+// there from load (#401).
 //
 // The page is search-bar-wiring.page.jsx: the React components themselves,
 // rendered to HTML in Node by search-bar-wiring.server.jsx, then bundled
@@ -157,14 +160,14 @@ function serverHtml(name, logged) {
   }
 }
 
-// Opens a page with the server HTML of the composition `name`, and runs `use`
-// on it once React has hydrated it, with what the server and the page have
-// logged so far as errors or warnings
-async function withPage(name, use) {
+// Opens a page `width` wide with the server HTML of the composition `name`,
+// and runs `use` on it once React has hydrated it, with what the server and
+// the page have logged so far as errors or warnings
+async function withPage(name, use, width = 1280) {
   const logged = [];
   const html = serverHtml(name, logged);
   const context = await browser.newContext({
-    viewport: { width: 1280, height: 800 },
+    viewport: { width, height: 800 },
   });
   try {
     const page = await context.newPage();
@@ -240,7 +243,10 @@ const wired = {
   "author values": { search: { expanded: "false", controls: "panel" } },
   suspense: { search: { expanded: "false", controls: "listbox" } },
   "suspense, given id": { search: { expanded: "false", controls: "listbox" } },
-  docs: { docs: { expanded: "false", controls: "panel" } },
+  docs: {
+    docs: { expanded: "false", controls: "panel" },
+    second: { expanded: "false", controls: "panel" },
+  },
 };
 // The compositions with <Suspense> boundaries, whose lists hydrate after the
 // bar does
@@ -414,5 +420,266 @@ test("in the docs' controlled composition, typing, ArrowDown and ArrowUp keep ar
       active: "none",
     });
     assert.deepEqual(violated(await axe(page), t, 'after "azz"'), []);
+    assert.deepEqual(logged, []);
+  }));
+
+// The docs' controlled composition in the bar `bar`: what its input reports
+// and holds, whether its panel and hint show, what has focus, and what its
+// status region says
+const example = (page, bar = "docs") =>
+  page.evaluate((bar) => {
+    const root = document.querySelector(`[data-bar="${bar}"]`);
+    const input = root.querySelector("input");
+    const { activeElement } = document;
+    return {
+      query: input.value,
+      expanded: input.getAttribute("aria-expanded"),
+      panel: root.querySelector("[data-panel]").checkVisibility(),
+      hint: [...root.querySelectorAll("div")].some(
+        (el) => el.textContent === "Press / to search" && el.checkVisibility(),
+      ),
+      focus:
+        activeElement === input
+          ? "input"
+          : (activeElement.getAttribute("aria-label") ??
+            activeElement.textContent.trim()),
+      status: root.querySelector('[role="status"]').textContent,
+    };
+  }, bar);
+const bar = (page) => page.locator('[data-bar="docs"]');
+const input = (page) => bar(page).getByRole("combobox");
+const button = (page, name) => bar(page).getByRole("button", { name });
+
+// At rest, and with a matching query typed
+const rest = {
+  query: "",
+  expanded: "false",
+  panel: false,
+  hint: true,
+  focus: "",
+  status: "",
+};
+const open = {
+  query: "si",
+  expanded: "true",
+  panel: true,
+  hint: false,
+  focus: "input",
+  status: "",
+};
+const closed = { ...open, expanded: "false", panel: false };
+
+test("in the docs' controlled composition, the results stay open while focus is in the bar, and close once it leaves", () =>
+  withPage("docs", async (page, logged) => {
+    const places = () =>
+      Promise.all(
+        ["Clear", "Search"].map(async (name) => {
+          const { x } = await button(page, name).boundingBox();
+          return x;
+        }),
+      );
+    const { focus: _, ...atRest } = await example(page);
+    assert.deepEqual({ ...atRest, focus: "" }, rest);
+    const search = await button(page, "Search").boundingBox();
+    // The hint sits before the search button, which stays at the bar's end
+    const hint = await bar(page).getByText("to search").boundingBox();
+    assert.ok(hint.x + hint.width <= search.x);
+
+    await input(page).click();
+    await page.keyboard.type("si");
+    assert.deepEqual(await example(page), open);
+    const before = await places();
+    assert.equal(before[1], search.x);
+
+    for (const [key, focus] of [
+      ["Tab", "Clear"],
+      ["Tab", "Search"],
+      ["Shift+Tab", "Clear"],
+      ["Shift+Tab", "input"],
+    ]) {
+      await page.keyboard.press(key);
+      assert.deepEqual(await example(page), { ...open, focus }, key);
+      assert.deepEqual(await places(), before, key);
+    }
+
+    for (let i = 0; i < 3; i++) await page.keyboard.press("Tab");
+    assert.deepEqual(await example(page), {
+      ...closed,
+      focus: "Between the bars",
+    });
+    await input(page).click();
+    assert.deepEqual(await example(page), open);
+    await page.mouse.click(4, 4);
+    const outside = await example(page);
+    assert.deepEqual({ ...outside, focus: "" }, { ...closed, focus: "" });
+    assert.deepEqual(logged, []);
+  }));
+
+for (const width of [1280, 800])
+  test(`in the docs' controlled composition, ${width}px wide, one click chooses a result, and Clear empties the query and returns to the input`, () =>
+    withPage(
+      "docs",
+      async (page, logged) => {
+        await input(page).click();
+        await page.keyboard.type("si");
+        await page.getByRole("option", { name: "Siti Nurhaliza" }).click();
+        assert.deepEqual(await page.evaluate(() => window.chosen), [
+          "Siti Nurhaliza",
+        ]);
+
+        const cleared = { ...closed, query: "" };
+        await button(page, "Clear").click();
+        assert.deepEqual(await example(page), cleared);
+
+        await page.keyboard.type("si");
+        await page.keyboard.press("Tab");
+        await page.keyboard.press("Space");
+        assert.deepEqual(await example(page), cleared);
+
+        // Escape, then Clear: typing still opens the results
+        await page.keyboard.type("si");
+        await page.keyboard.press("Escape");
+        await button(page, "Clear").click();
+        await page.keyboard.type("si");
+        assert.deepEqual(await example(page), open);
+        assert.deepEqual(logged, []);
+      },
+      width,
+    ));
+
+test("in the docs' controlled composition, Escape closes the results, keeps the query, puts focus in the input, and leaves no hidden result to choose", () =>
+  withPage("docs", async (page, logged) => {
+    const active = () =>
+      page.evaluate(() => window.searchBarWiring.activeDescendant("docs"));
+    await input(page).click();
+    await page.keyboard.type("si");
+    await page.keyboard.press("ArrowDown");
+    assert.equal(await active(), "option");
+    await page.keyboard.press("Escape");
+    assert.deepEqual(await example(page), closed);
+    for (const key of ["ArrowDown", "ArrowUp", "Enter"]) {
+      assert.equal(await active(), "none");
+      await page.keyboard.press(key);
+    }
+    assert.equal(await active(), "none");
+    assert.deepEqual(await page.evaluate(() => window.chosen), []);
+    assert.deepEqual(await example(page), closed);
+
+    // Changing the query opens them again, by typing or deleting
+    await page.keyboard.press("End");
+    await page.keyboard.type("t");
+    assert.deepEqual(await example(page), { ...open, query: "sit" });
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Backspace");
+    assert.deepEqual(await example(page), open);
+
+    // So does coming back to the bar
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: "Between the bars" }).focus();
+    await input(page).focus();
+    assert.deepEqual(await example(page), open);
+
+    // On Clear, and in the list, which takes focus from a click on a result,
+    // Escape closes them too
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Escape");
+    assert.deepEqual(await example(page), closed);
+    await page.keyboard.press("End");
+    await page.keyboard.type("t");
+    await page.getByRole("option", { name: "Siti Nurhaliza" }).click();
+    assert.equal((await example(page)).focus, "Suggestions");
+    await page.keyboard.press("Escape");
+    assert.deepEqual(await example(page), { ...closed, query: "sit" });
+
+    // With nothing to close, it leaves focus where it is
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Escape");
+    assert.equal((await example(page)).focus, "Clear");
+    assert.deepEqual(logged, []);
+  }));
+
+test("in the docs' controlled composition, \"No results found\" reaches a status region that's displayed from load, once per showing, in its own bar", (t) =>
+  withPage("docs", async (page, logged) => {
+    const none = "No results found";
+    // Each region from load, and every text each has had since
+    const regions = await page.evaluate(() => {
+      window.regions = [...document.querySelectorAll('[role="status"]')];
+      window.said = window.regions.map(() => []);
+      window.regions.forEach((region, i) =>
+        new MutationObserver(() =>
+          window.said[i].push(region.textContent),
+        ).observe(region, {
+          childList: true,
+          characterData: true,
+          subtree: true,
+        }),
+      );
+      return window.regions.map((region) => ({
+        text: region.textContent,
+        displayed: region.checkVisibility({ visibilityProperty: true }),
+        hidden: region.closest('[aria-hidden="true"]') !== null,
+        inPanel: region.closest("[data-panel]") !== null,
+        bar: region.closest("[data-bar]").dataset.bar,
+      }));
+    });
+    assert.deepEqual(
+      regions,
+      ["docs", "second"].map((bar) => ({
+        text: "",
+        displayed: true,
+        hidden: false,
+        inPanel: false,
+        bar,
+      })),
+    );
+    const said = () => page.evaluate(() => window.said);
+
+    // As the first key, with the panel closed until then
+    await input(page).click();
+    await page.keyboard.type("x");
+    const nothing = {
+      ...closed,
+      query: "x",
+      panel: true,
+      status: none,
+    };
+    assert.deepEqual(await example(page), nothing);
+    // More keys that match nothing don't say it again
+    await page.keyboard.type("x");
+    assert.deepEqual(await said(), [[none], []]);
+    assert.deepEqual(violated(await axe(page), t, 'after "xx"'), []);
+
+    // Empty once the message goes: on Escape, on leaving the bar, with a
+    // cleared query and with a matching one
+    await page.keyboard.press("Escape");
+    assert.deepEqual(await example(page), { ...closed, query: "xx" });
+    await page.keyboard.press("Backspace");
+    assert.deepEqual(await example(page), nothing);
+    await page.getByRole("button", { name: "Between the bars" }).focus();
+    assert.equal((await example(page)).status, "");
+    await input(page).focus();
+    assert.deepEqual(await example(page), nothing);
+    await button(page, "Clear").click();
+    assert.equal((await example(page)).status, "");
+    await page.keyboard.type("a");
+    assert.equal((await example(page)).status, "");
+    // With the panel already open
+    await page.keyboard.type("x");
+    assert.deepEqual(await example(page), { ...nothing, query: "ax" });
+    await page.keyboard.press("Backspace");
+    await page.keyboard.press("Backspace");
+    assert.equal((await example(page)).status, "");
+
+    assert.deepEqual(await said(), [
+      [none, "", none, "", none, "", none, ""],
+      [],
+    ]);
+    // The regions are the ones the page loaded with
+    assert.equal(
+      await page.evaluate(() =>
+        window.regions.every((region) => region.isConnected),
+      ),
+      true,
+    );
     assert.deepEqual(logged, []);
   }));

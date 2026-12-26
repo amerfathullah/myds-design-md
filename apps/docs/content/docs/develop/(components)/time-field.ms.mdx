@@ -63,7 +63,7 @@ Medan masa memaparkan jam 12 jam (dengan AM/PM) atau jam 24 jam mengikut lokalit
 ### Medan masa atau slot masa?
 
 - Gunakan **`TimeField`** apabila pengguna boleh memasukkan sebarang masa, seperti masa sesuatu kejadian berlaku.
-- Gunakan **[slot masa](#slot-masa)** apabila pengguna menempah daripada kekosongan yang tetap, seperti masa temu janji di kaunter.
+- Gunakan **[slot masa](#time-slots)** apabila pengguna menempah daripada kekosongan yang tetap, seperti masa temu janji di kaunter.
 
 ## Contoh
 
@@ -139,7 +139,7 @@ Untuk menggunakan medan masa dalam keadaan terkawal, tetapkan prop `value` dan k
 
 `step` adalah dalam saat dan lalainya `60`, jadi medan memaparkan jam dan minit tanpa saat. Tetapkan `step={900}` untuk langkah 15 minit: kekunci anak panah dan kawalan putar pelayar menggerakkan minit sebanyak 15.
 
-Pelayar menganggap `step` sebagai peraturan pengesahan. Tidak semua pelayar menghalang pengguna menaip minit lain (seperti `16:07`); input kemudiannya ditanda `:invalid` dan gagal pengesahan borang. Semak nilainya semasa hantar, atau gunakan [slot masa](#slot-masa) apabila hanya masa tetap dibenarkan.
+Pelayar menganggap `step` sebagai peraturan pengesahan. Tidak semua pelayar menghalang pengguna menaip minit lain (seperti `16:07`); input kemudiannya ditanda `:invalid` dan gagal pengesahan borang. Semak nilainya semasa hantar, atau gunakan [slot masa](#time-slots) apabila hanya masa tetap dibenarkan.
 
 <Tabs items={["Pratonton", "Kod"]}>
   <Tab value="Pratonton">
@@ -200,7 +200,7 @@ Untuk menanda medan masa yang gagal pengesahan, tetapkan prop `invalid` kepada `
   </Tab>
 </Tabs>
 
-## Slot masa
+## Slot masa [#time-slots]
 
 Apabila pengguna menempah daripada kekosongan yang tetap, seperti temu janji kaunter setiap 15 minit, tawarkan masa yang tersedia sebagai pilihan dalam [`Select`](/docs/develop/select) dan bukannya `TimeField`. Pengguna hanya boleh memilih masa yang benar-benar ditawarkan, dan anda menentukan cara setiap masa ditulis.
 

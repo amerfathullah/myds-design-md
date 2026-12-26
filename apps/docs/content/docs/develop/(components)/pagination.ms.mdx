@@ -6,14 +6,6 @@ description: Membolehkan pengguna menavigasi kandungan yang telah dibahagikan ke
 import {
   SimplePagination as AutoPagination,
   SelfPagination,
-  Pagination,
-  PaginationContext,
-  PaginationContent,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationNext,
-  PaginationNumber,
-  PaginationPrevious,
 } from "@/components/myds";
 import { Quicklinks } from "@/components/quicklinks";
 import Preview from "@/components/preview";
@@ -51,10 +43,8 @@ import { Tab, Tabs } from "fumadocs-ui/components/tabs";
 
 <Quicklinks
   links={{
-    storybook:
-      "https://myds-storybook.vercel.app/?path=/docs/govtechmy-myds-react-pagination--docs",
     source:
-      "https://github.com/govtechmy/myds/blob/main/packages/react/src/components/pagination.tsx",
+      "https://github.com/amerfathullah/myds-design-md/blob/main/packages/react/src/components/pagination.tsx",
   }}
 />
 
@@ -271,7 +261,7 @@ Gunakan props `type` untuk menukar jenis komponen `AutoPagination`. Contoh pengg
   </Tab>
 </Tabs>
 
-### Konfigurasi Paginasi
+### Konfigurasi Paginasi [#pagination-configurations]
 
 Penggunaan `AutoPagination` atau pemasangan manual subkomponen paginasi memerlukan penggunaan `prop` seperti `page`, `limit` dan `count`. Fungsi dan rupa komponen paginasi akan dipengaruhi oleh prop-prop tersebut.
 

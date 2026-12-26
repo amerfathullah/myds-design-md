@@ -11,8 +11,9 @@ import defaultMdxComponents from "fumadocs-ui/mdx";
 import { Heading } from "fumadocs-ui/components/heading";
 import Image from "next/image";
 import { darkify } from "@/lib/constant";
+import { docsHref } from "@/lib/docs-href";
 import { getRosetta } from "@/locales/_server";
-import { ImgHTMLAttributes } from "react";
+import { ComponentProps, ImgHTMLAttributes } from "react";
 
 export default async function Page({
   params,
@@ -33,6 +34,21 @@ export default async function Page({
         <MDX
           components={{
             ...defaultMdxComponents,
+            a: ({
+              href,
+              ...props
+            }: ComponentProps<typeof defaultMdxComponents.a>) => (
+              <defaultMdxComponents.a {...props} href={docsHref(href, lang)} />
+            ),
+            Card: ({
+              href,
+              ...props
+            }: ComponentProps<typeof defaultMdxComponents.Card>) => (
+              <defaultMdxComponents.Card
+                {...props}
+                href={docsHref(href, lang)}
+              />
+            ),
             h1: (props) => (
               <Heading as="h1" {...props} className="font-body font-semibold" />
             ),

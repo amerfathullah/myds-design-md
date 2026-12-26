@@ -235,7 +235,7 @@ const pages = {
     file: "toast.ms.mdx",
     codeTab: '<Tab value="Kod">',
     anatomy: 'title="Anatomi"',
-    advanced: "### Penggunaan Lanjutan",
+    advanced: "### Penggunaan Lanjutan [#advanced-usage]",
   },
 } as const;
 type Page = keyof typeof pages;

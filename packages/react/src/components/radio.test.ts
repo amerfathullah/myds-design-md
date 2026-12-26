@@ -819,6 +819,43 @@ test("a RadioButton in a wrapper that forwards `disabled` can't be chosen in a d
   expect(email.getAttribute("aria-checked")).toBe("false");
 });
 
+// RadioItem's `disabled` is its own prop, and a `<div>` takes none (#352). The
+// item's context carries it to the RadioButton, RadioLabel and RadioHintText.
+describe("a RadioItem's `disabled`", () => {
+  const settings = [true, false, undefined] as const;
+  const cases = settings.flatMap((group) =>
+    settings.map((item) => ({ group, item })),
+  );
+  const tree = ({ group, item }: (typeof cases)[number]) =>
+    radio(
+      { disabled: group, defaultValue: "email" },
+      option("email", { disabled: item, hints: [{ children: "Hint" }] }),
+    );
+  // The item's `<div>`, and what `disabled` does to its parts
+  const read = (within: ParentNode) => {
+    const email = button(within, "email");
+    return {
+      div: email.parentElement!.hasAttribute("disabled"),
+      button: email.disabled,
+      hint: within.querySelector("[data-hint]")!.getAttribute("aria-disabled"),
+    };
+  };
+  // Radix disables the button if its Radio or the button itself is disabled
+  const want = ({ group, item }: (typeof cases)[number]) => {
+    const disabled = Boolean(group || item);
+    return { div: false, button: disabled, hint: disabled ? "true" : null };
+  };
+
+  test.each(cases)(
+    "never reaches its `<div>`, and disables its button, with Radio's `disabled={$group}` and its own `disabled={$item}`",
+    async (given) => {
+      const { container } = await mount(tree(given));
+      expect(read(container)).toEqual(want(given));
+      expect(read(serverRender(tree(given)))).toEqual(want(given));
+    },
+  );
+});
+
 describe("a RadioLabel and RadioHintText", () => {
   test("carry the data attributes their RadioItem dims them by", async () => {
     const { container } = await mount(

@@ -49,6 +49,7 @@ const sharedNames = [
   "CookieBannerContext",
   "DataTableContext",
   "DialogBodyContext",
+  "DialogContext",
   "InputContext",
   "NavbarContext",
   "NavbarMenuDropdownContext",
@@ -431,12 +432,12 @@ describe.each(conditions)(
     });
 
     // A place made a context twice when two bundled copies of its module ran
-    test("makes 21 React contexts, each in a different place in src", async () => {
+    test("makes 22 React contexts, each in a different place in src", async () => {
       const { contexts } = await census();
       expect({
         made: contexts.length,
         again: contexts.filter((place, i) => contexts.indexOf(place) !== i),
-      }).toEqual({ made: 21, again: [] });
+      }).toEqual({ made: 22, again: [] });
     });
 
     test("makes one toast emitter", async () => {

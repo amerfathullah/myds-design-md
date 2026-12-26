@@ -2,9 +2,11 @@
 // with real mouse, touch and keyboard input. Closing a Dialog returns focus
 // to what opened it, without scrolling, whichever DialogTrigger mounted last
 // (#371); if a menu's item opened it, to the menu's button; if its opener has
-// gone, to the next control (ADR-0019). A press on the overlay that leaves
-// the dialog open leaves focus where it was (#492). The unit tests check
-// more cases of the first in happy-dom, which moves no focus on a press.
+// gone, to the next control (ADR-0019); if the opener was in a dialog or
+// popover that has gone, to what opened that one (#537). A press on the
+// overlay that leaves the dialog open leaves focus where it was (#492). The
+// unit tests check more cases of the first in happy-dom, which moves no focus
+// on a press.
 //
 // The page is dialog-focus.page.jsx: the React components themselves,
 // bundled with esbuild, on the stylesheet the Tailwind import compiles for
@@ -146,6 +148,37 @@ test("closing a Dialog a Dropdown item opened returns focus to the Dropdown's tr
     },
     { animated: true },
   ));
+
+// What opened the last dialog has gone with the dialog or popover before it
+for (const animated of [false, true])
+  for (const input of ["Enter", "click"])
+    for (const [scenario, what, steps] of [
+      ["steps", "a Dialog that closed", ["Next"]],
+      ["steps", "a Dialog reopened by Back", ["Next", "Back"]],
+      ["removed-steps", "a Dialog that was removed", ["Next"]],
+      ["popover", "an app's popover that closed", ["Next"]],
+    ])
+      test(`closing a Dialog opened from ${what} returns focus to what started it, by ${input}, with animations ${animated ? "on" : "off"}`, () =>
+        withPage(
+          scenario,
+          async (page) => {
+            const press = (name) =>
+              input === "click"
+                ? button(page, name).click()
+                : button(page, name).press(input);
+            await press("Start");
+            for (const name of steps) {
+              await opened(page);
+              await press(name);
+              await button(page, name).waitFor({ state: "detached" });
+            }
+            await opened(page);
+            await page.keyboard.press("Escape");
+            await closed(page);
+            assert.equal(await focused(page), "Start");
+          },
+          { animated },
+        ));
 
 test("closing a Dialog that deleted its opener moves focus to the next control", () =>
   withPage(

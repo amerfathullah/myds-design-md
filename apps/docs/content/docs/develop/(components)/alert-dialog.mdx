@@ -372,7 +372,7 @@ To use the alert dialog in an uncontrolled state, set the `defaultOpen` prop to 
 
 To use the alert dialog in the controlled state, utilize the `open` and `onOpenChange` prop to handle the state programmatically.
 
-When the alert dialog closes, focus returns to what had focus when it opened, such as the button that set `open`. If a dropdown item opened it, focus returns to the dropdown's trigger. If that control has gone, for example because the alert dialog deleted its row, focus moves to the next control. To move focus somewhere else, call `event.preventDefault()` in `onCloseAutoFocus` on `AlertDialogContent`, and focus your own element there.
+When the alert dialog closes, focus returns to what had focus when it opened, such as the button that set `open`. If a dropdown item opened it, focus returns to the dropdown's trigger. If that control was in another dialog or popover that has gone too, as when one step opens the next, focus returns to what opened that one. If that control has gone, for example because the alert dialog deleted its row, focus moves to the next control. To move focus somewhere else, call `event.preventDefault()` in `onCloseAutoFocus` on `AlertDialogContent`, and focus your own element there.
 
 <Tabs items={["Preview", "Code"]}>
   <Tab value="Preview">

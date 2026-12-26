@@ -2,9 +2,12 @@
 // `"triggers"`, a Dialog with three DialogTriggers a screen and a half apart;
 // `"locked"`, the same with `dismissible={false}`; `"menu"`, a Dialog opened
 // from a Dropdown item; `"rows"`, a Dialog that deletes the row whose button
-// opened it; or `"date-picker"`, a DatePicker. `window.calls` lists each
-// `onDismiss`.
+// opened it; `"steps"`, a Dialog that opens a second as it closes;
+// `"removed-steps"`, the same with only the current step rendered;
+// `"popover"`, an app's own Radix popover that opens a Dialog as it closes; or
+// `"date-picker"`, a DatePicker. `window.calls` lists each `onDismiss`.
 // The test bundles this file with esbuild.
+import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 
@@ -101,11 +104,63 @@ function Rows() {
   );
 }
 
+// "Start" opens step 1, and "Next" and "Back" move between it and step 2
+function Steps({ removed }) {
+  const [step, setStep] = useState(0);
+  return (
+    <>
+      <Button onClick={() => setStep(1)}>Start</Button>
+      <Button variant="default-outline">Other</Button>
+      {[1, 2]
+        .filter((n) => !removed || n === step)
+        .map((n) => (
+          <Dialog key={n} open={step === n} onOpenChange={() => setStep(0)}>
+            <Body>
+              <Button onClick={() => setStep(3 - n)}>
+                {n === 1 ? "Next" : "Back"}
+              </Button>
+            </Body>
+          </Dialog>
+        ))}
+    </>
+  );
+}
+
+function FromPopover() {
+  const [popover, setPopover] = useState(false);
+  const [open, setOpen] = useState(false);
+  const next = () => {
+    setPopover(false);
+    setOpen(true);
+  };
+  return (
+    <>
+      <PopoverPrimitive.Root open={popover} onOpenChange={setPopover}>
+        <PopoverPrimitive.Trigger asChild>
+          <Button>Start</Button>
+        </PopoverPrimitive.Trigger>
+        <PopoverPrimitive.Portal>
+          <PopoverPrimitive.Content>
+            <Button onClick={next}>Next</Button>
+          </PopoverPrimitive.Content>
+        </PopoverPrimitive.Portal>
+      </PopoverPrimitive.Root>
+      <Button variant="default-outline">Other</Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <Body />
+      </Dialog>
+    </>
+  );
+}
+
 const scenarios = {
   triggers: <Triggers />,
   locked: <Triggers dismissible={false} />,
   menu: <Menu />,
   rows: <Rows />,
+  steps: <Steps />,
+  "removed-steps": <Steps removed />,
+  popover: <FromPopover />,
   "date-picker": <DatePicker aria-label="Tarikh" />,
 };
 

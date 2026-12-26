@@ -2,6 +2,7 @@ import * as React from "react";
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { clx } from "../utils";
 import { useBothRefs } from "../utils/set-ref";
+import { takeEscapeOnReact18 } from "../utils/take-escape";
 import { composeEventHandlers } from "../utils/compose-event-handlers";
 import { keepDisabledTriggerShut } from "../utils/disabled-trigger";
 import { dropClosingTap, usePointerClose } from "../utils/pointer-close";
@@ -580,7 +581,10 @@ const SelectContent: React.ForwardRefExoticComponent<
       _trigger: trigger,
     } = React.useContext(SelectContext);
     const { contentRef, returnFocus } = usePointerClose(trigger);
-    const listRef = useBothRefs(ref, contentRef);
+    const listRef = useBothRefs(
+      useBothRefs(ref, contentRef),
+      takeEscapeOnReact18,
+    );
     // The label that names the trigger names the open list too, unless
     // SelectContent gets a name of its own
     const labelNames =

@@ -36,6 +36,7 @@ import {
   type OpenerRecord,
 } from "../utils/opener";
 import { setRef } from "../utils/set-ref";
+import { takeEscape } from "../utils/take-escape";
 
 // Runs before the browser paints, as a layout effect. On the server, where
 // DialogBody renders nothing, it never runs, so React 18 doesn't warn.
@@ -201,6 +202,7 @@ const DialogBody: ForwardRefExoticComponent<DialogBodyProps> = forwardRef(
     const setContent = useCallback(
       (content: HTMLDivElement | null) => {
         if (content) keepRecord(content, opener);
+        takeEscape(content);
         const cleanup = setRef(ref, content);
         if (typeof cleanup === "function") return () => void cleanup();
       },

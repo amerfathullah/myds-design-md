@@ -1,9 +1,10 @@
 import * as React from "react";
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { clx } from "../utils";
-import { setRef } from "../utils/set-ref";
+import { useBothRefs } from "../utils/set-ref";
 import { composeEventHandlers } from "../utils/compose-event-handlers";
 import { keepDisabledTriggerShut } from "../utils/disabled-trigger";
+import { usePointerClose } from "../utils/pointer-close";
 import { cva } from "class-variance-authority";
 import { ChevronDownFillIcon } from "../icons/chevron-down-fill";
 import { CheckCircleFillIcon } from "../icons/check-circle-fill";
@@ -58,6 +59,10 @@ type SelectInternalProps = {
   // library, which shares this context: then the label names nothing, as
   // before
   _naming?: SelectNaming;
+  // Holds SelectTrigger's button, which SelectContent returns focus to as a
+  // click or tap closes the list. Missing as `_naming` is: then Radix alone
+  // returns focus, as before.
+  _trigger?: React.RefObject<HTMLButtonElement | null>;
 };
 
 // Selects an option of a `multiple` select's form control by default as well,
@@ -134,6 +139,7 @@ const Select: React.ForwardRefExoticComponent<SelectProps> = React.forwardRef(
       setHasLabel,
       setTriggerNamed,
     };
+    const _trigger = React.useRef<HTMLButtonElement | null>(null);
 
     React.useEffect(() => {
       if (props.multiple && !Array.isArray(_uncontrolledValue))
@@ -200,7 +206,7 @@ const Select: React.ForwardRefExoticComponent<SelectProps> = React.forwardRef(
 
     return (
       <SelectContext.Provider
-        value={{ ...props, size, variant, _value, _naming }}
+        value={{ ...props, size, variant, _value, _naming, _trigger }}
       >
         <Root
           ref={ref}
@@ -426,7 +432,12 @@ const SelectTrigger: React.ForwardRefExoticComponent<
     },
     ref,
   ) => {
-    const { variant, size, _naming: naming } = React.useContext(SelectContext);
+    const {
+      variant,
+      size,
+      _naming: naming,
+      _trigger: trigger,
+    } = React.useContext(SelectContext);
 
     // The consumer names the trigger with an `aria-label` or `aria-labelledby`
     // of its own, or with a Label pointed at its `id` or wrapping it, which
@@ -435,19 +446,15 @@ const SelectTrigger: React.ForwardRefExoticComponent<
     const namedByProps =
       props["aria-label"] !== undefined || labelledBy !== undefined;
     const button = React.useRef<HTMLButtonElement | null>(null);
-    // The button goes to the consumer's ref too. A cleanup it returns runs on
-    // unmount, in place of a call with `null`, as Radix's trigger runs it.
-    const buttonRef = React.useCallback(
-      (node: HTMLButtonElement | null) => {
-        button.current = node;
-        const cleanup = setRef(ref, node);
-        if (typeof cleanup === "function")
-          return () => {
-            button.current = null;
-            cleanup();
-          };
-      },
-      [ref],
+    const buttonRef = useBothRefs(
+      ref,
+      React.useCallback(
+        (node: HTMLButtonElement | null) => {
+          button.current = node;
+          if (trigger) trigger.current = node;
+        },
+        [trigger],
+      ),
     );
     const setTriggerNamed = naming?.setTriggerNamed;
     // After every render, as a Label can come or go with any of them
@@ -560,11 +567,19 @@ const SelectContent: React.ForwardRefExoticComponent<
       children,
       position = "popper",
       "aria-labelledby": labelledBy,
+      onCloseAutoFocus,
       ...props
     },
     ref,
   ) => {
-    const { size, multiple, _naming: naming } = React.useContext(SelectContext);
+    const {
+      size,
+      multiple,
+      _naming: naming,
+      _trigger: trigger,
+    } = React.useContext(SelectContext);
+    const { contentRef, returnFocus } = usePointerClose(trigger);
+    const listRef = useBothRefs(ref, contentRef);
     // The label that names the trigger names the open list too, unless
     // SelectContent gets a name of its own
     const labelNames =
@@ -576,7 +591,7 @@ const SelectContent: React.ForwardRefExoticComponent<
     return (
       <SelectPrimitive.Portal>
         <SelectPrimitive.Content
-          ref={ref}
+          ref={listRef}
           className={select_content_cva({ position, size, className })}
           position={position}
           {...props}
@@ -585,6 +600,12 @@ const SelectContent: React.ForwardRefExoticComponent<
           // Radix has no multi-select list, so a `multiple` select's list
           // says it is one itself
           {...(multiple && { "aria-multiselectable": true })}
+          // The consumer's handler, then the library's, then Radix's, which
+          // focuses the trigger without scrolling. A `preventDefault()` in
+          // the consumer's skips both.
+          onCloseAutoFocus={composeEventHandlers(onCloseAutoFocus, () =>
+            returnFocus({ preventScroll: true }),
+          )}
         >
           <SelectPrimitive.Viewport
             className={clx(

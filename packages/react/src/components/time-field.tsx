@@ -4,7 +4,7 @@ import { cva, VariantProps } from "class-variance-authority";
 
 const timefield_container_cva = cva(
   [
-    "flex items-center gap-2 border border-otl-gray-200 rounded-md bg-bg-white text-txt-black-900 shadow-button focus:outline-hidden font-body font-normal",
+    "flex items-center gap-2 border border-otl-gray-200 rounded-md bg-bg-white text-txt-black-900 shadow-button font-body font-normal",
     "focus-within:border-otl-primary-300 focus-within:ring-3 focus-within:ring-fr-primary",
     // The input's aria-invalid, which the invalid prop sets, picks the error
     // styling, so it matches what assistive technology announces. has-

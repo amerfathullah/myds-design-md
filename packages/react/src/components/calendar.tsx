@@ -235,7 +235,7 @@ const components: DayPickerProps["components"] = {
           "px-1.5 py-1 text-base font-semibold",
           view === monthOrYear
             ? // Underlined under forced colours, as today is
-              "text-txt-primary bg-bg-primary-50 ring-fr-primary focus-visible:ring-3 forced-colors:underline forced-colors:decoration-2 forced-colors:underline-offset-4"
+              "text-txt-primary bg-bg-primary-50 forced-colors:underline forced-colors:decoration-2 forced-colors:underline-offset-4"
             : "border-none",
         )}
         onClick={() => switchView(view === monthOrYear ? "day" : monthOrYear)}
@@ -676,18 +676,17 @@ const Calendar: FC<CalendarProps> = ({
           selected: clx(
             "selected",
             props.mode === "single"
-              ? "*:bg-primary-600 *:text-white hover:*:bg-primary-600 hover:*:text-white focus:*:bg-primary-600 focus:*:text-white"
+              ? "*:bg-primary-600 *:text-white hover:*:bg-primary-600 hover:*:text-white"
               : "",
           ),
           today: "today",
           outside: "text-txt-black-900 opacity-50",
           disabled: "",
           range_start:
-            "rounded-l-md bg-bg-primary-100 *:bg-primary-600 *:text-white hover:*:bg-primary-600 hover:*:text-white focus:*:bg-primary-600 focus:*:text-white",
-          range_middle:
-            "in-range bg-bg-primary-100 hover:*:bg-bg-primary-200 focus:*:bg-bg-primary-200",
+            "rounded-l-md bg-bg-primary-100 *:bg-primary-600 *:text-white hover:*:bg-primary-600 hover:*:text-white",
+          range_middle: "in-range bg-bg-primary-100 hover:*:bg-bg-primary-200",
           range_end:
-            "rounded-r-md bg-bg-primary-100 *:bg-primary-600 *:text-white hover:*:bg-primary-600 hover:*:text-white focus:*:bg-primary-600 focus:*:text-white",
+            "rounded-r-md bg-bg-primary-100 *:bg-primary-600 *:text-white hover:*:bg-primary-600 hover:*:text-white",
           hidden: "invisible",
           ...classNames,
         }}

@@ -6,12 +6,20 @@ import {
   ForwardRefExoticComponent,
   JSXElementConstructor,
   ReactElement,
+  RefObject,
+  useCallback,
+  useContext,
+  useMemo,
+  useRef,
 } from "react";
 import * as DropdownPrimitive from "@radix-ui/react-dropdown-menu";
 import { cva, VariantProps } from "class-variance-authority";
 import { Slot } from "@radix-ui/react-slot";
 import { composeEventHandlers } from "../utils/compose-event-handlers";
 import { keepDisabledTriggerShut } from "../utils/disabled-trigger";
+import { usePointerClose } from "../utils/pointer-close";
+import { sharedContext } from "../utils/registry";
+import { useBothRefs } from "../utils/set-ref";
 
 /**----------------------------------------------
  * *                   INFO
@@ -20,16 +28,49 @@ import { keepDisabledTriggerShut } from "../utils/disabled-trigger";
  *
  *---------------------------------------------**/
 
-const Dropdown = DropdownPrimitive.Root;
+type DropdownContextProps = {
+  // Holds DropdownTrigger's element, which DropdownContent returns focus to
+  // as a click or tap closes the menu
+  trigger: RefObject<HTMLElement | null>;
+  modal: boolean;
+};
+
+// `null` outside a Dropdown, and in one of an older copy of the library: then
+// Radix alone returns focus
+const DropdownContext = sharedContext<DropdownContextProps | null>(
+  "DropdownContext",
+  null,
+);
+
+const Dropdown: typeof DropdownPrimitive.Root = (props) => {
+  const { modal = true } = props;
+  const trigger = useRef<HTMLElement | null>(null);
+  const context = useMemo(() => ({ trigger, modal }), [modal]);
+  return (
+    <DropdownContext.Provider value={context}>
+      <DropdownPrimitive.Root {...props} />
+    </DropdownContext.Provider>
+  );
+};
 Dropdown.displayName = "Dropdown";
 
 const DropdownTrigger: ForwardRefExoticComponent<
   ComponentProps<typeof DropdownPrimitive.Trigger>
 > = forwardRef(({ onPointerDown, ...props }, ref) => {
+  const trigger = useContext(DropdownContext)?.trigger;
+  const triggerRef = useBothRefs(
+    ref,
+    useCallback(
+      (node: HTMLButtonElement | null) => {
+        if (trigger) trigger.current = node;
+      },
+      [trigger],
+    ),
+  );
   return (
     <DropdownPrimitive.Trigger
       {...props}
-      ref={ref}
+      ref={triggerRef}
       // The consumer's handler, then the stop for a press on a `:disabled`
       // button, which a disabled fieldset or an `asChild` child's `disabled`
       // makes without the prop
@@ -96,20 +137,52 @@ const DropdownContent = forwardRef<
   ComponentPropsWithoutRef<typeof DropdownPrimitive.Content>
 >(
   (
-    { className, side = "bottom", align = "end", sideOffset = 4, ...props },
+    {
+      className,
+      side = "bottom",
+      align = "end",
+      sideOffset = 4,
+      onInteractOutside,
+      onCloseAutoFocus,
+      ...props
+    },
     ref,
-  ) => (
-    <DropdownPrimitive.Portal>
-      <DropdownPrimitive.Content
-        ref={ref}
-        sideOffset={sideOffset}
-        side={side}
-        align={align}
-        className={dropdown_content_cva({ className })}
-        {...props}
-      />
-    </DropdownPrimitive.Portal>
-  ),
+  ) => {
+    const context = useContext(DropdownContext);
+    const { contentRef, leaveFocus, returnFocus } = usePointerClose(
+      context?.trigger,
+    );
+    const menuRef = useBothRefs(ref, contentRef);
+    return (
+      <DropdownPrimitive.Portal>
+        <DropdownPrimitive.Content
+          ref={menuRef}
+          sideOffset={sideOffset}
+          side={side}
+          align={align}
+          className={dropdown_content_cva({ className })}
+          {...props}
+          // As Radix's own handler, which runs after: a non-modal menu, or a
+          // right-click, leaves focus where the press outside puts it. One
+          // the consumer cancels doesn't count.
+          onInteractOutside={composeEventHandlers(
+            onInteractOutside,
+            ({ detail: { originalEvent } }) => {
+              const { button, ctrlKey } = originalEvent as PointerEvent;
+              const rightClick = button === 2 || (button === 0 && ctrlKey);
+              if (!context?.modal || rightClick) leaveFocus();
+            },
+          )}
+          // The consumer's handler, then the library's, then Radix's, which
+          // focuses the trigger. A `preventDefault()` in the consumer's skips
+          // both.
+          onCloseAutoFocus={composeEventHandlers(onCloseAutoFocus, () =>
+            returnFocus(),
+          )}
+        />
+      </DropdownPrimitive.Portal>
+    );
+  },
 );
 DropdownContent.displayName = "DropdownContent";
 

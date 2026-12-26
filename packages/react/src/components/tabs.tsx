@@ -85,7 +85,7 @@ TabsList.displayName = TabsPrimitive.List.displayName;
 const tabs_trigger_cva = cva(
   [
     "relative flex gap-1 items-center text-txt-black-500 hover:text-txt-black-900 data-[state=active]:text-txt-black-900 focus-visible:outline-hidden border border-transparent",
-    "focus-visible:ring-2 focus-visible:ring-fr-primary space",
+    "focus-visible:ring-2 focus-visible:ring-fr-primary",
     // Forced colours paint the `line` bar and the `pill` and `enclosed` fills
     // as Canvas, so a 2px line under the label marks the active tab there. It
     // is a transparent border: normal colours don't show it, and forced

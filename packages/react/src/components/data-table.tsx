@@ -811,7 +811,7 @@ const RadioColumn = <TData extends Record<string, any>>() => {
             "shadow-button hover:border-otl-gray-300 border-otl-gray-200 flex aspect-square size-4 items-center justify-center rounded-full border",
             // The wrapper can't match :focus-visible itself, so it rings while
             // its input does
-            "has-[:focus-visible]:ring-fr-primary focus:outline-hidden has-[:focus-visible]:ring-3",
+            "has-[:focus-visible]:ring-fr-primary has-[:focus-visible]:ring-3",
             // As Radio: checked, it's primary-600, faded when disabled;
             // unchecked, its input is bg-washed when disabled. The transparent
             // borders, here and on the dot, show under forced colours, in

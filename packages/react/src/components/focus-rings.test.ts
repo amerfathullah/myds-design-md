@@ -5,8 +5,11 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
+import { Calendar } from "./calendar";
 import { DataTable } from "./data-table";
+import { DateField } from "./date-field";
 import { Radio, RadioButton, RadioItem } from "./radio";
+import { TimeField } from "./time-field";
 
 // The class attribute of every element in `html` that `match` picks
 function classesOf(html: string, match: RegExp) {
@@ -86,6 +89,68 @@ describe("the radio focus ring keeps its fr-primary colour", () => {
   });
 });
 
+// A class such as `focus:outline-hidden` applies only while its own element
+// has focus, so on one that never takes focus it does nothing (#449). A
+// `group-`, `peer-`, `has-` or `focus-within:` variant follows another
+// element's focus, so it doesn't count. The markup decides: a natively
+// focusable element or one with a `tabindex` can take focus, hidden or not.
+describe("only an element that can take focus has focus classes of its own", () => {
+  const people = [
+    { id: "1", name: "Ali" },
+    { id: "2", name: "Mei" },
+  ];
+  const columns = [{ id: "name", accessorKey: "name", header: "Name" }];
+  const table = (mode: "radio" | "checkbox") =>
+    createElement(DataTable<{ id: string; name: string }>, {
+      columns,
+      data: people,
+      selection: { id_by: "id", mode },
+    });
+  const day = (date: number) => new Date(2026, 5, date);
+
+  test.each([
+    [
+      "Calendar, single",
+      createElement(Calendar, {
+        mode: "single",
+        month: day(1),
+        selected: day(10),
+      }),
+    ],
+    [
+      "Calendar, range",
+      createElement(Calendar, {
+        mode: "range",
+        month: day(1),
+        selected: { from: day(10), to: day(20) },
+      }),
+    ],
+    ["DateField", createElement(DateField)],
+    ["TimeField", createElement(TimeField)],
+    ["DataTable, radio", table("radio")],
+    ["DataTable, checkbox", table("checkbox")],
+  ])("%s", (_, element) => {
+    const html = renderToStaticMarkup(element);
+    const tags = [...html.matchAll(/<([a-z]+)(?:\s[^>]*)?>/g)];
+    const focusable = ([tag, name]: RegExpMatchArray) =>
+      /^(?:button|input|select|textarea|summary|iframe)$/.test(name!) ||
+      (name === "a" && /\shref=/.test(tag)) ||
+      /\stabindex=/.test(tag);
+    // It renders something that can take focus
+    expect(tags.filter(focusable)).not.toEqual([]);
+    expect(
+      tags
+        .filter((tag) => !focusable(tag))
+        .flatMap(([tag, name]) =>
+          (tag.match(/\sclass="([^"]*)"/)?.[1] ?? "")
+            .split(" ")
+            .filter((token) => /(?:^|:)focus(?:-visible)?:/.test(token))
+            .map((token) => `<${name}> ${token}`),
+        ),
+    ).toEqual([]);
+  });
+});
+
 // Each component's source, without its comments, some of which keep code
 // that no longer renders
 const sources = readdirSync(__dirname)
@@ -129,6 +194,13 @@ describe("the component sources", () => {
         /(?:^|:)(?:ring|outline)-(?!fr-|offset-fr-|\d|\[\d+(?:\.\d+)?px\]|offset-\d|inset$|hidden$|none$|solid$|dashed$|dotted$|double$)/,
       ),
     ).toEqual([]);
+  });
+
+  // `focus:*:` styles the children of the element that has focus. The
+  // Calendar put it on its day cells, which never take focus (#449): only the
+  // day buttons inside them do, and those draw their own ring.
+  test("style no child of a focused element", () => {
+    expect(classesMatching(/(?:^|:)focus(?:-visible)?:\*{1,2}:/)).toEqual([]);
   });
 
   // A ring's offset is the band a filled control draws between its fill and

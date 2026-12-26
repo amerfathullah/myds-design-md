@@ -2,7 +2,8 @@
 // the Select pages a search field and a button inside the list, which the
 // keyboard can't reach (#348). So this holds every field on the Input and
 // TextArea pages to a Label of its own, each Code tab to its Preview, and the
-// list's header and footer to plain text, on the English and Malay pages.
+// list's header and footer to plain text, on the English and Malay pages. The
+// Malay TextArea page also kept English placeholders and headings (#350).
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
@@ -22,12 +23,22 @@ const code = (source) =>
     .map((line) => line.trim())
     .filter(Boolean)
     .join("\n");
+// The Controlled preview is a component that holds the state its Code tab shows
+const controlled = (preview) =>
+  preview.replace(
+    /^([\s\S]*?)<ControlledInput id="([^"]+)" initialValue="([^"]+)" \/>/,
+    (_, before, id, value) =>
+      `const [value, setValue] = useState("${value}");\n${before}<Input id="${id}" value={value} onChange={(e) => setValue(e.target.value)} />`,
+  );
 const examples = (source) =>
   [
     ...source.matchAll(
       /<Tab value="(?:Preview|Pratonton)"[^>]*>\n([\s\S]*?)<\/Tab>\s*<Tab value="(?:Code|Kod)">\s*```tsx\n([\s\S]*?)```/g,
     ),
-  ].map(([, preview, tab]) => ({ preview: code(preview), tab: code(tab) }));
+  ].map(([, preview, tab]) => ({
+    preview: controlled(code(preview)),
+    tab: code(tab),
+  }));
 
 // The ids of the elements named `tag` in `source`, or, for a Label, of the
 // fields they name
@@ -87,3 +98,18 @@ for (const file of ["select.mdx", "select.ms.mdx"])
     for (const [, , content] of parts)
       assert.match(content.trim(), /^<p className="[^"]*">[^<>{}]+<\/p>$/);
   });
+
+test("text-area.ms.mdx: no placeholder or heading is the English page's", () => {
+  const texts = (source) => [
+    ...[...source.matchAll(/placeholder="([^"]*)"/g)].map(([, text]) => text),
+    ...[...source.matchAll(/^###? (.+)$/gm)].map(([, text]) => text),
+  ];
+  const english = texts(read("text-area.mdx"));
+  const malay = texts(read("text-area.ms.mdx"));
+  assert.equal(malay.length, english.length);
+  // Props is the heading on every Malay page, and TextArea is the code's name
+  assert.deepEqual(
+    malay.filter((text) => english.includes(text)),
+    ["Props", "TextArea"],
+  );
+});

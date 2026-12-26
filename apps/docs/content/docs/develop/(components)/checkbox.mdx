@@ -4,6 +4,7 @@ description: Allows users to make a binary choice, such as selecting or not sele
 ---
 
 import { Quicklinks } from "@/components/quicklinks";
+import { ControlledCheckbox } from "@/components/controlled";
 import { Checkbox, Label } from "@/components/myds";
 import { TypeTable } from "fumadocs-ui/components/type-table";
 import { Tab, Tabs } from "fumadocs-ui/components/tabs";
@@ -109,13 +110,19 @@ To manage the state of controlled checkboxes, you need to provide the `checked` 
         <span>Uncontrolled state</span>
       </Label>
       <Label className="flex items-center gap-2">
-        <Checkbox checked={true} />
+        <ControlledCheckbox initialChecked />
         <span>Controlled state</span>
       </Label>
     </div>
   </Tab>
   <Tab value="Code">
     ```tsx
+    import { useState } from "react";
+    import { Checkbox } from "@amerfathullah/myds-react/checkbox";
+    import { Label } from "@amerfathullah/myds-react/label";
+
+    const [checked, setChecked] = useState<boolean | "indeterminate">(true);
+
     <>
       {/* Uncontrolled state */}
       <Label>
@@ -125,7 +132,7 @@ To manage the state of controlled checkboxes, you need to provide the `checked` 
 
       {/* Controlled state */}
       <Label>
-        <Checkbox checked={true} />
+        <Checkbox checked={checked} onCheckedChange={setChecked} />
         <span>Controlled state</span>
       </Label>
     </>

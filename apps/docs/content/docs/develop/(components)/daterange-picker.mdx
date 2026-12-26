@@ -4,6 +4,7 @@ description: Allows users to select a date range from an interactive calendar.
 ---
 
 import { Quicklinks } from "@/components/quicklinks";
+import { ControlledDateRangePicker } from "@/components/controlled";
 import {
   DatePicker,
   DateRangePicker,
@@ -110,18 +111,23 @@ To use the daterange picker in the controlled state, set the `value` prop to the
         </div>
         <div>
             Controlled
-            <DateRangePicker value={{ from: YESTERDAY, to: TOMORROW }} />
+            <ControlledDateRangePicker initialValue={{ from: YESTERDAY, to: TOMORROW }} />
         </div>
     </div>
   </Tab>
   <Tab value="Code">
     ```tsx
+    import { useState } from "react";
+    import { DateRangePicker, type DateRange } from "@amerfathullah/myds-react/daterange-picker";
+
+    const [range, setRange] = useState<DateRange>({ from: new Date(/* yesterday */), to: new Date(/* tomorrow */) });
+
     <>
         {/* Uncontrolled state */}
-        <DatePicker defaultValue={{ from: new Date(/* yesterday */), to: new Date(/* tomorrow */) }} />
+        <DateRangePicker defaultValue={{ from: new Date(/* yesterday */), to: new Date(/* tomorrow */) }} />
 
         {/* Controlled state */}
-        <DatePicker value={{ from: new Date(/* yesterday */), to: new Date(/* tomorrow */) }} />
+        <DateRangePicker value={range} onValueChange={setRange} />
     </>
     ```
 
@@ -318,17 +324,15 @@ Default value is `en`. To switch to Bahasa Melayu, pass `ms`.
     },
     defaultValue: {
       description: "Initial state of the daterange picker (uncontrolled)",
-      type: "boolean | indeterminate",
-      default: "false",
+      type: "DateRange",
     },
     value: {
       description: "State of the daterange picker (controlled)",
-      type: "boolean | indeterminate",
-      default: "false",
+      type: "DateRange",
     },
     onValueChange: {
       description: "Change event listener (controlled)",
-      type: "(date: Date ) => void",
+      type: "(date: DateRange) => void",
     },
     placeholder: {
       description: "Placeholder text for the daterange picker",

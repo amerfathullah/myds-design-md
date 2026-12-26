@@ -4,6 +4,7 @@ description: Pop-up modal yang direka untuk menarik perhatian pengguna untuk tin
 ---
 
 import { Quicklinks } from "@/components/quicklinks";
+import { ControlledAlertDialog } from "@/components/controlled";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -400,7 +401,7 @@ Apabila dialog amaran ditutup, fokus kembali kepada kawalan yang mempunyai fokus
         </div>
         <div>
             Terkawal
-            <AlertDialog variant="success" open={false}>
+            <ControlledAlertDialog variant="success">
                 <AlertDialogTrigger>
                     <Button variant="primary-fill">Buka Dialog (Terkawal)</Button>
                 </AlertDialogTrigger>
@@ -417,13 +418,27 @@ Apabila dialog amaran ditutup, fokus kembali kepada kawalan yang mempunyai fokus
                     </AlertDialogClose>
                     </AlertDialogAction>
                 </AlertDialogContent>
-            </AlertDialog>
+            </ControlledAlertDialog>
         </div>
     </div>
 
   </Tab>
   <Tab value="Kod">
     ```tsx
+    import { useState } from "react";
+    import {
+      AlertDialog,
+      AlertDialogAction,
+      AlertDialogClose,
+      AlertDialogContent,
+      AlertDialogDescription,
+      AlertDialogTitle,
+      AlertDialogTrigger,
+    } from "@amerfathullah/myds-react/alert-dialog";
+    import { Button } from "@amerfathullah/myds-react/button";
+
+    const [open, setOpen] = useState(false);
+
     <>
         {/* Keadaan Tidak Terkawal */}
         <AlertDialog variant="success" defaultOpen={false}>
@@ -445,7 +460,7 @@ Apabila dialog amaran ditutup, fokus kembali kepada kawalan yang mempunyai fokus
         </AlertDialog>
 
         {/* Keadaan Terkawal */}
-        <AlertDialog variant="success" open={false}>
+        <AlertDialog variant="success" open={open} onOpenChange={setOpen}>
             <AlertDialogTrigger>
                 <Button variant="primary-fill">Buka Dialog (Terkawal)</Button>
             </AlertDialogTrigger>

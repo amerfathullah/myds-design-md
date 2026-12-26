@@ -4,6 +4,7 @@ description: The input component is a text input field that allows users to inpu
 ---
 
 import { Quicklinks } from "@/components/quicklinks";
+import { ControlledInput } from "@/components/controlled";
 import { TypeTable } from "fumadocs-ui/components/type-table";
 import { Tab, Tabs } from "fumadocs-ui/components/tabs";
 import {
@@ -156,12 +157,18 @@ To use the input in the controlled state, utilize the `value` and `onChange` pro
       </div>
       <div className="flex w-full flex-col gap-2">
         <Label htmlFor="input-controlled" size="small">Name</Label>
-        <Input id="input-controlled" value="Controlled" />
+        <ControlledInput id="input-controlled" initialValue="Controlled" />
       </div>
     </div>
   </Tab>
   <Tab value="Code">
 ```tsx
+import { useState } from "react";
+import { Input } from "@amerfathullah/myds-react/input";
+import { Label } from "@amerfathullah/myds-react/label";
+
+const [value, setValue] = useState("Controlled");
+
 <div className="flex w-full flex-col gap-4">
   <div className="flex w-full flex-col gap-2">
     <Label htmlFor="input-uncontrolled" size="small">Name</Label>
@@ -169,7 +176,7 @@ To use the input in the controlled state, utilize the `value` and `onChange` pro
   </div>
   <div className="flex w-full flex-col gap-2">
     <Label htmlFor="input-controlled" size="small">Name</Label>
-    <Input id="input-controlled" value="Controlled" />
+    <Input id="input-controlled" value={value} onChange={(e) => setValue(e.target.value)} />
   </div>
 </div>
 ```
@@ -339,10 +346,8 @@ You can add an addon to the input field by using the `InputAddon` component. The
       type: "string",
     },
     onChange: {
-      description:
-        "Callback function when the value of the input changes (controlled)",
-      type: "function",
-      typeDescription: "(value: string) => void",
+      description: "Change event listener (controlled)",
+      type: "(event: ChangeEvent<HTMLInputElement>) => void",
     },
     disabled: {
       type: "boolean",

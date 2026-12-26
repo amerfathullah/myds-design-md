@@ -4,6 +4,7 @@ description: Komponen input adalah medan input teks yang membolehkan pengguna me
 ---
 
 import { Quicklinks } from "@/components/quicklinks";
+import { ControlledInput } from "@/components/controlled";
 import { TypeTable } from "fumadocs-ui/components/type-table";
 import { Tab, Tabs } from "fumadocs-ui/components/tabs";
 import {
@@ -156,12 +157,18 @@ Untuk menggunakan input dalam keadaan terkawal, gunakan prop `value` dan `onChan
       </div>
       <div className="flex w-full flex-col gap-2">
         <Label htmlFor="input-controlled" size="small">Nama</Label>
-        <Input id="input-controlled" value="Terkawal" />
+        <ControlledInput id="input-controlled" initialValue="Terkawal" />
       </div>
     </div>
   </Tab>
   <Tab value="Kod">
 ```tsx
+import { useState } from "react";
+import { Input } from "@amerfathullah/myds-react/input";
+import { Label } from "@amerfathullah/myds-react/label";
+
+const [value, setValue] = useState("Terkawal");
+
 <div className="flex w-full flex-col gap-4">
   <div className="flex w-full flex-col gap-2">
     <Label htmlFor="input-uncontrolled" size="small">Nama</Label>
@@ -169,7 +176,7 @@ Untuk menggunakan input dalam keadaan terkawal, gunakan prop `value` dan `onChan
   </div>
   <div className="flex w-full flex-col gap-2">
     <Label htmlFor="input-controlled" size="small">Nama</Label>
-    <Input id="input-controlled" value="Terkawal" />
+    <Input id="input-controlled" value={value} onChange={(e) => setValue(e.target.value)} />
   </div>
 </div>
 ```
@@ -339,10 +346,8 @@ Anda boleh menambah tambahan pada medan input dengan menggunakan komponen `Input
       type: "string",
     },
     onChange: {
-      description:
-        "Fungsi panggilan balik apabila nilai input berubah (terkawal)",
-      type: "function",
-      typeDescription: "(value: string) => void",
+      description: "Pendengar acara perubahan (terkawal)",
+      type: "(event: ChangeEvent<HTMLInputElement>) => void",
     },
     disabled: {
       type: "boolean",

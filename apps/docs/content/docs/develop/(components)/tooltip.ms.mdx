@@ -5,6 +5,7 @@ description: Komponen ini menawarkan maklumat ringkas apabila pengguna meletakka
 
 import { Quicklinks } from "@/components/quicklinks";
 import Preview from "@/components/preview";
+import { ControlledTooltip } from "@/components/controlled";
 import { TypeTable } from "fumadocs-ui/components/type-table";
 import { Tab, Tabs } from "fumadocs-ui/components/tabs";
 import {
@@ -73,25 +74,27 @@ Untuk menggunakan komponen dalam keadaan terkawal, gunakan prop `open` dan `onOp
 
 <Tabs items={["Pratonton", "Kod"]}>
   <Tab value="Pratonton" className="not-prose flex justify-center">
-    <Tooltip open={true}>
+    <ControlledTooltip initialOpen>
       <TooltipTrigger aria-label="Maklumat lanjut">
           <QuestionCircleIcon />
       </TooltipTrigger>
       <TooltipContent>Ini merupakan penjelasan ringkas.</TooltipContent>
-  </Tooltip>
+    </ControlledTooltip>
   </Tab>
   <Tab value="Kod">
-    ```tsx 
+    ```tsx
+    import { useState } from "react";
     import { Tooltip, TooltipTrigger, TooltipContent } from "@amerfathullah/myds-react/tooltip";
     import { QuestionCircleIcon } from "@amerfathullah/myds-react/icon";
 
-    <Tooltip open={true}>
+    const [open, setOpen] = useState(true);
+
+    <Tooltip open={open} onOpenChange={setOpen}>
       <TooltipTrigger aria-label="Maklumat lanjut">
           <QuestionCircleIcon />
       </TooltipTrigger>
       <TooltipContent>Ini merupakan penjelasan ringkas.</TooltipContent>
-
-  </Tooltip>
+    </Tooltip>
     ```
   </Tab>
 </Tabs>

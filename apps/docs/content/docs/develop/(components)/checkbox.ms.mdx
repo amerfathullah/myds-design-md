@@ -4,6 +4,7 @@ description: Membolehkan pengguna membuat pilihan binari, seperti memilih atau t
 ---
 
 import { Quicklinks } from "@/components/quicklinks";
+import { ControlledCheckbox } from "@/components/controlled";
 import { Checkbox, Label } from "@/components/myds";
 import { TypeTable } from "fumadocs-ui/components/type-table";
 import { Tab, Tabs } from "fumadocs-ui/components/tabs";
@@ -109,13 +110,19 @@ Untuk menguruskan keadaan kotak semak terkawal, anda perlu menyediakan prop `che
         <span>Keadaan tidak terkawal</span>
       </Label>
       <Label className="flex items-center gap-2">
-        <Checkbox checked={true} />
+        <ControlledCheckbox initialChecked />
         <span>Keadaan terkawal</span>
       </Label>
     </div>
   </Tab>
   <Tab value="Kod">
     ```tsx
+    import { useState } from "react";
+    import { Checkbox } from "@amerfathullah/myds-react/checkbox";
+    import { Label } from "@amerfathullah/myds-react/label";
+
+    const [checked, setChecked] = useState<boolean | "indeterminate">(true);
+
     <>
       {/* Keadaan tidak terkawal */}
       <Label>
@@ -125,7 +132,7 @@ Untuk menguruskan keadaan kotak semak terkawal, anda perlu menyediakan prop `che
 
       {/* Keadaan terkawal */}
       <Label>
-        <Checkbox checked={true} />
+        <Checkbox checked={checked} onCheckedChange={setChecked} />
         <span>Keadaan terkawal</span>
       </Label>
     </>

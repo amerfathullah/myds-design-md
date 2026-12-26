@@ -8,6 +8,7 @@ import { TextArea } from "@amerfathullah/myds-react/textarea";
  * TextArea is a multi-line text input component designed for longer form content.
  * Unlike the Input component which is limited to a single line, TextArea expands
  * vertically to accommodate multiple lines of text.
+ * Name it with a `Label` (`htmlFor`) and pass the matching `id`.
  *
  * > Kertas putih di atas meja,
  * > Tempat menulis kata hati,
@@ -16,9 +17,13 @@ import { TextArea } from "@amerfathullah/myds-react/textarea";
  *
  * ### Usage
  * ```tsx
+ * import { Label } from "@amerfathullah/myds-react/label";
  * import { TextArea } from "@amerfathullah/myds-react/textarea";
  *
- * <TextArea />
+ * <>
+ *   <Label htmlFor="message">Message</Label>
+ *   <TextArea id="message" />
+ * </>
  * ```
  */
 const meta = {
@@ -31,6 +36,8 @@ const meta = {
   },
   args: {
     invalid: false,
+    // Stories render the field alone, so name it here; in an app, pair it with a `Label` instead.
+    "aria-label": "Message",
   },
   argTypes: {
     size: {

@@ -3,8 +3,10 @@
 // SkipLink and a main column of controls, the first of which reopens the
 // banner. The banner starts open, as on a first visit. Each control logs its
 // clicks to `window.clicks`, and the banner its open changes to
-// `window.openChanges`. With `?toast` in its URL, the page also shows a toast
-// that stays until it's closed. The test bundles this file with esbuild.
+// `window.openChanges`. With `?toasts=2` in its URL, the page also shows two
+// toasts that stay until they're closed, the second the newer, and with
+// `?frame`, the page frame's Masthead and Navbar, and a Select after the
+// controls. The test bundles this file with esbuild.
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 
@@ -19,6 +21,24 @@ import {
   CookieBannerPreferencesTrigger,
   CookieBannerTitle,
 } from "../../react/src/components/cookie-banner";
+import {
+  Masthead,
+  MastheadHeader,
+  MastheadTitle,
+  MastheadTrigger,
+} from "../../react/src/components/masthead";
+import {
+  Navbar,
+  NavbarAction,
+  NavbarLogo,
+} from "../../react/src/components/navbar";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../../react/src/components/select";
 import { Skiplink } from "../../react/src/components/skiplink";
 import {
   ToastClose,
@@ -28,6 +48,8 @@ import {
   ToastTitle,
   ToastViewport,
 } from "../../react/src/components/toast";
+
+const params = new URLSearchParams(location.search);
 
 window.clicks = [];
 window.openChanges = [];
@@ -116,9 +138,12 @@ function Page() {
   const log = (id) => () => window.clicks.push(id);
   return (
     <>
-      <button type="button" id="before" onClick={log("before")}>
-        Before the banner
-      </button>
+      {/* In the page frame, nothing in the page sits above the Masthead */}
+      {!params.has("frame") && (
+        <button type="button" id="before" onClick={log("before")}>
+          Before the banner
+        </button>
+      )}
       <Banner
         open={open}
         onOpenChange={(next) => {
@@ -129,6 +154,24 @@ function Page() {
       <Skiplink href="#main" id="skip">
         Skip to main content
       </Skiplink>
+      {params.has("frame") && (
+        <>
+          <Masthead>
+            <MastheadHeader>
+              <MastheadTitle>Laman Web Rasmi Kerajaan Malaysia</MastheadTitle>
+              <MastheadTrigger>Kenal pasti</MastheadTrigger>
+            </MastheadHeader>
+          </Masthead>
+          <Navbar>
+            <NavbarLogo src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="">
+              Agensi
+            </NavbarLogo>
+            <NavbarAction>
+              <Button size="small">Log masuk</Button>
+            </NavbarAction>
+          </Navbar>
+        </>
+      )}
       <main id="main" tabIndex={-1} className="flex flex-col gap-4 p-4">
         <button
           type="button"
@@ -152,16 +195,34 @@ function Page() {
             Control {index + 1}
           </button>
         ))}
+        {params.has("frame") && (
+          <Select>
+            <SelectTrigger aria-label="Negeri">
+              <SelectValue placeholder="Negeri" />
+            </SelectTrigger>
+            <SelectContent>
+              {["Johor", "Kedah", "Kelantan", "Melaka", "Pahang"].map(
+                (state) => (
+                  <SelectItem key={state} value={state}>
+                    {state}
+                  </SelectItem>
+                ),
+              )}
+            </SelectContent>
+          </Select>
+        )}
       </main>
-      {new URLSearchParams(location.search).has("toast") && (
+      {params.has("toasts") && (
         <ToastProvider>
-          <ToastRoot variant="info" duration={Infinity}>
-            <div className="space-y-1">
-              <ToastTitle>Saved</ToastTitle>
-              <ToastDescription>Your changes are saved.</ToastDescription>
-            </div>
-            <ToastClose aria-label="Dismiss" />
-          </ToastRoot>
+          {Array.from({ length: Number(params.get("toasts")) }, (_, index) => (
+            <ToastRoot key={index} variant="info" duration={Infinity}>
+              <div className="space-y-1">
+                <ToastTitle>Saved</ToastTitle>
+                <ToastDescription>Your changes are saved.</ToastDescription>
+              </div>
+              <ToastClose aria-label="Dismiss" />
+            </ToastRoot>
+          ))}
           <ToastViewport />
         </ToastProvider>
       )}

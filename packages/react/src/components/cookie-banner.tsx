@@ -163,6 +163,11 @@ function snapshotInline(element: HTMLElement, property: string) {
   };
 }
 
+// The custom property on `<html>` that holds how much of the window's bottom
+// the shown banners cover, in pixels. ToastViewport reads it, to stack toasts
+// above them, and spells the same name. Internal, so not a theme token.
+const coverProperty = "--cookie-banner-cover";
+
 // Each document's shown banners, the padding each needs, and what puts the
 // page's inline values back as they were before the first was shown
 const pagePaddings = new WeakMap<
@@ -170,10 +175,12 @@ const pagePaddings = new WeakMap<
   { needs: Map<HTMLElement, number>; restore: () => void }
 >();
 
-// Sets `document`'s page padding to the most any of `needs` asks for
+// Sets `document`'s page padding, and what its toasts stay above, to the most
+// any of `needs` asks for
 function setPagePadding(document: Document, needs: Map<HTMLElement, number>) {
   const value = `${Math.max(...needs.values())}px`;
   document.documentElement.style.setProperty("scroll-padding-bottom", value);
+  document.documentElement.style.setProperty(coverProperty, value);
   document.body.style.setProperty("padding-bottom", value);
 }
 
@@ -185,6 +192,7 @@ function padPage(banner: HTMLElement, need: number) {
   if (!padding) {
     const restore = [
       snapshotInline(document.documentElement, "scroll-padding-bottom"),
+      snapshotInline(document.documentElement, coverProperty),
       snapshotInline(document.body, "padding-bottom"),
     ];
     padding = {
@@ -246,7 +254,10 @@ interface CookieBannerProps extends ComponentPropsWithoutRef<"section"> {
 // top or bottom override still moves it at every width. Below `md:` it
 // stretches across the window, 18px from its edges. From `md:` up it's 500px
 // wide in the bottom-left corner, 24px from the edges, opposite the toasts in
-// the bottom-right. It's never taller than the window less its bottom gap.
+// the bottom-right. Its height leaves its bottom gap and 100px (6.25rem) at the
+// window's top, for the Masthead and the Navbar, which stack in front of it. In
+// a window too short for that it can still be 128px (8rem) tall, up to the
+// window less its bottom gap.
 const cookie_content_cva = cva([
   "bg-bg-white p-4.5 shadow-card border-otl-gray-200 fixed bottom-0 left-0 right-0 z-30 mx-4.5 mb-4.5",
   "md:right-auto md:mb-6 md:ml-6 md:w-[500px] md:p-6",
@@ -255,7 +266,8 @@ const cookie_content_cva = cva([
   // control in the page and takes focus (ADR-0009). Inset, as on the toast
   // viewport and a table cell, which also take focus only by script
   "focus-visible:ring-fr-primary focus-visible:ring-3 focus-visible:ring-inset focus-visible:outline-hidden",
-  "max-h-[calc(100dvh-1.125rem)] overflow-y-auto md:max-h-[calc(100dvh-1.5rem)]",
+  "max-h-[min(100dvh-1.125rem,max(8rem,100dvh-7.375rem))] overflow-y-auto",
+  "md:max-h-[min(100dvh-1.5rem,max(8rem,100dvh-7.75rem))]",
   "data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom-full data-[state=open]:fade-in data-[state=open]:duration-400",
   "data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom-full data-[state=closed]:fade-out data-[state=closed]:duration-200",
 ]);

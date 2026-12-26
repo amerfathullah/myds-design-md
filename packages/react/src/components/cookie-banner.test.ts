@@ -943,6 +943,18 @@ describe("the page padding that keeps a focused control in view", () => {
     expect(body().getPropertyValue("padding-bottom")).toBe("");
   });
 
+  // Which ToastViewport reads, to stack toasts above the banner
+  test("while a banner is open, `<html>` has what it covers, until the last one closes or unmounts", async () => {
+    const cover = () => html().getPropertyValue("--cookie-banner-cover");
+    const first = await mount(page(banner({ open: true })));
+    await mount(page(banner({ open: true })));
+    expect(cover()).toBe(html().getPropertyValue("scroll-padding-bottom"));
+    await first.rerender(page(banner({ open: false })));
+    expect(cover()).not.toBe("");
+    await unmountAll();
+    expect(cover()).toBe("");
+  });
+
   test("closing restores inline values the author set", async () => {
     html().setProperty("scroll-padding-bottom", "5px");
     body().setProperty("padding-bottom", "8px");

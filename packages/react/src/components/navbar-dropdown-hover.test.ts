@@ -3,7 +3,8 @@
 // While keyboard focus is on an item of an open NavbarMenuDropdown, the mouse
 // neither switches to another dropdown nor closes this one. Radix follows the
 // mouse whatever opened the dropdown, and a value change unmounts the items,
-// so focus fell to `<body>` (#295).
+// so focus fell to `<body>` (#295). In the mobile menu, the mouse never opens,
+// switches or closes a dropdown, wherever focus is (#480).
 import {
   act,
   createElement,
@@ -196,7 +197,7 @@ const state = () => ({
 const heldInA = { focused: "Sub A1", a: "true", b: "false" };
 
 // The desktop list from `xl:` up, and the mobile menu, opened with its toggle,
-// below it
+// below it, and whether hover opens and switches dropdowns there
 const menus = [
   [
     "the desktop list",
@@ -204,6 +205,7 @@ const menus = [
       await resize(1440);
       await navbar();
     },
+    true,
   ],
   [
     "the mobile menu",
@@ -212,12 +214,13 @@ const menus = [
       await act(async () => toggle.click());
       expect(panel()).not.toBeNull();
     },
+    false,
   ],
 ] as const;
 
 describe.each(menus)(
   "In %s, with keyboard focus on a dropdown's item",
-  (_, open) => {
+  (_, open, hoverOpens) => {
     test("the mouse arriving on another dropdown's trigger leaves focus and the dropdown where they are", async () => {
       await open();
       await arrowInto(trigger("Drop A"));
@@ -270,7 +273,7 @@ describe.each(menus)(
       expect(state()).toEqual({ focused: "Drop B", a: "false", b: "true" });
     });
 
-    test("Escape still closes the dropdown and focuses its trigger, and hover works again after", async () => {
+    test("Escape still closes the dropdown and focuses its trigger, and hover works again after, in the desktop list alone", async () => {
       await open();
       await arrowInto(trigger("Drop A"));
       await hover(trigger("Drop B"));
@@ -278,20 +281,29 @@ describe.each(menus)(
       expect(state()).toEqual({ focused: "Drop A", a: "false", b: "false" });
       await act(async () => void mouse("pointermove", trigger("Drop B")));
       await wait(250);
-      expect(state()).toEqual({ focused: "Drop A", a: "false", b: "true" });
+      expect(state()).toEqual({
+        focused: "Drop A",
+        a: "false",
+        b: String(hoverOpens),
+      });
     });
   },
 );
 
-describe.each(menus)("In %s, hover still switches dropdowns", (_, open) => {
-  test("while keyboard focus is on the open dropdown's trigger", async () => {
+describe.each(menus)("In %s", (_, open, hoverOpens) => {
+  test(`with keyboard focus on the open dropdown's trigger, hover ${hoverOpens ? "still switches" : "doesn't switch"} dropdowns`, async () => {
     await open();
     const opener = trigger("Drop A");
     await act(async () => opener.focus());
     await act(async () => opener.click());
     expect(state()).toEqual({ focused: "Drop A", a: "true", b: "false" });
     await hover(trigger("Drop B"));
-    expect(state()).toEqual({ focused: "Drop A", a: "false", b: "true" });
+    await wait(250);
+    expect(state()).toEqual({
+      focused: "Drop A",
+      a: String(!hoverOpens),
+      b: String(hoverOpens),
+    });
   });
 });
 

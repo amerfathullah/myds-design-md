@@ -297,6 +297,11 @@ const NavbarMenu: FunctionComponent<NavigationMenuProps> = ({
   return (
     <NavigationMenu
       ref={setNav}
+      // In the mobile menu, a vertical list, only presses and the keyboard
+      // open, switch and close dropdowns. If hover did, a dropdown closing
+      // above the mouse would put another's link under it, for the next click
+      // to follow (#480).
+      activationMode={show ? "manual" : "automatic"}
       // Below `xl:`, the `<nav>` shows nothing while the menu is closed, so
       // it's hidden, and screen readers find no empty landmark (#316). By
       // style, so the server's HTML shows it from `xl:` up. `invisible`
@@ -640,7 +645,8 @@ function keyboardFocusedDropdownTrigger(element: HTMLElement) {
 // While keyboard focus is on an item of an open dropdown, hover neither
 // switches to another dropdown nor closes this one. Radix follows the mouse
 // whatever opened the dropdown, and its items unmount as it closes, so focus
-// fell to `<body>` (#295). Radix skips its own pointer handler when the
+// fell to `<body>` (#295). In the mobile menu, hover never does either
+// (#480). Radix skips its own pointer handler when the
 // author's prevents the event. The mouse moving over the dropdown's own
 // trigger still goes to Radix, which cancels a close the mouse started before
 // focus reached an item. Radix's other timers, such as an open the mouse
@@ -694,8 +700,10 @@ const NavbarMenuDropdown: FunctionComponent<NavbarMenuDropdownProps> = ({
           onPointerLeave={holdLeave}
         >
           {title}
+          {/* Turned by its own trigger's state, not by an open `group` around
+            the Navbar (#431) */}
           <ChevronDownIcon
-            className="relative top-px ml-1.5 size-4 transition group-data-[state=open]:rotate-180 motion-reduce:transition-none"
+            className="relative top-px ml-1.5 size-4 transition motion-reduce:transition-none [[data-state=open]>&]:rotate-180"
             aria-hidden="true"
           />
         </NavigationMenuTrigger>

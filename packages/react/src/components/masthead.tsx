@@ -131,9 +131,11 @@ const MastheadTrigger: ForwardRefExoticComponent<ComponentProps<"button">> =
         <span className="text-txt-primary tracking-[-0.01em] select-none max-sm:sr-only">
           {children}
         </span>
+        {/* Turned by its own button's state, not by an open `group` around the
+          masthead (#431) */}
         <ChevronDownIcon
           aria-hidden="true"
-          className="size-4 transform transition-transform group-data-[state=closed]:rotate-0 group-data-[state=open]:rotate-180"
+          className="size-4 transform transition-transform [[data-state=open]>&]:rotate-180"
         />
       </CollapsibleTrigger>
     );

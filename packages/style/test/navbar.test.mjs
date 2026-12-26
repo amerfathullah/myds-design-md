@@ -22,7 +22,8 @@
 // surface in both themes (#294). The menu opens inside NavbarMenu's `<nav>`,
 // so its links are in the page's "Main" navigation landmark, and below `xl:`
 // the `<nav>` is hidden while the menu is closed, when it would show nothing
-// (#316).
+// (#316). In the mobile menu only presses and the keyboard open, switch and
+// close dropdowns; in the desktop list, hover does too (#480).
 //
 // The page is navbar.page.jsx: the React components themselves, bundled with
 // esbuild, on the stylesheet the Tailwind import compiles for full.css's
@@ -664,6 +665,118 @@ for (const [press, hasTouch] of [
         assert.equal(await page.getAttribute(toggle, "aria-expanded"), "true");
       },
       { hasTouch },
+    ));
+
+// Which of the two dropdowns are open, by their triggers, in `scope`
+const openDropdowns = (page, scope) =>
+  page.$$eval(`${scope} button[aria-expanded=true]`, (triggers) =>
+    triggers.map((trigger) => trigger.textContent.trim()),
+  );
+
+// The centre of the dropdown trigger `name` in `scope`
+async function triggerCentre(page, scope, name) {
+  const box = await page
+    .locator(`${scope} button`, { hasText: name })
+    .boundingBox();
+  return [box.x + box.width / 2, box.y + box.height / 2];
+}
+
+// Longer than Radix's hover timers: 200ms to open, 150ms to close
+const hoverSettles = (page) => page.waitForTimeout(350);
+
+// In the mobile menu, a vertical list, hover used to switch dropdowns and move
+// the one under the mouse, so a click on its trigger followed a link in it
+// (#480)
+for (const width of [390, 1024, 1279])
+  test(`at ${width}px, the mouse doesn't open, switch or close the mobile menu's dropdowns, and a click on a trigger opens it without following a link`, () =>
+    withPage(
+      async (page) => {
+        await page.click(toggle);
+        await page.waitForSelector(list);
+        await frames(page);
+        const seen = {};
+        await page.mouse.click(...(await triggerCentre(page, list, "First")));
+        await frames(page);
+        seen.clicked = await openDropdowns(page, list);
+
+        const second = await triggerCentre(page, list, "Second");
+        await page.mouse.move(...second, { steps: 3 });
+        await hoverSettles(page);
+        seen.onSecond = await openDropdowns(page, list);
+
+        await page.mouse.click(...second);
+        await frames(page);
+        seen.clickedSecond = {
+          open: await openDropdowns(page, list),
+          focused: await focused(page),
+          hash: await page.evaluate(() => location.hash),
+        };
+
+        await page.mouse.move(...(await triggerCentre(page, list, "First")), {
+          steps: 3,
+        });
+        await hoverSettles(page);
+        seen.onFirst = await openDropdowns(page, list);
+
+        // Off the menu's list, onto its overlay
+        await page.mouse.move(width / 2, 835, { steps: 3 });
+        await hoverSettles(page);
+        seen.left = await openDropdowns(page, list);
+        assert.deepEqual(seen, {
+          clicked: ["First"],
+          onSecond: ["First"],
+          clickedSecond: { open: ["Second"], focused: "Second", hash: "" },
+          onFirst: ["Second"],
+          left: ["Second"],
+        });
+      },
+      { menu: "two", viewport: { width, height: 844 } },
+    ));
+
+test("at 390px, a tap on a dropdown's trigger opens it, a tap on the other switches to it, and the next closes it", () =>
+  withPage(
+    async (page) => {
+      await page.tap(toggle);
+      await page.waitForSelector(list);
+      await frames(page);
+      const seen = [];
+      for (const name of ["First", "Second", "Second"]) {
+        await page.touchscreen.tap(...(await triggerCentre(page, list, name)));
+        await hoverSettles(page);
+        seen.push(await openDropdowns(page, list));
+      }
+      assert.deepEqual(seen, [["First"], ["Second"], []]);
+    },
+    { menu: "two", hasTouch: true },
+  ));
+
+for (const visited of [false, true])
+  test(`at 1280px${visited ? ", once the mobile menu has been open" : ""}, a resting mouse opens a desktop dropdown, moving to the other trigger switches to it, and leaving closes it`, () =>
+    withPage(
+      async (page) => {
+        const nav = "header nav";
+        if (visited) {
+          await page.click(toggle);
+          await page.waitForSelector(list);
+          await page.click(toggle);
+          await page.waitForSelector(list, { state: "detached" });
+        }
+        await page.setViewportSize({ width: 1280, height: 844 });
+        await frames(page);
+        const seen = [];
+        for (const name of ["First", "Second"]) {
+          await page.mouse.move(...(await triggerCentre(page, nav, name)), {
+            steps: 3,
+          });
+          await hoverSettles(page);
+          seen.push(await openDropdowns(page, nav));
+        }
+        await page.mouse.move(640, 800, { steps: 3 });
+        await hoverSettles(page);
+        seen.push(await openDropdowns(page, nav));
+        assert.deepEqual(seen, [["First"], ["Second"], []]);
+      },
+      { menu: "two" },
     ));
 
 for (const theme of themes) {

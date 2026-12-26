@@ -72,7 +72,7 @@ const AccordionTrigger = React.forwardRef<
           consumer's element of that group can set off. So it stays a direct
           child of the button. */}
       <ChevronDownIcon
-        className="text-txt-black-500 [:disabled>&]:text-txt-black-disabled transition-transform duration-300 ease-in-out group-data-[state=open]:rotate-180"
+        className="text-txt-black-500 [:disabled>&]:text-txt-black-disabled transition-transform duration-300 ease-in-out [[data-state=open]>&]:rotate-180"
         aria-hidden
       />
     </AccordionBase.Trigger>

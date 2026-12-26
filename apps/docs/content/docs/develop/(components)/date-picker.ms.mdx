@@ -202,7 +202,7 @@ Untuk kawalan yang lebih halus pada tarikh yang hendak dilumpuhkan, anda boleh m
 
 ### Tahun Maksimum dan Minimum
 
-Anda boleh menetapkan tahun maksimum dan minimum untuk pemilih tarikh dengan menghantar prop `minYear` dan `maxYear`. Dalam kalendar, butang sebelumnya atau seterusnya dilumpuhkan pada tahun itu. Jika ia mempunyai fokus pada masa itu, ia mengekalkannya, sebagai `aria-disabled="true"`, sehingga fokus beralih.
+Anda boleh menetapkan tahun maksimum dan minimum untuk pemilih tarikh dengan menghantar prop `minYear` dan `maxYear`. Hari di luar tahun-tahun itu dilumpuhkan. Jika hari ini, atau tarikh yang dipegangnya, berada di luar tahun-tahun itu, kalendar dibuka pada bulan terdekat di dalamnya. Tarikh di luar tahun-tahun itu yang anda hantar sebagai nilai kekal seperti sedia ada. Dalam kalendar, butang sebelumnya atau seterusnya dilumpuhkan pada tahun pertama atau terakhir itu. Jika ia mempunyai fokus pada masa itu, ia mengekalkannya, sebagai `aria-disabled="true"`, sehingga fokus beralih.
 
 <Tabs items={["Pratonton", "Kod"]}>
   <Tab value="Pratonton">

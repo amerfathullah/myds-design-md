@@ -84,10 +84,12 @@ return (
     {isOpen && (
       <div
         ref={modalRef}
-        tabIndex={-1} // Menjadikan bekas TIDAK boleh difokuskan [!code highlight]
+        tabIndex={-1} // Skrip boleh memfokuskannya, tetapi Tab melangkauinya [!code highlight]
         role="dialog" // [!code highlight]
         aria-modal="true" // [!code highlight]
+        aria-labelledby="modal-title" // Tajuknya menamakan dialog [!code highlight]
       >
+        <h2 id="modal-title">Padam fail?</h2>
         {/*  Fokuskan elemen ini sebaliknya apabila modal muncul [!code highlight] */}
         <button autoFocus>
             Elemen pertama yang boleh difokuskan
@@ -105,7 +107,7 @@ return (
   className="bg-bg-primary-50 text-txt-primary border-transparent"
   icon={<InfoIcon className="size-5" />}
 >
-  Menggunakan komponen `Dialog` dari MYDS menguruskan semua ini untuk anda!
+  Menggunakan komponen `Dialog` dari MYDS menguruskan ini untuk anda. Membukanya mengalihkan fokus ke dalam dialog, Tab dan Shift+Tab bergerak hanya dalam dialog itu, dan menutupnya mengembalikan fokus kepada kawalan yang membukanya. Semasa dibuka, ia menyembunyikan bahagian lain halaman daripada pembaca skrin dengan `aria-hidden`, dan bukannya menetapkan `aria-modal`. Berikan `DialogTitle` kepadanya untuk menamakannya.
 </Callout>
 
 **Petua Pengujian**
@@ -395,6 +397,12 @@ const AnimatedComponent = () => {
 const Dropdown = ({ label, options, selectedOption, onChange }) => {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null);
+  const buttonRef = useRef(null);
+  const listRef = useRef(null);
+  const id = useId(); // Memberikan setiap dropdown id tersendiri [!code highlight]
+  const labelId = `${id}-label`;
+  const valueId = `${id}-value`;
+  const selected = options.find((option) => option.value === selectedOption);
 
   const handleClickOutside = (event) => {
     if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
@@ -407,36 +415,57 @@ const Dropdown = ({ label, options, selectedOption, onChange }) => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  // Membuka senarai mengalihkan fokus ke pilihan yang dipilih, atau ke
+  // pilihan pertama jika tiada
+  useEffect(() => {
+    if (!isOpen) return;
+    const list = listRef.current;
+    const option = list.querySelector('[aria-selected="true"]');
+    (option ?? list.firstElementChild)?.focus(); // [!code highlight]
+  }, [isOpen]);
+
+  const choose = (option) => {
+    onChange(option.value);
+    setIsOpen(false);
+    buttonRef.current.focus(); // [!code highlight]
+  };
+
+  // Kekunci anak panah, Home dan End bergerak antara pilihan. Enter dan
+  // Space memilih satu. Escape dan Tab menutup senarai, dan Escape
+  // mengembalikan fokus ke butang.
+  const handleKeyDown = (e) => { ... }; // [!code highlight]
+
   return (
     <div ref={dropdownRef} className="dropdown-container">
       <button
+        ref={buttonRef}
         aria-haspopup="listbox" // [!code highlight]
         aria-expanded={isOpen} // [!code highlight]
-        aria-labelledby="dropdown-label" // [!code highlight]
-        id="dropdown-button"
+        aria-labelledby={`${labelId} ${valueId}`} // Label, kemudian pilihan [!code highlight]
         onClick={() => setIsOpen(!isOpen)}
         className="dropdown-trigger"
       >
-        <span id="dropdown-label">{label}: </span>
-        {selectedOption || "Pilih satu pilihan"}
+        <span id={labelId}>{label}</span>:{" "}
+        <span id={valueId}>
+          {selected ? selected.label : "Pilih satu pilihan"}
+        </span>
       </button>
 
       {isOpen && (
         <ul
+          ref={listRef}
           role="listbox" // [!code highlight]
-          aria-labelledby="dropdown-label" // [!code highlight]
-          className="dropdown-menu" // [!code highlight]
-          tabIndex={-1} // [!code highlight]
+          aria-labelledby={labelId} // [!code highlight]
+          onKeyDown={handleKeyDown} // [!code highlight]
+          className="dropdown-menu"
         >
           {options.map((option) => (
             <li
               key={option.value}
               role="option" // [!code highlight]
-              aria-selected={option.value === selectedOption}
-              onClick={() => {
-                onChange(option.value);
-                setIsOpen(false);
-              }}
+              aria-selected={option.value === selectedOption} // [!code highlight]
+              tabIndex={-1} // [!code highlight]
+              onClick={() => choose(option)}
               className="dropdown-item"
             >
               {option.label}
@@ -448,6 +477,15 @@ const Dropdown = ({ label, options, selectedOption, onChange }) => {
   );
 };
 ```
+
+<Callout
+  type="info"
+  title="Nota"
+  className="bg-bg-primary-50 text-txt-primary border-transparent"
+  icon={<InfoIcon className="size-5" />}
+>
+  Menggunakan komponen `Select` dari MYDS menguruskan semua ini untuk anda, termasuk papan kekunci! Namakannya seperti yang ditunjukkan dalam [Menamakan Select](./select#menamakan-select).
+</Callout>
 
 **Petua Pengujian**
 

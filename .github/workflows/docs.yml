@@ -7,6 +7,7 @@ name: "docs"
 # fails when a docs page links to a page, a section or a component's code, or
 # imports a name, that doesn't exist (#343, #358, #360), or when a code sample
 # has a syntax error (#342).
+# It also runs the docs site's own components (#349).
 
 on:
   push:
@@ -48,7 +49,7 @@ jobs:
       - name: Build @amerfathullah/myds-react
         run: pnpm build --filter=@amerfathullah/myds-react
 
-      - name: Test the docs site's pages, and its file check
+      - name: Test the docs site's pages and components, and its file check
         run: pnpm --filter @govtechmy/myds-docs test
 
       - name: Check the docs site's files

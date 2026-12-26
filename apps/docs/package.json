@@ -9,7 +9,7 @@
     "lint": "eslint app components lib",
     "lint-staged": "eslint --fix app components lib",
     "check-design-files": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-design-files.mjs",
-    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"scripts/*.test.mjs\""
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"scripts/*.test.mjs\" && vitest run"
   },
   "dependencies": {
     "@aws-sdk/client-ses": "^3.1195.0",
@@ -34,8 +34,10 @@
     "@types/react-dom": "^19.3.0",
     "eslint": "^10.17.0",
     "eslint-config-next": "16.5.3",
+    "happy-dom": "^21.0.4",
     "postcss": "^8.5.35",
     "tailwindcss": "^4.3.5",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
   }
 }

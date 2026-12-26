@@ -289,7 +289,12 @@ export default {
     title: "Ikon SVG yang direka dengan indah, dibuat untuk",
     title2: "integrasi yang mudah",
     description: "Teroka koleksi ikon sedia ada",
+    copy: "Salin",
     copied: "Disalin",
+    copyFailed: "Gagal menyalin. Sila cuba lagi.",
+    count: "{{count}} ikon",
+    countOne: "1 ikon",
+    noMatch: "Tiada ikon yang sepadan.",
   },
   searchbar: {
     searchname: "Cari mengikut nama",
@@ -299,6 +304,7 @@ export default {
     search: "Cari",
   },
   tabfilter: {
+    label: "Set ikon",
     all: "Semua",
     generic: "Generik",
     filled: "Terisi",

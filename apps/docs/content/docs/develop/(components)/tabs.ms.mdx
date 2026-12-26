@@ -18,7 +18,7 @@ import Preview from "@/components/preview";
 import { TypeTable } from "fumadocs-ui/components/type-table";
 import { Tab, Tabs as FumaTabs } from "fumadocs-ui/components/tabs";
 
-<FumaTabs items={["Pratonton", "Kod"]} defaultValue="Preview">
+<FumaTabs items={["Pratonton", "Kod"]}>
     <Tab value="Pratonton">
         <div className="flex justify-center">
             <Tabs
@@ -35,8 +35,9 @@ import { Tab, Tabs as FumaTabs } from "fumadocs-ui/components/tabs";
         ```tsx 
         import {
             Tabs,
+            TabsList,
+            TabsTrigger,
             TabsContent,
-            TabsCounter,
         } from "@amerfathullah/myds-react/tabs";
 
         <Tabs
@@ -44,7 +45,7 @@ import { Tab, Tabs as FumaTabs } from "fumadocs-ui/components/tabs";
             size="small"
             variant="line"
         >
-            <TabsList>
+            <TabsList aria-label="Bentuk penulisan">
                 <TabsTrigger value="1">Novel</TabsTrigger>
                 <TabsTrigger value="2">Cerpen</TabsTrigger>
                 <TabsTrigger value="3">Puisi</TabsTrigger>
@@ -94,6 +95,7 @@ import {
   TabsList,
   TabsTrigger,
   TabsContent,
+  TabsIcon,
   TabsCounter,
 } from "@amerfathullah/myds-react/tabs";
 ```
@@ -115,7 +117,7 @@ export default () => (
 
 Gunakan prop `variant` untuk menukar gaya tab. Pada masa ini, terdapat 3 reka bentuk untuk tab: `pill`, `enclosed` dan `line`.
 
-<FumaTabs items={["Pratonton", "Kod"]} defaultValue="Preview">
+<FumaTabs items={["Pratonton", "Kod"]}>
     <Tab value="Pratonton">
         <div className="flex flex-col justify-center gap-5">
             <div>
@@ -157,8 +159,9 @@ Gunakan prop `variant` untuk menukar gaya tab. Pada masa ini, terdapat 3 reka be
         ```tsx 
         import {
             Tabs,
+            TabsList,
+            TabsTrigger,
             TabsContent,
-            TabsCounter,
         } from "@amerfathullah/myds-react/tabs";
 
         <Tabs
@@ -166,7 +169,7 @@ Gunakan prop `variant` untuk menukar gaya tab. Pada masa ini, terdapat 3 reka be
             size="small"
             variant="line"
         >
-            <TabsList>
+            <TabsList aria-label="Bentuk penulisan">
                 <TabsTrigger value="1">Novel</TabsTrigger>
                 <TabsTrigger value="2">Cerpen</TabsTrigger>
                 <TabsTrigger value="3">Puisi</TabsTrigger>
@@ -200,7 +203,7 @@ Gunakan prop `variant` untuk menukar gaya tab. Pada masa ini, terdapat 3 reka be
             size="small"
             variant="pill"
         >
-            <TabsList>
+            <TabsList aria-label="Bentuk penulisan">
                 <TabsTrigger value="1">Novel</TabsTrigger>
                 <TabsTrigger value="2">Cerpen</TabsTrigger>
                 <TabsTrigger value="3">Puisi</TabsTrigger>
@@ -234,7 +237,7 @@ Gunakan prop `variant` untuk menukar gaya tab. Pada masa ini, terdapat 3 reka be
             size="small"
             variant="enclosed"
         >
-            <TabsList>
+            <TabsList aria-label="Bentuk penulisan">
                 <TabsTrigger value="1">Novel</TabsTrigger>
                 <TabsTrigger value="2">Cerpen</TabsTrigger>
                 <TabsTrigger value="3">Puisi</TabsTrigger>
@@ -266,18 +269,18 @@ Gunakan prop `variant` untuk menukar gaya tab. Pada masa ini, terdapat 3 reka be
 
 </FumaTabs>
 
-### Size
+### Saiz
 
 Gunakan prop `size` untuk menukar saiz tab. Contoh penggunaan untuk kedua-dua jenis dihuraikan di bawah:
 
 1.  **Small**: Biasanya digunakan untuk komponen kecil atau pada peranti yang lebih kecil seperti telefon bimbit.
 2.  **Medium**: Biasanya digunakan untuk komponen atau peranti bersaiz sederhana atau besar seperti tablet dan desktop.
 
-<FumaTabs items={["Pratonton", "Kod"]} defaultValue="Preview">
+<FumaTabs items={["Pratonton", "Kod"]}>
    <Tab value="Pratonton">
        <div className="flex flex-col justify-center gap-5">
            <div>
-               <p className="text-lg font-bold">Line variant</p>
+               <p className="text-lg font-bold">Line</p>
                <Tabs
                    defaultValue="1"
                    size="small"
@@ -296,7 +299,7 @@ Gunakan prop `size` untuk menukar saiz tab. Contoh penggunaan untuk kedua-dua je
                </Tabs>
            </div>
            <div>
-               <p className="text-lg font-bold">Pill variant</p>
+               <p className="text-lg font-bold">Pill</p>
                <Tabs
                    defaultValue="1"
                    size="small"
@@ -315,7 +318,7 @@ Gunakan prop `size` untuk menukar saiz tab. Contoh penggunaan untuk kedua-dua je
                </Tabs>
            </div>
            <div>
-               <p className="text-lg font-bold">Enclosed variant</p>
+               <p className="text-lg font-bold">Enclosed</p>
                <Tabs
                    defaultValue="1"
                    size="small"
@@ -339,8 +342,9 @@ Gunakan prop `size` untuk menukar saiz tab. Contoh penggunaan untuk kedua-dua je
        ```tsx 
        import {
            Tabs,
+           TabsList,
+           TabsTrigger,
            TabsContent,
-           TabsCounter,
        } from "@amerfathullah/myds-react/tabs";
 
            <Tabs
@@ -348,7 +352,7 @@ Gunakan prop `size` untuk menukar saiz tab. Contoh penggunaan untuk kedua-dua je
                size="small"
                variant="line"
            >
-               <TabsList>
+               <TabsList aria-label="Bentuk penulisan">
                    <TabsTrigger value="1">Novel</TabsTrigger>
                    <TabsTrigger value="2">Cerpen</TabsTrigger>
                    <TabsTrigger value="3">Puisi</TabsTrigger>
@@ -381,7 +385,7 @@ Gunakan prop `size` untuk menukar saiz tab. Contoh penggunaan untuk kedua-dua je
                size="medium"
                variant="line"
            >
-               <TabsList>
+               <TabsList aria-label="Bentuk penulisan">
                    <TabsTrigger value="1">Novel</TabsTrigger>
                    <TabsTrigger value="2">Cerpen</TabsTrigger>
                    <TabsTrigger value="3">Puisi</TabsTrigger>
@@ -415,7 +419,7 @@ Gunakan prop `size` untuk menukar saiz tab. Contoh penggunaan untuk kedua-dua je
                size="small"
                variant="pill"
            >
-               <TabsList>
+               <TabsList aria-label="Bentuk penulisan">
                    <TabsTrigger value="1">Novel</TabsTrigger>
                    <TabsTrigger value="2">Cerpen</TabsTrigger>
                    <TabsTrigger value="3">Puisi</TabsTrigger>
@@ -448,7 +452,7 @@ Gunakan prop `size` untuk menukar saiz tab. Contoh penggunaan untuk kedua-dua je
                size="medium"
                variant="pill"
            >
-               <TabsList>
+               <TabsList aria-label="Bentuk penulisan">
                    <TabsTrigger value="1">Novel</TabsTrigger>
                    <TabsTrigger value="2">Cerpen</TabsTrigger>
                    <TabsTrigger value="3">Puisi</TabsTrigger>
@@ -482,7 +486,7 @@ Gunakan prop `size` untuk menukar saiz tab. Contoh penggunaan untuk kedua-dua je
                size="small"
                variant="enclosed"
            >
-               <TabsList>
+               <TabsList aria-label="Bentuk penulisan">
                    <TabsTrigger value="1">Novel</TabsTrigger>
                    <TabsTrigger value="2">Cerpen</TabsTrigger>
                    <TabsTrigger value="3">Puisi</TabsTrigger>
@@ -515,7 +519,7 @@ Gunakan prop `size` untuk menukar saiz tab. Contoh penggunaan untuk kedua-dua je
                size="medium"
                variant="enclosed"
            >
-               <TabsList>
+               <TabsList aria-label="Bentuk penulisan">
                    <TabsTrigger value="1">Novel</TabsTrigger>
                    <TabsTrigger value="2">Cerpen</TabsTrigger>
                    <TabsTrigger value="3">Puisi</TabsTrigger>
@@ -550,9 +554,9 @@ Gunakan prop `size` untuk menukar saiz tab. Contoh penggunaan untuk kedua-dua je
 
 ### Ikon
 
-Ikon ("leading icon") berfungsi sebagai penunjuk visual yang diletakkan di tab, meningkatkan kebolehgunaan dengan memberikan pengecaman serta-merta tentang tujuan tab. Subkomponen `TabsIcon` boleh digunakan untuk tujuan tersebut. Tambahan pula, `TabsIcon` boleh diletakkan di sebelah kiri atau kanan penerangan `TagsTrigger`.
+Ikon ("leading icon") berfungsi sebagai penunjuk visual yang diletakkan di tab, meningkatkan kebolehgunaan dengan memberikan pengecaman serta-merta tentang tujuan tab. Subkomponen `TabsIcon` boleh digunakan untuk tujuan tersebut. Tambahan pula, `TabsIcon` boleh diletakkan di sebelah kiri atau kanan penerangan `TabsTrigger`.
 
-<FumaTabs items={["Pratonton", "Kod"]} defaultValue="Preview">
+<FumaTabs items={["Pratonton", "Kod"]}>
    <Tab value="Pratonton">
        <div className="flex flex-col justify-center gap-5 not-prose">
            <Tabs
@@ -560,7 +564,7 @@ Ikon ("leading icon") berfungsi sebagai penunjuk visual yang diletakkan di tab, 
                size="small"
                variant="line"
            >
-               <TabsList>
+               <TabsList aria-label="Bentuk penulisan">
                    <TabsTrigger value="1">
                        <TabsIcon>
                            <ArrowForwardIcon/>
@@ -594,7 +598,10 @@ Ikon ("leading icon") berfungsi sebagai penunjuk visual yang diletakkan di tab, 
        ```tsx 
        import {
            Tabs,
+           TabsList,
+           TabsTrigger,
            TabsContent,
+           TabsIcon,
        } from "@amerfathullah/myds-react/tabs";
        import {
            ArrowForwardIcon
@@ -605,7 +612,7 @@ Ikon ("leading icon") berfungsi sebagai penunjuk visual yang diletakkan di tab, 
            size="small"
            variant="line"
        >
-           <TabsList>
+           <TabsList aria-label="Bentuk penulisan">
                <TabsTrigger value="1">
                    <TabsIcon>
                        <ArrowForwardIcon/>
@@ -661,7 +668,7 @@ Ikon ("leading icon") berfungsi sebagai penunjuk visual yang diletakkan di tab, 
 
 Pembilang ("Counter") muncul sebagai penunjuk berangka selepas label tab, memberikan maklumat pantas tentang kuantiti item dalam setiap kategori tab. Ia membantu pengguna memahami bilangan item merentasi bahagian tab yang berbeza tanpa perlu beralih antara tab.
 
-<FumaTabs items={["Pratonton", "Kod"]} defaultValue="Preview">
+<FumaTabs items={["Pratonton", "Kod"]}>
    <Tab value="Pratonton">
        <div className="flex flex-col justify-center gap-5 not-prose">
            <Tabs
@@ -669,7 +676,7 @@ Pembilang ("Counter") muncul sebagai penunjuk berangka selepas label tab, member
                size="small"
                variant="line"
            >
-               <TabsList>
+               <TabsList aria-label="Bentuk penulisan">
                    <TabsTrigger value="1">
                        Novel
                        <TabsCounter>1</TabsCounter>
@@ -695,6 +702,8 @@ Pembilang ("Counter") muncul sebagai penunjuk berangka selepas label tab, member
        ```tsx 
        import {
            Tabs,
+           TabsList,
+           TabsTrigger,
            TabsContent,
            TabsCounter,
        } from "@amerfathullah/myds-react/tabs";
@@ -704,7 +713,7 @@ Pembilang ("Counter") muncul sebagai penunjuk berangka selepas label tab, member
            size="small"
            variant="line"
        >
-           <TabsList>
+           <TabsList aria-label="Bentuk penulisan">
                <TabsTrigger value="1">
                    Novel
                    <TabsCounter>1</TabsCounter>
@@ -747,3 +756,84 @@ Pembilang ("Counter") muncul sebagai penunjuk berangka selepas label tab, member
 
    </Tab>
 </FumaTabs>
+
+## Kebolehcapaian
+
+Namakan setiap senarai tab mengikut perkara yang ditukar oleh tabnya. Hantar `aria-label` dalam bahasa laman anda kepada `TabsList`, contohnya `<TabsList aria-label="Bentuk penulisan">`. Jika tajuk yang kelihatan menamakan tab itu, berikan `id` kepadanya, dan hantar id yang sama kepada `aria-labelledby` pada senarai. `TabsList` tiada nama lalai. Jangan letak "tab" dalam nama: pembaca skrin sudah menyebutnya sebagai senarai tab.
+
+Pembaca skrin menyebut setiap `TabsTrigger` sebagai tab dan menyatakan sama ada ia dipilih. Setiap `TabsContent` ialah panel tab yang dinamakan sempena tabnya.
+
+- Kekunci Tab mengalihkan fokus ke tab yang dipilih, kemudian ke panelnya. Tab lain bukan hentian Tab.
+- Kekunci anak panah kiri dan kanan bergerak ke tab sebelumnya atau seterusnya dan memilihnya, berbalik dari tab terakhir ke tab pertama, dan dari tab pertama ke tab terakhir. Home dan End bergerak ke tab pertama dan terakhir.
+- Dengan `activationMode="manual"` pada `Tabs`, kekunci anak panah, Home dan End hanya mengalihkan fokus, dan Enter atau Space memilih tab yang difokus.
+
+## Props
+
+### Tabs
+
+Bekas utama yang menggabungkan semua komponen tab, serta mengurus keadaan dan interaksi antara pencetus dengan panel kandungannya. Ia dibina di atas `TabsPrimitive.Root`.
+
+<TypeTable
+  type={{
+    variant: {
+      description: "Varian gaya tab",
+      type: "enum",
+      typeDescription: "pill | enclosed | line",
+      default: "line",
+    },
+    size: {
+      description: "Saiz tab",
+      type: "enum",
+      typeDescription: "small | medium",
+      default: "small",
+    },
+  }}
+/>
+
+### TabsList
+
+Bekas yang menempatkan dan menyusun semua pencetus tab, supaya susun atur elemen navigasi konsisten. Ia dibina di atas `TabsPrimitive.List`.
+
+<TypeTable
+  type={{
+    width: {
+      description: "Lebar TabsList",
+      type: "enum",
+      typeDescription: "full | fit",
+      default: "fit",
+    },
+    "aria-label": {
+      description:
+        "Nama boleh capai senarai tab: perkara yang ditukar oleh tabnya. Pembaca skrin menyebutnya; ia tidak dipaparkan.",
+      type: "string",
+    },
+    "aria-labelledby": {
+      description:
+        "Id tajuk yang kelihatan, atau elemen lain, yang teksnya menamakan senarai tab.",
+      type: "string",
+    },
+  }}
+/>
+
+### TabsTrigger
+
+Elemen interaktif yang memaparkan panel tabnya apabila dipilih. Ia dibina di atas `TabsPrimitive.Trigger`.
+
+### TabsContent
+
+Panel yang memaparkan kandungan apabila pencetusnya dipilih, dan disembunyikan apabila tab lain diaktifkan. Ia dibina di atas `TabsPrimitive.Content`.
+
+### TabsIcon
+
+`TabsIcon` ialah komponen pembalut yang menyeragamkan gaya dan saiz ikon dalam `TabsTrigger`, mengikut saiz `Tabs` induknya (`small` atau `medium`).
+
+### TabsCounter
+
+`TabsCounter` ialah komponen yang memaparkan penunjuk berangka atau lencana dalam `TabsTrigger`, dan melaraskan saiz teksnya mengikut saiz `Tabs` induknya (`small` atau `medium`).
+
+<small>
+  Untuk penyesuaian yang lebih mendalam, anda boleh merujuk kepada rujukan API
+  dalam
+  [dokumentasi](https://www.radix-ui.com/primitives/docs/components/tabs#api-reference)
+  ini.
+</small>

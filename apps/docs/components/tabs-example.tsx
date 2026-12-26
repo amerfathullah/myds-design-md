@@ -64,7 +64,7 @@ export function TabsContentExample({ lang = "eng" }: { lang?: "eng" | "bm" }) {
 export function TabsListExample({ lang = "eng" }: { lang?: "eng" | "bm" }) {
   return lang === "eng" ? (
     <>
-      <TabsList>
+      <TabsList aria-label="Forms of writing">
         <TabsTrigger value="1">Novel</TabsTrigger>
         <TabsTrigger value="2">Short Story</TabsTrigger>
         <TabsTrigger value="3">Poetry</TabsTrigger>
@@ -72,7 +72,7 @@ export function TabsListExample({ lang = "eng" }: { lang?: "eng" | "bm" }) {
       </TabsList>
     </>
   ) : (
-    <TabsList>
+    <TabsList aria-label="Bentuk penulisan">
       <TabsTrigger value="1">Novel</TabsTrigger>
       <TabsTrigger value="2">Cerpen</TabsTrigger>
       <TabsTrigger value="3">Puisi</TabsTrigger>

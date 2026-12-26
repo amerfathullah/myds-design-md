@@ -18,7 +18,7 @@ import Preview from "@/components/preview";
 import { TypeTable } from "fumadocs-ui/components/type-table";
 import { Tab, Tabs as FumaTabs } from "fumadocs-ui/components/tabs";
 
-<FumaTabs items={["Preview", "Code"]} defaultValue="Preview">
+<FumaTabs items={["Preview", "Code"]}>
    <Tab value="Preview">
        <div className="flex justify-center">
            <Tabs
@@ -35,8 +35,9 @@ import { Tab, Tabs as FumaTabs } from "fumadocs-ui/components/tabs";
        ```tsx 
        import {
            Tabs,
+           TabsList,
+           TabsTrigger,
            TabsContent,
-           TabsCounter,
        } from "@amerfathullah/myds-react/tabs";
 
        <Tabs
@@ -44,7 +45,7 @@ import { Tab, Tabs as FumaTabs } from "fumadocs-ui/components/tabs";
            size="small"
            variant="line"
        >
-           <TabsList>
+           <TabsList aria-label="Forms of writing">
                <TabsTrigger value="1">Novel</TabsTrigger>
                <TabsTrigger value="2">Short Story</TabsTrigger>
                <TabsTrigger value="3">Poetry</TabsTrigger>
@@ -99,6 +100,7 @@ import {
   TabsList,
   TabsTrigger,
   TabsContent,
+  TabsIcon,
   TabsCounter,
 } from "@amerfathullah/myds-react/tabs";
 ```
@@ -124,7 +126,7 @@ Use the `variant` prop to change the tabs style. Currently, there are 3 designs 
 2. **Enclosed**: Encases the entire tab group in a container, with the active tab highlighted using a different pill style.
 3. **Line**: Uses a line beneath the active tab, typically in a brand color, to indicate the selected tab within the group.
 
-<FumaTabs items={["Preview", "Code"]} defaultValue="Preview">
+<FumaTabs items={["Preview", "Code"]}>
    <Tab value="Preview">
        <div className="flex flex-col justify-center gap-5">
            <Tabs
@@ -157,8 +159,9 @@ Use the `variant` prop to change the tabs style. Currently, there are 3 designs 
        ```tsx 
        import {
            Tabs,
+           TabsList,
+           TabsTrigger,
            TabsContent,
-           TabsCounter,
        } from "@amerfathullah/myds-react/tabs";
 
        <Tabs
@@ -166,7 +169,7 @@ Use the `variant` prop to change the tabs style. Currently, there are 3 designs 
            size="small"
            variant="line"
        >
-           <TabsList>
+           <TabsList aria-label="Forms of writing">
                <TabsTrigger value="1">Novel</TabsTrigger>
                <TabsTrigger value="2">Short Story</TabsTrigger>
                <TabsTrigger value="3">Poetry</TabsTrigger>
@@ -208,7 +211,7 @@ Use the `variant` prop to change the tabs style. Currently, there are 3 designs 
            size="small"
            variant="pill"
        >
-           <TabsList>
+           <TabsList aria-label="Forms of writing">
                <TabsTrigger value="1">Novel</TabsTrigger>
                <TabsTrigger value="2">Short Story</TabsTrigger>
                <TabsTrigger value="3">Poetry</TabsTrigger>
@@ -250,6 +253,12 @@ Use the `variant` prop to change the tabs style. Currently, there are 3 designs 
            size="small"
            variant="enclosed"
        >
+           <TabsList aria-label="Forms of writing">
+               <TabsTrigger value="1">Novel</TabsTrigger>
+               <TabsTrigger value="2">Short Story</TabsTrigger>
+               <TabsTrigger value="3">Poetry</TabsTrigger>
+               <TabsTrigger value="4">Drama</TabsTrigger>
+           </TabsList>
           <TabsContent value="1" className="py-6">
             A novel is a long work of fiction that presents a complete story with
             characters, plot, and setting. It typically encompasses various themes
@@ -291,7 +300,7 @@ Use the `size` prop to change the size of the tabs. Examples of use cases for bo
 1. **Small**: Typically used for small components or on smaller devices like mobile phones.
 2. **Medium**: Commonly applied to medium or large-sized components or devices such as tablets and desktops.
 
-<FumaTabs items={["Preview", "Code"]} defaultValue="Preview">
+<FumaTabs items={["Preview", "Code"]}>
    <Tab value="Preview">
        <div className="flex flex-col justify-center gap-5">
            <div>
@@ -357,8 +366,9 @@ Use the `size` prop to change the size of the tabs. Examples of use cases for bo
        ```tsx 
        import {
            Tabs,
+           TabsList,
+           TabsTrigger,
            TabsContent,
-           TabsCounter,
        } from "@amerfathullah/myds-react/tabs";
 
        <Tabs
@@ -366,7 +376,7 @@ Use the `size` prop to change the size of the tabs. Examples of use cases for bo
            size="small"
            variant="line"
        >
-           <TabsList>
+           <TabsList aria-label="Forms of writing">
                <TabsTrigger value="1">Novel</TabsTrigger>
                <TabsTrigger value="2">Short Story</TabsTrigger>
                <TabsTrigger value="3">Poetry</TabsTrigger>
@@ -407,7 +417,7 @@ Use the `size` prop to change the size of the tabs. Examples of use cases for bo
            size="medium"
            variant="line"
        >
-           <TabsList>
+           <TabsList aria-label="Forms of writing">
                <TabsTrigger value="1">Novel</TabsTrigger>
                <TabsTrigger value="2">Short Story</TabsTrigger>
                <TabsTrigger value="3">Poetry</TabsTrigger>
@@ -449,7 +459,7 @@ Use the `size` prop to change the size of the tabs. Examples of use cases for bo
            size="small"
            variant="pill"
        >
-           <TabsList>
+           <TabsList aria-label="Forms of writing">
                <TabsTrigger value="1">Novel</TabsTrigger>
                <TabsTrigger value="2">Short Story</TabsTrigger>
                <TabsTrigger value="3">Poetry</TabsTrigger>
@@ -490,7 +500,7 @@ Use the `size` prop to change the size of the tabs. Examples of use cases for bo
            size="medium"
            variant="pill"
        >
-           <TabsList>
+           <TabsList aria-label="Forms of writing">
                <TabsTrigger value="1">Novel</TabsTrigger>
                <TabsTrigger value="2">Short Story</TabsTrigger>
                <TabsTrigger value="3">Poetry</TabsTrigger>
@@ -532,7 +542,7 @@ Use the `size` prop to change the size of the tabs. Examples of use cases for bo
            size="small"
            variant="enclosed"
        >
-           <TabsList>
+           <TabsList aria-label="Forms of writing">
                <TabsTrigger value="1">Novel</TabsTrigger>
                <TabsTrigger value="2">Short Story</TabsTrigger>
                <TabsTrigger value="3">Poetry</TabsTrigger>
@@ -573,7 +583,7 @@ Use the `size` prop to change the size of the tabs. Examples of use cases for bo
            size="medium"
            variant="enclosed"
        >
-           <TabsList>
+           <TabsList aria-label="Forms of writing">
                <TabsTrigger value="1">Novel</TabsTrigger>
                <TabsTrigger value="2">Short Story</TabsTrigger>
                <TabsTrigger value="3">Poetry</TabsTrigger>
@@ -615,9 +625,9 @@ Use the `size` prop to change the size of the tabs. Examples of use cases for bo
 
 ### Leading Icons
 
-Leading icons serve as visual indicators placed at the start of tab items, enhancing usability by providing instant recognition of the tab's purpose. `TabsIcon` subcomponent can be used for that purpose. Furthermore, the `TabsIcon` can be placed to the left or right to the description of `TagsTrigger`.
+Leading icons serve as visual indicators placed at the start of tab items, enhancing usability by providing instant recognition of the tab's purpose. `TabsIcon` subcomponent can be used for that purpose. Furthermore, the `TabsIcon` can be placed to the left or right to the description of `TabsTrigger`.
 
-<FumaTabs items={["Preview", "Code"]} defaultValue="Preview">
+<FumaTabs items={["Preview", "Code"]}>
    <Tab value="Preview">
        <div className="flex flex-col justify-center gap-5 not-prose">
            <Tabs
@@ -625,7 +635,7 @@ Leading icons serve as visual indicators placed at the start of tab items, enhan
                size="small"
                variant="line"
            >
-               <TabsList>
+               <TabsList aria-label="Forms of writing">
                    <TabsTrigger value="1">
                        <TabsIcon>
                            <ArrowForwardIcon/>
@@ -642,7 +652,7 @@ Leading icons serve as visual indicators placed at the start of tab items, enhan
                        <TabsIcon>
                            <ArrowForwardIcon/>
                        </TabsIcon>
-                       Poem
+                       Poetry
                    </TabsTrigger>
                    <TabsTrigger value="4">
                        <TabsIcon>
@@ -651,7 +661,7 @@ Leading icons serve as visual indicators placed at the start of tab items, enhan
                        Drama
                    </TabsTrigger>
                </TabsList>
-               <TabsContentExample lang="bm"/>
+               <TabsContentExample />
            </Tabs>
        </div>
    </Tab>
@@ -659,61 +669,70 @@ Leading icons serve as visual indicators placed at the start of tab items, enhan
        ```tsx 
        import {
            Tabs,
+           TabsList,
+           TabsTrigger,
            TabsContent,
-           TabsCounter,
+           TabsIcon,
        } from "@amerfathullah/myds-react/tabs";
+       import { ArrowForwardIcon } from "@amerfathullah/myds-react/icon";
 
-       <TabsList>
-           <TabsTrigger value="1">
-               <TabsIcon>
-                   <ArrowForwardIcon/>
-               </TabsIcon>
-               Novel
-           </TabsTrigger>
-           <TabsTrigger value="2">
-               <TabsIcon>
-                   <ArrowForwardIcon/>
-               </TabsIcon>
-               Short Story
-           </TabsTrigger>
-           <TabsTrigger value="3">
-               <TabsIcon>
-                   <ArrowForwardIcon/>
-               </TabsIcon>
-               Poem
-           </TabsTrigger>
-           <TabsTrigger value="4">
-               <TabsIcon>
-                   <ArrowForwardIcon/>
-               </TabsIcon>
-               Drama
-           </TabsTrigger>
-       </TabsList>
-       <TabsContent value="1" className="py-6">
-           A novel is a long work of fiction that presents a complete story with
-           characters, plot, and setting. It typically encompasses various themes
-           such as love, family, life struggles, and societal challenges. Novels
-           allow readers to immerse themselves in new worlds through the author's
-           imagination.
-       </TabsContent>
-       <TabsContent value="2" className="py-6">
-           A short story is a brief work of fiction that can be read in one
-           sitting. Despite its concise format, it still contains engaging plots
-           and impactful characters. This compact format requires precise writing
-           to effectively deliver its message.
-       </TabsContent>
-       <TabsContent value="3" className="py-6">
-           Poetry is a creative form of writing that uses beautiful and rhythmic
-           language to convey feelings and ideas. Each line of poetry is carefully
-           chosen to create a deep impact on the reader, whether through rhyme,
-           metaphor, or symbolism.
-       </TabsContent>
-       <TabsContent value="4" className="py-6">
-           Drama is a work written for stage performance. It contains dialogue
-           between characters and clear stage directions. Drama can evoke various
-           emotions in the audience, from comedy to tragedy, while delivering
-           meaningful social messages.
-       </TabsContent>
+       <Tabs
+           defaultValue="1"
+           size="small"
+           variant="line"
+       >
+           <TabsList aria-label="Forms of writing">
+               <TabsTrigger value="1">
+                   <TabsIcon>
+                       <ArrowForwardIcon/>
+                   </TabsIcon>
+                   Novel
+               </TabsTrigger>
+               <TabsTrigger value="2">
+                   <TabsIcon>
+                       <ArrowForwardIcon/>
+                   </TabsIcon>
+                   Short Story
+               </TabsTrigger>
+               <TabsTrigger value="3">
+                   <TabsIcon>
+                       <ArrowForwardIcon/>
+                   </TabsIcon>
+                   Poetry
+               </TabsTrigger>
+               <TabsTrigger value="4">
+                   <TabsIcon>
+                       <ArrowForwardIcon/>
+                   </TabsIcon>
+                   Drama
+               </TabsTrigger>
+           </TabsList>
+           <TabsContent value="1" className="py-6">
+               A novel is a long work of fiction that presents a complete story with
+               characters, plot, and setting. It typically encompasses various themes
+               such as love, family, life struggles, and societal challenges. Novels
+               allow readers to immerse themselves in new worlds through the author's
+               imagination.
+           </TabsContent>
+           <TabsContent value="2" className="py-6">
+               A short story is a brief work of fiction that can be read in one
+               sitting. Despite its concise format, it still contains engaging plots
+               and impactful characters. This compact format requires precise writing
+               to effectively deliver its message.
+           </TabsContent>
+           <TabsContent value="3" className="py-6">
+               Poetry is a creative form of writing that uses beautiful and rhythmic
+               language to convey feelings and ideas. Each line of poetry is carefully
+               chosen to create a deep impact on the reader, whether through rhyme,
+               metaphor, or symbolism.
+           </TabsContent>
+           <TabsContent value="4" className="py-6">
+               Drama is a work written for stage performance. It contains dialogue
+               between characters and clear stage directions. Drama can evoke various
+               emotions in the audience, from comedy to tragedy, while delivering
+               meaningful social messages.
+           </TabsContent>
+       </Tabs>
        ```
 
    </Tab>
@@ -723,7 +742,7 @@ Leading icons serve as visual indicators placed at the start of tab items, enhan
 
 Counters appear as numerical indicators after tab labels, providing at-a-glance information about the quantity of items in each tab category. They help users quickly understand the distribution of items across different tab sections without needing to switch between them.
 
-<FumaTabs items={["Preview", "Code"]} defaultValue="Preview">
+<FumaTabs items={["Preview", "Code"]}>
     <Tab value="Preview">
         <div className="flex flex-col justify-center gap-5 not-prose">
             <Tabs
@@ -731,7 +750,7 @@ Counters appear as numerical indicators after tab labels, providing at-a-glance 
                 size="small"
                 variant="line"
             >
-                <TabsList>
+                <TabsList aria-label="Forms of writing">
                     <TabsTrigger value="1">
                         Novel
                         <TabsCounter>1</TabsCounter>
@@ -741,7 +760,7 @@ Counters appear as numerical indicators after tab labels, providing at-a-glance 
                         <TabsCounter>1</TabsCounter>
                     </TabsTrigger>
                     <TabsTrigger value="3">
-                        Short Story
+                        Poetry
                         <TabsCounter>1</TabsCounter>
                     </TabsTrigger>
                     <TabsTrigger value="4">
@@ -757,6 +776,8 @@ Counters appear as numerical indicators after tab labels, providing at-a-glance 
         ```tsx 
         import {
             Tabs,
+            TabsList,
+            TabsTrigger,
             TabsContent,
             TabsCounter,
         } from "@amerfathullah/myds-react/tabs";
@@ -766,7 +787,7 @@ Counters appear as numerical indicators after tab labels, providing at-a-glance 
             size="small"
             variant="line"
         >
-            <TabsList>
+            <TabsList aria-label="Forms of writing">
                 <TabsTrigger value="1">
                     Novel
                     <TabsCounter>1</TabsCounter>
@@ -776,7 +797,7 @@ Counters appear as numerical indicators after tab labels, providing at-a-glance 
                     <TabsCounter>1</TabsCounter>
                 </TabsTrigger>
                 <TabsTrigger value="3">
-                    Short Story
+                    Poetry
                     <TabsCounter>1</TabsCounter>
                 </TabsTrigger>
                 <TabsTrigger value="4">
@@ -818,6 +839,16 @@ Counters appear as numerical indicators after tab labels, providing at-a-glance 
 
 </FumaTabs>
 
+## Accessibility
+
+Name each tab list after what its tabs switch between. Pass `TabsList` an `aria-label` in your site's language, for example `<TabsList aria-label="Bentuk penulisan">`. If a visible heading names the tabs, give it an `id`, and pass the same id to the list's `aria-labelledby`. `TabsList` has no default name. Don't put "tabs" in the name: screen readers already announce it as a tab list.
+
+Screen readers announce each `TabsTrigger` as a tab and say whether it's selected. Each `TabsContent` is a tab panel named after its tab.
+
+- The Tab key moves focus to the selected tab, then to its panel. The other tabs aren't Tab stops.
+- The Left and Right arrow keys move to the previous or next tab and select it, wrapping from the last tab to the first, and from the first to the last. Home and End move to the first and last tab.
+- With `activationMode="manual"` on `Tabs`, the arrow keys, Home and End only move focus, and Enter or Space selects the focused tab.
+
 ## Props
 
 ### Tabs
@@ -848,10 +879,20 @@ A container that houses and aligns all tab triggers, providing a consistent layo
 <TypeTable
   type={{
     width: {
-      description: "Width of the TabList",
+      description: "Width of the TabsList",
       type: "enum",
       typeDescription: "full | fit",
       default: "fit",
+    },
+    "aria-label": {
+      description:
+        "Accessible name of the tab list: what its tabs switch between. Screen readers announce it; it is not shown.",
+      type: "string",
+    },
+    "aria-labelledby": {
+      description:
+        "The id of a visible heading, or other element, whose text names the tab list.",
+      type: "string",
     },
   }}
 />
@@ -870,7 +911,7 @@ The `TabsIcon` is a wrapper component that applies consistent styling and sizing
 
 ### TabsCounter
 
-The `TabsCounter` is a component that displays numerical indicators or badges within `TabTrigger`, adjusting its text size based on the parent tabs' context (`small` or `medium`).
+The `TabsCounter` is a component that displays numerical indicators or badges within `TabsTrigger`, adjusting its text size based on the parent tabs' context (`small` or `medium`).
 
 <small>
   For more in-depth customization, you can refer to API references in this

@@ -28,6 +28,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../components/select";
+import { dropClosingTap } from "./pointer-close";
 import { sharedContext } from "./registry";
 
 declare global {
@@ -255,4 +256,58 @@ test("a Dropdown root of an older copy, which provides no context, leaves focus 
       createElement(DropdownContext.Provider, { value: null }, children),
   });
   expect(focuses).toEqual([layers.Dropdown.radix]);
+});
+
+// What Chromium's touch events don't show: a pen, whose touch events not
+// every browser sends, and a touch that turned into a scroll. The style
+// package's test taps in Chromium.
+describe("dropClosingTap", () => {
+  const press = (pointerType: string, target: Element = document.body) => {
+    const event = new PointerEvent("pointerdown", {
+      bubbles: true,
+      pointerType,
+    });
+    target.dispatchEvent(event);
+    dropClosingTap(event);
+  };
+  // Whether what the touch would click is dropped
+  const lift = (cancelable = true) => {
+    const event = new Event("touchend", { bubbles: true, cancelable });
+    document.body.dispatchEvent(event);
+    return event.defaultPrevented;
+  };
+
+  test.each(["touch", "pen"])("drops one %s, not the next", (type) => {
+    press(type);
+    expect([lift(), lift()]).toEqual([true, false]);
+  });
+
+  test("leaves a mouse, which can come with a touchscreen, alone", () => {
+    press("mouse");
+    expect(lift()).toBe(false);
+  });
+
+  test("ends at the next press, if the pen sent no touch events", () => {
+    press("pen");
+    document.body.dispatchEvent(
+      new PointerEvent("pointerdown", { bubbles: true, pointerType: "touch" }),
+    );
+    expect(lift()).toBe(false);
+  });
+
+  test("ends with a touch that's cancelled, or that scrolled the page", () => {
+    press("touch");
+    document.body.dispatchEvent(new Event("touchcancel", { bubbles: true }));
+    expect(lift()).toBe(false);
+    press("touch");
+    expect([lift(false), lift()]).toEqual([false, false]);
+  });
+
+  test("leaves a press on a control, or inside one, alone", () => {
+    const button = document.body.appendChild(document.createElement("button"));
+    const icon = button.appendChild(document.createElement("span"));
+    press("touch", icon);
+    expect(lift()).toBe(false);
+    button.remove();
+  });
 });

@@ -8,6 +8,11 @@
 // trigger that already had keyboard focus when its list opened keeps its
 // ring. Radix still decides whether focus returns at all.
 //
+// And what a tap outside an open list does (#546). Radix closes the list as
+// the finger lands and unblocks the page, but the browser sends the tap's
+// `mousedown` and `click` once it lifts, so they used to reach whatever was
+// under it. A tap now only closes the list, as a mouse click does.
+//
 // The page is trigger-focus-return.page.jsx: the React components themselves,
 // bundled with esbuild, on the stylesheet the Tailwind import compiles for
 // full.css's sources.
@@ -166,6 +171,18 @@ async function tabTo(page, selector) {
   throw new Error(`Tab never reaches ${selector}`);
 }
 
+// A tap as a finger makes it: on `hold` for some milliseconds. Playwright's
+// own `touchscreen.tap` lifts at once.
+async function tapAt(page, { x, y }, { hold = 80, end = "touchEnd" } = {}) {
+  const session = await page.context().newCDPSession(page);
+  const send = (type, touchPoints) =>
+    session.send("Input.dispatchTouchEvent", { type, touchPoints });
+  await send("touchStart", [{ x, y }]);
+  if (hold) await page.waitForTimeout(hold);
+  await send(end, []);
+  await session.detach();
+}
+
 // The ways to open the list `trigger` opens
 const open = {
   mouse: async (page, trigger) => {
@@ -173,8 +190,7 @@ const open = {
     await opened(page);
   },
   tap: async (page, trigger) => {
-    const { x, y } = await middleOf(page, trigger);
-    await page.touchscreen.tap(x, y);
+    await tapAt(page, await middleOf(page, trigger));
     await opened(page);
   },
   key: async (page, trigger) => {
@@ -188,11 +204,8 @@ const open = {
 const close = {
   pick: async (page) => clickAt(page, await middleOf(page, item, 1)),
   outside: (page) => clickAt(page, away),
-  tapPick: async (page) => {
-    const { x, y } = await middleOf(page, item, 1);
-    await page.touchscreen.tap(x, y);
-  },
-  tapOutside: (page) => page.touchscreen.tap(away.x, away.y),
+  tapPick: async (page) => tapAt(page, await middleOf(page, item, 1)),
+  tapOutside: (page) => tapAt(page, away),
   escape: (page) => page.keyboard.press("Escape"),
   enter: async (page) => {
     await page.keyboard.press("ArrowDown");
@@ -281,14 +294,7 @@ async function check(cases, expect, options) {
   );
   const work = async () => {
     for (let job; (job = jobs.shift());) {
-      const {
-        name,
-        trigger = byName(name),
-        how,
-        run,
-        theme,
-        mayLoseFocus,
-      } = job;
+      const { name, trigger = byName(name), how, run, theme } = job;
       await withPage(
         theme,
         async (page) => {
@@ -297,7 +303,6 @@ async function check(cases, expect, options) {
           const key = `${name}, ${how}, ${job.start} (${theme})`;
           actual[key] = await read(page, trigger);
           expected[key] = expect(name, theme);
-          if (mayLoseFocus) actual[key].focused = true;
         },
         options,
       );
@@ -374,15 +379,7 @@ test("a trigger a tap opened shows no ring after a tap on an item or outside", (
   check(
     ["select", "outline"].flatMap((name) => [
       { name, how: "pick", run: openThenClose("tap", "tapPick") },
-      {
-        name,
-        how: "outside",
-        run: openThenClose("tap", "tapOutside"),
-        // Radix closes the list as the tap starts and returns focus on a
-        // timer. If that beats the browser's `mousedown` for the tap, the
-        // browser then moves focus to the page.
-        mayLoseFocus: true,
-      },
+      { name, how: "outside", run: openThenClose("tap", "tapOutside") },
     ]),
     () => noRing,
     { hasTouch: true },
@@ -530,3 +527,216 @@ test("under forced colours, a trigger draws a 2px outline after a mouse pick, a 
     );
   assertEntries(actual, expected);
 });
+
+// What a press did: whether a list is open, what has focus, the controls it
+// clicked, and whether it followed the link
+const readPress = (page) =>
+  page.evaluate(
+    (list) => ({
+      open: !!document.querySelector(list),
+      focused:
+        document.activeElement?.dataset.test ??
+        document.activeElement?.tagName.toLowerCase(),
+      clicks: window.clicks,
+      hash: location.hash,
+    }),
+    list,
+  );
+// Past the tap's `click`, and the focus Radix returns on a timer
+const afterTap = async (page) => {
+  await page.waitForTimeout(50);
+  await settle(page);
+};
+
+// Runs `run` for each of `cases` on a page with touch, four pages at a time,
+// and compares what it returns with the case's `expect`
+async function checkTaps(cases) {
+  const jobs = Object.entries(cases);
+  const actual = {};
+  const work = async () => {
+    for (let job; (job = jobs.shift());) {
+      const [key, { run }] = job;
+      actual[key] = await withPage("light", run, { hasTouch: true });
+    }
+  };
+  await Promise.all([work(), work(), work(), work()]);
+  assertEntries(
+    actual,
+    Object.fromEntries(
+      Object.entries(cases).map(([key, { expect }]) => [key, expect]),
+    ),
+  );
+}
+
+const under = {
+  "an empty part of the page": undefined,
+  "a link": "link",
+  "a button": "button",
+  "a checkbox's label": "label",
+  "a text field": "field",
+};
+const presses = {
+  "a click": (page, at) => clickAt(page, at),
+  "a tap": (page, at) => tapAt(page, at),
+  "a tap with no hold": (page, at) => tapAt(page, at, { hold: 0 }),
+};
+
+test("a click or a tap outside an open list only closes it, whatever is under it, and focus returns to the trigger", () =>
+  checkTaps(
+    Object.fromEntries(
+      ["select", "select-multiple", "outline"].flatMap((name) =>
+        Object.entries(under).flatMap(([what, target]) =>
+          Object.entries(presses).map(([how, press]) => [
+            `${name}, ${how} on ${what}`,
+            {
+              run: async (page) => {
+                await open.tap(page, byName(name));
+                await press(
+                  page,
+                  target ? await middleOf(page, byName(target)) : away,
+                );
+                await afterTap(page);
+                return readPress(page);
+              },
+              expect: { open: false, focused: name, clicks: [], hash: "" },
+            },
+          ]),
+        ),
+      ),
+    ),
+  ));
+
+test("tapping a trigger again and again opens and closes its list in turn", () =>
+  checkTaps(
+    Object.fromEntries(
+      ["select", "outline"].map((name) => [
+        name,
+        {
+          run: async (page) => {
+            const at = await middleOf(page, byName(name));
+            const states = [];
+            for (let taps = 0; taps < 4; taps++) {
+              await tapAt(page, at);
+              await afterTap(page);
+              states.push((await readPress(page)).open);
+            }
+            return states;
+          },
+          expect: [true, false, true, false],
+        },
+      ]),
+    ),
+  ));
+
+test("in a Dialog, a tap outside an open list presses nothing in the dialog and leaves it open", () =>
+  checkTaps(
+    Object.fromEntries(
+      ["dialog-button", undefined].map((target) => [
+        target ?? "the overlay",
+        {
+          run: async (page) => {
+            await tapAt(page, await middleOf(page, byName("show-dialog")));
+            await page.waitForSelector(byName("select-in-dialog"));
+            await settle(page);
+            await open.tap(page, byName("select-in-dialog"));
+            await tapAt(
+              page,
+              target ? await middleOf(page, byName(target)) : away,
+            );
+            await afterTap(page);
+            return readPress(page);
+          },
+          expect: {
+            open: false,
+            focused: "select-in-dialog",
+            clicks: [],
+            hash: "",
+          },
+        },
+      ]),
+    ),
+  ));
+
+test("only the tap that closes the list is dropped: the next one works, also after a touch that's cancelled", () =>
+  checkTaps(
+    Object.fromEntries(
+      ["select", "outline"].flatMap((name) =>
+        ["touchEnd", "touchCancel"].map((end) => [
+          `${name}, ${end}`,
+          {
+            run: async (page) => {
+              await open.tap(page, byName(name));
+              const button = await middleOf(page, byName("button"));
+              await tapAt(page, button, { end });
+              await tapAt(page, button);
+              await afterTap(page);
+              return readPress(page);
+            },
+            expect: {
+              open: false,
+              focused: "button",
+              clicks: ["button"],
+              hash: "",
+            },
+          },
+        ]),
+      ),
+    ),
+  ));
+
+test("a tap still works where a click does: outside a non-modal Dropdown, and on a control its author keeps usable while a list is open", () =>
+  checkTaps(
+    Object.fromEntries(
+      [
+        ["non-modal", "button"],
+        ["select", "kept"],
+        ["outline", "kept"],
+      ].flatMap(([name, target]) =>
+        Object.entries(presses).map(([how, press]) => [
+          `${name}, ${how} on ${target}`,
+          {
+            run: async (page) => {
+              await open.tap(page, byName(name));
+              await press(page, await middleOf(page, byName(target)));
+              await afterTap(page);
+              const { open: isOpen, clicks } = await readPress(page);
+              return { open: isOpen, clicks };
+            },
+            expect: { open: false, clicks: [target] },
+          },
+        ]),
+      ),
+    ),
+  ));
+
+// Radix blocks a toast too while a list is open
+test("a click or a tap on a toast only closes an open list, and the next one closes the toast", () =>
+  checkTaps(
+    Object.fromEntries(
+      ["select", "outline"].flatMap((name) =>
+        Object.entries(presses).map(([how, press]) => [
+          `${name}, ${how}`,
+          {
+            run: async (page) => {
+              await tapAt(page, await middleOf(page, byName("show-toast")));
+              await page.waitForSelector(byName("toast-close"));
+              await open.tap(page, byName(name));
+              const cross = await middleOf(page, byName("toast-close"));
+              const states = [];
+              for (let times = 0; times < 2; times++) {
+                await press(page, cross);
+                await afterTap(page);
+                const { open: isOpen, clicks } = await readPress(page);
+                states.push({ open: isOpen, clicks });
+              }
+              return states;
+            },
+            expect: [
+              { open: false, clicks: [] },
+              { open: false, clicks: ["toast-close"] },
+            ],
+          },
+        ]),
+      ),
+    ),
+  ));

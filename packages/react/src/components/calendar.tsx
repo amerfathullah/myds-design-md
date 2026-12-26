@@ -120,7 +120,8 @@ type CalendarState = {
     formatStr: string,
     options?: FormatOptions,
   ) => string;
-  // The props Calendar was given, before its defaults
+  // The props Calendar was given, before its defaults, with the days outside
+  // `minYear` and `maxYear` added to `disabled`
   calendarProps: CalendarProps;
   // Set by `switchView`, and cleared by MonthGrid once it has moved focus.
   // Typed by hand: React 18's and 19's types name a mutable ref differently.
@@ -466,14 +467,32 @@ const components: DayPickerProps["components"] = {
   },
 };
 
-const Calendar: FC<CalendarProps> = (calendarProps) => {
+const Calendar: FC<CalendarProps> = ({
+  minYear = 1900,
+  maxYear = 2099,
+  disabled,
+  ...given
+}) => {
+  // The days outside `minYear` and `maxYear` are disabled, as the author's own
+  // are, so that no view, key or press picks one (#373): the first and last
+  // months' grids show days past the limits, and react-day-picker's keys know
+  // no limit but `disabled`. Two matchers, because one with both `before` and
+  // `after` means the days between them.
+  const firstDay = clampedDate(minYear, 0, 1);
+  const lastDay = clampedDate(maxYear, 11, 31);
+  const calendarProps: CalendarProps = {
+    ...given,
+    disabled: [
+      ...(Array.isArray(disabled) ? disabled : [disabled ?? false]),
+      { before: firstDay },
+      { after: lastDay },
+    ],
+  };
   const {
     className,
     classNames,
     locale,
-    maxYear = 2099,
     month: _month,
-    minYear = 1900,
     modifiers,
     nextYearLabel = "Go to the Next Year",
     onDayFocus,
@@ -485,8 +504,12 @@ const Calendar: FC<CalendarProps> = (calendarProps) => {
 
   const [view, setView] = useState<View>("day");
 
-  const today = new Date();
-  const [month, setMonth] = useState<Date>(_month ?? today);
+  // Opens on `month`, else today's, or the nearest month inside the limits
+  const [month, setMonth] = useState<Date>(() => {
+    const opening = _month ?? new Date();
+    if (opening < firstDay) return firstDay;
+    return opening.getFullYear() > maxYear ? lastDay : opening;
+  });
 
   // The year the month view shows and steps through. It's the month state's
   // own, not a state of its own: react-day-picker moves the month state by

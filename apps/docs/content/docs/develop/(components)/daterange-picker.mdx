@@ -210,7 +210,7 @@ For a finer control on which dates to disable, you can pass a `Matcher | Matcher
 
 ### Maximum and Minimum Year
 
-You can set the maximum and minimum year for the daterange picker by passing the `minYear` and `maxYear` props. In each calendar, the previous or next button turns off at that year. If it has focus then, it keeps it, as `aria-disabled="true"`, until focus moves on.
+You can set the maximum and minimum year for the daterange picker by passing the `minYear` and `maxYear` props. The days outside those years are disabled. If today, or the date a calendar holds, is outside them, it opens on the nearest month inside. A date outside them that you pass as the value stays as it is. In each calendar, the previous or next button turns off at the first or last of those years. If it has focus then, it keeps it, as `aria-disabled="true"`, until focus moves on.
 
 <Tabs items={["Preview", "Code"]}>
   <Tab value="Preview">

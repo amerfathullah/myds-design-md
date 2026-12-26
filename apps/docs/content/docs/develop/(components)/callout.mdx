@@ -128,51 +128,53 @@ Use the `variant` prop to change the callout style!
 ```tsx 
 /** Variant: Info **/
 
-<Callout variant="info">
-  <CalloutTitle>Information: Application under review</CalloutTitle>
-  <CalloutContent>
-    A description to explain the success, warning, info or error event
-  </CalloutContent>
-  <CalloutAction>
-    <Button variant="default-outline">Call to Action</Button>
-  </CalloutAction>
-</Callout>
+<>
+  <Callout variant="info">
+    <CalloutTitle>Information: Application under review</CalloutTitle>
+    <CalloutContent>
+      A description to explain the success, warning, info or error event
+    </CalloutContent>
+    <CalloutAction>
+      <Button variant="default-outline">Call to Action</Button>
+    </CalloutAction>
+  </Callout>
 
-/** Variant: Success **/
+  {/* Variant: Success */}
 
-<Callout variant="success">
-  <CalloutTitle>Success: Data saved</CalloutTitle>
-  <CalloutContent>
-    A description to explain the success, warning, info or error event
-  </CalloutContent>
-  <CalloutAction>
-    <Button variant="default-outline">Call to Action</Button>
-  </CalloutAction>
-</Callout>
+  <Callout variant="success">
+    <CalloutTitle>Success: Data saved</CalloutTitle>
+    <CalloutContent>
+      A description to explain the success, warning, info or error event
+    </CalloutContent>
+    <CalloutAction>
+      <Button variant="default-outline">Call to Action</Button>
+    </CalloutAction>
+  </Callout>
 
-/** Variant: Warning **/
+  {/* Variant: Warning */}
 
-<Callout variant="warning">
-  <CalloutTitle>Warning: Session ends soon</CalloutTitle>
-  <CalloutContent>
-    A description to explain the success, warning, info or error event
-  </CalloutContent>
-  <CalloutAction>
-    <Button variant="default-outline">Call to Action</Button>
-  </CalloutAction>
-</Callout>
+  <Callout variant="warning">
+    <CalloutTitle>Warning: Session ends soon</CalloutTitle>
+    <CalloutContent>
+      A description to explain the success, warning, info or error event
+    </CalloutContent>
+    <CalloutAction>
+      <Button variant="default-outline">Call to Action</Button>
+    </CalloutAction>
+  </Callout>
 
-/** Variant: Danger **/
+  {/* Variant: Danger */}
 
-<Callout variant="danger">
-  <CalloutTitle>Error: Form not sent</CalloutTitle>
-  <CalloutContent>
-    A description to explain the success, warning, info or error event
-  </CalloutContent>
-  <CalloutAction>
-    <Button variant="default-outline">Call to Action</Button>
-  </CalloutAction>
-</Callout>
+  <Callout variant="danger">
+    <CalloutTitle>Error: Form not sent</CalloutTitle>
+    <CalloutContent>
+      A description to explain the success, warning, info or error event
+    </CalloutContent>
+    <CalloutAction>
+      <Button variant="default-outline">Call to Action</Button>
+    </CalloutAction>
+  </Callout>
+</>
 ```
   </Tab>
 </Tabs>
@@ -206,24 +208,26 @@ A callout with **content** (`CalloutContent`) is **stacked**, with its parts one
 ```tsx 
 /** Layout: Inline **/
 
-<Callout variant="info">
-  <CalloutTitle>Information: Application under review</CalloutTitle>
-  <CalloutAction>
-    <Button variant="default-outline">Call to Action</Button>
-  </CalloutAction>
-</Callout>
+<>
+  <Callout variant="info">
+    <CalloutTitle>Information: Application under review</CalloutTitle>
+    <CalloutAction>
+      <Button variant="default-outline">Call to Action</Button>
+    </CalloutAction>
+  </Callout>
 
-/** Layout: Stacked **/
+  {/* Layout: Stacked */}
 
-<Callout variant="success">
-  <CalloutTitle>Success: Data saved</CalloutTitle>
-  <CalloutContent>
-    A description to explain the success, warning, info or error event
-  </CalloutContent>
-  <CalloutAction>
-    <Button variant="default-outline">Call to Action</Button>
-  </CalloutAction>
-</Callout>
+  <Callout variant="success">
+    <CalloutTitle>Success: Data saved</CalloutTitle>
+    <CalloutContent>
+      A description to explain the success, warning, info or error event
+    </CalloutContent>
+    <CalloutAction>
+      <Button variant="default-outline">Call to Action</Button>
+    </CalloutAction>
+  </Callout>
+</>
 ```
   </Tab>
 </Tabs>
@@ -256,40 +260,42 @@ When the close button or a `CalloutClose` dismisses the callout, focus moves to 
   </Tab>
   <Tab value="Code">
     ```tsx
-    // Basic - Uncontrolled Dismiss State
-    <Callout
-      dismissible
-      onDismiss={() => {
-        console.log("MYDS: Dismissed event captured!");
-      }}
-    >
-      <CalloutTitle>Information: Application under review</CalloutTitle>
-      <CalloutContent>
-        A description to explain the success, warning, info or error event
-      </CalloutContent>
-      <CalloutAction>
-        <Button variant="default-outline">Call to Action</Button>
-      </CalloutAction>
-    </Callout>
-
-    // Action - Dismiss Callout via CalloutClose
-    <Callout
-      dismissible
-      onDismiss={() => {
-        alert("Action taken before callout gets dismissed");
-        console.log("MYDS: Dismissed event captured!");
-      }}
-    >
-      <CalloutTitle>Information: Application under review</CalloutTitle>
-      <CalloutContent>
-        A description to explain the success, warning, info or error event
-      </CalloutContent>
-      <CalloutAction>
-        <CalloutClose>
+    <>
+      {/* Basic - Uncontrolled Dismiss State */}
+      <Callout
+        dismissible
+        onDismiss={() => {
+          console.log("MYDS: Dismissed event captured!");
+        }}
+      >
+        <CalloutTitle>Information: Application under review</CalloutTitle>
+        <CalloutContent>
+          A description to explain the success, warning, info or error event
+        </CalloutContent>
+        <CalloutAction>
           <Button variant="default-outline">Call to Action</Button>
-        </CalloutClose>
-      </CalloutAction>
-    </Callout>
+        </CalloutAction>
+      </Callout>
+
+      {/* Action - Dismiss Callout via CalloutClose */}
+      <Callout
+        dismissible
+        onDismiss={() => {
+          alert("Action taken before callout gets dismissed");
+          console.log("MYDS: Dismissed event captured!");
+        }}
+      >
+        <CalloutTitle>Information: Application under review</CalloutTitle>
+        <CalloutContent>
+          A description to explain the success, warning, info or error event
+        </CalloutContent>
+        <CalloutAction>
+          <CalloutClose>
+            <Button variant="default-outline">Call to Action</Button>
+          </CalloutClose>
+        </CalloutAction>
+      </Callout>
+    </>
     ```
 
   </Tab>
@@ -345,19 +351,21 @@ The icon and the colour show the Variant, but neither reaches screen readers: Ca
 If the design can't show that word, put it in visually hidden text at the start of the title instead: `<span className="sr-only">Error: </span>`. Use it in place of a visible name, never as well as one, or screen readers read the Variant twice.
 
 ```tsx copy title="A title that says the Variant"
-// The Variant's name, shown
-<Callout variant="danger">
-  <CalloutTitle>Error: Form not sent</CalloutTitle>
-  <CalloutContent>Check your details and try again.</CalloutContent>
-</Callout>
+<>
+  {/* The Variant's name, shown */}
+  <Callout variant="danger">
+    <CalloutTitle>Error: Form not sent</CalloutTitle>
+    <CalloutContent>Check your details and try again.</CalloutContent>
+  </Callout>
 
-// The Variant's name, visually hidden, where the design can't show it
-<Callout variant="danger">
-  <CalloutTitle>
-    <span className="sr-only">Error: </span>Form not sent
-  </CalloutTitle>
-  <CalloutContent>Check your details and try again.</CalloutContent>
-</Callout>
+  {/* The Variant's name, visually hidden, where the design can't show it */}
+  <Callout variant="danger">
+    <CalloutTitle>
+      <span className="sr-only">Error: </span>Form not sent
+    </CalloutTitle>
+    <CalloutContent>Check your details and try again.</CalloutContent>
+  </Callout>
+</>
 ```
 
 This matters most with `role="alert"`. A screen reader reads the callout's text the moment it appears, and a title that doesn't say the Variant leaves the user guessing whether it's an error.

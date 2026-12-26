@@ -14,13 +14,20 @@ import { DateField } from "@amerfathullah/myds-react/date-field";
  *
  * ### Usage
  * ```tsx
+ * import { useState } from "react";
  * import { DateField } from "@amerfathullah/myds-react/date-field";
  * import { Label } from "@amerfathullah/myds-react/label";
  *
- * const [date, setDate] = useState("1957-08-31");
+ * function DateOfBirth() {
+ *   const [date, setDate] = useState("1957-08-31");
  *
- * <Label htmlFor="date-of-birth">Date of birth</Label>
- * <DateField id="date-of-birth" value={date} onChange={(e) => setDate(e.target.value)} />
+ *   return (
+ *     <>
+ *       <Label htmlFor="date-of-birth">Date of birth</Label>
+ *       <DateField id="date-of-birth" value={date} onChange={(e) => setDate(e.target.value)} />
+ *     </>
+ *   );
+ * }
  * ```
  */
 const meta = {

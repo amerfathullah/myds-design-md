@@ -126,35 +126,37 @@ Gunakan prop `variant` untuk menukar gaya breadcrumb!
 ```tsx 
 /** Varian: Default **/
 
-<Breadcrumb variant="default">
-  <BreadcrumbItem>
-    <BreadcrumbLink href="#home">Laman Utama</BreadcrumbLink>
-  </BreadcrumbItem>
-  <BreadcrumbSeparator />
-  <BreadcrumbItem>
-    <BreadcrumbLink href="#collection">Koleksi</BreadcrumbLink>
-  </BreadcrumbItem>
-  <BreadcrumbSeparator />
-  <BreadcrumbItem>
-    <BreadcrumbPage>Laman Anda</BreadcrumbPage>
-  </BreadcrumbItem>
-</Breadcrumb>
+<>
+  <Breadcrumb variant="default">
+    <BreadcrumbItem>
+      <BreadcrumbLink href="#home">Laman Utama</BreadcrumbLink>
+    </BreadcrumbItem>
+    <BreadcrumbSeparator />
+    <BreadcrumbItem>
+      <BreadcrumbLink href="#collection">Koleksi</BreadcrumbLink>
+    </BreadcrumbItem>
+    <BreadcrumbSeparator />
+    <BreadcrumbItem>
+      <BreadcrumbPage>Laman Anda</BreadcrumbPage>
+    </BreadcrumbItem>
+  </Breadcrumb>
 
-/** Varian: Fill **/
+  {/* Varian: Fill */}
 
-<Breadcrumb variant="fill">
-  <BreadcrumbItem>
-    <BreadcrumbLink href="#home">Laman Utama</BreadcrumbLink>
-  </BreadcrumbItem>
-  <BreadcrumbSeparator />
-  <BreadcrumbItem>
-    <BreadcrumbLink href="#collection">Koleksi</BreadcrumbLink>
-  </BreadcrumbItem>
-  <BreadcrumbSeparator />
-  <BreadcrumbItem>
-    <BreadcrumbPage>Laman Anda</BreadcrumbPage>
-  </BreadcrumbItem>
-</Breadcrumb>
+  <Breadcrumb variant="fill">
+    <BreadcrumbItem>
+      <BreadcrumbLink href="#home">Laman Utama</BreadcrumbLink>
+    </BreadcrumbItem>
+    <BreadcrumbSeparator />
+    <BreadcrumbItem>
+      <BreadcrumbLink href="#collection">Koleksi</BreadcrumbLink>
+    </BreadcrumbItem>
+    <BreadcrumbSeparator />
+    <BreadcrumbItem>
+      <BreadcrumbPage>Laman Anda</BreadcrumbPage>
+    </BreadcrumbItem>
+  </Breadcrumb>
+</>
 ```
   </Tab>
 </Tabs>

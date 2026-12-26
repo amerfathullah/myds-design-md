@@ -29,7 +29,7 @@ import { createStory } from "../utils";
  * - Keyboard navigation support
  *
  * ### Accessibility
- * - Keyboard shortcut: Alt + Cmd/Ctrl + Enter to toggle panel
+ * - Tab reaches the trigger, and Enter or Space toggles the panel
  * - Screen reader friendly content structure
  * - High contrast text and icons
  *
@@ -40,9 +40,17 @@ import { createStory } from "../utils";
  *
  * ### Usage
  * ```tsx
- * // Basic usage with all defaults
- * import { Masthead } from "@amerfathullah/myds-react/masthead";
+ * import { PutrajayaIcon } from "@amerfathullah/myds-react/icon";
+ * import {
+ *   Masthead,
+ *   MastheadContent,
+ *   MastheadHeader,
+ *   MastheadSection,
+ *   MastheadTitle,
+ *   MastheadTrigger,
+ * } from "@amerfathullah/myds-react/masthead";
  *
+ * // Basic usage with all defaults
  * const MyPage = () => <Masthead />;
  *
  * // Custom header text
@@ -63,32 +71,20 @@ import { createStory } from "../utils";
  * const CustomContent = () => (
  *   <Masthead>
  *     <MastheadContent>
- *       <MastheadSection icon={<CustomIcon />}>
- *         <MastheadSectionTitle>
- *           Custom Title
- *         </MastheadSectionTitle>
- *         <MastheadSectionBody>
- *           Custom content here
- *         </MastheadSectionBody>
+ *       <MastheadSection icon={<PutrajayaIcon />} title="Custom Title">
+ *         Custom content here
  *       </MastheadSection>
  *     </MastheadContent>
  *   </Masthead>
  * );
  * ```
  */
-
 const meta = {
   title: "@amerfathullah/myds-react/Masthead",
   component: Masthead,
   tags: ["autodocs"],
   parameters: {
     layout: "padded",
-    docs: {
-      description: {
-        component:
-          "A standardized header component for Malaysian government websites that helps users verify official platforms and maintain security awareness.",
-      },
-    },
   },
   argTypes: {
     className: {

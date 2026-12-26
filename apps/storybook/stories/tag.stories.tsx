@@ -13,13 +13,15 @@ import { Tag } from "@amerfathullah/myds-react/tag";
  * > 'Tag' memberi makna tak terduga. -- Claude
  *
  * ### Usage
- * ```ts
- * import Tag from "@amerfathullah/myds-react/tag";
+ * ```tsx
+ * import { Tag } from "@amerfathullah/myds-react/tag";
  *
- * <Tag size="medium" dot={true}>Gray</Tag>
- * <Tag size="medium" mode="default" dot={true}>Gray</Tag>
- * <Tag size="medium">Gray</Tag>
- * <Tag size="medium" style="default">Gray</Tag>
+ * <>
+ *   <Tag size="medium" mode="pill" dot={true}>Gray</Tag>
+ *   <Tag size="medium" mode="default" dot={true}>Gray</Tag>
+ *   <Tag size="medium" mode="pill">Gray</Tag>
+ *   <Tag size="medium" mode="default">Gray</Tag>
+ * </>
  * ```
  */
 const meta = {

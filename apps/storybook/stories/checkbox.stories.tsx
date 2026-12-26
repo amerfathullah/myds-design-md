@@ -25,34 +25,44 @@ import { Label } from "@amerfathullah/myds-react/label";
  * import { Label } from "@amerfathullah/myds-react/label";
  *
  * // Default checkbox (small size)
- * <Label className="flex items-center gap-2">
- *   <Checkbox />
- *   <span>Auto-delete notifications</span>
- * </Label>
+ * const DefaultCheckbox = () => (
+ *   <Label className="flex items-center gap-2">
+ *     <Checkbox />
+ *     <span>Auto-delete notifications</span>
+ *   </Label>
+ * );
  *
  * // Medium checkbox
- * <Label className="flex items-center gap-2">
- *   <Checkbox size="medium" />
- *   <span>Auto-delete notifications</span>
- * </Label>
+ * const MediumCheckbox = () => (
+ *   <Label className="flex items-center gap-2">
+ *     <Checkbox size="medium" />
+ *     <span>Auto-delete notifications</span>
+ *   </Label>
+ * );
  *
  * // Checked checkbox
- * <Label className="flex items-center gap-2">
- *   <Checkbox checked />
- *   <span>Auto-delete notifications</span>
- * </Label>
+ * const CheckedCheckbox = () => (
+ *   <Label className="flex items-center gap-2">
+ *     <Checkbox checked />
+ *     <span>Auto-delete notifications</span>
+ *   </Label>
+ * );
  *
  * // Indeterminate checkbox
- * <Label className="flex items-center gap-2">
- *   <Checkbox checked="indeterminate" />
- *   <span>Auto-delete notifications</span>
- * </Label>
+ * const IndeterminateCheckbox = () => (
+ *   <Label className="flex items-center gap-2">
+ *     <Checkbox checked="indeterminate" />
+ *     <span>Auto-delete notifications</span>
+ *   </Label>
+ * );
  *
  * // Disabled checkbox
- * <Label disabled className="flex items-center gap-2">
- *   <Checkbox disabled />
- *   <span>Auto-delete notifications</span>
- * </Label>
+ * const DisabledCheckbox = () => (
+ *   <Label disabled className="flex items-center gap-2">
+ *     <Checkbox disabled />
+ *     <span>Auto-delete notifications</span>
+ *   </Label>
+ * );
  * ```
  */
 const meta: Meta<typeof Checkbox> = {

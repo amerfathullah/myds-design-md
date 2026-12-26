@@ -30,7 +30,17 @@ import { Checkbox } from "@amerfathullah/myds-react/checkbox";
  * does Escape. It renders where you put it, not in a portal, so on a page put it first in `<body>`, before `SkipLink`.
  *
  * ### Anatomy
- * ``` tsx
+ * ```tsx
+ * import {
+ *   CookieBanner,
+ *   CookieBannerAction,
+ *   CookieBannerClose,
+ *   CookieBannerDescription,
+ *   CookieBannerPreferences,
+ *   CookieBannerPreferencesTrigger,
+ *   CookieBannerTitle,
+ * } from "@amerfathullah/myds-react/cookie-banner";
+ *
  * <CookieBanner>
  *   <CookieBannerTitle />
  *   <CookieBannerDescription />

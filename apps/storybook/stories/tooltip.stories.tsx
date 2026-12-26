@@ -22,13 +22,18 @@ import { QuestionCircleIcon } from "@amerfathullah/myds-react/icon";
  *
  * ### Usage
  * ```tsx
- * import { Tooltip, TooltipTrigger, TooltipContent } from "@amerfathullah/myds-react/tooltip";
+ * import { QuestionCircleIcon } from "@amerfathullah/myds-react/icon";
+ * import {
+ *   Tooltip,
+ *   TooltipContent,
+ *   TooltipTrigger,
+ * } from "@amerfathullah/myds-react/tooltip";
  *
  * <Tooltip>
- *     <TooltipTrigger aria-label="More information">
- *      <QuestionCircleIcon />
- *    </TooltipTrigger>
- *    <TooltipContent>What does the fox says?</TooltipContent>
+ *   <TooltipTrigger aria-label="More information">
+ *     <QuestionCircleIcon />
+ *   </TooltipTrigger>
+ *   <TooltipContent>What does the fox says?</TooltipContent>
  * </Tooltip>
  * ```
  */

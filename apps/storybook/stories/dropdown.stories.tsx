@@ -22,74 +22,85 @@ import { Link } from "@amerfathullah/myds-react/link";
  * The Dropdown component is a versatile and customizable component that allows users to select an option from a list of choices. It can be used in various scenarios, such as navigation menus, settings, and forms. The component supports different variants and can include icons for better visual representation.
  *
  * ### Pantun
- * 
+ *
  * Jalan-jalan ke kota Mekah,
  * Singgah sebentar di tepi jalan.
  * Dropdown cantik penuh anugerah,
  * Pilihan mudah, hati pun senang.
- * 
+ *
  * -- Copilot
  *
  * ### Usage
  * ```tsx
+ * import { ButtonIcon } from "@amerfathullah/myds-react/button";
  * import {
-  Dropdown,
-  DropdownContent,
-  DropdownItem,
-  DropdownItemIcon,
-  DropdownTrigger,
-} from "@amerfathullah/myds-react/dropdown";
-import { ButtonIcon } from "@amerfathullah/myds-react/button";
+ *   Dropdown,
+ *   DropdownContent,
+ *   DropdownItem,
+ *   DropdownItemIcon,
+ *   DropdownTrigger,
+ * } from "@amerfathullah/myds-react/dropdown";
+ * import {
+ *   CopyIcon,
+ *   EditIcon,
+ *   EllipsisIcon,
+ *   LogoutIcon,
+ *   SettingIcon,
+ * } from "@amerfathullah/myds-react/icon";
  *
-* //* Basic
- * <Dropdown>
- *   <DropdownTrigger aria-label="Options">
-*      <ButtonIcon>
-*        <EllipsisIcon />
-*      </ButtonIcon>
-*    </DropdownTrigger>
-*    <DropdownContent>
-*      <DropdownItem>Profile</DropdownItem>
-*      <DropdownItem disabled>Billing</DropdownItem>
-*      <DropdownItem>Team</DropdownItem>
-*      <DropdownItem>Subscription</DropdownItem>
-*   </DropdownContent>
-* </Dropdown>
-* 
-* //* With icon
-* <Dropdown>
-*   <DropdownTrigger aria-label="Options">
-*      <ButtonIcon>
-*        <EllipsisIcon />
-*      </ButtonIcon>
-*    </DropdownTrigger>
-*   <DropdownContent side="bottom" align="end">
-*       <DropdownItem>
-*        <DropdownItemIcon>
-*          <EditIcon />
-*        </DropdownItemIcon>
-*        Edit
-*      </DropdownItem>
-*      <DropdownItem>
-*        <DropdownItemIcon>
-*          <CopyIcon />
-*        </DropdownItemIcon>
-*        Copy link
-*      </DropdownItem>
-*      <DropdownItem>
-*        <DropdownItemIcon>
-*          <SettingIcon />
-*        </DropdownItemIcon>
-*        Settings
-*      </DropdownItem>
-*      <DropdownItem variant="danger">
-*        <DropdownItemIcon>
-*          <LogoutIcon />
-*        </DropdownItemIcon>
-*        Logout
-*      </DropdownItem>
-*    </DropdownContent>
- * </Dropdown>
+ * // Basic
+ * const Basic = () => (
+ *   <Dropdown>
+ *     <DropdownTrigger aria-label="Options">
+ *       <ButtonIcon>
+ *         <EllipsisIcon />
+ *       </ButtonIcon>
+ *     </DropdownTrigger>
+ *     <DropdownContent>
+ *       <DropdownItem>Profile</DropdownItem>
+ *       <DropdownItem disabled>Billing</DropdownItem>
+ *       <DropdownItem>Team</DropdownItem>
+ *       <DropdownItem>Subscription</DropdownItem>
+ *     </DropdownContent>
+ *   </Dropdown>
+ * );
+ *
+ * // With icon
+ * const WithIcon = () => (
+ *   <Dropdown>
+ *     <DropdownTrigger aria-label="Options">
+ *       <ButtonIcon>
+ *         <EllipsisIcon />
+ *       </ButtonIcon>
+ *     </DropdownTrigger>
+ *     <DropdownContent side="bottom" align="end">
+ *       <DropdownItem>
+ *         <DropdownItemIcon>
+ *           <EditIcon />
+ *         </DropdownItemIcon>
+ *         Edit
+ *       </DropdownItem>
+ *       <DropdownItem>
+ *         <DropdownItemIcon>
+ *           <CopyIcon />
+ *         </DropdownItemIcon>
+ *         Copy link
+ *       </DropdownItem>
+ *       <DropdownItem>
+ *         <DropdownItemIcon>
+ *           <SettingIcon />
+ *         </DropdownItemIcon>
+ *         Settings
+ *       </DropdownItem>
+ *       <DropdownItem variant="danger">
+ *         <DropdownItemIcon>
+ *           <LogoutIcon />
+ *         </DropdownItemIcon>
+ *         Logout
+ *       </DropdownItem>
+ *     </DropdownContent>
+ *   </Dropdown>
+ * );
  * ```
  */
 const meta = {

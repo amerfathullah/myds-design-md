@@ -14,13 +14,11 @@ import {
 
 /**
  * ### Overview
- * Insert a brief description of the component here.
- *
- * > Insert a ChatGPT pantun here
+ * Organizes information into rows and columns for easy readability. It accommodates various data types, including text, numbers, codes, call-to-action and links, enabling efficient presentation and comparison.
  *
  * ### Usage
  * ```tsx
- * import Table from "@amerfathullah/myds-react/table";
+ * import { Table } from "@amerfathullah/myds-react/table";
  *
  * <Table />
  * ```
@@ -36,14 +34,6 @@ const meta = {
 
 export default meta;
 type Story = StoryObj<typeof meta>;
-
-/**
- * Storybook stories for different variants of a component.
- *
- * @example
- * export const Default: Story = createStory({ ... });
- * export const DarkDefault: Story = createStory({ ... , className="dark"}, "dark");
- */
 
 const audits = [
   {

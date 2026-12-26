@@ -214,14 +214,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/**
- * Storybook stories for different variants of a component.
- *
- * @example
- * export const Default: Story = createStory({ ... });
- * export const DarkDefault: Story = createStory({ ... }, "dark");
- */
-
 export const Default: Story = createStory({
   duration: 5000,
 });

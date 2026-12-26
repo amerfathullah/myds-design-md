@@ -201,100 +201,102 @@ Gunakan prop `variant` untuk menetapkan tema dialog amaran. Variasi lalai adalah
     </Tab>
     <Tab value="Kod">
         ```tsx
-        // Default
-         <AlertDialog variant="default">
-                <AlertDialogTrigger>
-                    <Button variant="primary-fill">Default</Button>
-                </AlertDialogTrigger>
-            <AlertDialogContent>
-                <AlertDialogTitle>Waktu perkhidmatan telah berubah</AlertDialogTitle>
-                <AlertDialogDescription>Kaunter kini dibuka pada pukul 8 pagi.</AlertDialogDescription>
-                <AlertDialogAction>
-                    <AlertDialogClose>
-                        <Button variant="default-outline">Tindakan Sekunder</Button>
-                    </AlertDialogClose>
-                    <AlertDialogClose>
-                        <Button variant="primary-fill">Tindakan Utama</Button>
-                    </AlertDialogClose>
-                </AlertDialogAction>
-            </AlertDialogContent>
-        </AlertDialog>
-        // Info
-            <AlertDialog variant="info">
-                <AlertDialogTrigger>
-                    <Button variant="primary-fill">Info</Button>
-                </AlertDialogTrigger>
-            <AlertDialogContent>
-                <AlertDialogTitle>Maklumat: Permohonan sedang disemak</AlertDialogTitle>
-                <AlertDialogDescription>Kami akan menghantar e-mel kepada anda apabila keputusan dibuat.</AlertDialogDescription>
-                <AlertDialogAction>
-                    <AlertDialogClose>
-                        <Button variant="default-outline">Tindakan Sekunder</Button>
-                    </AlertDialogClose>
-                    <AlertDialogClose>
-                        <Button variant="primary-fill">Tindakan Utama</Button>
-                    </AlertDialogClose>
-                </AlertDialogAction>
-            </AlertDialogContent>
-        </AlertDialog>
+        <>
+          {/* Default */}
+           <AlertDialog variant="default">
+                  <AlertDialogTrigger>
+                      <Button variant="primary-fill">Default</Button>
+                  </AlertDialogTrigger>
+              <AlertDialogContent>
+                  <AlertDialogTitle>Waktu perkhidmatan telah berubah</AlertDialogTitle>
+                  <AlertDialogDescription>Kaunter kini dibuka pada pukul 8 pagi.</AlertDialogDescription>
+                  <AlertDialogAction>
+                      <AlertDialogClose>
+                          <Button variant="default-outline">Tindakan Sekunder</Button>
+                      </AlertDialogClose>
+                      <AlertDialogClose>
+                          <Button variant="primary-fill">Tindakan Utama</Button>
+                      </AlertDialogClose>
+                  </AlertDialogAction>
+              </AlertDialogContent>
+          </AlertDialog>
+          {/* Info */}
+              <AlertDialog variant="info">
+                  <AlertDialogTrigger>
+                      <Button variant="primary-fill">Info</Button>
+                  </AlertDialogTrigger>
+              <AlertDialogContent>
+                  <AlertDialogTitle>Maklumat: Permohonan sedang disemak</AlertDialogTitle>
+                  <AlertDialogDescription>Kami akan menghantar e-mel kepada anda apabila keputusan dibuat.</AlertDialogDescription>
+                  <AlertDialogAction>
+                      <AlertDialogClose>
+                          <Button variant="default-outline">Tindakan Sekunder</Button>
+                      </AlertDialogClose>
+                      <AlertDialogClose>
+                          <Button variant="primary-fill">Tindakan Utama</Button>
+                      </AlertDialogClose>
+                  </AlertDialogAction>
+              </AlertDialogContent>
+          </AlertDialog>
 
-        // Success
-            <AlertDialog variant="success">
-                <AlertDialogTrigger>
-                    <Button variant="primary-fill">Success</Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                    <AlertDialogTitle>Berjaya: Data disimpan</AlertDialogTitle>
-                    <AlertDialogDescription>Perubahan anda telah disimpan.</AlertDialogDescription>
-                    <AlertDialogAction>
-                        <AlertDialogClose>
-                            <Button variant="default-outline">Tindakan Sekunder</Button>
-                        </AlertDialogClose>
-                        <AlertDialogClose>
-                            <Button variant="primary-fill">Tindakan Utama</Button>
-                        </AlertDialogClose>
-                    </AlertDialogAction>
-                </AlertDialogContent>
-            </AlertDialog>
+          {/* Success */}
+              <AlertDialog variant="success">
+                  <AlertDialogTrigger>
+                      <Button variant="primary-fill">Success</Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                      <AlertDialogTitle>Berjaya: Data disimpan</AlertDialogTitle>
+                      <AlertDialogDescription>Perubahan anda telah disimpan.</AlertDialogDescription>
+                      <AlertDialogAction>
+                          <AlertDialogClose>
+                              <Button variant="default-outline">Tindakan Sekunder</Button>
+                          </AlertDialogClose>
+                          <AlertDialogClose>
+                              <Button variant="primary-fill">Tindakan Utama</Button>
+                          </AlertDialogClose>
+                      </AlertDialogAction>
+                  </AlertDialogContent>
+              </AlertDialog>
 
-            // Warning
-            <AlertDialog variant="warning">
-                <AlertDialogTrigger>
-                    <Button variant="primary-fill">Warning</Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                    <AlertDialogTitle>Amaran: Sesi akan tamat</AlertDialogTitle>
-                    <AlertDialogDescription>Simpan kerja anda sebelum sesi tamat.</AlertDialogDescription>
+              {/* Warning */}
+              <AlertDialog variant="warning">
+                  <AlertDialogTrigger>
+                      <Button variant="primary-fill">Warning</Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                      <AlertDialogTitle>Amaran: Sesi akan tamat</AlertDialogTitle>
+                      <AlertDialogDescription>Simpan kerja anda sebelum sesi tamat.</AlertDialogDescription>
 
-                    <AlertDialogAction>
-                        <AlertDialogClose>
-                            <Button variant="default-outline">Tindakan Sekunder</Button>
-                        </AlertDialogClose>
-                        <AlertDialogClose>
-                            <Button variant="primary-fill">Tindakan Utama</Button>
-                        </AlertDialogClose>
-                    </AlertDialogAction>
-                </AlertDialogContent>
-            </AlertDialog>
+                      <AlertDialogAction>
+                          <AlertDialogClose>
+                              <Button variant="default-outline">Tindakan Sekunder</Button>
+                          </AlertDialogClose>
+                          <AlertDialogClose>
+                              <Button variant="primary-fill">Tindakan Utama</Button>
+                          </AlertDialogClose>
+                      </AlertDialogAction>
+                  </AlertDialogContent>
+              </AlertDialog>
 
-            // Danger
-            <AlertDialog variant="danger">
-                <AlertDialogTrigger>
-                    <Button variant="primary-fill">Danger</Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                    <AlertDialogTitle>Padam draf ini?</AlertDialogTitle>
-                    <AlertDialogDescription>Tindakan ini tidak boleh dibatalkan.</AlertDialogDescription>
-                    <AlertDialogAction>
-                        <AlertDialogClose>
-                            <Button variant="default-outline">Tindakan Sekunder</Button>
-                        </AlertDialogClose>
-                        <AlertDialogClose>
-                            <Button variant="primary-fill">Tindakan Utama</Button>
-                        </AlertDialogClose>
-                    </AlertDialogAction>
-                </AlertDialogContent>
-            </AlertDialog>
+              {/* Danger */}
+              <AlertDialog variant="danger">
+                  <AlertDialogTrigger>
+                      <Button variant="primary-fill">Danger</Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                      <AlertDialogTitle>Padam draf ini?</AlertDialogTitle>
+                      <AlertDialogDescription>Tindakan ini tidak boleh dibatalkan.</AlertDialogDescription>
+                      <AlertDialogAction>
+                          <AlertDialogClose>
+                              <Button variant="default-outline">Tindakan Sekunder</Button>
+                          </AlertDialogClose>
+                          <AlertDialogClose>
+                              <Button variant="primary-fill">Tindakan Utama</Button>
+                          </AlertDialogClose>
+                      </AlertDialogAction>
+                  </AlertDialogContent>
+              </AlertDialog>
+        </>
         ```
 
     </Tab>
@@ -422,44 +424,46 @@ Apabila dialog amaran ditutup, fokus kembali kepada kawalan yang mempunyai fokus
   </Tab>
   <Tab value="Kod">
     ```tsx
-    // Keadaan Tidak Terkawal
-    <AlertDialog variant="success" defaultOpen={false}>
-        <AlertDialogTrigger>
-            <Button variant="primary-fill">Buka Dialog (Tidak Terkawal)</Button>
-        </AlertDialogTrigger>
-        <AlertDialogContent>
-            <AlertDialogTitle>Berjaya: Data disimpan</AlertDialogTitle>
-            <AlertDialogDescription>Perubahan anda telah disimpan.</AlertDialogDescription>
-            <AlertDialogAction>
-            <AlertDialogClose>
-                <Button variant="default-outline">Tindakan Sekunder</Button>
-            </AlertDialogClose>
-            <AlertDialogClose>
-                <Button variant="primary-fill">Tindakan Utama</Button>
-            </AlertDialogClose>
-            </AlertDialogAction>
-        </AlertDialogContent>
-    </AlertDialog>
+    <>
+        {/* Keadaan Tidak Terkawal */}
+        <AlertDialog variant="success" defaultOpen={false}>
+            <AlertDialogTrigger>
+                <Button variant="primary-fill">Buka Dialog (Tidak Terkawal)</Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+                <AlertDialogTitle>Berjaya: Data disimpan</AlertDialogTitle>
+                <AlertDialogDescription>Perubahan anda telah disimpan.</AlertDialogDescription>
+                <AlertDialogAction>
+                <AlertDialogClose>
+                    <Button variant="default-outline">Tindakan Sekunder</Button>
+                </AlertDialogClose>
+                <AlertDialogClose>
+                    <Button variant="primary-fill">Tindakan Utama</Button>
+                </AlertDialogClose>
+                </AlertDialogAction>
+            </AlertDialogContent>
+        </AlertDialog>
 
-    // Keadaan Terkawal
-    <AlertDialog variant="success" open={false}>
-        <AlertDialogTrigger>
-            <Button variant="primary-fill">Buka Dialog (Terkawal)</Button>
-        </AlertDialogTrigger>
+        {/* Keadaan Terkawal */}
+        <AlertDialog variant="success" open={false}>
+            <AlertDialogTrigger>
+                <Button variant="primary-fill">Buka Dialog (Terkawal)</Button>
+            </AlertDialogTrigger>
 
-        <AlertDialogContent>
-            <AlertDialogTitle>Berjaya: Data disimpan</AlertDialogTitle>
-            <AlertDialogDescription>Perubahan anda telah disimpan.</AlertDialogDescription>
-            <AlertDialogAction>
-            <AlertDialogClose>
-                <Button variant="default-outline">Tindakan Sekunder</Button>
-            </AlertDialogClose>
-            <AlertDialogClose>
-                <Button variant="primary-fill">Tindakan Utama</Button>
-            </AlertDialogClose>
-            </AlertDialogAction>
-        </AlertDialogContent>
-    </AlertDialog>
+            <AlertDialogContent>
+                <AlertDialogTitle>Berjaya: Data disimpan</AlertDialogTitle>
+                <AlertDialogDescription>Perubahan anda telah disimpan.</AlertDialogDescription>
+                <AlertDialogAction>
+                <AlertDialogClose>
+                    <Button variant="default-outline">Tindakan Sekunder</Button>
+                </AlertDialogClose>
+                <AlertDialogClose>
+                    <Button variant="primary-fill">Tindakan Utama</Button>
+                </AlertDialogClose>
+                </AlertDialogAction>
+            </AlertDialogContent>
+        </AlertDialog>
+    </>
     ```
 
   </Tab>
@@ -595,68 +599,70 @@ Anda boleh menetapkan `align` kepada `DialogAction` untuk menjajarkan anak-anak 
   </Tab>
   <Tab value="Kod">
 ```tsx
-// Mula
- <AlertDialog variant="danger">
-  <AlertDialogTrigger>
-      <Button variant="primary-fill">Jajarkan Dialog Amaran (mula)</Button>
-  </AlertDialogTrigger>
-  <AlertDialogContent>
+<>
+  {/* Mula */}
+   <AlertDialog variant="danger">
+    <AlertDialogTrigger>
+        <Button variant="primary-fill">Jajarkan Dialog Amaran (mula)</Button>
+    </AlertDialogTrigger>
+    <AlertDialogContent>
+        <AlertDialogTitle>Padam draf ini?</AlertDialogTitle>
+        <AlertDialogDescription>Tindakan ini tidak boleh dibatalkan.</AlertDialogDescription>
+        <AlertDialogAction align="start">
+          <AlertDialogClose>
+              <Button variant="default-outline">Tindakan Sekunder</Button>
+          </AlertDialogClose>
+          <AlertDialogClose>
+              <Button variant="primary-fill">Tindakan Utama</Button>
+          </AlertDialogClose>
+        </AlertDialogAction>
+    </AlertDialogContent>
+  </AlertDialog>
+
+  {/* Penuh */}
+
+  <AlertDialog variant="danger">
+    <AlertDialogTrigger>
+      <Button variant="primary-fill">Jajarkan Dialog Amaran (penuh)</Button>
+    </AlertDialogTrigger>
+    <AlertDialogContent>
       <AlertDialogTitle>Padam draf ini?</AlertDialogTitle>
-      <AlertDialogDescription>Tindakan ini tidak boleh dibatalkan.</AlertDialogDescription>
-      <AlertDialogAction align="start">
+      <AlertDialogDescription>
+        Tindakan ini tidak boleh dibatalkan.
+      </AlertDialogDescription>
+      <AlertDialogAction align="full">
         <AlertDialogClose>
-            <Button variant="default-outline">Tindakan Sekunder</Button>
+          <Button variant="default-outline">Tindakan Sekunder</Button>
         </AlertDialogClose>
         <AlertDialogClose>
-            <Button variant="primary-fill">Tindakan Utama</Button>
+          <Button variant="primary-fill">Tindakan Utama</Button>
         </AlertDialogClose>
       </AlertDialogAction>
-  </AlertDialogContent>
-</AlertDialog>
+    </AlertDialogContent>
+  </AlertDialog>
 
-// Penuh
+  {/* Akhir */}
 
-<AlertDialog variant="danger">
-  <AlertDialogTrigger>
-    <Button variant="primary-fill">Jajarkan Dialog Amaran (penuh)</Button>
-  </AlertDialogTrigger>
-  <AlertDialogContent>
-    <AlertDialogTitle>Padam draf ini?</AlertDialogTitle>
-    <AlertDialogDescription>
-      Tindakan ini tidak boleh dibatalkan.
-    </AlertDialogDescription>
-    <AlertDialogAction align="full">
-      <AlertDialogClose>
-        <Button variant="default-outline">Tindakan Sekunder</Button>
-      </AlertDialogClose>
-      <AlertDialogClose>
-        <Button variant="primary-fill">Tindakan Utama</Button>
-      </AlertDialogClose>
-    </AlertDialogAction>
-  </AlertDialogContent>
-</AlertDialog>
-
-// Akhir
-
-<AlertDialog variant="danger">
-  <AlertDialogTrigger>
-    <Button variant="primary-fill">Jajarkan Dialog Amaran (akhir)</Button>
-  </AlertDialogTrigger>
-  <AlertDialogContent>
-    <AlertDialogTitle>Padam draf ini?</AlertDialogTitle>
-    <AlertDialogDescription>
-      Tindakan ini tidak boleh dibatalkan.
-    </AlertDialogDescription>
-    <AlertDialogAction align="end">
-      <AlertDialogClose>
-        <Button variant="default-outline">Tindakan Sekunder</Button>
-      </AlertDialogClose>
-      <AlertDialogClose>
-        <Button variant="primary-fill">Tindakan Utama</Button>
-      </AlertDialogClose>
-    </AlertDialogAction>
-  </AlertDialogContent>
-</AlertDialog>
+  <AlertDialog variant="danger">
+    <AlertDialogTrigger>
+      <Button variant="primary-fill">Jajarkan Dialog Amaran (akhir)</Button>
+    </AlertDialogTrigger>
+    <AlertDialogContent>
+      <AlertDialogTitle>Padam draf ini?</AlertDialogTitle>
+      <AlertDialogDescription>
+        Tindakan ini tidak boleh dibatalkan.
+      </AlertDialogDescription>
+      <AlertDialogAction align="end">
+        <AlertDialogClose>
+          <Button variant="default-outline">Tindakan Sekunder</Button>
+        </AlertDialogClose>
+        <AlertDialogClose>
+          <Button variant="primary-fill">Tindakan Utama</Button>
+        </AlertDialogClose>
+      </AlertDialogAction>
+    </AlertDialogContent>
+  </AlertDialog>
+</>
 ```
 
   </Tab>
@@ -759,17 +765,19 @@ Ikon dan warnanya menunjukkan varian, tetapi kedua-duanya tidak sampai kepada pe
 - Untuk soalan sebelum tindakan yang tidak boleh dibatalkan, yang juga `danger`, ajukan soalan itu dalam tajuk dan nyatakan dalam keterangan bahawa tindakan itu tidak boleh dibatalkan. Jangan mulakan tajuk dengan "Ralat", kerana belum ada ralat yang berlaku.
 
 ```tsx copy title="Dua dialog amaran danger"
-// Ralat telah berlaku: tajuk menyebutnya
-<AlertDialogContent>
-  <AlertDialogTitle>Ralat: Borang tidak dihantar</AlertDialogTitle>
-  <AlertDialogDescription>Semak butiran anda dan cuba lagi.</AlertDialogDescription>
-</AlertDialogContent>
+<>
+  {/* Ralat telah berlaku: tajuk menyebutnya */}
+  <AlertDialogContent>
+    <AlertDialogTitle>Ralat: Borang tidak dihantar</AlertDialogTitle>
+    <AlertDialogDescription>Semak butiran anda dan cuba lagi.</AlertDialogDescription>
+  </AlertDialogContent>
 
-// Pengguna akan memadam sesuatu: keterangan menyebut akibatnya
-<AlertDialogContent>
-  <AlertDialogTitle>Padam draf ini?</AlertDialogTitle>
-  <AlertDialogDescription>Tindakan ini tidak boleh dibatalkan.</AlertDialogDescription>
-</AlertDialogContent>
+  {/* Pengguna akan memadam sesuatu: keterangan menyebut akibatnya */}
+  <AlertDialogContent>
+    <AlertDialogTitle>Padam draf ini?</AlertDialogTitle>
+    <AlertDialogDescription>Tindakan ini tidak boleh dibatalkan.</AlertDialogDescription>
+  </AlertDialogContent>
+</>
 ```
 
 Gunakan [Dialog](/docs/develop/dialog) untuk borang, tetapan atau kandungan lain yang diisi oleh pengguna. Jika borang sudah berada di dalam `AlertDialogContent`, pindahkannya ke Dialog, atau hantar `role="dialog"` kepada `AlertDialogContent`. `role` yang anda hantar menggantikan `alertdialog`.

@@ -13,11 +13,12 @@ import { createRender, createStory } from "../utils";
  * ### Usage
  *
  * ```tsx
- * import { Label } from "@amerfathullah/myds-react/label"
- * import { Toggle, ToggleThumb } from "@amerfathullah/myds-react/toggle"
+ * import { useState } from "react";
+ * import { Label } from "@amerfathullah/myds-react/label";
+ * import { Toggle, ToggleThumb } from "@amerfathullah/myds-react/toggle";
  *
  * function MyComponent() {
- *   const [isChecked, setIsChecked] = React.useState(false);
+ *   const [isChecked, setIsChecked] = useState(false);
  *   return (
  *     <>
  *       <Label htmlFor="notify">Email notifications</Label>

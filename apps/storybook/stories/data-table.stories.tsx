@@ -35,7 +35,7 @@ type EmployeeProps = {
  *
  * ### Usage
  * ```tsx
- * import Table from "@amerfathullah/myds-react/table";
+ * import { DataTable } from "@amerfathullah/myds-react/data-table";
  *
  * <DataTable
  * aria-label="Employees"

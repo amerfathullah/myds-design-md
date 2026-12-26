@@ -19,8 +19,10 @@ export const NOW = new Date().toISOString().split("T")[0];
   </Tab>
   <Tab value="Kod">
     ```tsx
-    <Label htmlFor="date-field" size="small">Tarikh lahir</Label>
-    <DateField id="date-field" />
+    <>
+        <Label htmlFor="date-field" size="small">Tarikh lahir</Label>
+        <DateField id="date-field" />
+    </>
     ```
   </Tab>
 </Tabs>
@@ -73,12 +75,14 @@ Gunakan prop `size` untuk menukar saiz medan tarikh!
   </Tab>
   <Tab value="Kod">
     ```tsx
-    <Label htmlFor="date-field-small" size="small">Tarikh lahir</Label>
-    <DateField id="date-field-small" size="small" />
-    <Label htmlFor="date-field-medium" size="medium">Tarikh lahir</Label>
-    <DateField id="date-field-medium" size="medium" />
-    <Label htmlFor="date-field-large" size="large">Tarikh lahir</Label>
-    <DateField id="date-field-large" size="large" />
+    <>
+        <Label htmlFor="date-field-small" size="small">Tarikh lahir</Label>
+        <DateField id="date-field-small" size="small" />
+        <Label htmlFor="date-field-medium" size="medium">Tarikh lahir</Label>
+        <DateField id="date-field-medium" size="medium" />
+        <Label htmlFor="date-field-large" size="large">Tarikh lahir</Label>
+        <DateField id="date-field-large" size="large" />
+    </>
     ```
   </Tab>
 </Tabs>
@@ -104,13 +108,15 @@ Untuk menggunakan medan tarikh dalam keadaan terkawal, tetapkan prop `value` kep
   </Tab>
   <Tab value="Kod">
     ```tsx
-    // Keadaan tidak terkawal
-    <Label htmlFor="date-field-uncontrolled" size="small">Tidak Terkawal</Label>
-    <DateField id="date-field-uncontrolled" defaultValue={new Date().toISOString().split("T")[0]} />
+    <>
+        {/* Keadaan tidak terkawal */}
+        <Label htmlFor="date-field-uncontrolled" size="small">Tidak Terkawal</Label>
+        <DateField id="date-field-uncontrolled" defaultValue={new Date().toISOString().split("T")[0]} />
 
-    // Keadaan terkawal
-    <Label htmlFor="date-field-controlled" size="small">Terkawal</Label>
-    <DateField id="date-field-controlled" value={new Date().toISOString().split("T")[0]} />
+        {/* Keadaan terkawal */}
+        <Label htmlFor="date-field-controlled" size="small">Terkawal</Label>
+        <DateField id="date-field-controlled" value={new Date().toISOString().split("T")[0]} />
+    </>
     ```
 
   </Tab>
@@ -131,8 +137,10 @@ Medan tarikh boleh dilumpuhkan dengan menetapkan prop `disabled` kepada `true`. 
   </Tab>
   <Tab value="Kod">
     ```tsx
-    <Label htmlFor="date-field-disabled" size="small" disabled>Tarikh lahir</Label>
-    <DateField id="date-field-disabled" defaultValue={new Date().toISOString().split("T")[0]} disabled />
+    <>
+        <Label htmlFor="date-field-disabled" size="small" disabled>Tarikh lahir</Label>
+        <DateField id="date-field-disabled" defaultValue={new Date().toISOString().split("T")[0]} disabled />
+    </>
     ```
   </Tab>
 </Tabs>
@@ -152,8 +160,10 @@ Keadaan tidak sah dicetuskan apabila medan tarikh gagal pengesahan. Untuk menunj
   </Tab>
   <Tab value="Kod">
     ```tsx
-    <Label htmlFor="date-field-invalid" size="small">Tarikh lahir</Label>
-    <DateField id="date-field-invalid" defaultValue={new Date().toISOString().split("T")[0]} invalid />
+    <>
+        <Label htmlFor="date-field-invalid" size="small">Tarikh lahir</Label>
+        <DateField id="date-field-invalid" defaultValue={new Date().toISOString().split("T")[0]} invalid />
+    </>
     ```
   </Tab>
 </Tabs>

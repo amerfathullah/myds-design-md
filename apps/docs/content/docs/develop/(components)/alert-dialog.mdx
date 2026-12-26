@@ -201,51 +201,33 @@ Use the `variant` prop to set the theme of the alert dialog. The default variant
   </Tab>
   <Tab value="Code">
     ```tsx
-    // Default
-     <AlertDialog variant="default">
-        <AlertDialogTrigger>
-          <Button variant="primary-fill">Default</Button>
-        </AlertDialogTrigger>
-      <AlertDialogContent>
-        <AlertDialogTitle>Service hours have changed</AlertDialogTitle>
-        <AlertDialogDescription>The counter now opens at 8 am.</AlertDialogDescription>
-        <AlertDialogAction>
-          <AlertDialogClose>
-            <Button variant="default-outline">Secondary Action</Button>
-          </AlertDialogClose>
-          <AlertDialogClose>
-            <Button variant="primary-fill">Primary Action</Button>
-          </AlertDialogClose>
-        </AlertDialogAction>
-      </AlertDialogContent>
-    </AlertDialog>
-    // Info
-      <AlertDialog variant="info">
-        <AlertDialogTrigger>
-          <Button variant="primary-fill">Info</Button>
-        </AlertDialogTrigger>
-      <AlertDialogContent>
-        <AlertDialogTitle>Information: Application under review</AlertDialogTitle>
-        <AlertDialogDescription>We'll email you when there's a decision.</AlertDialogDescription>
-        <AlertDialogAction>
-          <AlertDialogClose>
-            <Button variant="default-outline">Secondary Action</Button>
-          </AlertDialogClose>
-          <AlertDialogClose>
-            <Button variant="primary-fill">Primary Action</Button>
-          </AlertDialogClose>
-        </AlertDialogAction>
-      </AlertDialogContent>
-    </AlertDialog>
-
-    // Success
-      <AlertDialog variant="success">
-        <AlertDialogTrigger>
-          <Button variant="primary-fill">Success</Button>
-        </AlertDialogTrigger>
+    <>
+      {/* Default */}
+       <AlertDialog variant="default">
+          <AlertDialogTrigger>
+            <Button variant="primary-fill">Default</Button>
+          </AlertDialogTrigger>
         <AlertDialogContent>
-          <AlertDialogTitle>Success: Data saved</AlertDialogTitle>
-          <AlertDialogDescription>Your changes have been saved.</AlertDialogDescription>
+          <AlertDialogTitle>Service hours have changed</AlertDialogTitle>
+          <AlertDialogDescription>The counter now opens at 8 am.</AlertDialogDescription>
+          <AlertDialogAction>
+            <AlertDialogClose>
+              <Button variant="default-outline">Secondary Action</Button>
+            </AlertDialogClose>
+            <AlertDialogClose>
+              <Button variant="primary-fill">Primary Action</Button>
+            </AlertDialogClose>
+          </AlertDialogAction>
+        </AlertDialogContent>
+      </AlertDialog>
+      {/* Info */}
+        <AlertDialog variant="info">
+          <AlertDialogTrigger>
+            <Button variant="primary-fill">Info</Button>
+          </AlertDialogTrigger>
+        <AlertDialogContent>
+          <AlertDialogTitle>Information: Application under review</AlertDialogTitle>
+          <AlertDialogDescription>We'll email you when there's a decision.</AlertDialogDescription>
           <AlertDialogAction>
             <AlertDialogClose>
               <Button variant="default-outline">Secondary Action</Button>
@@ -257,44 +239,64 @@ Use the `variant` prop to set the theme of the alert dialog. The default variant
         </AlertDialogContent>
       </AlertDialog>
 
-      // Warning
-      <AlertDialog variant="warning">
-        <AlertDialogTrigger>
-          <Button variant="primary-fill">Warning</Button>
-        </AlertDialogTrigger>
-        <AlertDialogContent>
-          <AlertDialogTitle>Warning: Session ends soon</AlertDialogTitle>
-          <AlertDialogDescription>Save your work before it ends.</AlertDialogDescription>
+      {/* Success */}
+        <AlertDialog variant="success">
+          <AlertDialogTrigger>
+            <Button variant="primary-fill">Success</Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogTitle>Success: Data saved</AlertDialogTitle>
+            <AlertDialogDescription>Your changes have been saved.</AlertDialogDescription>
+            <AlertDialogAction>
+              <AlertDialogClose>
+                <Button variant="default-outline">Secondary Action</Button>
+              </AlertDialogClose>
+              <AlertDialogClose>
+                <Button variant="primary-fill">Primary Action</Button>
+              </AlertDialogClose>
+            </AlertDialogAction>
+          </AlertDialogContent>
+        </AlertDialog>
 
-          <AlertDialogAction>
-            <AlertDialogClose>
-              <Button variant="default-outline">Secondary Action</Button>
-            </AlertDialogClose>
-            <AlertDialogClose>
-              <Button variant="primary-fill">Primary Action</Button>
-            </AlertDialogClose>
-          </AlertDialogAction>
-        </AlertDialogContent>
-      </AlertDialog>
+        {/* Warning */}
+        <AlertDialog variant="warning">
+          <AlertDialogTrigger>
+            <Button variant="primary-fill">Warning</Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogTitle>Warning: Session ends soon</AlertDialogTitle>
+            <AlertDialogDescription>Save your work before it ends.</AlertDialogDescription>
 
-      // Danger
-      <AlertDialog variant="danger">
-        <AlertDialogTrigger>
-          <Button variant="primary-fill">Danger</Button>
-        </AlertDialogTrigger>
-        <AlertDialogContent>
-          <AlertDialogTitle>Delete this draft?</AlertDialogTitle>
-          <AlertDialogDescription>You can't undo this.</AlertDialogDescription>
-          <AlertDialogAction>
-            <AlertDialogClose>
-              <Button variant="default-outline">Secondary Action</Button>
-            </AlertDialogClose>
-            <AlertDialogClose>
-              <Button variant="primary-fill">Primary Action</Button>
-            </AlertDialogClose>
-          </AlertDialogAction>
-        </AlertDialogContent>
-      </AlertDialog>
+            <AlertDialogAction>
+              <AlertDialogClose>
+                <Button variant="default-outline">Secondary Action</Button>
+              </AlertDialogClose>
+              <AlertDialogClose>
+                <Button variant="primary-fill">Primary Action</Button>
+              </AlertDialogClose>
+            </AlertDialogAction>
+          </AlertDialogContent>
+        </AlertDialog>
+
+        {/* Danger */}
+        <AlertDialog variant="danger">
+          <AlertDialogTrigger>
+            <Button variant="primary-fill">Danger</Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogTitle>Delete this draft?</AlertDialogTitle>
+            <AlertDialogDescription>You can't undo this.</AlertDialogDescription>
+            <AlertDialogAction>
+              <AlertDialogClose>
+                <Button variant="default-outline">Secondary Action</Button>
+              </AlertDialogClose>
+              <AlertDialogClose>
+                <Button variant="primary-fill">Primary Action</Button>
+              </AlertDialogClose>
+            </AlertDialogAction>
+          </AlertDialogContent>
+        </AlertDialog>
+    </>
     ```
 
   </Tab>
@@ -421,44 +423,46 @@ When the alert dialog closes, focus returns to what had focus when it opened, su
   </Tab>
   <Tab value="Code">
     ```tsx
-    // Uncontrolled state
-    <AlertDialog variant="success" defaultOpen={false}>
-        <AlertDialogTrigger>
-            <Button variant="primary-fill">Open Dialog (Uncontrolled)</Button>
-        </AlertDialogTrigger>
-        <AlertDialogContent>
-            <AlertDialogTitle>Success: Data saved</AlertDialogTitle>
-            <AlertDialogDescription>Your changes have been saved.</AlertDialogDescription>
-            <AlertDialogAction>
-            <AlertDialogClose>
-                <Button variant="default-outline">Secondary Action</Button>
-            </AlertDialogClose>
-            <AlertDialogClose>
-                <Button variant="primary-fill">Primary Action</Button>
-            </AlertDialogClose>
-            </AlertDialogAction>
-        </AlertDialogContent>
-    </AlertDialog>
+    <>
+        {/* Uncontrolled state */}
+        <AlertDialog variant="success" defaultOpen={false}>
+            <AlertDialogTrigger>
+                <Button variant="primary-fill">Open Dialog (Uncontrolled)</Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+                <AlertDialogTitle>Success: Data saved</AlertDialogTitle>
+                <AlertDialogDescription>Your changes have been saved.</AlertDialogDescription>
+                <AlertDialogAction>
+                <AlertDialogClose>
+                    <Button variant="default-outline">Secondary Action</Button>
+                </AlertDialogClose>
+                <AlertDialogClose>
+                    <Button variant="primary-fill">Primary Action</Button>
+                </AlertDialogClose>
+                </AlertDialogAction>
+            </AlertDialogContent>
+        </AlertDialog>
 
-    // Controlled state
-    <AlertDialog variant="success" open={false}>
-        <AlertDialogTrigger>
-            <Button variant="primary-fill">Open Dialog (Controlled)</Button>
-        </AlertDialogTrigger>
+        {/* Controlled state */}
+        <AlertDialog variant="success" open={false}>
+            <AlertDialogTrigger>
+                <Button variant="primary-fill">Open Dialog (Controlled)</Button>
+            </AlertDialogTrigger>
 
-        <AlertDialogContent>
-            <AlertDialogTitle>Success: Data saved</AlertDialogTitle>
-            <AlertDialogDescription>Your changes have been saved.</AlertDialogDescription>
-            <AlertDialogAction>
-            <AlertDialogClose>
-                <Button variant="default-outline">Secondary Action</Button>
-            </AlertDialogClose>
-            <AlertDialogClose>
-                <Button variant="primary-fill">Primary Action</Button>
-            </AlertDialogClose>
-            </AlertDialogAction>
-        </AlertDialogContent>
-    </AlertDialog>
+            <AlertDialogContent>
+                <AlertDialogTitle>Success: Data saved</AlertDialogTitle>
+                <AlertDialogDescription>Your changes have been saved.</AlertDialogDescription>
+                <AlertDialogAction>
+                <AlertDialogClose>
+                    <Button variant="default-outline">Secondary Action</Button>
+                </AlertDialogClose>
+                <AlertDialogClose>
+                    <Button variant="primary-fill">Primary Action</Button>
+                </AlertDialogClose>
+                </AlertDialogAction>
+            </AlertDialogContent>
+        </AlertDialog>
+    </>
     ```
 
   </Tab>
@@ -590,68 +594,70 @@ You can set `align` to `DialogAction` to align the children to the `start`, `end
   </Tab>
   <Tab value="Code">
 ```tsx
-// Start
- <AlertDialog variant="danger">
-  <AlertDialogTrigger>
-      <Button variant="primary-fill">Align Alert Dialog (start)</Button>
-  </AlertDialogTrigger>
-  <AlertDialogContent>
+<>
+  {/* Start */}
+   <AlertDialog variant="danger">
+    <AlertDialogTrigger>
+        <Button variant="primary-fill">Align Alert Dialog (start)</Button>
+    </AlertDialogTrigger>
+    <AlertDialogContent>
+        <AlertDialogTitle>Delete this draft?</AlertDialogTitle>
+        <AlertDialogDescription>You can't undo this.</AlertDialogDescription>
+        <AlertDialogAction align="start">
+          <AlertDialogClose>
+              <Button variant="default-outline">Secondary Action</Button>
+          </AlertDialogClose>
+          <AlertDialogClose>
+              <Button variant="primary-fill">Primary Action</Button>
+          </AlertDialogClose>
+        </AlertDialogAction>
+    </AlertDialogContent>
+  </AlertDialog>
+
+  {/* Full */}
+
+  <AlertDialog variant="danger">
+    <AlertDialogTrigger>
+      <Button variant="primary-fill">Align Alert Dialog (full)</Button>
+    </AlertDialogTrigger>
+    <AlertDialogContent>
       <AlertDialogTitle>Delete this draft?</AlertDialogTitle>
-      <AlertDialogDescription>You can't undo this.</AlertDialogDescription>
-      <AlertDialogAction align="start">
+      <AlertDialogDescription>
+        You can't undo this.
+      </AlertDialogDescription>
+      <AlertDialogAction align="full">
         <AlertDialogClose>
-            <Button variant="default-outline">Secondary Action</Button>
+          <Button variant="default-outline">Secondary Action</Button>
         </AlertDialogClose>
         <AlertDialogClose>
-            <Button variant="primary-fill">Primary Action</Button>
+          <Button variant="primary-fill">Primary Action</Button>
         </AlertDialogClose>
       </AlertDialogAction>
-  </AlertDialogContent>
-</AlertDialog>
+    </AlertDialogContent>
+  </AlertDialog>
 
-// Full
+  {/* End */}
 
-<AlertDialog variant="danger">
-  <AlertDialogTrigger>
-    <Button variant="primary-fill">Align Alert Dialog (full)</Button>
-  </AlertDialogTrigger>
-  <AlertDialogContent>
-    <AlertDialogTitle>Delete this draft?</AlertDialogTitle>
-    <AlertDialogDescription>
-      You can't undo this.
-    </AlertDialogDescription>
-    <AlertDialogAction align="full">
-      <AlertDialogClose>
-        <Button variant="default-outline">Secondary Action</Button>
-      </AlertDialogClose>
-      <AlertDialogClose>
-        <Button variant="primary-fill">Primary Action</Button>
-      </AlertDialogClose>
-    </AlertDialogAction>
-  </AlertDialogContent>
-</AlertDialog>
-
-// End
-
-<AlertDialog variant="danger">
-  <AlertDialogTrigger>
-    <Button variant="primary-fill">Align Alert Dialog (end)</Button>
-  </AlertDialogTrigger>
-  <AlertDialogContent>
-    <AlertDialogTitle>Delete this draft?</AlertDialogTitle>
-    <AlertDialogDescription>
-      You can't undo this.
-    </AlertDialogDescription>
-    <AlertDialogAction align="end">
-      <AlertDialogClose>
-        <Button variant="default-outline">Secondary Action</Button>
-      </AlertDialogClose>
-      <AlertDialogClose>
-        <Button variant="primary-fill">Primary Action</Button>
-      </AlertDialogClose>
-    </AlertDialogAction>
-  </AlertDialogContent>
-</AlertDialog>
+  <AlertDialog variant="danger">
+    <AlertDialogTrigger>
+      <Button variant="primary-fill">Align Alert Dialog (end)</Button>
+    </AlertDialogTrigger>
+    <AlertDialogContent>
+      <AlertDialogTitle>Delete this draft?</AlertDialogTitle>
+      <AlertDialogDescription>
+        You can't undo this.
+      </AlertDialogDescription>
+      <AlertDialogAction align="end">
+        <AlertDialogClose>
+          <Button variant="default-outline">Secondary Action</Button>
+        </AlertDialogClose>
+        <AlertDialogClose>
+          <Button variant="primary-fill">Primary Action</Button>
+        </AlertDialogClose>
+      </AlertDialogAction>
+    </AlertDialogContent>
+  </AlertDialog>
+</>
 ```
 
   </Tab>
@@ -754,17 +760,19 @@ The icon and its colour show the Variant, but neither reaches screen readers: Al
 - For a question before an action that can't be undone, which is also `danger`, ask it in the title and say in the description that it can't be undone. Don't start the title with "Error": nothing has gone wrong yet.
 
 ```tsx copy title="Two danger alert dialogs"
-// Something went wrong: the title says so
-<AlertDialogContent>
-  <AlertDialogTitle>Error: Form not sent</AlertDialogTitle>
-  <AlertDialogDescription>Check your details and try again.</AlertDialogDescription>
-</AlertDialogContent>
+<>
+  {/* Something went wrong: the title says so */}
+  <AlertDialogContent>
+    <AlertDialogTitle>Error: Form not sent</AlertDialogTitle>
+    <AlertDialogDescription>Check your details and try again.</AlertDialogDescription>
+  </AlertDialogContent>
 
-// The user is about to delete something: the description says what that means
-<AlertDialogContent>
-  <AlertDialogTitle>Delete this draft?</AlertDialogTitle>
-  <AlertDialogDescription>You can't undo this.</AlertDialogDescription>
-</AlertDialogContent>
+  {/* The user is about to delete something: the description says what that means */}
+  <AlertDialogContent>
+    <AlertDialogTitle>Delete this draft?</AlertDialogTitle>
+    <AlertDialogDescription>You can't undo this.</AlertDialogDescription>
+  </AlertDialogContent>
+</>
 ```
 
 Use [Dialog](/docs/develop/dialog) for a form, settings or other content the user fills in. If a form is already inside `AlertDialogContent`, move it to Dialog, or pass `role="dialog"` to `AlertDialogContent`. A `role` you pass replaces `alertdialog`.

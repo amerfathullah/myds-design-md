@@ -20,12 +20,15 @@ import { Toggle, ToggleThumb } from "@amerfathullah/myds-react/toggle";
  *
  * ### Usage
  * ```tsx
- * import Label from "@amerfathullah/myds-react/label";
+ * import { Checkbox } from "@amerfathullah/myds-react/checkbox";
+ * import { Label } from "@amerfathullah/myds-react/label";
  *
- *  <Label htmlFor="checkbox" size={size}>
- *   Auto-delete notifications
- * </Label>
- * <Checkbox id="checkbox" size={size}></Checkbox>
+ * <>
+ *   <Label htmlFor="checkbox" size="medium">
+ *     Auto-delete notifications
+ *   </Label>
+ *   <Checkbox id="checkbox" size="medium"></Checkbox>
+ * </>
  * ```
  */
 const meta = {

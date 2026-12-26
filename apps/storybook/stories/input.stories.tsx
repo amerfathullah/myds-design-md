@@ -15,23 +15,30 @@ import ArrowForward from "../react/arrow-forward";
  *
  * ### Usage
  * ```tsx
- * import { Input } from "@amerfathullah/myds-react/input";
+ * import {
+ *   ArrowBackIcon,
+ *   ArrowForwardIcon,
+ * } from "@amerfathullah/myds-react/icon";
+ * import { Input, InputAddon, InputIcon } from "@amerfathullah/myds-react/input";
  *
- * //* Default
- * <Input />
+ * // Default
+ * const Default = () => <Input />;
  *
- * //* With Icon
- * <Input>
- *  <InputIcon position="left"><ArrowBack /></InputIcon>
- *  <InputIcon position="right"><ArrowForward /></InputIcon>
- * </Input>
+ * // With Icon
+ * const WithIcon = () => (
+ *   <Input>
+ *     <InputIcon position="left"><ArrowBackIcon /></InputIcon>
+ *     <InputIcon position="right"><ArrowForwardIcon /></InputIcon>
+ *   </Input>
+ * );
  *
- *
- * //* With Addon
- * <Input
- *   prepend={<InputAddon>RM</InputAddon>}
- *   append={<InputAddon>Submit<ArrowForward className="size-5" /></InputAddon>}
- * />
+ * // With Addon
+ * const WithAddon = () => (
+ *   <Input
+ *     prepend={<InputAddon>RM</InputAddon>}
+ *     append={<InputAddon>Submit<ArrowForwardIcon className="size-5" /></InputAddon>}
+ *   />
+ * );
  * ```
  */
 const meta = {
@@ -83,7 +90,7 @@ const meta = {
           summary: "enum",
         },
       },
-      description: "insert-description-here",
+      description: "Size of the input field",
       control: "inline-radio",
       options: ["small", "medium", "large"],
     },
@@ -93,7 +100,7 @@ const meta = {
           summary: "boolean",
         },
       },
-      description: "insert-description-here",
+      description: "Whether the input is disabled",
       control: "boolean",
     },
     invalid: {
@@ -132,14 +139,6 @@ const meta = {
 
 export default meta;
 type Story = StoryObj<typeof meta>;
-
-/**
- * Storybook stories for different variants of a component.
- *
- * @example
- * export const Default: Story = createStory({ ... });
- * export const DarkDefault: Story = createStory({ ... , className="dark"}, "dark");
- */
 
 export const Default: Story = createStory({
   placeholder: "Type something here",

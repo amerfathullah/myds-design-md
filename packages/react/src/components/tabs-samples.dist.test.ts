@@ -11,7 +11,12 @@ import { resolve } from "node:path";
 import ts from "typescript";
 import { describe, expect, test } from "vitest";
 
-import { codeBlocks, commentText, metaComment } from "./docs-samples";
+import {
+  codeBlocks,
+  commentText,
+  metaComment,
+  sampleErrors,
+} from "./docs-samples";
 
 const root = resolve(__dirname, "../..");
 const repo = resolve(root, "../..");
@@ -67,58 +72,24 @@ function elements(body: string): string[] {
   const [statement] = source.statements;
   const fragment = (statement as ts.ExpressionStatement)
     .expression as ts.JsxFragment;
-  return fragment.children
+  const shown = fragment.children.filter((child) => !ts.isJsxText(child));
+  const [only] = shown;
+  return (shown.length === 1 && ts.isJsxFragment(only!) ? only.children : shown)
     .filter((child) => ts.isJsxElement(child))
     .map((child) => child.openingElement.tagName.getText());
 }
 
-// The errors in each sample, in a file of its own in this package. Some
-// samples show several `<Tabs>` one after the other, which don't compile as
-// one file without a parent (#342), so each sample is given one here, and
-// "shows only whole `<Tabs>`" below keeps that from hiding a missing one.
-function errors(): Map<string, string[]> {
-  const options: ts.CompilerOptions = {
-    strict: true,
-    noEmit: true,
-    noUnusedLocals: true,
-    skipLibCheck: true,
-    jsx: ts.JsxEmit.ReactJSX,
-    module: ts.ModuleKind.ESNext,
-    moduleResolution: ts.ModuleResolutionKind.Bundler,
-    target: ts.ScriptTarget.ES2022,
-    types: [],
-  };
-  const files = new Map(
-    samples.map(({ where, code }, index) => {
-      const { imports, body } = parts(code);
-      return [
-        resolve(root, `tabs-sample-${index}.tsx`),
-        { where, text: `${imports}\nexport default () => <>${body}</>;` },
-      ];
-    }),
-  );
-  const host = ts.createCompilerHost(options);
-  const { fileExists, readFile, getSourceFile } = host;
-  host.fileExists = (file) => files.has(file) || fileExists(file);
-  host.readFile = (file) => files.get(file)?.text ?? readFile(file);
-  host.getSourceFile = (file, language, ...rest) =>
-    files.has(file)
-      ? ts.createSourceFile(file, files.get(file)!.text, language, true)
-      : getSourceFile(file, language, ...rest);
-  const program = ts.createProgram([...files.keys()], options, host);
-  return new Map(
-    [...files].map(([file, { where }]) => [
-      where,
-      ts
-        .getPreEmitDiagnostics(program, program.getSourceFile(file))
-        .map(({ messageText }) =>
-          ts.flattenDiagnosticMessageText(messageText, "\n"),
-        ),
-    ]),
-  );
-}
-
-const found = errors();
+// The errors in each sample. Some show several `<Tabs>` one after the other,
+// in a fragment, so "shows only whole `<Tabs>`" below keeps this from hiding
+// one that's missing.
+const found = sampleErrors(
+  samples.map(({ where, code }) => {
+    const { imports, body } = parts(code);
+    return { where, code: `${imports}\nexport default () => <>${body}</>;` };
+  }),
+  root,
+  { noUnusedLocals: true },
+);
 
 describe.each(samples)("the sample in $where", ({ where, code }) => {
   test("compiles, and imports only what it uses", () => {

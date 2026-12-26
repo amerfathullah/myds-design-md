@@ -5,7 +5,8 @@ name: "docs"
 # when a guideline page references a file under /design/, or a docs page or
 # component a file under /common/, that the repository doesn't hold. It also
 # fails when a docs page links to a page, a section or a component's code, or
-# imports a name, that doesn't exist (#343, #358, #360).
+# imports a name, that doesn't exist (#343, #358, #360), or when a code sample
+# has a syntax error (#342).
 
 on:
   push:

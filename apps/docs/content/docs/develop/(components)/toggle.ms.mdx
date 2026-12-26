@@ -28,10 +28,12 @@ import { Tab, Tabs } from "fumadocs-ui/components/tabs";
     import { Label } from "@amerfathullah/myds-react/label";
     import { Toggle, ToggleThumb } from "@amerfathullah/myds-react/toggle";
 
-    <Label htmlFor="notify">Pemberitahuan e-mel</Label>
-    <Toggle id="notify">
-      <ToggleThumb />
-    </Toggle>
+    <>
+      <Label htmlFor="notify">Pemberitahuan e-mel</Label>
+      <Toggle id="notify">
+        <ToggleThumb />
+      </Toggle>
+    </>
     ```
 
   </Tab>
@@ -103,20 +105,22 @@ Gunakan prop `size` untuk menukar saiz toggle! Tetapkan `size` yang sama pada `L
 import { Label } from "@amerfathullah/myds-react/label";
 import { Toggle, ToggleThumb } from "@amerfathullah/myds-react/toggle";
 
-<Label htmlFor="notify-small" size="small">Pemberitahuan e-mel</Label>
-<Toggle id="notify-small" size="small">
-  <ToggleThumb />
-</Toggle>
+<>
+  <Label htmlFor="notify-small" size="small">Pemberitahuan e-mel</Label>
+  <Toggle id="notify-small" size="small">
+    <ToggleThumb />
+  </Toggle>
 
-<Label htmlFor="notify-medium" size="medium">Pemberitahuan e-mel</Label>
-<Toggle id="notify-medium" size="medium">
-  <ToggleThumb />
-</Toggle>
+  <Label htmlFor="notify-medium" size="medium">Pemberitahuan e-mel</Label>
+  <Toggle id="notify-medium" size="medium">
+    <ToggleThumb />
+  </Toggle>
 
-<Label htmlFor="notify-large" size="large">Pemberitahuan e-mel</Label>
-<Toggle id="notify-large" size="large">
-  <ToggleThumb />
-</Toggle>
+  <Label htmlFor="notify-large" size="large">Pemberitahuan e-mel</Label>
+  <Toggle id="notify-large" size="large">
+    <ToggleThumb />
+  </Toggle>
+</>
 ```
 
   </Tab>
@@ -149,15 +153,17 @@ Gunakan prop `disabled` untuk menyahaktifkan suis. `<fieldset>` yang dinyahaktif
 import { Label } from "@amerfathullah/myds-react/label";
 import { Toggle, ToggleThumb } from "@amerfathullah/myds-react/toggle";
 
-<Label htmlFor="notify-disabled" disabled>Pemberitahuan e-mel</Label>
-<Toggle id="notify-disabled" disabled={true}>
-  <ToggleThumb />
-</Toggle>
+<>
+  <Label htmlFor="notify-disabled" disabled>Pemberitahuan e-mel</Label>
+  <Toggle id="notify-disabled" disabled={true}>
+    <ToggleThumb />
+  </Toggle>
 
-<Label htmlFor="notify-disabled-checked" disabled>Pemberitahuan e-mel</Label>
-<Toggle id="notify-disabled-checked" disabled={true} defaultChecked={true}>
-  <ToggleThumb />
-</Toggle>
+  <Label htmlFor="notify-disabled-checked" disabled>Pemberitahuan e-mel</Label>
+  <Toggle id="notify-disabled-checked" disabled={true} defaultChecked={true}>
+    <ToggleThumb />
+  </Toggle>
+</>
 ```
 
   </Tab>
@@ -231,11 +237,13 @@ Toggle boleh dikendalikan secara dalaman
 import { Label } from "@amerfathullah/myds-react/label";
 import { Toggle, ToggleThumb } from "@amerfathullah/myds-react/toggle";
 
-<p>Toggle ini menguruskan statusnya sendiri secara dalaman.</p>
-<Label htmlFor="notify-uncontrolled">Pemberitahuan e-mel</Label>
-<Toggle id="notify-uncontrolled" defaultChecked={false}>
-  <ToggleThumb />
-</Toggle>
+<>
+  <p>Toggle ini menguruskan statusnya sendiri secara dalaman.</p>
+  <Label htmlFor="notify-uncontrolled">Pemberitahuan e-mel</Label>
+  <Toggle id="notify-uncontrolled" defaultChecked={false}>
+    <ToggleThumb />
+  </Toggle>
+</>
 ```
 
   </Tab>

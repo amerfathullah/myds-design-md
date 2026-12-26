@@ -30,7 +30,7 @@ import {
  *   FooterLogo,
  *   FooterSection,
  *   SiteLinkGroup,
- *   SiteLink
+ *   SiteLink,
  * } from "@amerfathullah/myds-react/footer";
  *
  * <Footer>
@@ -38,7 +38,7 @@ import {
  *     <SiteInfo>
  *       <FooterLogo />
  *     </SiteInfo>
- *     <SiteLinkGroup>
+ *     <SiteLinkGroup groupTitle="About us">
  *       <SiteLink />
  *     </SiteLinkGroup>
  *   </FooterSection>

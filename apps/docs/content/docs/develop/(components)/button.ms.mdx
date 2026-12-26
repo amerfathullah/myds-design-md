@@ -248,21 +248,23 @@ import {
 
 /** Dengan Ikon; Posisi: Mula **/
 
-<Button variant="default-outline" size="medium">
-  <ButtonIcon>
-    <ArrowBackIcon />
-  </ButtonIcon>
-  <span>Go back</span>
-</Button>
+<>
+  <Button variant="default-outline" size="medium">
+    <ButtonIcon>
+      <ArrowBackIcon />
+    </ButtonIcon>
+    <span>Go back</span>
+  </Button>
 
-/** Dengan Ikon; Posisi: Akhir **/
+  {/* Dengan Ikon; Posisi: Akhir */}
 
-<Button variant="default-outline" size="medium">
-  <span>Go forward</span>
-  <ButtonIcon>
-    <ArrowForwardIcon />
-  </ButtonIcon>
-</Button>
+  <Button variant="default-outline" size="medium">
+    <span>Go forward</span>
+    <ButtonIcon>
+      <ArrowForwardIcon />
+    </ButtonIcon>
+  </Button>
+</>
 ```
   </Tab>
 </Tabs>
@@ -306,23 +308,25 @@ import {
   TrashIcon,
 } from "@amerfathullah/myds-react/icon";
 
-<Button variant="primary-fill" size="small" iconOnly aria-label="Muat naik">
-  <ButtonIcon>
-    <UploadIcon />
-  </ButtonIcon>
-</Button>
+<>
+  <Button variant="primary-fill" size="small" iconOnly aria-label="Muat naik">
+    <ButtonIcon>
+      <UploadIcon />
+    </ButtonIcon>
+  </Button>
 
-<Button variant="default-outline" size="small" iconOnly aria-label="Salin">
-  <ButtonIcon>
-    <CopyIcon />
-  </ButtonIcon>
-</Button>
+  <Button variant="default-outline" size="small" iconOnly aria-label="Salin">
+    <ButtonIcon>
+      <CopyIcon />
+    </ButtonIcon>
+  </Button>
 
-<Button variant="danger-fill" size="small" iconOnly aria-label="Padam">
-  <ButtonIcon>
-    <TrashIcon />
-  </ButtonIcon>
-</Button>
+  <Button variant="danger-fill" size="small" iconOnly aria-label="Padam">
+    <ButtonIcon>
+      <TrashIcon />
+    </ButtonIcon>
+  </Button>
+</>
 ```
   </Tab>
 </Tabs>
@@ -363,20 +367,22 @@ Gunakan `<ButtonCounter>` untuk menambah maklumat berangka pada butang.
 ```tsx
 import { Button, ButtonCounter } from "@amerfathullah/myds-react/button";
 
-<Button variant="primary-fill" size="medium">
-  Tapisan
-  <ButtonCounter>5</ButtonCounter>
-</Button>
+<>
+  <Button variant="primary-fill" size="medium">
+    Tapisan
+    <ButtonCounter>5</ButtonCounter>
+  </Button>
 
-<Button variant="default-outline" size="medium">
-  Tapisan
-  <ButtonCounter>5</ButtonCounter>
-</Button>
+  <Button variant="default-outline" size="medium">
+    Tapisan
+    <ButtonCounter>5</ButtonCounter>
+  </Button>
 
-<Button variant="danger-fill" size="medium">
-  Tapisan
-  <ButtonCounter>5</ButtonCounter>
-</Button>
+  <Button variant="danger-fill" size="medium">
+    Tapisan
+    <ButtonCounter>5</ButtonCounter>
+  </Button>
+</>
 ```
 
   </Tab>

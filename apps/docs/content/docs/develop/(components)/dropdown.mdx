@@ -168,31 +168,33 @@ To use the dropdown menu in the controlled state, utilize the `open` and `onOpen
   </Tab>
   <Tab value="Code">
     ```tsx
-    // Uncontrolled state
-    <Dropdown defaultOpen={false}>
-        <DropdownTrigger asChild>
-            <Button variant="primary-fill">Dropdown Menu</Button>
-        </DropdownTrigger>
-        <DropdownContent>
-            <DropdownItem>Profile</DropdownItem>
-            <DropdownItem>Billing</DropdownItem>
-            <DropdownItem>Team</DropdownItem>
-            <DropdownItem>Subscription</DropdownItem>
-        </DropdownContent>
-    </Dropdown>
+    <>
+        {/* Uncontrolled state */}
+        <Dropdown defaultOpen={false}>
+            <DropdownTrigger asChild>
+                <Button variant="primary-fill">Dropdown Menu</Button>
+            </DropdownTrigger>
+            <DropdownContent>
+                <DropdownItem>Profile</DropdownItem>
+                <DropdownItem>Billing</DropdownItem>
+                <DropdownItem>Team</DropdownItem>
+                <DropdownItem>Subscription</DropdownItem>
+            </DropdownContent>
+        </Dropdown>
 
-    // Controlled state
-    <Dropdown open={false}>
-        <DropdownTrigger asChild>
-            <Button variant="primary-fill">Dropdown Menu</Button>
-        </DropdownTrigger>
-        <DropdownContent>
-            <DropdownItem>Profile</DropdownItem>
-            <DropdownItem>Billing</DropdownItem>
-            <DropdownItem>Team</DropdownItem>
-            <DropdownItem>Subscription</DropdownItem>
-        </DropdownContent>
-    </Dropdown>
+        {/* Controlled state */}
+        <Dropdown open={false}>
+            <DropdownTrigger asChild>
+                <Button variant="primary-fill">Dropdown Menu</Button>
+            </DropdownTrigger>
+            <DropdownContent>
+                <DropdownItem>Profile</DropdownItem>
+                <DropdownItem>Billing</DropdownItem>
+                <DropdownItem>Team</DropdownItem>
+                <DropdownItem>Subscription</DropdownItem>
+            </DropdownContent>
+        </Dropdown>
+    </>
     ```
 
   </Tab>
@@ -416,43 +418,45 @@ You can set `align` on `DialogContent` to align where the content viewport shoul
   </Tab>
   <Tab value="Code">
 ```tsx
-// Start
-<Dropdown>
+<>
+  {/* Start */}
+  <Dropdown>
+      <DropdownTrigger asChild>
+          <Button variant="primary-fill">Align: Start </Button>
+      </DropdownTrigger>
+      <DropdownContent align="start">
+          <DropdownItem>Option 1</DropdownItem>
+          <DropdownItem>Option 2</DropdownItem>
+          <DropdownItem>Option 3</DropdownItem>
+      </DropdownContent>
+  </Dropdown>
+
+  {/* Center */}
+
+  <Dropdown>
     <DropdownTrigger asChild>
-        <Button variant="primary-fill">Align: Start </Button>
+      <Button variant="primary-fill">Align: Center </Button>
     </DropdownTrigger>
-    <DropdownContent align="start">
-        <DropdownItem>Option 1</DropdownItem>
-        <DropdownItem>Option 2</DropdownItem>
-        <DropdownItem>Option 3</DropdownItem>
+    <DropdownContent align="center">
+      <DropdownItem>Option 1</DropdownItem>
+      <DropdownItem>Option 2</DropdownItem>
+      <DropdownItem>Option 3</DropdownItem>
     </DropdownContent>
-</Dropdown>
+  </Dropdown>
 
-// Center
+  {/* End */}
 
-<Dropdown>
-  <DropdownTrigger asChild>
-    <Button variant="primary-fill">Align: Center </Button>
-  </DropdownTrigger>
-  <DropdownContent align="center">
-    <DropdownItem>Option 1</DropdownItem>
-    <DropdownItem>Option 2</DropdownItem>
-    <DropdownItem>Option 3</DropdownItem>
-  </DropdownContent>
-</Dropdown>
-
-// End
-
-<Dropdown>
-  <DropdownTrigger asChild>
-    <Button variant="primary-fill">Align: End </Button>
-  </DropdownTrigger>
-  <DropdownContent align="end">
-    <DropdownItem>Option 1</DropdownItem>
-    <DropdownItem>Option 2</DropdownItem>
-    <DropdownItem>Option 3</DropdownItem>
-  </DropdownContent>
-</Dropdown>
+  <Dropdown>
+    <DropdownTrigger asChild>
+      <Button variant="primary-fill">Align: End </Button>
+    </DropdownTrigger>
+    <DropdownContent align="end">
+      <DropdownItem>Option 1</DropdownItem>
+      <DropdownItem>Option 2</DropdownItem>
+      <DropdownItem>Option 3</DropdownItem>
+    </DropdownContent>
+  </Dropdown>
+</>
 ```
 
   </Tab>
@@ -522,56 +526,58 @@ You can set `side` on `DialogContent` to position where the content viewport sho
   </Tab>
   <Tab value="Code">
 ```tsx
-// Bottom
- <Dropdown>
+<>
+  {/* Bottom */}
+   <Dropdown>
+      <DropdownTrigger asChild>
+          <Button variant="primary-fill">Side: Bottom </Button>
+      </DropdownTrigger>
+      <DropdownContent side="bottom">
+          <DropdownItem>Option 1</DropdownItem>
+          <DropdownItem>Option 2</DropdownItem>
+          <DropdownItem>Option 3</DropdownItem>
+      </DropdownContent>
+  </Dropdown>
+
+  {/* Top */}
+
+  <Dropdown>
     <DropdownTrigger asChild>
-        <Button variant="primary-fill">Side: Bottom </Button>
+      <Button variant="primary-fill">Side: Top </Button>
     </DropdownTrigger>
-    <DropdownContent side="bottom">
-        <DropdownItem>Option 1</DropdownItem>
-        <DropdownItem>Option 2</DropdownItem>
-        <DropdownItem>Option 3</DropdownItem>
+    <DropdownContent side="top">
+      <DropdownItem>Option 1</DropdownItem>
+      <DropdownItem>Option 2</DropdownItem>
+      <DropdownItem>Option 3</DropdownItem>
     </DropdownContent>
-</Dropdown>
+  </Dropdown>
 
-// Top
+  {/* Left */}
 
-<Dropdown>
-  <DropdownTrigger asChild>
-    <Button variant="primary-fill">Side: Top </Button>
-  </DropdownTrigger>
-  <DropdownContent side="top">
-    <DropdownItem>Option 1</DropdownItem>
-    <DropdownItem>Option 2</DropdownItem>
-    <DropdownItem>Option 3</DropdownItem>
-  </DropdownContent>
-</Dropdown>
+  <Dropdown>
+    <DropdownTrigger asChild>
+      <Button variant="primary-fill">Side: Left </Button>
+    </DropdownTrigger>
+    <DropdownContent side="left">
+      <DropdownItem>Option 1</DropdownItem>
+      <DropdownItem>Option 2</DropdownItem>
+      <DropdownItem>Option 3</DropdownItem>
+    </DropdownContent>
+  </Dropdown>
 
-// Left
+  {/* Right */}
 
-<Dropdown>
-  <DropdownTrigger asChild>
-    <Button variant="primary-fill">Side: Left </Button>
-  </DropdownTrigger>
-  <DropdownContent side="left">
-    <DropdownItem>Option 1</DropdownItem>
-    <DropdownItem>Option 2</DropdownItem>
-    <DropdownItem>Option 3</DropdownItem>
-  </DropdownContent>
-</Dropdown>
-
-// Right
-
-<Dropdown>
-  <DropdownTrigger asChild>
-    <Button variant="primary-fill">Side: Right </Button>
-  </DropdownTrigger>
-  <DropdownContent side="right">
-    <DropdownItem>Option 1</DropdownItem>
-    <DropdownItem>Option 2</DropdownItem>
-    <DropdownItem>Option 3</DropdownItem>
-  </DropdownContent>
-</Dropdown>
+  <Dropdown>
+    <DropdownTrigger asChild>
+      <Button variant="primary-fill">Side: Right </Button>
+    </DropdownTrigger>
+    <DropdownContent side="right">
+      <DropdownItem>Option 1</DropdownItem>
+      <DropdownItem>Option 2</DropdownItem>
+      <DropdownItem>Option 3</DropdownItem>
+    </DropdownContent>
+  </Dropdown>
+</>
 ```
 
   </Tab>

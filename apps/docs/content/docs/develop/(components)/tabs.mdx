@@ -164,130 +164,132 @@ Use the `variant` prop to change the tabs style. Currently, there are 3 designs 
            TabsContent,
        } from "@amerfathullah/myds-react/tabs";
 
-       <Tabs
-           defaultValue="1"
-           size="small"
-           variant="line"
-       >
-           <TabsList aria-label="Forms of writing">
-               <TabsTrigger value="1">Novel</TabsTrigger>
-               <TabsTrigger value="2">Short Story</TabsTrigger>
-               <TabsTrigger value="3">Poetry</TabsTrigger>
-               <TabsTrigger value="4">Drama</TabsTrigger>
-           </TabsList>
-           <TabsContent value="1" className="py-6">
-                A novel is a long work of fiction that presents a complete story with
-                characters, plot, and setting. It typically encompasses various themes
-                such as love, family, life struggles, and societal challenges. Novels
-                allow readers to immerse themselves in new worlds through the author's
-                imagination.
-            </TabsContent>
+       <>
+         <Tabs
+             defaultValue="1"
+             size="small"
+             variant="line"
+         >
+             <TabsList aria-label="Forms of writing">
+                 <TabsTrigger value="1">Novel</TabsTrigger>
+                 <TabsTrigger value="2">Short Story</TabsTrigger>
+                 <TabsTrigger value="3">Poetry</TabsTrigger>
+                 <TabsTrigger value="4">Drama</TabsTrigger>
+             </TabsList>
+             <TabsContent value="1" className="py-6">
+                  A novel is a long work of fiction that presents a complete story with
+                  characters, plot, and setting. It typically encompasses various themes
+                  such as love, family, life struggles, and societal challenges. Novels
+                  allow readers to immerse themselves in new worlds through the author's
+                  imagination.
+              </TabsContent>
 
-            <TabsContent value="2" className="py-6">
-                A short story is a brief work of fiction that can be read in one
-                sitting. Despite its concise format, it still contains engaging plots
-                and impactful characters. This compact format requires precise writing
-                to effectively deliver its message.
-            </TabsContent>
+              <TabsContent value="2" className="py-6">
+                  A short story is a brief work of fiction that can be read in one
+                  sitting. Despite its concise format, it still contains engaging plots
+                  and impactful characters. This compact format requires precise writing
+                  to effectively deliver its message.
+              </TabsContent>
 
-            <TabsContent value="3" className="py-6">
-                Poetry is a creative form of writing that uses beautiful and rhythmic
-                language to convey feelings and ideas. Each line of poetry is carefully
-                chosen to create a deep impact on the reader, whether through rhyme,
-                metaphor, or symbolism.
-            </TabsContent>
+              <TabsContent value="3" className="py-6">
+                  Poetry is a creative form of writing that uses beautiful and rhythmic
+                  language to convey feelings and ideas. Each line of poetry is carefully
+                  chosen to create a deep impact on the reader, whether through rhyme,
+                  metaphor, or symbolism.
+              </TabsContent>
 
-            <TabsContent value="4" className="py-6">
-                Drama is a work written for stage performance. It contains dialogue
-                between characters and clear stage directions. Drama can evoke various
-                emotions in the audience, from comedy to tragedy, while delivering
-                meaningful social messages.
-            </TabsContent>
-       </Tabs>
+              <TabsContent value="4" className="py-6">
+                  Drama is a work written for stage performance. It contains dialogue
+                  between characters and clear stage directions. Drama can evoke various
+                  emotions in the audience, from comedy to tragedy, while delivering
+                  meaningful social messages.
+              </TabsContent>
+         </Tabs>
 
-       // for pill variant
-       <Tabs
-           defaultValue="1"
-           size="small"
-           variant="pill"
-       >
-           <TabsList aria-label="Forms of writing">
-               <TabsTrigger value="1">Novel</TabsTrigger>
-               <TabsTrigger value="2">Short Story</TabsTrigger>
-               <TabsTrigger value="3">Poetry</TabsTrigger>
-               <TabsTrigger value="4">Drama</TabsTrigger>
-           </TabsList>
-           <TabsContent value="1" className="py-6">
-                A novel is a long work of fiction that presents a complete story with
-                characters, plot, and setting. It typically encompasses various themes
-                such as love, family, life struggles, and societal challenges. Novels
-                allow readers to immerse themselves in new worlds through the author's
-                imagination.
-            </TabsContent>
+         {/* for pill variant */}
+         <Tabs
+             defaultValue="1"
+             size="small"
+             variant="pill"
+         >
+             <TabsList aria-label="Forms of writing">
+                 <TabsTrigger value="1">Novel</TabsTrigger>
+                 <TabsTrigger value="2">Short Story</TabsTrigger>
+                 <TabsTrigger value="3">Poetry</TabsTrigger>
+                 <TabsTrigger value="4">Drama</TabsTrigger>
+             </TabsList>
+             <TabsContent value="1" className="py-6">
+                  A novel is a long work of fiction that presents a complete story with
+                  characters, plot, and setting. It typically encompasses various themes
+                  such as love, family, life struggles, and societal challenges. Novels
+                  allow readers to immerse themselves in new worlds through the author's
+                  imagination.
+              </TabsContent>
 
-            <TabsContent value="2" className="py-6">
-                A short story is a brief work of fiction that can be read in one
-                sitting. Despite its concise format, it still contains engaging plots
-                and impactful characters. This compact format requires precise writing
-                to effectively deliver its message.
-            </TabsContent>
+              <TabsContent value="2" className="py-6">
+                  A short story is a brief work of fiction that can be read in one
+                  sitting. Despite its concise format, it still contains engaging plots
+                  and impactful characters. This compact format requires precise writing
+                  to effectively deliver its message.
+              </TabsContent>
 
-            <TabsContent value="3" className="py-6">
-                Poetry is a creative form of writing that uses beautiful and rhythmic
-                language to convey feelings and ideas. Each line of poetry is carefully
-                chosen to create a deep impact on the reader, whether through rhyme,
-                metaphor, or symbolism.
-            </TabsContent>
+              <TabsContent value="3" className="py-6">
+                  Poetry is a creative form of writing that uses beautiful and rhythmic
+                  language to convey feelings and ideas. Each line of poetry is carefully
+                  chosen to create a deep impact on the reader, whether through rhyme,
+                  metaphor, or symbolism.
+              </TabsContent>
 
-            <TabsContent value="4" className="py-6">
-                Drama is a work written for stage performance. It contains dialogue
-                between characters and clear stage directions. Drama can evoke various
-                emotions in the audience, from comedy to tragedy, while delivering
-                meaningful social messages.
-            </TabsContent>
-       </Tabs>
+              <TabsContent value="4" className="py-6">
+                  Drama is a work written for stage performance. It contains dialogue
+                  between characters and clear stage directions. Drama can evoke various
+                  emotions in the audience, from comedy to tragedy, while delivering
+                  meaningful social messages.
+              </TabsContent>
+         </Tabs>
 
-       // for enclosed variant
-       <Tabs
-           defaultValue="1"
-           size="small"
-           variant="enclosed"
-       >
-           <TabsList aria-label="Forms of writing">
-               <TabsTrigger value="1">Novel</TabsTrigger>
-               <TabsTrigger value="2">Short Story</TabsTrigger>
-               <TabsTrigger value="3">Poetry</TabsTrigger>
-               <TabsTrigger value="4">Drama</TabsTrigger>
-           </TabsList>
-          <TabsContent value="1" className="py-6">
-            A novel is a long work of fiction that presents a complete story with
-            characters, plot, and setting. It typically encompasses various themes
-            such as love, family, life struggles, and societal challenges. Novels
-            allow readers to immerse themselves in new worlds through the author's
-            imagination.
-        </TabsContent>
+         {/* for enclosed variant */}
+         <Tabs
+             defaultValue="1"
+             size="small"
+             variant="enclosed"
+         >
+             <TabsList aria-label="Forms of writing">
+                 <TabsTrigger value="1">Novel</TabsTrigger>
+                 <TabsTrigger value="2">Short Story</TabsTrigger>
+                 <TabsTrigger value="3">Poetry</TabsTrigger>
+                 <TabsTrigger value="4">Drama</TabsTrigger>
+             </TabsList>
+            <TabsContent value="1" className="py-6">
+              A novel is a long work of fiction that presents a complete story with
+              characters, plot, and setting. It typically encompasses various themes
+              such as love, family, life struggles, and societal challenges. Novels
+              allow readers to immerse themselves in new worlds through the author's
+              imagination.
+          </TabsContent>
 
-        <TabsContent value="2" className="py-6">
-            A short story is a brief work of fiction that can be read in one
-            sitting. Despite its concise format, it still contains engaging plots
-            and impactful characters. This compact format requires precise writing
-            to effectively deliver its message.
-        </TabsContent>
+          <TabsContent value="2" className="py-6">
+              A short story is a brief work of fiction that can be read in one
+              sitting. Despite its concise format, it still contains engaging plots
+              and impactful characters. This compact format requires precise writing
+              to effectively deliver its message.
+          </TabsContent>
 
-        <TabsContent value="3" className="py-6">
-            Poetry is a creative form of writing that uses beautiful and rhythmic
-            language to convey feelings and ideas. Each line of poetry is carefully
-            chosen to create a deep impact on the reader, whether through rhyme,
-            metaphor, or symbolism.
-        </TabsContent>
+          <TabsContent value="3" className="py-6">
+              Poetry is a creative form of writing that uses beautiful and rhythmic
+              language to convey feelings and ideas. Each line of poetry is carefully
+              chosen to create a deep impact on the reader, whether through rhyme,
+              metaphor, or symbolism.
+          </TabsContent>
 
-        <TabsContent value="4" className="py-6">
-            Drama is a work written for stage performance. It contains dialogue
-            between characters and clear stage directions. Drama can evoke various
-            emotions in the audience, from comedy to tragedy, while delivering
-            meaningful social messages.
-        </TabsContent>
-       </Tabs>
+          <TabsContent value="4" className="py-6">
+              Drama is a work written for stage performance. It contains dialogue
+              between characters and clear stage directions. Drama can evoke various
+              emotions in the audience, from comedy to tragedy, while delivering
+              meaningful social messages.
+          </TabsContent>
+         </Tabs>
+       </>
        ```
 
    </Tab>
@@ -371,253 +373,255 @@ Use the `size` prop to change the size of the tabs. Examples of use cases for bo
            TabsContent,
        } from "@amerfathullah/myds-react/tabs";
 
-       <Tabs
-           defaultValue="1"
-           size="small"
-           variant="line"
-       >
-           <TabsList aria-label="Forms of writing">
-               <TabsTrigger value="1">Novel</TabsTrigger>
-               <TabsTrigger value="2">Short Story</TabsTrigger>
-               <TabsTrigger value="3">Poetry</TabsTrigger>
-               <TabsTrigger value="4">Drama</TabsTrigger>
-           </TabsList>
-           <TabsContent value="1" className="py-6">
-                A novel is a long work of fiction that presents a complete story with
-                characters, plot, and setting. It typically encompasses various themes
-                such as love, family, life struggles, and societal challenges. Novels
-                allow readers to immerse themselves in new worlds through the author's
-                imagination.
-            </TabsContent>
+       <>
+           <Tabs
+               defaultValue="1"
+               size="small"
+               variant="line"
+           >
+               <TabsList aria-label="Forms of writing">
+                   <TabsTrigger value="1">Novel</TabsTrigger>
+                   <TabsTrigger value="2">Short Story</TabsTrigger>
+                   <TabsTrigger value="3">Poetry</TabsTrigger>
+                   <TabsTrigger value="4">Drama</TabsTrigger>
+               </TabsList>
+               <TabsContent value="1" className="py-6">
+                    A novel is a long work of fiction that presents a complete story with
+                    characters, plot, and setting. It typically encompasses various themes
+                    such as love, family, life struggles, and societal challenges. Novels
+                    allow readers to immerse themselves in new worlds through the author's
+                    imagination.
+                </TabsContent>
 
-            <TabsContent value="2" className="py-6">
-                A short story is a brief work of fiction that can be read in one
-                sitting. Despite its concise format, it still contains engaging plots
-                and impactful characters. This compact format requires precise writing
-                to effectively deliver its message.
-            </TabsContent>
+                <TabsContent value="2" className="py-6">
+                    A short story is a brief work of fiction that can be read in one
+                    sitting. Despite its concise format, it still contains engaging plots
+                    and impactful characters. This compact format requires precise writing
+                    to effectively deliver its message.
+                </TabsContent>
 
-            <TabsContent value="3" className="py-6">
-                Poetry is a creative form of writing that uses beautiful and rhythmic
-                language to convey feelings and ideas. Each line of poetry is carefully
-                chosen to create a deep impact on the reader, whether through rhyme,
-                metaphor, or symbolism.
-            </TabsContent>
+                <TabsContent value="3" className="py-6">
+                    Poetry is a creative form of writing that uses beautiful and rhythmic
+                    language to convey feelings and ideas. Each line of poetry is carefully
+                    chosen to create a deep impact on the reader, whether through rhyme,
+                    metaphor, or symbolism.
+                </TabsContent>
 
-            <TabsContent value="4" className="py-6">
-                Drama is a work written for stage performance. It contains dialogue
-                between characters and clear stage directions. Drama can evoke various
-                emotions in the audience, from comedy to tragedy, while delivering
-                meaningful social messages.
-            </TabsContent>
-       </Tabs>
+                <TabsContent value="4" className="py-6">
+                    Drama is a work written for stage performance. It contains dialogue
+                    between characters and clear stage directions. Drama can evoke various
+                    emotions in the audience, from comedy to tragedy, while delivering
+                    meaningful social messages.
+                </TabsContent>
+           </Tabs>
 
-       <Tabs
-           defaultValue="1"
-           size="medium"
-           variant="line"
-       >
-           <TabsList aria-label="Forms of writing">
-               <TabsTrigger value="1">Novel</TabsTrigger>
-               <TabsTrigger value="2">Short Story</TabsTrigger>
-               <TabsTrigger value="3">Poetry</TabsTrigger>
-               <TabsTrigger value="4">Drama</TabsTrigger>
-           </TabsList>
-           <TabsContent value="1" className="py-6">
-                A novel is a long work of fiction that presents a complete story with
-                characters, plot, and setting. It typically encompasses various themes
-                such as love, family, life struggles, and societal challenges. Novels
-                allow readers to immerse themselves in new worlds through the author's
-                imagination.
-            </TabsContent>
+           <Tabs
+               defaultValue="1"
+               size="medium"
+               variant="line"
+           >
+               <TabsList aria-label="Forms of writing">
+                   <TabsTrigger value="1">Novel</TabsTrigger>
+                   <TabsTrigger value="2">Short Story</TabsTrigger>
+                   <TabsTrigger value="3">Poetry</TabsTrigger>
+                   <TabsTrigger value="4">Drama</TabsTrigger>
+               </TabsList>
+               <TabsContent value="1" className="py-6">
+                    A novel is a long work of fiction that presents a complete story with
+                    characters, plot, and setting. It typically encompasses various themes
+                    such as love, family, life struggles, and societal challenges. Novels
+                    allow readers to immerse themselves in new worlds through the author's
+                    imagination.
+                </TabsContent>
 
-            <TabsContent value="2" className="py-6">
-                A short story is a brief work of fiction that can be read in one
-                sitting. Despite its concise format, it still contains engaging plots
-                and impactful characters. This compact format requires precise writing
-                to effectively deliver its message.
-            </TabsContent>
+                <TabsContent value="2" className="py-6">
+                    A short story is a brief work of fiction that can be read in one
+                    sitting. Despite its concise format, it still contains engaging plots
+                    and impactful characters. This compact format requires precise writing
+                    to effectively deliver its message.
+                </TabsContent>
 
-            <TabsContent value="3" className="py-6">
-                Poetry is a creative form of writing that uses beautiful and rhythmic
-                language to convey feelings and ideas. Each line of poetry is carefully
-                chosen to create a deep impact on the reader, whether through rhyme,
-                metaphor, or symbolism.
-            </TabsContent>
+                <TabsContent value="3" className="py-6">
+                    Poetry is a creative form of writing that uses beautiful and rhythmic
+                    language to convey feelings and ideas. Each line of poetry is carefully
+                    chosen to create a deep impact on the reader, whether through rhyme,
+                    metaphor, or symbolism.
+                </TabsContent>
 
-            <TabsContent value="4" className="py-6">
-                Drama is a work written for stage performance. It contains dialogue
-                between characters and clear stage directions. Drama can evoke various
-                emotions in the audience, from comedy to tragedy, while delivering
-                meaningful social messages.
-            </TabsContent>
-       </Tabs>
+                <TabsContent value="4" className="py-6">
+                    Drama is a work written for stage performance. It contains dialogue
+                    between characters and clear stage directions. Drama can evoke various
+                    emotions in the audience, from comedy to tragedy, while delivering
+                    meaningful social messages.
+                </TabsContent>
+           </Tabs>
 
-       // for pill variant
-       <Tabs
-           defaultValue="1"
-           size="small"
-           variant="pill"
-       >
-           <TabsList aria-label="Forms of writing">
-               <TabsTrigger value="1">Novel</TabsTrigger>
-               <TabsTrigger value="2">Short Story</TabsTrigger>
-               <TabsTrigger value="3">Poetry</TabsTrigger>
-               <TabsTrigger value="4">Drama</TabsTrigger>
-           </TabsList>
-           <TabsContent value="1" className="py-6">
-                A novel is a long work of fiction that presents a complete story with
-                characters, plot, and setting. It typically encompasses various themes
-                such as love, family, life struggles, and societal challenges. Novels
-                allow readers to immerse themselves in new worlds through the author's
-                imagination.
-            </TabsContent>
+           {/* for pill variant */}
+           <Tabs
+               defaultValue="1"
+               size="small"
+               variant="pill"
+           >
+               <TabsList aria-label="Forms of writing">
+                   <TabsTrigger value="1">Novel</TabsTrigger>
+                   <TabsTrigger value="2">Short Story</TabsTrigger>
+                   <TabsTrigger value="3">Poetry</TabsTrigger>
+                   <TabsTrigger value="4">Drama</TabsTrigger>
+               </TabsList>
+               <TabsContent value="1" className="py-6">
+                    A novel is a long work of fiction that presents a complete story with
+                    characters, plot, and setting. It typically encompasses various themes
+                    such as love, family, life struggles, and societal challenges. Novels
+                    allow readers to immerse themselves in new worlds through the author's
+                    imagination.
+                </TabsContent>
 
-            <TabsContent value="2" className="py-6">
-                A short story is a brief work of fiction that can be read in one
-                sitting. Despite its concise format, it still contains engaging plots
-                and impactful characters. This compact format requires precise writing
-                to effectively deliver its message.
-            </TabsContent>
+                <TabsContent value="2" className="py-6">
+                    A short story is a brief work of fiction that can be read in one
+                    sitting. Despite its concise format, it still contains engaging plots
+                    and impactful characters. This compact format requires precise writing
+                    to effectively deliver its message.
+                </TabsContent>
 
-            <TabsContent value="3" className="py-6">
-                Poetry is a creative form of writing that uses beautiful and rhythmic
-                language to convey feelings and ideas. Each line of poetry is carefully
-                chosen to create a deep impact on the reader, whether through rhyme,
-                metaphor, or symbolism.
-            </TabsContent>
+                <TabsContent value="3" className="py-6">
+                    Poetry is a creative form of writing that uses beautiful and rhythmic
+                    language to convey feelings and ideas. Each line of poetry is carefully
+                    chosen to create a deep impact on the reader, whether through rhyme,
+                    metaphor, or symbolism.
+                </TabsContent>
 
-            <TabsContent value="4" className="py-6">
-                Drama is a work written for stage performance. It contains dialogue
-                between characters and clear stage directions. Drama can evoke various
-                emotions in the audience, from comedy to tragedy, while delivering
-                meaningful social messages.
-            </TabsContent>
-       </Tabs>
+                <TabsContent value="4" className="py-6">
+                    Drama is a work written for stage performance. It contains dialogue
+                    between characters and clear stage directions. Drama can evoke various
+                    emotions in the audience, from comedy to tragedy, while delivering
+                    meaningful social messages.
+                </TabsContent>
+           </Tabs>
 
-       <Tabs
-           defaultValue="1"
-           size="medium"
-           variant="pill"
-       >
-           <TabsList aria-label="Forms of writing">
-               <TabsTrigger value="1">Novel</TabsTrigger>
-               <TabsTrigger value="2">Short Story</TabsTrigger>
-               <TabsTrigger value="3">Poetry</TabsTrigger>
-               <TabsTrigger value="4">Drama</TabsTrigger>
-           </TabsList>
-           <TabsContent value="1" className="py-6">
-                A novel is a long work of fiction that presents a complete story with
-                characters, plot, and setting. It typically encompasses various themes
-                such as love, family, life struggles, and societal challenges. Novels
-                allow readers to immerse themselves in new worlds through the author's
-                imagination.
-            </TabsContent>
+           <Tabs
+               defaultValue="1"
+               size="medium"
+               variant="pill"
+           >
+               <TabsList aria-label="Forms of writing">
+                   <TabsTrigger value="1">Novel</TabsTrigger>
+                   <TabsTrigger value="2">Short Story</TabsTrigger>
+                   <TabsTrigger value="3">Poetry</TabsTrigger>
+                   <TabsTrigger value="4">Drama</TabsTrigger>
+               </TabsList>
+               <TabsContent value="1" className="py-6">
+                    A novel is a long work of fiction that presents a complete story with
+                    characters, plot, and setting. It typically encompasses various themes
+                    such as love, family, life struggles, and societal challenges. Novels
+                    allow readers to immerse themselves in new worlds through the author's
+                    imagination.
+                </TabsContent>
 
-            <TabsContent value="2" className="py-6">
-                A short story is a brief work of fiction that can be read in one
-                sitting. Despite its concise format, it still contains engaging plots
-                and impactful characters. This compact format requires precise writing
-                to effectively deliver its message.
-            </TabsContent>
+                <TabsContent value="2" className="py-6">
+                    A short story is a brief work of fiction that can be read in one
+                    sitting. Despite its concise format, it still contains engaging plots
+                    and impactful characters. This compact format requires precise writing
+                    to effectively deliver its message.
+                </TabsContent>
 
-            <TabsContent value="3" className="py-6">
-                Poetry is a creative form of writing that uses beautiful and rhythmic
-                language to convey feelings and ideas. Each line of poetry is carefully
-                chosen to create a deep impact on the reader, whether through rhyme,
-                metaphor, or symbolism.
-            </TabsContent>
+                <TabsContent value="3" className="py-6">
+                    Poetry is a creative form of writing that uses beautiful and rhythmic
+                    language to convey feelings and ideas. Each line of poetry is carefully
+                    chosen to create a deep impact on the reader, whether through rhyme,
+                    metaphor, or symbolism.
+                </TabsContent>
 
-            <TabsContent value="4" className="py-6">
-                Drama is a work written for stage performance. It contains dialogue
-                between characters and clear stage directions. Drama can evoke various
-                emotions in the audience, from comedy to tragedy, while delivering
-                meaningful social messages.
-            </TabsContent>
-       </Tabs>
+                <TabsContent value="4" className="py-6">
+                    Drama is a work written for stage performance. It contains dialogue
+                    between characters and clear stage directions. Drama can evoke various
+                    emotions in the audience, from comedy to tragedy, while delivering
+                    meaningful social messages.
+                </TabsContent>
+           </Tabs>
 
-       // for enclosed variant
-       <Tabs
-           defaultValue="1"
-           size="small"
-           variant="enclosed"
-       >
-           <TabsList aria-label="Forms of writing">
-               <TabsTrigger value="1">Novel</TabsTrigger>
-               <TabsTrigger value="2">Short Story</TabsTrigger>
-               <TabsTrigger value="3">Poetry</TabsTrigger>
-               <TabsTrigger value="4">Drama</TabsTrigger>
-           </TabsList>
-           <TabsContent value="1" className="py-6">
-                A novel is a long work of fiction that presents a complete story with
-                characters, plot, and setting. It typically encompasses various themes
-                such as love, family, life struggles, and societal challenges. Novels
-                allow readers to immerse themselves in new worlds through the author's
-                imagination.
-            </TabsContent>
+           {/* for enclosed variant */}
+           <Tabs
+               defaultValue="1"
+               size="small"
+               variant="enclosed"
+           >
+               <TabsList aria-label="Forms of writing">
+                   <TabsTrigger value="1">Novel</TabsTrigger>
+                   <TabsTrigger value="2">Short Story</TabsTrigger>
+                   <TabsTrigger value="3">Poetry</TabsTrigger>
+                   <TabsTrigger value="4">Drama</TabsTrigger>
+               </TabsList>
+               <TabsContent value="1" className="py-6">
+                    A novel is a long work of fiction that presents a complete story with
+                    characters, plot, and setting. It typically encompasses various themes
+                    such as love, family, life struggles, and societal challenges. Novels
+                    allow readers to immerse themselves in new worlds through the author's
+                    imagination.
+                </TabsContent>
 
-            <TabsContent value="2" className="py-6">
-                A short story is a brief work of fiction that can be read in one
-                sitting. Despite its concise format, it still contains engaging plots
-                and impactful characters. This compact format requires precise writing
-                to effectively deliver its message.
-            </TabsContent>
+                <TabsContent value="2" className="py-6">
+                    A short story is a brief work of fiction that can be read in one
+                    sitting. Despite its concise format, it still contains engaging plots
+                    and impactful characters. This compact format requires precise writing
+                    to effectively deliver its message.
+                </TabsContent>
 
-            <TabsContent value="3" className="py-6">
-                Poetry is a creative form of writing that uses beautiful and rhythmic
-                language to convey feelings and ideas. Each line of poetry is carefully
-                chosen to create a deep impact on the reader, whether through rhyme,
-                metaphor, or symbolism.
-            </TabsContent>
+                <TabsContent value="3" className="py-6">
+                    Poetry is a creative form of writing that uses beautiful and rhythmic
+                    language to convey feelings and ideas. Each line of poetry is carefully
+                    chosen to create a deep impact on the reader, whether through rhyme,
+                    metaphor, or symbolism.
+                </TabsContent>
 
-            <TabsContent value="4" className="py-6">
-                Drama is a work written for stage performance. It contains dialogue
-                between characters and clear stage directions. Drama can evoke various
-                emotions in the audience, from comedy to tragedy, while delivering
-                meaningful social messages.
-            </TabsContent>
-       </Tabs>
+                <TabsContent value="4" className="py-6">
+                    Drama is a work written for stage performance. It contains dialogue
+                    between characters and clear stage directions. Drama can evoke various
+                    emotions in the audience, from comedy to tragedy, while delivering
+                    meaningful social messages.
+                </TabsContent>
+           </Tabs>
 
-       <Tabs
-           defaultValue="1"
-           size="medium"
-           variant="enclosed"
-       >
-           <TabsList aria-label="Forms of writing">
-               <TabsTrigger value="1">Novel</TabsTrigger>
-               <TabsTrigger value="2">Short Story</TabsTrigger>
-               <TabsTrigger value="3">Poetry</TabsTrigger>
-               <TabsTrigger value="4">Drama</TabsTrigger>
-           </TabsList>
-           <TabsContent value="1" className="py-6">
-                A novel is a long work of fiction that presents a complete story with
-                characters, plot, and setting. It typically encompasses various themes
-                such as love, family, life struggles, and societal challenges. Novels
-                allow readers to immerse themselves in new worlds through the author's
-                imagination.
-            </TabsContent>
+           <Tabs
+               defaultValue="1"
+               size="medium"
+               variant="enclosed"
+           >
+               <TabsList aria-label="Forms of writing">
+                   <TabsTrigger value="1">Novel</TabsTrigger>
+                   <TabsTrigger value="2">Short Story</TabsTrigger>
+                   <TabsTrigger value="3">Poetry</TabsTrigger>
+                   <TabsTrigger value="4">Drama</TabsTrigger>
+               </TabsList>
+               <TabsContent value="1" className="py-6">
+                    A novel is a long work of fiction that presents a complete story with
+                    characters, plot, and setting. It typically encompasses various themes
+                    such as love, family, life struggles, and societal challenges. Novels
+                    allow readers to immerse themselves in new worlds through the author's
+                    imagination.
+                </TabsContent>
 
-            <TabsContent value="2" className="py-6">
-                A short story is a brief work of fiction that can be read in one
-                sitting. Despite its concise format, it still contains engaging plots
-                and impactful characters. This compact format requires precise writing
-                to effectively deliver its message.
-            </TabsContent>
+                <TabsContent value="2" className="py-6">
+                    A short story is a brief work of fiction that can be read in one
+                    sitting. Despite its concise format, it still contains engaging plots
+                    and impactful characters. This compact format requires precise writing
+                    to effectively deliver its message.
+                </TabsContent>
 
-            <TabsContent value="3" className="py-6">
-                Poetry is a creative form of writing that uses beautiful and rhythmic
-                language to convey feelings and ideas. Each line of poetry is carefully
-                chosen to create a deep impact on the reader, whether through rhyme,
-                metaphor, or symbolism.
-            </TabsContent>
+                <TabsContent value="3" className="py-6">
+                    Poetry is a creative form of writing that uses beautiful and rhythmic
+                    language to convey feelings and ideas. Each line of poetry is carefully
+                    chosen to create a deep impact on the reader, whether through rhyme,
+                    metaphor, or symbolism.
+                </TabsContent>
 
-            <TabsContent value="4" className="py-6">
-                Drama is a work written for stage performance. It contains dialogue
-                between characters and clear stage directions. Drama can evoke various
-                emotions in the audience, from comedy to tragedy, while delivering
-                meaningful social messages.
-            </TabsContent>
-       </Tabs>
+                <TabsContent value="4" className="py-6">
+                    Drama is a work written for stage performance. It contains dialogue
+                    between characters and clear stage directions. Drama can evoke various
+                    emotions in the audience, from comedy to tragedy, while delivering
+                    meaningful social messages.
+                </TabsContent>
+           </Tabs>
+       </>
        ```
 
    </Tab>

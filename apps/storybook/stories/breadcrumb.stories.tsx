@@ -19,27 +19,23 @@ import React from "react";
  * > Breadcrumb penunjuk, jalan terarah. -- ChatGPT
  *
  * ### Usage
- * ```ts
+ * ```tsx
  * import {
- *    Breadcrumb,
- *    BreadcrumbItem,
- *    BreadcrumbLink,
- *    BreadcrumbPage,
- *    BreadcrumbSeparator,
- *  } from "@amerfathullah/myds-react/breadcrumb";
+ *   Breadcrumb,
+ *   BreadcrumbItem,
+ *   BreadcrumbLink,
+ *   BreadcrumbPage,
+ *   BreadcrumbSeparator,
+ * } from "@amerfathullah/myds-react/breadcrumb";
  *
  * <Breadcrumb>
- *    <BreadcrumbItem>
- *      <BreadcrumbLink href={routes.home}>
- *          Home
- *       </BreadcrumbLink>
- *     </BreadcrumbItem>
- *    <BreadcrumbSeparator />
- *     <BreadcrumbItem>
- *       <BreadcrumbPage>
- *        Your Page
- *       </BreadcrumbPage>
- *     </BreadcrumbItem>
+ *   <BreadcrumbItem>
+ *     <BreadcrumbLink href="/">Home</BreadcrumbLink>
+ *   </BreadcrumbItem>
+ *   <BreadcrumbSeparator />
+ *   <BreadcrumbItem>
+ *     <BreadcrumbPage>Your Page</BreadcrumbPage>
+ *   </BreadcrumbItem>
  * </Breadcrumb>
  * ```
  */

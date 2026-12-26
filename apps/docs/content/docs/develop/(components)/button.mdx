@@ -248,21 +248,23 @@ import {
 
 /** With Icon; Position: Start **/
 
-<Button variant="default-outline" size="medium">
-  <ButtonIcon>
-    <ArrowBackIcon />
-  </ButtonIcon>
-  <span>Go back</span>
-</Button>
+<>
+  <Button variant="default-outline" size="medium">
+    <ButtonIcon>
+      <ArrowBackIcon />
+    </ButtonIcon>
+    <span>Go back</span>
+  </Button>
 
-/** With Icon; Position: End **/
+  {/* With Icon; Position: End */}
 
-<Button variant="default-outline" size="medium">
-  <span>Go forward</span>
-  <ButtonIcon>
-    <ArrowForwardIcon />
-  </ButtonIcon>
-</Button>
+  <Button variant="default-outline" size="medium">
+    <span>Go forward</span>
+    <ButtonIcon>
+      <ArrowForwardIcon />
+    </ButtonIcon>
+  </Button>
+</>
 ```
   </Tab>
 </Tabs>
@@ -306,23 +308,25 @@ import {
   TrashIcon,
 } from "@amerfathullah/myds-react/icon";
 
-<Button variant="primary-fill" size="small" iconOnly aria-label="Upload">
-  <ButtonIcon>
-    <UploadIcon />
-  </ButtonIcon>
-</Button>
+<>
+  <Button variant="primary-fill" size="small" iconOnly aria-label="Upload">
+    <ButtonIcon>
+      <UploadIcon />
+    </ButtonIcon>
+  </Button>
 
-<Button variant="default-outline" size="small" iconOnly aria-label="Copy">
-  <ButtonIcon>
-    <CopyIcon />
-  </ButtonIcon>
-</Button>
+  <Button variant="default-outline" size="small" iconOnly aria-label="Copy">
+    <ButtonIcon>
+      <CopyIcon />
+    </ButtonIcon>
+  </Button>
 
-<Button variant="danger-fill" size="small" iconOnly aria-label="Delete">
-  <ButtonIcon>
-    <TrashIcon />
-  </ButtonIcon>
-</Button>
+  <Button variant="danger-fill" size="small" iconOnly aria-label="Delete">
+    <ButtonIcon>
+      <TrashIcon />
+    </ButtonIcon>
+  </Button>
+</>
 ```
   </Tab>
 </Tabs>
@@ -363,20 +367,22 @@ Use `<ButtonCounter>` to add numeric information to the button.
 ```tsx
 import { Button, ButtonCounter } from "@amerfathullah/myds-react/button";
 
-<Button variant="primary-fill" size="medium">
-  Filter
-  <ButtonCounter>5</ButtonCounter>
-</Button>
+<>
+  <Button variant="primary-fill" size="medium">
+    Filter
+    <ButtonCounter>5</ButtonCounter>
+  </Button>
 
-<Button variant="default-outline" size="medium">
-  Filter
-  <ButtonCounter>5</ButtonCounter>
-</Button>
+  <Button variant="default-outline" size="medium">
+    Filter
+    <ButtonCounter>5</ButtonCounter>
+  </Button>
 
-<Button variant="danger-fill" size="medium">
-  Filter
-  <ButtonCounter>5</ButtonCounter>
-</Button>
+  <Button variant="danger-fill" size="medium">
+    Filter
+    <ButtonCounter>5</ButtonCounter>
+  </Button>
+</>
 ```
 
   </Tab>

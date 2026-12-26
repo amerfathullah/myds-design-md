@@ -21,10 +21,12 @@ export const NOW = new Date();
   </Tab>
   <Tab value="Code">
     ```tsx
-    <Label id="date-of-birth" size="small">
-      Date of birth
-    </Label>
-    <DatePicker aria-labelledby="date-of-birth" />
+    <>
+      <Label id="date-of-birth" size="small">
+        Date of birth
+      </Label>
+      <DatePicker aria-labelledby="date-of-birth" />
+    </>
     ```
   </Tab>
 </Tabs>
@@ -76,9 +78,11 @@ Use the `size` prop to change the date picker size!
   </Tab>
   <Tab value="Code">
     ```tsx
-    <DatePicker size="small" />
-    <DatePicker size="medium" />
-    <DatePicker size="large" />
+    <>
+        <DatePicker size="small" />
+        <DatePicker size="medium" />
+        <DatePicker size="large" />
+    </>
     ```
   </Tab>
 </Tabs>
@@ -104,11 +108,13 @@ To use the date picker in the controlled state, set the `value` prop to the curr
   </Tab>
   <Tab value="Code">
     ```tsx
-    // Uncontrolled state
-    <DatePicker defaultValue={new Date().toISOString().split("T")[0]} />
+    <>
+        {/* Uncontrolled state */}
+        <DatePicker defaultValue={new Date().toISOString().split("T")[0]} />
 
-    // Controlled state
-    <DatePicker value={new Date().toISOString().split("T")[0]} />
+        {/* Controlled state */}
+        <DatePicker value={new Date().toISOString().split("T")[0]} />
+    </>
     ```
 
   </Tab>
@@ -162,37 +168,39 @@ For a finer control on which dates to disable, you can pass a `Matcher | Matcher
   </Tab>
   <Tab value="Code">
     ```tsx
-    // Disable all dates
-    <DatePicker defaultValue={new Date()} disabled />
+    <>
+      {/* Disable all dates */}
+      <DatePicker defaultValue={new Date()} disabled />
     
-    // Disable dates before today
-    <DatePicker defaultValue={new Date()} disabled={{ before: new Date() }} />
+      {/* Disable dates before today */}
+      <DatePicker defaultValue={new Date()} disabled={{ before: new Date() }} />
 
-    // Disable dates after today
-    <DatePicker defaultValue={new Date()} disabled={{ after: new Date() }} />
+      {/* Disable dates after today */}
+      <DatePicker defaultValue={new Date()} disabled={{ after: new Date() }} />
 
-    // Disable dates outside of range
-    <DatePicker
-      defaultValue={new Date()}
-      disabled={{
-        before: new Date().setDate(new Date().getDate() - 1),
-        after: new Date().setDate(new Date().getDate() + 1),
-      }}
-    />
+      {/* Disable dates outside of range */}
+      <DatePicker
+        defaultValue={new Date()}
+        disabled={{
+          before: new Date().setDate(new Date().getDate() - 1),
+          after: new Date().setDate(new Date().getDate() + 1),
+        }}
+      />
 
-    // Disable dates by days of week (eg. Saturday and Sunday)
-    <DatePicker
-      defaultValue={new Date()}
-      disabled={{
-        dayOfWeek: [0, 6],
-      }}
-    />
+      {/* Disable dates by days of week (eg. Saturday and Sunday) */}
+      <DatePicker
+        defaultValue={new Date()}
+        disabled={{
+          dayOfWeek: [0, 6],
+        }}
+      />
 
-    // Disable dates by callback function (eg. disable every 13th of the month)
-    <DatePicker
-      defaultValue={new Date()}
-      disabled={(date) => date.getDate() === 13}
-    />
+      {/* Disable dates by callback function (eg. disable every 13th of the month) */}
+      <DatePicker
+        defaultValue={new Date()}
+        disabled={(date) => date.getDate() === 13}
+      />
+    </>
     ```
 
   </Tab>
@@ -234,9 +242,11 @@ You can set the sorting order of the years in the year dropdown by passing the `
   </Tab>
   <Tab value="Code">
 ```tsx
-<DatePicker defaultValue={new Date()} yearOrder="asc" />
+<>
+    <DatePicker defaultValue={new Date()} yearOrder="asc" />
 
-<DatePicker defaultValue={new Date()} yearOrder="desc" />
+    <DatePicker defaultValue={new Date()} yearOrder="desc" />
+</>
 ```
   </Tab>
 </Tabs>
@@ -266,9 +276,11 @@ Default value is English `en`. To switch to Bahasa Melayu, pass `ms`.
   </Tab>
   <Tab value="Code">
 ```tsx
-<DatePicker defaultValue={new Date()} locale="en" />
+<>
+    <DatePicker defaultValue={new Date()} locale="en" />
 
-<DatePicker defaultValue={new Date()} locale="ms" />
+    <DatePicker defaultValue={new Date()} locale="ms" />
+</>
 ```
   </Tab>
 </Tabs>

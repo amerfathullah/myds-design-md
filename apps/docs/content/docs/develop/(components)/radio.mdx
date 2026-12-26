@@ -6,18 +6,7 @@ description: Radio buttons allow users to select exactly one choice from a group
 import { Quicklinks } from "@/components/quicklinks";
 import { Tab, Tabs } from "fumadocs-ui/components/tabs";
 import { TypeTable } from "fumadocs-ui/components/type-table";
-import {
-  Radio,
-  RadioButton,
-  RadioHintText,
-  RadioItem,
-  RadioLabel,
-  RadioProps,
-} from "@/components/myds";
-import {
-  RadioExample,
-  RadioSimpleExample,
-} from "./radio.client";
+import { RadioExample, RadioSimpleExample } from "./radio.client";
 
 <Tabs items={["Preview", "Code"]}>
   <Tab value="Preview" className="not-prose">
@@ -25,6 +14,7 @@ import {
   </Tab>
   <Tab value="Code">
     ```tsx
+    import { Label } from "@amerfathullah/myds-react/label";
     import {
       Radio,
       RadioButton,
@@ -33,53 +23,58 @@ import {
       RadioLabel,
     } from "@amerfathullah/myds-react/radio";
 
-    <Radio>
-      <RadioItem>
-        <RadioButton value="email" id="email" />
-        <div className="grid">
-          <RadioLabel htmlFor="email">Email</RadioLabel>
-          <RadioHintText>
-            We will send notifications to your registered email address.
-          </RadioHintText>
-        </div>
-      </RadioItem>
-      <RadioItem>
-        <RadioButton value="phone_call" id="phone_call" />
-        <div className="grid">
-          <RadioLabel htmlFor="phone_call">Phone Call</RadioLabel>
-          <RadioHintText>
-            Our representative will call you on your provided phone number.
-          </RadioHintText>
-        </div>
-      </RadioItem>
-      <RadioItem>
-        <RadioButton value="text_message" id="text_message" />
-        <div className="grid">
-          <RadioLabel htmlFor="text_message">Text Message</RadioLabel>
-          <RadioHintText>
-            You will receive SMS updates on your mobile phone.
-          </RadioHintText>
-        </div>
-      </RadioItem>
-      <RadioItem disabled>
-        <RadioButton value="postal_mail" id="postal_mail" />
-        <div className="grid">
-          <RadioLabel htmlFor="postal_mail">Postal Mail</RadioLabel>
-          <RadioHintText>
-            Not available at the moment.
-          </RadioHintText>
-        </div>
-      </RadioItem>
-      <RadioItem>
-        <RadioButton
-          value="disable_notifications"
-          id="disable_notifications"
-        />
-        <RadioLabel htmlFor="disable_notifications">
-          Disable Notifications
-        </RadioLabel>
-      </RadioItem>
-    </Radio>
+    <div className="grid gap-3">
+      <Label id="contact-method">
+        Select your preferred method of contact
+      </Label>
+      <Radio aria-labelledby="contact-method">
+        <RadioItem>
+          <RadioButton value="email" id="email" />
+          <div className="grid">
+            <RadioLabel htmlFor="email">Email</RadioLabel>
+            <RadioHintText>
+              We will send notifications to your registered email address.
+            </RadioHintText>
+          </div>
+        </RadioItem>
+        <RadioItem>
+          <RadioButton value="phone_call" id="phone_call" />
+          <div className="grid">
+            <RadioLabel htmlFor="phone_call">Phone Call</RadioLabel>
+            <RadioHintText>
+              Our representative will call you on your provided phone number.
+            </RadioHintText>
+          </div>
+        </RadioItem>
+        <RadioItem>
+          <RadioButton value="text_message" id="text_message" />
+          <div className="grid">
+            <RadioLabel htmlFor="text_message">Text Message</RadioLabel>
+            <RadioHintText>
+              You will receive SMS updates on your mobile phone.
+            </RadioHintText>
+          </div>
+        </RadioItem>
+        <RadioItem disabled>
+          <RadioButton value="postal_mail" id="postal_mail" />
+          <div className="grid">
+            <RadioLabel htmlFor="postal_mail">Postal Mail</RadioLabel>
+            <RadioHintText>
+              Not available at the moment.
+            </RadioHintText>
+          </div>
+        </RadioItem>
+        <RadioItem>
+          <RadioButton
+            value="disable_notifications"
+            id="disable_notifications"
+          />
+          <RadioLabel htmlFor="disable_notifications">
+            Disable Notifications
+          </RadioLabel>
+        </RadioItem>
+      </Radio>
+    </div>
     ```
 
   </Tab>
@@ -95,6 +90,7 @@ import {
 ## Usage
 
 ```ts copy title="Import"
+import { Label } from "@amerfathullah/myds-react/label";
 import {
   Radio,
   RadioButton,
@@ -105,20 +101,29 @@ import {
 ```
 
 ```tsx copy title="Anatomy"
-<Radio>
-  <RadioItem>
-    <RadioButton value="apple" id="apple" />
-    <RadioLabel htmlFor="apple">Apple</RadioLabel>
-  </RadioItem>
-  <RadioItem>
-    <RadioButton value="banana" id="banana" />
-    <div>
-      <RadioLabel htmlFor="banana">Banana</RadioLabel>
-      <RadioHintText>Comes pre-packaged.</RadioHintText>
-    </div>
-  </RadioItem>
-</Radio>
+<>
+  <Label id="fruit">Fruit</Label>
+  <Radio aria-labelledby="fruit">
+    <RadioItem>
+      <RadioButton value="apple" id="apple" />
+      <RadioLabel htmlFor="apple">Apple</RadioLabel>
+    </RadioItem>
+    <RadioItem>
+      <RadioButton value="banana" id="banana" />
+      <div>
+        <RadioLabel htmlFor="banana">Banana</RadioLabel>
+        <RadioHintText>Comes pre-packaged.</RadioHintText>
+      </div>
+    </RadioItem>
+  </Radio>
+</>
 ```
+
+Name each radio group after the question its options answer. Give a `Label` an `id`, and pass the same id to the `Radio`'s `aria-labelledby`, as above. Screen readers then announce the group by the label's text. Each `RadioButton` still takes its own name from its `RadioLabel`.
+
+A `Label`'s `htmlFor` doesn't work here: `Radio` renders a `<div role="radiogroup">`, which a `<label>` can't name. A `<legend>` in a `<fieldset>` around the `Radio` names the fieldset, not the radio group.
+
+If no visible label names the group, pass an `aria-label` to `Radio` to name it in your site's language, for example `<Radio aria-label="Kaedah hubungan">`. If you pass both, `aria-labelledby` wins.
 
 ## Examples
 
@@ -136,6 +141,7 @@ Use the `size` prop to change the radio size.
   </Tab>
   <Tab value="Code">
     ```tsx
+    import { Label } from "@amerfathullah/myds-react/label";
     import {
       Radio,
       RadioButton,
@@ -145,68 +151,83 @@ Use the `size` prop to change the radio size.
     } from "@amerfathullah/myds-react/radio";
 
     <>
-      <Radio size="small">
-        <RadioItem>
-          <RadioButton value="email" id="email-small" />
-          <div className="grid">
-            <RadioLabel htmlFor="email-small">Email</RadioLabel>
-            <RadioHintText>
-              We will send notifications to your registered email address.
-            </RadioHintText>
-          </div>
-        </RadioItem>
-        <RadioItem>
-          <RadioButton value="phone_call" id="phone_call-small" />
-          <div className="grid">
-            <RadioLabel htmlFor="phone_call-small">Phone Call</RadioLabel>
-            <RadioHintText>
-              Our representative will call you on your provided phone number.
-            </RadioHintText>
-          </div>
-        </RadioItem>
-      </Radio>
+      <div className="grid gap-3">
+        <Label id="contact-method-small" size="small">
+          Select your preferred method of contact
+        </Label>
+        <Radio aria-labelledby="contact-method-small" size="small">
+          <RadioItem>
+            <RadioButton value="email" id="email-small" />
+            <div className="grid">
+              <RadioLabel htmlFor="email-small">Email</RadioLabel>
+              <RadioHintText>
+                We will send notifications to your registered email address.
+              </RadioHintText>
+            </div>
+          </RadioItem>
+          <RadioItem>
+            <RadioButton value="phone_call" id="phone_call-small" />
+            <div className="grid">
+              <RadioLabel htmlFor="phone_call-small">Phone Call</RadioLabel>
+              <RadioHintText>
+                Our representative will call you on your provided phone number.
+              </RadioHintText>
+            </div>
+          </RadioItem>
+        </Radio>
+      </div>
 
-      <Radio size="medium">
-        <RadioItem>
-          <RadioButton value="email" id="email-medium" />
-          <div className="grid">
-            <RadioLabel htmlFor="email-medium">Email</RadioLabel>
-            <RadioHintText>
-              We will send notifications to your registered email address.
-            </RadioHintText>
-          </div>
-        </RadioItem>
-        <RadioItem>
-          <RadioButton value="phone_call" id="phone_call-medium" />
-          <div className="grid">
-            <RadioLabel htmlFor="phone_call-medium">Phone Call</RadioLabel>
-            <RadioHintText>
-              Our representative will call you on your provided phone number.
-            </RadioHintText>
-          </div>
-        </RadioItem>
-      </Radio>
+      <div className="grid gap-3">
+        <Label id="contact-method-medium" size="medium">
+          Select your preferred method of contact
+        </Label>
+        <Radio aria-labelledby="contact-method-medium" size="medium">
+          <RadioItem>
+            <RadioButton value="email" id="email-medium" />
+            <div className="grid">
+              <RadioLabel htmlFor="email-medium">Email</RadioLabel>
+              <RadioHintText>
+                We will send notifications to your registered email address.
+              </RadioHintText>
+            </div>
+          </RadioItem>
+          <RadioItem>
+            <RadioButton value="phone_call" id="phone_call-medium" />
+            <div className="grid">
+              <RadioLabel htmlFor="phone_call-medium">Phone Call</RadioLabel>
+              <RadioHintText>
+                Our representative will call you on your provided phone number.
+              </RadioHintText>
+            </div>
+          </RadioItem>
+        </Radio>
+      </div>
 
-      <Radio size="large">
-        <RadioItem>
-          <RadioButton value="email" id="email-large" />
-          <div className="grid">
-            <RadioLabel htmlFor="email-large">Email</RadioLabel>
-            <RadioHintText>
-              We will send notifications to your registered email address.
-            </RadioHintText>
-          </div>
-        </RadioItem>
-        <RadioItem>
-          <RadioButton value="phone_call" id="phone_call-large" />
-          <div className="grid">
-            <RadioLabel htmlFor="phone_call-large">Phone Call</RadioLabel>
-            <RadioHintText>
-              Our representative will call you on your provided phone number.
-            </RadioHintText>
-          </div>
-        </RadioItem>
-      </Radio>
+      <div className="grid gap-3">
+        <Label id="contact-method-large" size="large">
+          Select your preferred method of contact
+        </Label>
+        <Radio aria-labelledby="contact-method-large" size="large">
+          <RadioItem>
+            <RadioButton value="email" id="email-large" />
+            <div className="grid">
+              <RadioLabel htmlFor="email-large">Email</RadioLabel>
+              <RadioHintText>
+                We will send notifications to your registered email address.
+              </RadioHintText>
+            </div>
+          </RadioItem>
+          <RadioItem>
+            <RadioButton value="phone_call" id="phone_call-large" />
+            <div className="grid">
+              <RadioLabel htmlFor="phone_call-large">Phone Call</RadioLabel>
+              <RadioHintText>
+                Our representative will call you on your provided phone number.
+              </RadioHintText>
+            </div>
+          </RadioItem>
+        </Radio>
+      </div>
     </>
     ```
 
@@ -223,6 +244,7 @@ Disable all radio items by setting the `disabled` prop to true on the `Radio` co
   </Tab>
   <Tab value="Code">
     ```tsx
+    import { Label } from "@amerfathullah/myds-react/label";
     import {
       Radio,
       RadioButton,
@@ -231,53 +253,58 @@ Disable all radio items by setting the `disabled` prop to true on the `Radio` co
       RadioLabel,
     } from "@amerfathullah/myds-react/radio";
 
-    <Radio disabled>
-      <RadioItem>
-        <RadioButton value="email" id="email" />
-        <div className="grid">
-          <RadioLabel htmlFor="email">Email</RadioLabel>
-          <RadioHintText>
-            We will send notifications to your registered email address.
-          </RadioHintText>
-        </div>
-      </RadioItem>
-      <RadioItem>
-        <RadioButton value="phone_call" id="phone_call" />
-        <div className="grid">
-          <RadioLabel htmlFor="phone_call">Phone Call</RadioLabel>
-          <RadioHintText>
-            Our representative will call you on your provided phone number.
-          </RadioHintText>
-        </div>
-      </RadioItem>
-      <RadioItem>
-        <RadioButton value="text_message" id="text_message" />
-        <div className="grid">
-          <RadioLabel htmlFor="text_message">Text Message</RadioLabel>
-          <RadioHintText>
-            You will receive SMS updates on your mobile phone.
-          </RadioHintText>
-        </div>
-      </RadioItem>
-      <RadioItem>
-        <RadioButton value="postal_mail" id="postal_mail" />
-        <div className="grid">
-          <RadioLabel htmlFor="postal_mail">Postal Mail</RadioLabel>
-          <RadioHintText>
-            Not available at the moment.
-          </RadioHintText>
-        </div>
-      </RadioItem>
-      <RadioItem>
-        <RadioButton
-          value="disable_notifications"
-          id="disable_notifications"
-        />
-        <RadioLabel htmlFor="disable_notifications">
-          Disable Notifications
-        </RadioLabel>
-      </RadioItem>
-    </Radio>
+    <div className="grid gap-3">
+      <Label id="contact-method" disabled>
+        Select your preferred method of contact
+      </Label>
+      <Radio aria-labelledby="contact-method" disabled>
+        <RadioItem>
+          <RadioButton value="email" id="email" />
+          <div className="grid">
+            <RadioLabel htmlFor="email">Email</RadioLabel>
+            <RadioHintText>
+              We will send notifications to your registered email address.
+            </RadioHintText>
+          </div>
+        </RadioItem>
+        <RadioItem>
+          <RadioButton value="phone_call" id="phone_call" />
+          <div className="grid">
+            <RadioLabel htmlFor="phone_call">Phone Call</RadioLabel>
+            <RadioHintText>
+              Our representative will call you on your provided phone number.
+            </RadioHintText>
+          </div>
+        </RadioItem>
+        <RadioItem>
+          <RadioButton value="text_message" id="text_message" />
+          <div className="grid">
+            <RadioLabel htmlFor="text_message">Text Message</RadioLabel>
+            <RadioHintText>
+              You will receive SMS updates on your mobile phone.
+            </RadioHintText>
+          </div>
+        </RadioItem>
+        <RadioItem>
+          <RadioButton value="postal_mail" id="postal_mail" />
+          <div className="grid">
+            <RadioLabel htmlFor="postal_mail">Postal Mail</RadioLabel>
+            <RadioHintText>
+              Not available at the moment.
+            </RadioHintText>
+          </div>
+        </RadioItem>
+        <RadioItem>
+          <RadioButton
+            value="disable_notifications"
+            id="disable_notifications"
+          />
+          <RadioLabel htmlFor="disable_notifications">
+            Disable Notifications
+          </RadioLabel>
+        </RadioItem>
+      </Radio>
+    </div>
     ```
 
   </Tab>
@@ -291,6 +318,7 @@ Disable individual radio items by setting the `disabled` prop to true on the `Ra
   </Tab>
   <Tab value="Code">
     ```tsx
+    import { Label } from "@amerfathullah/myds-react/label";
     import {
       Radio,
       RadioButton,
@@ -299,53 +327,58 @@ Disable individual radio items by setting the `disabled` prop to true on the `Ra
       RadioLabel,
     } from "@amerfathullah/myds-react/radio";
 
-    <Radio>
-      <RadioItem>
-        <RadioButton value="email" id="email" />
-        <div className="grid">
-          <RadioLabel htmlFor="email">Email</RadioLabel>
-          <RadioHintText>
-            We will send notifications to your registered email address.
-          </RadioHintText>
-        </div>
-      </RadioItem>
-      <RadioItem>
-        <RadioButton value="phone_call" id="phone_call" />
-        <div className="grid">
-          <RadioLabel htmlFor="phone_call">Phone Call</RadioLabel>
-          <RadioHintText>
-            Our representative will call you on your provided phone number.
-          </RadioHintText>
-        </div>
-      </RadioItem>
-      <RadioItem>
-        <RadioButton value="text_message" id="text_message" />
-        <div className="grid">
-          <RadioLabel htmlFor="text_message">Text Message</RadioLabel>
-          <RadioHintText>
-            You will receive SMS updates on your mobile phone.
-          </RadioHintText>
-        </div>
-      </RadioItem>
-      <RadioItem disabled>
-        <RadioButton value="postal_mail" id="postal_mail" />
-        <div className="grid">
-          <RadioLabel htmlFor="postal_mail">Postal Mail</RadioLabel>
-          <RadioHintText>
-            Not available at the moment.
-          </RadioHintText>
-        </div>
-      </RadioItem>
-      <RadioItem>
-        <RadioButton
-          value="disable_notifications"
-          id="disable_notifications"
-        />
-        <RadioLabel htmlFor="disable_notifications">
-          Disable Notifications
-        </RadioLabel>
-      </RadioItem>
-    </Radio>
+    <div className="grid gap-3">
+      <Label id="contact-method">
+        Select your preferred method of contact
+      </Label>
+      <Radio aria-labelledby="contact-method">
+        <RadioItem>
+          <RadioButton value="email" id="email" />
+          <div className="grid">
+            <RadioLabel htmlFor="email">Email</RadioLabel>
+            <RadioHintText>
+              We will send notifications to your registered email address.
+            </RadioHintText>
+          </div>
+        </RadioItem>
+        <RadioItem>
+          <RadioButton value="phone_call" id="phone_call" />
+          <div className="grid">
+            <RadioLabel htmlFor="phone_call">Phone Call</RadioLabel>
+            <RadioHintText>
+              Our representative will call you on your provided phone number.
+            </RadioHintText>
+          </div>
+        </RadioItem>
+        <RadioItem>
+          <RadioButton value="text_message" id="text_message" />
+          <div className="grid">
+            <RadioLabel htmlFor="text_message">Text Message</RadioLabel>
+            <RadioHintText>
+              You will receive SMS updates on your mobile phone.
+            </RadioHintText>
+          </div>
+        </RadioItem>
+        <RadioItem disabled>
+          <RadioButton value="postal_mail" id="postal_mail" />
+          <div className="grid">
+            <RadioLabel htmlFor="postal_mail">Postal Mail</RadioLabel>
+            <RadioHintText>
+              Not available at the moment.
+            </RadioHintText>
+          </div>
+        </RadioItem>
+        <RadioItem>
+          <RadioButton
+            value="disable_notifications"
+            id="disable_notifications"
+          />
+          <RadioLabel htmlFor="disable_notifications">
+            Disable Notifications
+          </RadioLabel>
+        </RadioItem>
+      </Radio>
+    </div>
     ```
 
   </Tab>
@@ -362,6 +395,15 @@ const [value, setValue] = useState("");
   {/* ... */}
 </Radio>
 ```
+
+## Accessibility
+
+Name each radio group, as [Usage](#usage) shows. Screen readers announce each `RadioButton` as a radio button and say whether it's checked.
+
+- Tab moves focus to the checked radio or, if none is checked, to the first radio that isn't disabled. The other radios aren't Tab stops.
+- The arrow keys move to the next or previous radio that isn't disabled and check it, wrapping from the last radio to the first, and from the first to the last. Down and Right move forward. Up and Left move back.
+- Space checks the focused radio. Enter doesn't.
+- A `Radio` whose options are all disabled isn't a Tab stop.
 
 ## Props
 
@@ -393,6 +435,16 @@ Each part forwards its `ref` to the element it renders.
       description: "Disables ALL radio items if set to true",
       type: "boolean",
       default: "false",
+    },
+    "aria-labelledby": {
+      description:
+        "The id of the `Label`, or other element, whose text names the radio group: the question its options answer. A `Label`'s `htmlFor` doesn't name the group.",
+      type: "string",
+    },
+    "aria-label": {
+      description:
+        "Accessible name of the radio group, when no visible label names it. Screen readers announce it; it is not shown.",
+      type: "string",
     },
   }}
 />

@@ -13,7 +13,7 @@ import {
   SearchBarHint,
   Pill,
 } from "@/components/myds";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import {
   ChevronRightIcon,
@@ -249,9 +249,12 @@ const notableMalaysians = [
 ];
 
 export const SearchBarControlledStateExample = () => {
+  const inputRef = useRef<HTMLInputElement>(null);
   const [hasFocus, setHasFocus] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
   const [query, setQuery] = useState("");
   const hasQuery = query.length > 0;
+  const open = hasQuery && hasFocus && !dismissed;
 
   const results = notableMalaysians.filter((person) =>
     person.name.toLowerCase().includes(query.toLocaleLowerCase()),
@@ -260,29 +263,39 @@ export const SearchBarControlledStateExample = () => {
   return (
     <SearchBar
       size="large"
+      onFocus={() => setHasFocus(true)}
       onBlur={(e) => {
         const blurredByChild = e.currentTarget.contains(e.relatedTarget);
         if (blurredByChild) return;
         setHasFocus(false);
+        setDismissed(false);
+      }}
+      onKeyDown={(e) => {
+        if (e.key !== "Escape" || !open) return;
+        setDismissed(true);
+        inputRef.current?.focus();
       }}
     >
       <SearchBarInputContainer>
         <SearchBarInput
           aria-label="Search by name"
           placeholder="Search by name"
+          ref={inputRef}
           value={query}
-          onValueChange={setQuery}
-          onFocus={() => setHasFocus(true)}
+          onValueChange={(value) => {
+            setQuery(value);
+            setDismissed(false);
+          }}
         />
         {query && <SearchBarClearButton onClick={() => setQuery("")} />}
-        {!hasFocus && (
+        {!hasFocus && !hasQuery && (
           <SearchBarHint className="hidden lg:flex">
             Press <Pill size="small">/</Pill> to search
           </SearchBarHint>
         )}
         <SearchBarSearchButton />
       </SearchBarInputContainer>
-      <SearchBarResults open={hasQuery && hasFocus}>
+      <SearchBarResults open={open}>
         {hasQuery && !results.length && (
           <p className="text-txt-black-900 text-center">No results found</p>
         )}
@@ -305,6 +318,9 @@ export const SearchBarControlledStateExample = () => {
           </SearchBarResultsList>
         )}
       </SearchBarResults>
+      <p role="status" className="sr-only">
+        {open && !results.length && "No results found"}
+      </p>
     </SearchBar>
   );
 };

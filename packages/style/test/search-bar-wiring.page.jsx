@@ -19,8 +19,11 @@
 //   `id`, and three <Suspense> boundaries: one around an icon in the input
 //   container, one around the list in the panel, and one in the panel that
 //   suspends in the browser and never resolves, so it stays server HTML;
-// - "docs": the docs' Controlled Component example, the panel open while the
-//   input has focus and a query, the list mounted while the query matches.
+// - "docs": the docs' Controlled Component example, twice, with a button
+//   between them. The panel is open while focus is in the bar and there's a
+//   query, until Escape. The list is mounted while the query matches, and a
+//   status region outside the panel holds "No results found" while it shows.
+//   Each result chosen goes to `window.chosen`.
 // search-bar-wiring.server.jsx renders a composition to HTML in Node, and
 // `hydrate` hydrates that HTML here, keeping what it read before in
 // `window.serverWiring` and `window.serverNodes`. React's recoverable errors
@@ -29,7 +32,14 @@
 // to `window.painted`, each boundary that hydrates to `window.hydrated`, and
 // the composition's name to `window.ready` once React has committed it. The
 // test bundles this file with esbuild, for the browser as `searchBarWiring`.
-import { Suspense, useEffect, useLayoutEffect, useState, version } from "react";
+import {
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  version,
+} from "react";
 import { hydrateRoot } from "react-dom/client";
 
 import { Pill } from "../../react/src/components/pill";
@@ -75,7 +85,10 @@ const people = [
 
 // A result as the docs' examples render one
 const Result = ({ name, note }) => (
-  <SearchBarResultsItem value={name}>
+  <SearchBarResultsItem
+    value={name}
+    onSelect={(value) => window.chosen.push(value)}
+  >
     <span className="bg-primary-50 text-txt-primary rounded-full p-px">
       <UserIcon className="size-4" />
     </span>
@@ -160,42 +173,54 @@ export const boundaries = {
   "suspense, given id": ["icon", "list"],
 };
 
-// The docs' Controlled Component example
-function Docs() {
+// The docs' Controlled Component example, in a bar named `bar`
+function Docs({ bar }) {
+  const inputRef = useRef(null);
   const [hasFocus, setHasFocus] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
   const [query, setQuery] = useState("");
   const hasQuery = query.length > 0;
+  const open = hasQuery && hasFocus && !dismissed;
   const results = people.filter((person) =>
     person.name.toLowerCase().includes(query.toLocaleLowerCase()),
   );
   return (
     <SearchBar
-      data-bar="docs"
+      data-bar={bar}
       size="large"
+      onFocus={() => setHasFocus(true)}
       onBlur={(e) => {
         const blurredByChild = e.currentTarget.contains(e.relatedTarget);
         if (blurredByChild) return;
         setHasFocus(false);
+        setDismissed(false);
+      }}
+      onKeyDown={(e) => {
+        if (e.key !== "Escape" || !open) return;
+        setDismissed(true);
+        inputRef.current?.focus();
       }}
     >
       <SearchBarInputContainer>
         <SearchBarInput
           aria-label="Search by name"
           placeholder="Search by name"
+          ref={inputRef}
           value={query}
-          onValueChange={setQuery}
-          onFocus={() => setHasFocus(true)}
-          onBlur={() => setHasFocus(false)}
+          onValueChange={(value) => {
+            setQuery(value);
+            setDismissed(false);
+          }}
         />
         {query && <SearchBarClearButton onClick={() => setQuery("")} />}
-        <SearchBarSearchButton />
-        {!hasFocus && (
+        {!hasFocus && !hasQuery && (
           <SearchBarHint className="hidden lg:flex">
             Press <Pill size="small">/</Pill> to search
           </SearchBarHint>
         )}
+        <SearchBarSearchButton />
       </SearchBarInputContainer>
-      <SearchBarResults data-panel="" open={hasQuery && hasFocus}>
+      <SearchBarResults data-panel="" open={open}>
         {hasQuery && !results.length && (
           <p className="text-txt-black-900 text-center">No results found</p>
         )}
@@ -207,6 +232,9 @@ function Docs() {
           </SearchBarResultsList>
         )}
       </SearchBarResults>
+      <p role="status" className="sr-only">
+        {open && !results.length && "No results found"}
+      </p>
     </SearchBar>
   );
 }
@@ -278,7 +306,15 @@ export const compositions = {
   ),
   suspense: () => <Suspended />,
   "suspense, given id": () => <Suspended id="search-results" />,
-  docs: Docs,
+  docs: () => (
+    <>
+      <Docs bar="docs" />
+      <button type="button" className="mt-[480px]">
+        Between the bars
+      </button>
+      <Docs bar="second" />
+    </>
+  ),
 };
 
 // Rendered after the composition, so its layout effect runs after the bars'
@@ -364,6 +400,7 @@ export function duplicateIds() {
 export function hydrate(name) {
   window.ready = [];
   window.hydrated = [];
+  window.chosen = [];
   window.recoverableErrors = [];
   window.fallbacks = [];
   const root = document.getElementById("root");

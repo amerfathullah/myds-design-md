@@ -180,6 +180,38 @@ for (const animated of [false, true])
           { animated },
         ));
 
+// Radix returns focus on a timer once a dialog has gone. On a busy page, Escape
+// can close the dialog Back reopened before the timer of the one Back closed
+// runs. Each then opened from the other, and both close at the same time.
+// Animations are off: a dialog that animates closed still takes Escape.
+test("Escape right after Back, before focus has returned from the Dialog it closed, returns focus to what started them", () =>
+  withPage("steps", async (page) => {
+    for (const name of ["Start", "Next"]) {
+      await button(page, name).click();
+      await opened(page);
+    }
+    await button(page, "Next").waitFor({ state: "detached" });
+    await button(page, "Back").focus();
+    await page.evaluate(async () => {
+      // Lets React render, but no timer run
+      const rendered = async () => {
+        for (let turn = 0; turn < 20; turn++) await null;
+      };
+      document.activeElement.click();
+      await rendered();
+      document.activeElement.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key: "Escape",
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+      await rendered();
+    });
+    await closed(page);
+    assert.equal(await focused(page), "Start");
+  }));
+
 test("closing a Dialog that deleted its opener moves focus to the next control", () =>
   withPage(
     "rows",

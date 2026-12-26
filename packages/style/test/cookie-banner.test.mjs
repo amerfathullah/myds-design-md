@@ -5,13 +5,14 @@
 // (#195): below `md:` it stretches across the window, 18px from its left,
 // right and bottom edges, and from `md:` up it's 500px wide in the
 // bottom-left corner, 24px from the left and bottom edges. Its action row
-// still stacks below `sm:`, and with a toast shown on desktop, a click on
-// each of its buttons reaches that button. While it's shown, it pads the
+// still stacks below `sm:`. A toast never covers its buttons: below `lg:` the
+// toasts stack above it (#385). Its top stays clear of the Navbar, which
+// would cover its title and close button (#386). While it's shown, it pads the
 // page's scroll area and `<body>` by its height and bottom gap, on a phone
 // and on desktop, so tabbing through a phone's page never leaves a focused
 // control's whole height behind it, even after Customise makes it taller. In
-// landscape on a phone and in short desktop windows it stays above its
-// bottom gap and scrolls inside. Closing it doesn't scroll the page, and it
+// landscape on a phone and in short desktop windows it stays between those
+// two gaps and scrolls inside. Closing it doesn't scroll the page, and it
 // slides out before it leaves the document. Its section takes focus when the
 // keyboard opens it. Under forced colours the section draws an outline only
 // while it holds focus (#159), and in normal colours it draws none, not even
@@ -80,12 +81,13 @@ const still =
 
 // Opens the page at `viewport` and runs `use` on it, once React has rendered
 // it and the banner is open. With `animate`, the banner's animations run.
-// With `toast`, the page shows a toast too. `forcedColors` is Playwright's
+// `query` is the page's, such as "?toasts=1" to show a toast too, and
+// "?frame" the Masthead and the Navbar. `forcedColors` is Playwright's
 // option, "active" for forced colours. Nothing logs an error or a warning.
 async function withPage(
   viewport,
   use,
-  { animate = false, toast = false, forcedColors = "none" } = {},
+  { animate = false, query = "", forcedColors = "none" } = {},
 ) {
   // Reduced motion, so the page's smooth scrolling doesn't delay a scroll
   const context = await browser.newContext({
@@ -101,7 +103,7 @@ async function withPage(
       if (["error", "warning"].includes(message.type()))
         errors.push(message.text());
     });
-    const url = toast ? `${pageUrl}?toast` : pageUrl;
+    const url = pageUrl + query;
     await page.route(url, (route) =>
       route.fulfill({
         contentType: "text/html; charset=utf-8",
@@ -326,35 +328,309 @@ test("the default view's buttons stack full width below `sm:` and sit in a row f
   });
 });
 
-test("with a toast shown on desktop, a click at the centre of each of the default view's buttons reaches that button", () =>
-  withPage(
-    desktop,
-    async (page) => {
-      await page.waitForSelector("ol > li[data-state=open]");
-      // Each click is recorded and stopped before React sees it, so the
-      // banner stays open in its default view
-      await page.evaluate(() => {
-        window.reached = [];
-        window.addEventListener(
-          "click",
-          (event) => {
-            const button = event.target.closest("button");
-            window.reached.push(
-              button ? button.textContent.trim() : event.target.tagName,
-            );
-            event.stopPropagation();
+const customise = async (page) => {
+  await page.getByRole("button", { name: "Customise" }).click();
+  await frames(page);
+};
+const views = {
+  default: {
+    show: () => {},
+    buttons: ["Accept all", "Reject all", "Customise"],
+  },
+  Customise: { show: customise, buttons: ["Back", "Save preferences"] },
+};
+
+// Runs in the page: each toast's card, the newest first, as its edges and its
+// gaps to the window's, whether it's whole, and not cut off by the viewport
+// or the window's edges, and how far it reaches past the banner's top edge
+function readToasts() {
+  const round = (value) => Math.round(value * 100) / 100;
+  const clip = document.querySelector("ol").getBoundingClientRect();
+  const banner = document.querySelector("section")?.getBoundingClientRect();
+  return [...document.querySelectorAll("ol > li")].reverse().map((toast) => {
+    const box = toast.getBoundingClientRect();
+    const { clientWidth } = document.documentElement;
+    return {
+      left: round(box.left),
+      right: round(clientWidth - box.right),
+      bottom: round(window.innerHeight - box.bottom),
+      whole:
+        toast.scrollHeight <= toast.clientHeight &&
+        box.top >= Math.max(0, clip.top) &&
+        box.bottom <= Math.min(window.innerHeight, clip.bottom),
+      overBanner:
+        !!banner && box.right > banner.left && box.left < banner.right
+          ? round(
+              Math.max(
+                0,
+                Math.min(box.bottom, banner.bottom) -
+                  Math.max(box.top, banner.top),
+              ),
+            )
+          : 0,
+    };
+  });
+}
+
+test("with a toast shown, each of the banner's buttons can be clicked in both views, and the whole toast shows", async () => {
+  const actual = {};
+  const expected = {};
+  await Promise.all(
+    [
+      { width: 320, height: 568 },
+      phone,
+      { width: 414, height: 896 },
+      { width: 768, height: 1024 },
+      { width: 884, height: 900 },
+      desktop,
+    ].flatMap((viewport) =>
+      Object.entries(views).map(([view, { show, buttons }]) =>
+        withPage(
+          viewport,
+          async (page) => {
+            await show(page);
+            const key = `${viewport.width}×${viewport.height}, ${view}`;
+            const reached = [];
+            for (const name of buttons) {
+              const button = page.getByRole("button", { name });
+              await button.evaluate((element) =>
+                element.scrollIntoView({ block: "nearest" }),
+              );
+              reached.push(
+                await button.evaluate((element) => {
+                  const box = element.getBoundingClientRect();
+                  return element.contains(
+                    document.elementFromPoint(
+                      box.x + box.width / 2,
+                      box.y + box.height / 2,
+                    ),
+                  )
+                    ? element.textContent.trim()
+                    : "covered";
+                }),
+              );
+            }
+            const [{ whole, overBanner }] = await page.evaluate(readToasts);
+            actual[key] = { reached, whole, overBanner };
+            expected[key] = { reached: buttons, whole: true, overBanner: 0 };
           },
+          { query: "?toasts=1" },
+        ),
+      ),
+    ),
+  );
+  assert.deepEqual(actual, expected);
+});
+
+test("a toast sits above the banner below `lg:`, follows it as it changes view, and goes back to the window's bottom when it closes", async () => {
+  const read = (viewport) =>
+    withPage(
+      viewport,
+      async (page) => {
+        const gap = async () => {
+          const top = await page.evaluate(
+            () =>
+              document.querySelector("section")?.getBoundingClientRect().top,
+          );
+          const [{ bottom }] = await page.evaluate(readToasts);
+          return {
+            aboveBanner:
+              top && Math.round(viewport.height - bottom) <= Math.round(top),
+            bottom,
+          };
+        };
+        const before = await gap();
+        await customise(page);
+        const after = await gap();
+        await page.getByRole("button", { name: "Close" }).click();
+        await page.waitForFunction(() => !document.querySelector("section"));
+        const closed = await gap();
+        return {
+          aboveBanner: [before.aboveBanner, after.aboveBanner],
+          moved: after.bottom > before.bottom,
+          closed: closed.bottom,
+        };
+      },
+      { query: "?toasts=1" },
+    );
+  assert.deepEqual(
+    {
+      "375×667": await read(phone),
+      "1023×768": await read({ width: 1023, height: 768 }),
+      "1024×768": await read(desktop),
+    },
+    {
+      "375×667": { aboveBanner: [true, true], moved: true, closed: 18 },
+      "1023×768": { aboveBanner: [true, true], moved: true, closed: 24 },
+      "1024×768": { aboveBanner: [false, false], moved: false, closed: 24 },
+    },
+  );
+});
+
+test("when toasts don't all fit above the banner, the newest is whole and none covers the banner", async () => {
+  for (const viewport of [phone, { width: 700, height: 560 }])
+    await withPage(
+      viewport,
+      async (page) => {
+        await customise(page);
+        const toasts = await page.evaluate(readToasts);
+        assert.equal(toasts[0].whole, true);
+        assert.ok(
+          toasts.some(({ whole }) => !whole),
+          "some don't fit",
+        );
+        // What the viewport cuts off doesn't show or take clicks
+        assert.equal(
+          await page.evaluate(() => {
+            const { left, right, top } = document
+              .querySelector("section")
+              .getBoundingClientRect();
+            return [left + 5, (left + right) / 2, right - 5].every((x) =>
+              document.elementFromPoint(x, top + 12)?.closest("section"),
+            );
+          }),
           true,
         );
-      });
-      const names = ["Accept all", "Reject all", "Customise"];
-      for (const name of names) {
-        const box = await page.getByRole("button", { name }).boundingBox();
-        await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-      }
-      assert.deepEqual(await page.evaluate(() => window.reached), names);
+      },
+      { query: "?toasts=8" },
+    );
+});
+
+test("with no banner, a toast is 18px from the window's edges below `md:`, and 24px from `md:` up (#384)", async () => {
+  const read = (width) =>
+    withPage(
+      { width, height: 800 },
+      async (page) => {
+        await page.getByRole("button", { name: "Close" }).click();
+        await page.waitForFunction(() => !document.querySelector("section"));
+        const [{ left, right, bottom }] = await page.evaluate(readToasts);
+        return { left, right, bottom };
+      },
+      { query: "?toasts=1" },
+    );
+  assert.deepEqual(
+    { 640: await read(640), 767: await read(767), 768: await read(768) },
+    {
+      640: { left: 18, right: 18, bottom: 18 },
+      767: { left: 18, right: 18, bottom: 18 },
+      // 384px wide with its padding, in the bottom-right corner
+      768: { left: 408, right: 24, bottom: 24 },
     },
-    { toast: true },
+  );
+});
+
+// Runs in the page: how much of `element` something else covers, as a share
+// of the points on a grid over it
+function coveredShare(element) {
+  const box = element.getBoundingClientRect();
+  let covered = 0;
+  for (let column = 0; column < 9; column++)
+    for (let row = 0; row < 5; row++) {
+      const hit = document.elementFromPoint(
+        box.left + (box.width * (column + 0.5)) / 9,
+        box.top + (box.height * (row + 0.5)) / 5,
+      );
+      if (!element.closest("section").contains(hit)) covered++;
+    }
+  return covered / 45;
+}
+
+test("in short windows, the Masthead and the Navbar never cover the banner's title or close button, and Tab brings each of its controls into view", async () => {
+  const actual = {};
+  const expected = {};
+  await Promise.all(
+    [
+      landscape,
+      { width: 844, height: 390 },
+      { width: 1024, height: 400 },
+      { width: 1024, height: 470 },
+      { width: 320, height: 256 },
+      { width: 320, height: 568 },
+    ].map((viewport) =>
+      withPage(
+        viewport,
+        async (page) => {
+          await customise(page);
+          const key = `${viewport.width}×${viewport.height}`;
+          const found = {};
+          for (const scrolled of [0, 300]) {
+            await page.evaluate((y) => {
+              window.scrollTo(0, y);
+              document.querySelector("section").scrollTop = 0;
+            }, scrolled);
+            found[scrolled] = {
+              title: await page.locator("section h2").evaluate(coveredShare),
+              close: await page
+                .getByRole("button", { name: "Close" })
+                .evaluate(coveredShare),
+            };
+          }
+          await page.getByRole("button", { name: "Close" }).focus();
+          const hidden = [];
+          for (let presses = 0; presses < 4; presses++) {
+            await page.keyboard.press("Tab");
+            if (
+              await page
+                .evaluateHandle(() => document.activeElement)
+                .then((element) => element.evaluate(coveredShare))
+            )
+              hidden.push(await focused(page));
+          }
+          actual[key] = { ...found, hidden, last: await focused(page) };
+          expected[key] = {
+            0: { title: 0, close: 0 },
+            300: { title: 0, close: 0 },
+            hidden: [],
+            last: "Save preferences",
+          };
+        },
+        { query: "?frame" },
+      ),
+    ),
+  );
+  assert.deepEqual(actual, expected);
+});
+
+test("a window zoomed until it's only 150px tall still shows 128px of the banner, within the window", () =>
+  withPage({ width: 320, height: 150 }, async (page) => {
+    const { top, height } = await page.evaluate(() => {
+      const box = document.querySelector("section").getBoundingClientRect();
+      return { top: box.top, height: box.height };
+    });
+    assert.deepEqual({ top, height }, { top: 4, height: 128 });
+  }));
+
+test("a Select's list that opens over the banner shows in front of it", () =>
+  withPage(
+    phone,
+    async (page) => {
+      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+      await page.getByRole("combobox").click();
+      await page.waitForSelector("[role=listbox]");
+      assert.deepEqual(
+        await page
+          .evaluate(() => {
+            const banner = document.querySelector("section");
+            // An open list blocks the page, which hides the banner from
+            // elementsFromPoint
+            banner.style.pointerEvents = "auto";
+            const { top } = banner.getBoundingClientRect();
+            return [...document.querySelectorAll("[role=option]")]
+              .map((option) => option.getBoundingClientRect())
+              .filter((box) => box.top >= top)
+              .map((box) =>
+                document
+                  .elementFromPoint(box.x + 20, box.y + box.height / 2)
+                  .closest("section")
+                  ? "behind"
+                  : "in front",
+              );
+          })
+          .then((sides) => [...new Set(sides)]),
+        ["in front"],
+      );
+    },
+    { query: "?frame" },
   ));
 
 test("on a phone, tabbing through the page never leaves a focused control's whole height behind the banner", () =>

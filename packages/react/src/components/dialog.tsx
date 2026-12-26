@@ -262,7 +262,7 @@ const DialogBody: ForwardRefExoticComponent<DialogBodyProps> = forwardRef(
             if (event.defaultPrevented) return;
             const { activeElement, body } = document;
             const moved = activeElement !== null && activeElement !== body;
-            if (moved || (recorded && returnFocus(recorded)))
+            if (moved || (recorded && returnFocus(recorded, opener)))
               event.preventDefault();
           }}
         >

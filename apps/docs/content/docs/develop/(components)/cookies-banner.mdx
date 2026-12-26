@@ -238,7 +238,7 @@ Always include a `CookieBannerTitle`. `CookieBanner` renders a `<section>` named
 
 ## Placement
 
-Render `CookieBanner` first in `<body>`, before `Skiplink`. It renders where you put it, not in a portal, and is fixed to the bottom of the window. Below `md:` (768px) it stretches across the window, 18px from its left, right and bottom edges. From `md:` up it's 500px wide in the bottom-left corner, 24px from the left and bottom edges. Toasts sit in the bottom-right, so from 908px up they don't overlap it. Coming first in the page is how keyboard and screen-reader users reach it when the page loads.
+Render `CookieBanner` first in `<body>`, before `Skiplink`. It renders where you put it, not in a portal, and is fixed to the bottom of the window. Below `md:` (768px) it stretches across the window, 18px from its left, right and bottom edges. From `md:` up it's 500px wide in the bottom-left corner, 24px from the left and bottom edges. Toasts sit in the bottom-right corner, so from `lg:` (1024px) up they don't overlap it. Below `lg:`, they stack above it while it's shown. Coming first in the page is how keyboard and screen-reader users reach it when the page loads.
 
 ```tsx copy title="Placement"
 export default () => (
@@ -262,7 +262,7 @@ export default () => (
 
 It stays until the visitor makes a choice with a `CookieBannerClose`, such as Accept All, Reject All or Save preferences, or uses the close cross. A press outside it doesn't close it, and neither does Escape. Every time it opens, it shows the default view, not the Customise view.
 
-The banner is never taller than the window, less its margin. Content that doesn't fit scrolls inside it.
+The banner leaves its margin below it and at least 100px above it, so `Masthead` and `Navbar` don't cover its title or close button. Content that doesn't fit scrolls inside it.
 
 ### Focus
 

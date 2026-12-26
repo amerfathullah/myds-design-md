@@ -16,13 +16,7 @@ import { sharedContext } from "../utils/registry";
 
 export type ToastEvent = {
   variant:
-    | "success"
-    | "message"
-    | "info"
-    | "warning"
-    | "error"
-    | null
-    | undefined;
+    "success" | "message" | "info" | "warning" | "error" | null | undefined;
   title: ReactNode;
   description?: ReactNode;
   /**
@@ -89,9 +83,17 @@ type ToastViewportProps = React.ComponentPropsWithoutRef<
   typeof ToastPrimitives.Viewport
 >;
 
+// Fixed to the window's bottom-right corner. Below `lg:` it sits above a shown
+// CookieBanner, which publishes how much of the window's bottom it covers as
+// `--cookie-banner-cover`; from `lg:` up the two are in opposite corners. One
+// `bottom-*` class reads the offset, so an author's replaces it at every width.
 const toast_viewport_cva = cva([
-  "fixed flex max-h-screen w-full overflow-hidden flex-col-reverse gap-1",
-  "p-4.5 sm:p-6 bottom-0 right-0 sm:top-auto sm:flex-col md:max-w-sm z-[99]",
+  "[--toast-viewport-bottom:var(--cookie-banner-cover,0px)] lg:[--toast-viewport-bottom:0px]",
+  "fixed flex max-h-[calc(100dvh-var(--toast-viewport-bottom))] w-full overflow-hidden flex-col-reverse gap-1",
+  "p-4.5 md:p-6 bottom-[var(--toast-viewport-bottom)] right-0 sm:top-auto sm:flex-col md:max-w-sm z-[99]",
+  // When the toasts don't all fit, the oldest are cut off and the newest, the
+  // last, stays whole
+  "justify-end *:shrink-0",
   // F8 focuses the viewport. It sits in the window's corner, so its ring is
   // inset, inside the padding that keeps it clear of the toasts.
   "focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-fr-primary",
@@ -112,7 +114,8 @@ ToastViewport.displayName = ToastPrimitives.Viewport.displayName;
 /*========================================================================================================================*/
 
 interface ToastRootProps
-  extends React.ComponentPropsWithoutRef<typeof ToastPrimitives.Root>,
+  extends
+    React.ComponentPropsWithoutRef<typeof ToastPrimitives.Root>,
     VariantProps<typeof toast_cva> {
   variant: "message" | "success" | "info" | "warning" | "error";
   /**
@@ -406,8 +409,9 @@ ToastProgress.displayName = "ToastProgress";
 
 /*========================================================================================================================*/
 
-interface AutoToastProps
-  extends React.ComponentPropsWithoutRef<typeof ToastPrimitives.Root> {
+interface AutoToastProps extends React.ComponentPropsWithoutRef<
+  typeof ToastPrimitives.Root
+> {
   /**
    * Accessible name of each toast's close button. Screen readers announce
    * it; it isn't shown. Set it in your site's language.

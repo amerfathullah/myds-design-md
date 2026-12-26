@@ -122,18 +122,21 @@ export function takeOpener(record: OpenerRecord) {
 }
 
 /**
- * Returns focus to `opener` as its dialog closes, else, if it has gone or
+ * Returns focus to `opener` as `record`'s dialog closes, else, if it has gone or
  * can't take focus, moves focus to its place. If the dialog it was in has
  * gone too, does the same for what opened that one, unless that dialog closed
- * at the same time: it returns focus itself, before this one or after it.
+ * at the same time: it returns focus itself, before this one or after it. The
+ * two can each have opened from the other, as when Back reopens a dialog and
+ * both then close, so one that leaves it to the other says so in its record.
  * Returns whether focus is where it should be.
  */
-export function returnFocus(opener: Opener): boolean {
+export function returnFocus(opener: Opener, record: OpenerRecord): boolean {
   const { element, place, outer, outerRecord } = opener;
   if (element.isConnected && focusWithoutScroll(element)) return true;
   const outerReturns = outerRecord?.current || outerRecord?.returning;
   if (outer && !place.scope.isConnected && !outerReturns)
-    return returnFocus(outer);
+    return returnFocus(outer, record);
+  if (outerRecord?.current) record.returning = false;
   moveFocusToPlace(place);
   return document.activeElement !== document.body;
 }

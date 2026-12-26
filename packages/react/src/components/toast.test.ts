@@ -166,6 +166,23 @@ function bar(root: Element) {
   return element as HTMLDivElement;
 }
 
+describe("ToastViewport", () => {
+  // Its own position follows a shown CookieBanner
+  test("a `className` that sets its position replaces its own", async () => {
+    const page = await mount(
+      createElement(
+        ToastProvider,
+        null,
+        createElement(ToastViewport, { className: "bottom-20" }),
+      ),
+    );
+    const positions = [...page.querySelector("ol")!.classList].filter((name) =>
+      /(^|:)bottom-/.test(name),
+    );
+    expect(positions).toEqual(["bottom-20"]);
+  });
+});
+
 describe("ToastProgress", () => {
   test("inside a ToastRoot with `duration={8000}`, is a hidden bar that counts down for 8000ms", async () => {
     const root = await composed(

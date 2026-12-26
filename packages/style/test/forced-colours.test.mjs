@@ -122,6 +122,9 @@ async function pressTo(page, key, selector) {
     )
       return;
     await page.keyboard.press(key);
+    // Radix moves focus through a Select's options on a timer. Pressing again
+    // before it has run would skip one.
+    await page.evaluate(() => new Promise((resolve) => setTimeout(resolve)));
   }
   throw new Error(`${key} never reaches ${selector}`);
 }

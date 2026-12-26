@@ -4,6 +4,7 @@ description: Allows users to select a date from an interactive calendar.
 ---
 
 import { Quicklinks } from "@/components/quicklinks";
+import { ControlledDatePicker } from "@/components/controlled";
 import { DatePicker, CustomDisableDatePicker, Label } from "@/components/myds";
 import { TypeTable } from "fumadocs-ui/components/type-table";
 import { Tab, Tabs } from "fumadocs-ui/components/tabs";
@@ -102,18 +103,23 @@ To use the date picker in the controlled state, set the `value` prop to the curr
         </div>
         <div>
             Controlled
-            <DatePicker value={NOW} />
+            <ControlledDatePicker initialValue={NOW} />
         </div>
     </div>
   </Tab>
   <Tab value="Code">
     ```tsx
+    import { useState } from "react";
+    import { DatePicker } from "@amerfathullah/myds-react/date-picker";
+
+    const [date, setDate] = useState(new Date());
+
     <>
         {/* Uncontrolled state */}
-        <DatePicker defaultValue={new Date().toISOString().split("T")[0]} />
+        <DatePicker defaultValue={new Date()} />
 
         {/* Controlled state */}
-        <DatePicker value={new Date().toISOString().split("T")[0]} />
+        <DatePicker value={date} onValueChange={setDate} />
     </>
     ```
 
@@ -299,17 +305,15 @@ Default value is English `en`. To switch to Bahasa Melayu, pass `ms`.
     },
     defaultValue: {
       description: "Initial state of the date picker (uncontrolled)",
-      type: "boolean | indeterminate",
-      default: "false",
+      type: "Date",
     },
     value: {
       description: "State of the date picker (controlled)",
-      type: "boolean | indeterminate",
-      default: "false",
+      type: "Date",
     },
     onValueChange: {
       description: "Change event listener (controlled)",
-      type: "(date: Date ) => void",
+      type: "(date: Date) => void",
     },
     placeholder: {
       description: "Placeholder text for the date picker",

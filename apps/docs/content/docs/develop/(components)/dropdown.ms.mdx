@@ -4,6 +4,7 @@ description: Dropdown adalah overlay kontekstual yang boleh diguna untuk memapar
 ---
 
 import { Quicklinks } from "@/components/quicklinks";
+import { ControlledDropdown } from "@/components/controlled";
 import {
   Dropdown,
   DropdownContent,
@@ -151,7 +152,7 @@ Untuk menggunakan menu dropdown dalam keadaan terkawal, gunakan prop `open` dan 
         </div>
         <div>
             Terkawal
-            <Dropdown open={false}>
+            <ControlledDropdown>
                 <DropdownTrigger asChild>
                     <Button variant="primary-fill">Menu Dropdown</Button>
                 </DropdownTrigger>
@@ -161,13 +162,24 @@ Untuk menggunakan menu dropdown dalam keadaan terkawal, gunakan prop `open` dan 
                     <DropdownItem>Pasukan</DropdownItem>
                     <DropdownItem>Langganan</DropdownItem>
                 </DropdownContent>
-            </Dropdown>
+            </ControlledDropdown>
         </div>
     </div>
 
   </Tab>
   <Tab value="Kod">
     ```tsx
+    import { useState } from "react";
+    import { Button } from "@amerfathullah/myds-react/button";
+    import {
+      Dropdown,
+      DropdownContent,
+      DropdownItem,
+      DropdownTrigger,
+    } from "@amerfathullah/myds-react/dropdown";
+
+    const [open, setOpen] = useState(false);
+
     <>
         {/* Keadaan tidak terkawal */}
         <Dropdown defaultOpen={false}>
@@ -183,7 +195,7 @@ Untuk menggunakan menu dropdown dalam keadaan terkawal, gunakan prop `open` dan 
         </Dropdown>
 
         {/* Keadaan terkawal */}
-        <Dropdown open={false}>
+        <Dropdown open={open} onOpenChange={setOpen}>
             <DropdownTrigger asChild>
                 <Button variant="primary-fill">Menu Dropdown</Button>
             </DropdownTrigger>

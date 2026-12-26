@@ -1,11 +1,14 @@
 // Reads the code samples the docs pages and the stories' doc comments show,
 // for the tests that check them (`toast.dist.test.ts`, `radio-docs.test.ts`,
 // `sample-imports.dist.test.ts`, `story-samples.dist.test.ts`,
-// `tabs-samples.dist.test.ts`).
+// `tabs-samples.dist.test.ts`, `controlled-samples.dist.test.ts`,
+// `field-stories.test.ts`).
 // It's a `.ts` file, so the build, which takes `src/components/**/*.tsx` as
 // entries, leaves it out.
 
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { runInThisContext } from "node:vm";
 import ts from "typescript";
 
 export type Block = { info: string; code: string; line: number };
@@ -105,4 +108,35 @@ export function sampleErrors(
         ),
     ]),
   );
+}
+
+// Compiles `file`, a TSX module, and runs it as CommonJS, with each module it
+// imports taken from `modules`. The docs app and Storybook resolve their
+// imports with aliases this package's tests don't have, so they're given the
+// library's source here instead.
+export function load(
+  file: string,
+  modules: Record<string, unknown>,
+): Record<string, unknown> {
+  const { outputText } = ts.transpileModule(readFileSync(file, "utf8"), {
+    fileName: file,
+    compilerOptions: {
+      module: ts.ModuleKind.CommonJS,
+      target: ts.ScriptTarget.ES2022,
+      jsx: ts.JsxEmit.ReactJSX,
+      esModuleInterop: true,
+    },
+  });
+  const module = { exports: {} as Record<string, unknown> };
+  const require = (specifier: string) => {
+    if (!(specifier in modules))
+      throw new Error(`${file} imports ${specifier}, not given here`);
+    return modules[specifier];
+  };
+  const run = runInThisContext(
+    `(function (require, module, exports) {${outputText}\n})`,
+    { filename: file },
+  ) as (...args: unknown[]) => void;
+  run(require, module, module.exports);
+  return module.exports;
 }

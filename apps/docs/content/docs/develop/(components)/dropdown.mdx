@@ -4,6 +4,7 @@ description: Dropdowns are toggleable, contextual overlays for displaying lists 
 ---
 
 import { Quicklinks } from "@/components/quicklinks";
+import { ControlledDropdown } from "@/components/controlled";
 import {
   Dropdown,
   DropdownContent,
@@ -151,7 +152,7 @@ To use the dropdown menu in the controlled state, utilize the `open` and `onOpen
         </div>
         <div>
             Controlled
-            <Dropdown open={false}>
+            <ControlledDropdown>
                 <DropdownTrigger asChild>
                     <Button variant="primary-fill">Dropdown Menu</Button>
                 </DropdownTrigger>
@@ -161,13 +162,24 @@ To use the dropdown menu in the controlled state, utilize the `open` and `onOpen
                     <DropdownItem>Team</DropdownItem>
                     <DropdownItem>Subscription</DropdownItem>
                 </DropdownContent>
-            </Dropdown>
+            </ControlledDropdown>
         </div>
     </div>
 
   </Tab>
   <Tab value="Code">
     ```tsx
+    import { useState } from "react";
+    import { Button } from "@amerfathullah/myds-react/button";
+    import {
+      Dropdown,
+      DropdownContent,
+      DropdownItem,
+      DropdownTrigger,
+    } from "@amerfathullah/myds-react/dropdown";
+
+    const [open, setOpen] = useState(false);
+
     <>
         {/* Uncontrolled state */}
         <Dropdown defaultOpen={false}>
@@ -183,7 +195,7 @@ To use the dropdown menu in the controlled state, utilize the `open` and `onOpen
         </Dropdown>
 
         {/* Controlled state */}
-        <Dropdown open={false}>
+        <Dropdown open={open} onOpenChange={setOpen}>
             <DropdownTrigger asChild>
                 <Button variant="primary-fill">Dropdown Menu</Button>
             </DropdownTrigger>

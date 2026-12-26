@@ -4,6 +4,7 @@ description: Allows users to input a date in a structured format using separate 
 ---
 
 import { Quicklinks } from "@/components/quicklinks";
+import { ControlledDateField } from "@/components/controlled";
 import { DateField, Label } from "@/components/myds";
 import { TypeTable } from "fumadocs-ui/components/type-table";
 import { Tab, Tabs } from "fumadocs-ui/components/tabs";
@@ -91,7 +92,7 @@ Use the `size` prop to change the checkbox size!
 
 To use the date field in the uncontrolled state, set the `defaultValue` prop to the initial value of the date field.
 
-To use the date field in the controlled state, set the `value` prop to the current value of the date field and provide an `onValueChange` event listener to handle the change.
+To use the date field in the controlled state, set the `value` prop and update it from an `onChange` event listener.
 
 <Tabs items={["Preview", "Code"]}>
   <Tab value="Preview">
@@ -102,12 +103,18 @@ To use the date field in the controlled state, set the `value` prop to the curre
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor="date-field-controlled" size="small">Controlled</Label>
-        <DateField id="date-field-controlled" value={NOW} />
+        <ControlledDateField id="date-field-controlled" initialValue={NOW} />
       </div>
     </div>
   </Tab>
   <Tab value="Code">
     ```tsx
+    import { useState } from "react";
+    import { DateField } from "@amerfathullah/myds-react/date-field";
+    import { Label } from "@amerfathullah/myds-react/label";
+
+    const [date, setDate] = useState(new Date().toISOString().split("T")[0]);
+
     <>
         {/* Uncontrolled state */}
         <Label htmlFor="date-field-uncontrolled" size="small">Uncontrolled</Label>
@@ -115,7 +122,7 @@ To use the date field in the controlled state, set the `value` prop to the curre
 
         {/* Controlled state */}
         <Label htmlFor="date-field-controlled" size="small">Controlled</Label>
-        <DateField id="date-field-controlled" value={new Date().toISOString().split("T")[0]} />
+        <DateField id="date-field-controlled" value={date} onChange={(e) => setDate(e.target.value)} />
     </>
     ```
 
@@ -185,16 +192,16 @@ Invalid state is triggered when a date field fails validation. To indicate an in
     defaultValue: {
       description: "Initial state of the date field (uncontrolled)",
       type: "string",
+      typeDescription: "yyyy-mm-dd",
     },
     value: {
       description: "State of the date field (controlled)",
       type: "string",
+      typeDescription: "yyyy-mm-dd",
     },
     onChange: {
       description: "Change event listener (controlled)",
-      type: "(date: string ) => void",
-      typeDescription: "date: yyyy-mm-dd",
-      default: "",
+      type: "(event: ChangeEvent<HTMLInputElement>) => void",
     },
     disabled: {
       description: "Disabled state for date field",

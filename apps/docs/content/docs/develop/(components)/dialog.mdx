@@ -4,6 +4,7 @@ description: A modal pop-up designed to capture user attention for important act
 ---
 
 import { Quicklinks } from "@/components/quicklinks";
+import { ControlledDialog } from "@/components/controlled";
 import {
   Dialog,
   DialogBody,
@@ -226,7 +227,7 @@ When the dialog closes, focus returns to what had focus when it opened, such as 
         </div>
         <div>
             Controlled
-            <Dialog open={false}>
+            <ControlledDialog>
               <DialogTrigger>
                 <Button variant="primary-fill">Open Dialog (Controlled)</Button>
               </DialogTrigger>
@@ -247,13 +248,29 @@ When the dialog closes, focus returns to what had focus when it opened, such as 
                 </DialogClose>
               </DialogFooter>
             </DialogBody>
-          </Dialog>
+          </ControlledDialog>
         </div>
     </div>
 
   </Tab>
   <Tab value="Code">
     ```tsx
+    import { useState } from "react";
+    import { Button } from "@amerfathullah/myds-react/button";
+    import {
+      Dialog,
+      DialogBody,
+      DialogClose,
+      DialogContent,
+      DialogDescription,
+      DialogFooter,
+      DialogHeader,
+      DialogTitle,
+      DialogTrigger,
+    } from "@amerfathullah/myds-react/dialog";
+
+    const [open, setOpen] = useState(false);
+
     <>
       {/* Uncontrolled state */}
       <Dialog defaultOpen={false}>
@@ -279,7 +296,7 @@ When the dialog closes, focus returns to what had focus when it opened, such as 
       </Dialog>
 
       {/* Controlled state */}
-      <Dialog open={false}>
+      <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger>
           <Button variant="primary-fill">Open Dialog (Controlled)</Button>
         </DialogTrigger>

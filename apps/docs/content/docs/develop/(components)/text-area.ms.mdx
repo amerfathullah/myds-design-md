@@ -17,7 +17,7 @@ import { Label } from "@/components/myds";
       <TextArea
         id="text-area"
         size="small"
-        placeholder="Placeholder text displayed when the text area is empty."
+        placeholder="Teks placeholder yang dipaparkan apabila TextArea kosong."
       />
     </div>
   </Tab>
@@ -31,7 +31,7 @@ import { TextArea } from "@amerfathullah/myds-react/textarea";
   <TextArea
     id="text-area"
     size="small"
-    placeholder="Placeholder text displayed when the text area is empty."
+    placeholder="Teks placeholder yang dipaparkan apabila TextArea kosong."
   />
 </div>
 ```
@@ -58,7 +58,7 @@ export default () => (
     <Label htmlFor="text-area" size="small">Mesej</Label>
     <TextArea
       id="text-area"
-      placeholder="Placeholder text displayed when the text area is empty."
+      placeholder="Teks placeholder yang dipaparkan apabila TextArea kosong."
       size="small"
       disabled={false}
     />
@@ -72,7 +72,7 @@ Jika tiada label yang kelihatan menamakan TextArea, hantar `aria-label` kepada `
 
 ## Contoh
 
-### Size
+### Saiz
 
 Mengawal varian saiz komponen. Menerima nilai `small`, `medium`, atau `large`.
 
@@ -84,7 +84,7 @@ Mengawal varian saiz komponen. Menerima nilai `small`, `medium`, atau `large`.
         <TextArea
           id="text-area-small"
           size="small"
-          placeholder="Enter your text for your small TextArea."
+          placeholder="Masukkan teks anda untuk TextArea kecil."
         />
       </div>
       <div className="flex w-full flex-col gap-2">
@@ -92,7 +92,7 @@ Mengawal varian saiz komponen. Menerima nilai `small`, `medium`, atau `large`.
         <TextArea
           id="text-area-medium"
           size="medium"
-          placeholder="Enter your text for your medium TextArea."
+          placeholder="Masukkan teks anda untuk TextArea sederhana."
         />
       </div>
       <div className="flex w-full flex-col gap-2">
@@ -100,7 +100,7 @@ Mengawal varian saiz komponen. Menerima nilai `small`, `medium`, atau `large`.
         <TextArea
           id="text-area-large"
           size="large"
-          placeholder="Enter your text for your large TextArea."
+          placeholder="Masukkan teks anda untuk TextArea besar."
         />
       </div>
     </div>
@@ -116,7 +116,7 @@ import { TextArea } from "@amerfathullah/myds-react/textarea";
     <TextArea
       id="text-area-small"
       size="small"
-      placeholder="Enter your text for your small TextArea."
+      placeholder="Masukkan teks anda untuk TextArea kecil."
     />
   </div>
   <div className="flex w-full flex-col gap-2">
@@ -124,7 +124,7 @@ import { TextArea } from "@amerfathullah/myds-react/textarea";
     <TextArea
       id="text-area-medium"
       size="medium"
-      placeholder="Enter your text for your medium TextArea."
+      placeholder="Masukkan teks anda untuk TextArea sederhana."
     />
   </div>
   <div className="flex w-full flex-col gap-2">
@@ -132,7 +132,7 @@ import { TextArea } from "@amerfathullah/myds-react/textarea";
     <TextArea
       id="text-area-large"
       size="large"
-      placeholder="Enter your text for your large TextArea."
+      placeholder="Masukkan teks anda untuk TextArea besar."
     />
   </div>
 </div>
@@ -140,9 +140,9 @@ import { TextArea } from "@amerfathullah/myds-react/textarea";
   </Tab>
 </Tabs>
 
-### Disabled
+### Dinyahaktifkan
 
-Props in boleh digunakan untuk menyahaktifkan input pengguna dan menggunakan gaya visual untuk menunjukkan medan ini tidak boleh disunting.
+Prop `disabled` boleh digunakan untuk menyahaktifkan input pengguna dan menggunakan gaya visual untuk menunjukkan medan ini tidak boleh disunting.
 
 <Tabs items={["Pratonton", "Kod"]}>
   <Tab value="Pratonton" className="not-prose">
@@ -152,7 +152,7 @@ Props in boleh digunakan untuk menyahaktifkan input pengguna dan menggunakan gay
         <TextArea
           id="text-area-disabled-small"
           size="small"
-          placeholder="The TextArea has been disabled."
+          placeholder="TextArea ini telah dinyahaktifkan."
           disabled
         />
       </div>
@@ -161,7 +161,7 @@ Props in boleh digunakan untuk menyahaktifkan input pengguna dan menggunakan gay
         <TextArea
           id="text-area-disabled-medium"
           size="medium"
-          placeholder="The TextArea has been disabled."
+          placeholder="TextArea ini telah dinyahaktifkan."
           disabled
         />
       </div>
@@ -170,7 +170,7 @@ Props in boleh digunakan untuk menyahaktifkan input pengguna dan menggunakan gay
         <TextArea
           id="text-area-disabled-large"
           size="large"
-          placeholder="The TextArea has been disabled."
+          placeholder="TextArea ini telah dinyahaktifkan."
           disabled
         />
       </div>
@@ -187,7 +187,7 @@ import { TextArea } from "@amerfathullah/myds-react/textarea";
     <TextArea
       id="text-area-disabled-small"
       size="small"
-      placeholder="The TextArea has been disabled."
+      placeholder="TextArea ini telah dinyahaktifkan."
       disabled
     />
   </div>
@@ -196,7 +196,7 @@ import { TextArea } from "@amerfathullah/myds-react/textarea";
     <TextArea
       id="text-area-disabled-medium"
       size="medium"
-      placeholder="The TextArea has been disabled."
+      placeholder="TextArea ini telah dinyahaktifkan."
       disabled
     />
   </div>
@@ -205,7 +205,7 @@ import { TextArea } from "@amerfathullah/myds-react/textarea";
     <TextArea
       id="text-area-disabled-large"
       size="large"
-      placeholder="The TextArea has been disabled."
+      placeholder="TextArea ini telah dinyahaktifkan."
       disabled
     />
   </div>
@@ -224,7 +224,7 @@ Keadaan tidak sah dicetuskan apabila TextArea gagal pengesahan. Untuk menunjukka
       <Label htmlFor="text-area-invalid">Mesej</Label>
       <TextArea
         id="text-area-invalid"
-        placeholder="The TextArea has failed validation."
+        placeholder="TextArea ini gagal pengesahan."
         invalid
       />
     </div>
@@ -238,7 +238,7 @@ import { TextArea } from "@amerfathullah/myds-react/textarea";
   <Label htmlFor="text-area-invalid">Mesej</Label>
   <TextArea
     id="text-area-invalid"
-    placeholder="The TextArea has failed validation."
+    placeholder="TextArea ini gagal pengesahan."
     invalid
   />
 </div>

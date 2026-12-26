@@ -4,6 +4,7 @@ description: A modal pop-up designed to capture user attention for important act
 ---
 
 import { Quicklinks } from "@/components/quicklinks";
+import { ControlledAlertDialog } from "@/components/controlled";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -399,7 +400,7 @@ When the alert dialog closes, focus returns to what had focus when it opened, su
         </div>
         <div>
             Controlled
-            <AlertDialog variant="success" open={false}>
+            <ControlledAlertDialog variant="success">
                 <AlertDialogTrigger>
                     <Button variant="primary-fill">Open Dialog (Controlled)</Button>
                 </AlertDialogTrigger>
@@ -416,13 +417,27 @@ When the alert dialog closes, focus returns to what had focus when it opened, su
                     </AlertDialogClose>
                     </AlertDialogAction>
                 </AlertDialogContent>
-            </AlertDialog>
+            </ControlledAlertDialog>
         </div>
     </div>
 
   </Tab>
   <Tab value="Code">
     ```tsx
+    import { useState } from "react";
+    import {
+      AlertDialog,
+      AlertDialogAction,
+      AlertDialogClose,
+      AlertDialogContent,
+      AlertDialogDescription,
+      AlertDialogTitle,
+      AlertDialogTrigger,
+    } from "@amerfathullah/myds-react/alert-dialog";
+    import { Button } from "@amerfathullah/myds-react/button";
+
+    const [open, setOpen] = useState(false);
+
     <>
         {/* Uncontrolled state */}
         <AlertDialog variant="success" defaultOpen={false}>
@@ -444,7 +459,7 @@ When the alert dialog closes, focus returns to what had focus when it opened, su
         </AlertDialog>
 
         {/* Controlled state */}
-        <AlertDialog variant="success" open={false}>
+        <AlertDialog variant="success" open={open} onOpenChange={setOpen}>
             <AlertDialogTrigger>
                 <Button variant="primary-fill">Open Dialog (Controlled)</Button>
             </AlertDialogTrigger>

@@ -13,6 +13,8 @@ import ArrowForward from "../react/arrow-forward";
 > Komponen input teks jadi pilihan,
 > Memudahkan kerja setiap hari. -- ChatGPT
  *
+ * Name the input with a `Label` (`htmlFor`) and pass the matching `id`.
+ *
  * ### Usage
  * ```tsx
  * import {
@@ -20,24 +22,37 @@ import ArrowForward from "../react/arrow-forward";
  *   ArrowForwardIcon,
  * } from "@amerfathullah/myds-react/icon";
  * import { Input, InputAddon, InputIcon } from "@amerfathullah/myds-react/input";
+ * import { Label } from "@amerfathullah/myds-react/label";
  *
  * // Default
- * const Default = () => <Input />;
+ * const Default = () => (
+ *   <>
+ *     <Label htmlFor="name" size="small">Name</Label>
+ *     <Input id="name" />
+ *   </>
+ * );
  *
  * // With Icon
  * const WithIcon = () => (
- *   <Input>
- *     <InputIcon position="left"><ArrowBackIcon /></InputIcon>
- *     <InputIcon position="right"><ArrowForwardIcon /></InputIcon>
- *   </Input>
+ *   <>
+ *     <Label htmlFor="name-with-icons" size="small">Name</Label>
+ *     <Input id="name-with-icons">
+ *       <InputIcon position="left"><ArrowBackIcon /></InputIcon>
+ *       <InputIcon position="right"><ArrowForwardIcon /></InputIcon>
+ *     </Input>
+ *   </>
  * );
  *
  * // With Addon
  * const WithAddon = () => (
- *   <Input
- *     prepend={<InputAddon>RM</InputAddon>}
- *     append={<InputAddon>Submit<ArrowForwardIcon className="size-5" /></InputAddon>}
- *   />
+ *   <>
+ *     <Label htmlFor="amount" size="small">Amount</Label>
+ *     <Input
+ *       id="amount"
+ *       prepend={<InputAddon>RM</InputAddon>}
+ *       append={<InputAddon>Submit<ArrowForwardIcon className="size-5" /></InputAddon>}
+ *     />
+ *   </>
  * );
  * ```
  */
@@ -56,6 +71,8 @@ const meta = {
     append: false,
     disabled: false,
     invalid: false,
+    // Stories render the field alone, so name it here; in an app, pair it with a `Label` instead.
+    "aria-label": "Name",
   },
   argTypes: {
     children: {
@@ -176,6 +193,7 @@ export const PrefixSuffixIcon: Story = createStory({
 
 export const PrependInput: Story = createStory({
   placeholder: "Type something here",
+  "aria-label": "Amount",
   prepend: <InputAddon>RM</InputAddon>,
 });
 

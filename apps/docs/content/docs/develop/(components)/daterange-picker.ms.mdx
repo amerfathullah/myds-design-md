@@ -4,6 +4,7 @@ description: Membolehkan pengguna memilih julat tarikh dari kalendar interaktif.
 ---
 
 import { Quicklinks } from "@/components/quicklinks";
+import { ControlledDateRangePicker } from "@/components/controlled";
 import {
   DatePicker,
   DateRangePicker,
@@ -110,18 +111,23 @@ Untuk menggunakan pemilih julat tarikh dalam keadaan terkawal, tetapkan prop `va
         </div>
         <div>
             Terkawal
-            <DateRangePicker value={{ from: YESTERDAY, to: TOMORROW }} />
+            <ControlledDateRangePicker initialValue={{ from: YESTERDAY, to: TOMORROW }} />
         </div>
     </div>
   </Tab>
   <Tab value="Kod">
     ```tsx
+    import { useState } from "react";
+    import { DateRangePicker, type DateRange } from "@amerfathullah/myds-react/daterange-picker";
+
+    const [range, setRange] = useState<DateRange>({ from: new Date(/* semalam */), to: new Date(/* esok */) });
+
     <>
         {/* Keadaan tidak terkawal */}
-        <DatePicker defaultValue={{ from: new Date(/* semalam */), to: new Date(/* esok */) }} />
+        <DateRangePicker defaultValue={{ from: new Date(/* semalam */), to: new Date(/* esok */) }} />
 
         {/* Keadaan terkawal */}
-        <DatePicker value={{ from: new Date(/* semalam */), to: new Date(/* esok */) }} />
+        <DateRangePicker value={range} onValueChange={setRange} />
     </>
     ```
 
@@ -318,17 +324,15 @@ Nilai lalai adalah `en` untuk English. Untuk menukar kepada Bahasa Melayu, tetap
     },
     defaultValue: {
       description: "Keadaan awal pemilih julat tarikh (tidak terkawal)",
-      type: "boolean | indeterminate",
-      default: "false",
+      type: "DateRange",
     },
     value: {
       description: "Keadaan pemilih julat tarikh (terkawal)",
-      type: "boolean | indeterminate",
-      default: "false",
+      type: "DateRange",
     },
     onValueChange: {
       description: "Pendengar acara perubahan (terkawal)",
-      type: "(date: Date ) => void",
+      type: "(date: DateRange) => void",
     },
     placeholder: {
       description: "Teks pemegang tempat untuk pemilih julat tarikh",

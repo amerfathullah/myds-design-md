@@ -13,8 +13,7 @@
 // renders what each page shows against the library's source.
 /// <reference types="node" />
 import { readFileSync } from "node:fs";
-import { relative, resolve } from "node:path";
-import { runInThisContext } from "node:vm";
+import { resolve } from "node:path";
 import * as React from "react";
 import * as jsxRuntime from "react/jsx-runtime";
 import { act, createElement, type ReactElement } from "react";
@@ -23,10 +22,9 @@ import {
   computeAccessibleDescription,
   computeAccessibleName,
 } from "dom-accessibility-api";
-import ts from "typescript";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
-import { codeBlocks, commentText, metaComment } from "./docs-samples";
+import { codeBlocks, commentText, load, metaComment } from "./docs-samples";
 import * as labelModule from "./label";
 import * as radio from "./radio";
 
@@ -46,7 +44,6 @@ const storyFile = resolve(repo, "apps/storybook/stories/radio.stories.tsx");
 const storyUtilsFile = resolve(repo, "apps/storybook/utils/index.ts");
 
 const read = (file: string) => readFileSync(file, "utf8");
-const label = (file: string) => relative(repo, file);
 
 /*========================================================================================================================*/
 // Reading the files
@@ -79,37 +76,6 @@ const repeated = (values: readonly string[]) => [
 
 /*========================================================================================================================*/
 // Rendering the files
-
-// Compiles `file`, a TSX module, and runs it as CommonJS, with each module it
-// imports taken from `modules`. The docs app and Storybook resolve their
-// imports with aliases this package's tests don't have, so they're given the
-// library's source here instead.
-function load(
-  file: string,
-  modules: Record<string, unknown>,
-): Record<string, unknown> {
-  const { outputText } = ts.transpileModule(read(file), {
-    fileName: file,
-    compilerOptions: {
-      module: ts.ModuleKind.CommonJS,
-      target: ts.ScriptTarget.ES2022,
-      jsx: ts.JsxEmit.ReactJSX,
-      esModuleInterop: true,
-    },
-  });
-  const module = { exports: {} as Record<string, unknown> };
-  const require = (specifier: string) => {
-    if (!(specifier in modules))
-      throw new Error(`${label(file)} imports ${specifier}, not given here`);
-    return modules[specifier];
-  };
-  const run = runInThisContext(
-    `(function (require, module, exports) {${outputText}\n})`,
-    { filename: file },
-  ) as (...args: unknown[]) => void;
-  run(require, module, module.exports);
-  return module.exports;
-}
 
 const react = { react: React, "react/jsx-runtime": jsxRuntime };
 

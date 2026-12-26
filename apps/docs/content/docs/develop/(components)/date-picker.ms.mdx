@@ -4,6 +4,7 @@ description: Membolehkan pengguna memilih tarikh dari kalendar interaktif.
 ---
 
 import { Quicklinks } from "@/components/quicklinks";
+import { ControlledDatePicker } from "@/components/controlled";
 import { DatePicker, CustomDisableDatePicker, Label } from "@/components/myds";
 import { TypeTable } from "fumadocs-ui/components/type-table";
 import { Tab, Tabs } from "fumadocs-ui/components/tabs";
@@ -102,18 +103,23 @@ Untuk menggunakan pemilih tarikh dalam keadaan terkawal, tetapkan prop `value` k
         </div>
         <div>
             Terkawal
-            <DatePicker value={NOW} />
+            <ControlledDatePicker initialValue={NOW} />
         </div>
     </div>
   </Tab>
   <Tab value="Kod">
     ```tsx
+    import { useState } from "react";
+    import { DatePicker } from "@amerfathullah/myds-react/date-picker";
+
+    const [date, setDate] = useState(new Date());
+
     <>
         {/* Keadaan tidak terkawal */}
-        <DatePicker defaultValue={new Date().toISOString().split("T")[0]} />
+        <DatePicker defaultValue={new Date()} />
 
         {/* Keadaan terkawal */}
-        <DatePicker value={new Date().toISOString().split("T")[0]} />
+        <DatePicker value={date} onValueChange={setDate} />
     </>
     ```
 
@@ -307,7 +313,7 @@ Nilai lalai adalah `en` untuk English. Untuk menukar kepada Bahasa Melayu, tetap
     },
     onValueChange: {
       description: "Pendengar acara perubahan (terkawal)",
-      type: "(date: Date ) => void",
+      type: "(date: Date) => void",
     },
     placeholder: {
       description: "Teks pemegang tempat untuk pemilih tarikh",

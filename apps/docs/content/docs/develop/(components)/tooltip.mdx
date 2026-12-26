@@ -5,6 +5,7 @@ description: This component offers brief, contextual info when users hover or fo
 
 import { Quicklinks } from "@/components/quicklinks";
 import Preview from "@/components/preview";
+import { ControlledTooltip } from "@/components/controlled";
 import { TypeTable } from "fumadocs-ui/components/type-table";
 import { Tab, Tabs } from "fumadocs-ui/components/tabs";
 import {
@@ -73,25 +74,27 @@ The `defaultOpen` props can be used to treat the component as an uncontrolled co
 
 <Tabs items={["Preview", "Code"]}>
   <Tab value="Preview" className="not-prose flex justify-center">
-    <Tooltip open={true}>
+    <ControlledTooltip initialOpen>
       <TooltipTrigger aria-label="More information">
           <QuestionCircleIcon />
       </TooltipTrigger>
       <TooltipContent>This is a helpful description.</TooltipContent>
-  </Tooltip>
+    </ControlledTooltip>
   </Tab>
   <Tab value="Code">
-    ```tsx 
+    ```tsx
+    import { useState } from "react";
     import { Tooltip, TooltipTrigger, TooltipContent } from "@amerfathullah/myds-react/tooltip";
     import { QuestionCircleIcon } from "@amerfathullah/myds-react/icon";
 
-    <Tooltip open={true}>
+    const [open, setOpen] = useState(true);
+
+    <Tooltip open={open} onOpenChange={setOpen}>
       <TooltipTrigger aria-label="More information">
           <QuestionCircleIcon />
       </TooltipTrigger>
       <TooltipContent>This is a helpful description.</TooltipContent>
-
-  </Tooltip>
+    </Tooltip>
     ```
   </Tab>
 </Tabs>

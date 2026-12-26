@@ -12,6 +12,7 @@ import {
 import * as TabsPrimitive from "@radix-ui/react-tabs";
 import { clx } from "../utils";
 import { composeEventHandlers } from "../utils/compose-event-handlers";
+import { useDisabledGroup } from "../utils/disabled-group";
 import { cva } from "class-variance-authority";
 import { Slot } from "@radix-ui/react-slot";
 import { sharedContext } from "../utils/registry";
@@ -68,10 +69,11 @@ interface TabsListProps extends ComponentProps<typeof TabsPrimitive.List> {
 const TabsList: ForwardRefExoticComponent<TabsListProps> = forwardRef(
   ({ className, width = "fit", ...props }, ref) => {
     const { variant } = useContext(TabsContext);
+    const group = useDisabledGroup("tablist", ref);
 
     return (
       <TabsPrimitive.List
-        ref={ref}
+        {...group}
         className={tabs_list_cva({ variant, width, className })}
         {...props}
       />

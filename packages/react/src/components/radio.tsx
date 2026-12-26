@@ -17,6 +17,7 @@ import React, {
 } from "react";
 import * as RadioGroupPrimitive from "@radix-ui/react-radio-group";
 import { clx } from "../utils";
+import { useDisabledGroup } from "../utils/disabled-group";
 import { inDocumentOrder } from "../utils/document-order";
 import { sharedContext } from "../utils/registry";
 import { setRef } from "../utils/set-ref";
@@ -106,12 +107,13 @@ const Radio = React.forwardRef<
   // The same object while `size` and `disabled` stay as they are, so a
   // RadioButton can tell its own Radio's from a nested one's
   const context = useMemo(() => ({ size, disabled }), [size, disabled]);
+  const group = useDisabledGroup("radiogroup", ref);
   return (
     <RadioContext.Provider value={context}>
       <RadioGroupPrimitive.Root
         className={clx("grid gap-3", className)}
         disabled={disabled}
-        ref={ref}
+        {...group}
         {...props}
       />
     </RadioContext.Provider>

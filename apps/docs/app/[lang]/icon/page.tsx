@@ -6,7 +6,6 @@ import IconsHeroMobileDark from "@/icons/icons-hero-mobile-dark";
 import TabFiltered from "@/components/icon/TabFiltered";
 import { SearchProvider } from "@/components/icon/SearchProvider";
 import { getRosetta } from "@/locales/_server";
-import ResultMap from "@/components/icon/ResultMap";
 
 export default async function IconHomepage({
   params,
@@ -32,7 +31,6 @@ export default async function IconHomepage({
           </div>
         </div>
         <TabFiltered />
-        <ResultMap />
       </div>
     </SearchProvider>
   );

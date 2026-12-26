@@ -286,7 +286,12 @@ export default {
     title: "Beautifully crafted SVG icons, made for",
     title2: "effortless integration",
     description: "Explore available icons",
+    copy: "Copy",
     copied: "Copied",
+    copyFailed: "Failed to copy. Please try again.",
+    count: "{{count}} icons",
+    countOne: "1 icon",
+    noMatch: "No icons match.",
   },
   searchbar: {
     searchname: "Search by name",
@@ -296,6 +301,7 @@ export default {
     search: "Search",
   },
   tabfilter: {
+    label: "Icon sets",
     all: "All",
     generic: "Generic",
     filled: "Filled",

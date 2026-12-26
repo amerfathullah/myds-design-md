@@ -4,7 +4,7 @@ import { clx } from "../utils";
 import { useBothRefs } from "../utils/set-ref";
 import { composeEventHandlers } from "../utils/compose-event-handlers";
 import { keepDisabledTriggerShut } from "../utils/disabled-trigger";
-import { usePointerClose } from "../utils/pointer-close";
+import { dropClosingTap, usePointerClose } from "../utils/pointer-close";
 import { cva } from "class-variance-authority";
 import { ChevronDownFillIcon } from "../icons/chevron-down-fill";
 import { CheckCircleFillIcon } from "../icons/check-circle-fill";
@@ -567,6 +567,7 @@ const SelectContent: React.ForwardRefExoticComponent<
       children,
       position = "popper",
       "aria-labelledby": labelledBy,
+      onPointerDownOutside,
       onCloseAutoFocus,
       ...props
     },
@@ -586,8 +587,6 @@ const SelectContent: React.ForwardRefExoticComponent<
       naming?.labelNames &&
       props["aria-label"] === undefined &&
       labelledBy === undefined;
-    // A press outside the list calls `onPointerDownOutside`, then, unless it
-    // calls `preventDefault()`, Radix asks Select's root to close the list
     return (
       <SelectPrimitive.Portal>
         <SelectPrimitive.Content
@@ -600,6 +599,13 @@ const SelectContent: React.ForwardRefExoticComponent<
           // Radix has no multi-select list, so a `multiple` select's list
           // says it is one itself
           {...(multiple && { "aria-multiselectable": true })}
+          // The consumer's handler, then the library's. Then, unless the
+          // consumer's calls `preventDefault()`, Radix asks Select's root to
+          // close the list.
+          onPointerDownOutside={composeEventHandlers(
+            onPointerDownOutside,
+            ({ detail }) => dropClosingTap(detail.originalEvent),
+          )}
           // The consumer's handler, then the library's, then Radix's, which
           // focuses the trigger without scrolling. A `preventDefault()` in
           // the consumer's skips both.

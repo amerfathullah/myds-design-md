@@ -17,7 +17,7 @@ import { cva, VariantProps } from "class-variance-authority";
 import { Slot } from "@radix-ui/react-slot";
 import { composeEventHandlers } from "../utils/compose-event-handlers";
 import { keepDisabledTriggerShut } from "../utils/disabled-trigger";
-import { usePointerClose } from "../utils/pointer-close";
+import { dropClosingTap, usePointerClose } from "../utils/pointer-close";
 import { sharedContext } from "../utils/registry";
 import { useBothRefs } from "../utils/set-ref";
 
@@ -171,6 +171,7 @@ const DropdownContent = forwardRef<
               const { button, ctrlKey } = originalEvent as PointerEvent;
               const rightClick = button === 2 || (button === 0 && ctrlKey);
               if (!context?.modal || rightClick) leaveFocus();
+              else dropClosingTap(originalEvent as PointerEvent);
             },
           )}
           // The consumer's handler, then the library's, then Radix's, which

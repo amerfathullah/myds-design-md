@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useRef, type RefObject } from "react";
+import { FOCUSABLE } from "./focus";
 
 // One opening of a list or menu, from its content's mount on
 type Opening = {
@@ -12,6 +13,36 @@ type Opening = {
   leavesFocus: boolean;
   stop: () => void;
 };
+
+/**
+ * Drops the rest of the tap that closes a Select or a modal Dropdown by a
+ * press outside it (#546). Radix closes it as the finger lands and unblocks
+ * the page, but browsers send a tap's `mousedown` and `click` once the finger
+ * lifts. They would then press whatever is under it, the trigger included,
+ * and take focus from the trigger. A mouse sends its `mousedown` straight
+ * away, so a click never gets that far. Internal: the public `utils` entry
+ * doesn't re-export it.
+ * @param press the `pointerdown` outside that closes it
+ */
+export function dropClosingTap(press: PointerEvent) {
+  const { target, pointerType } = press;
+  if (pointerType !== "touch" && pointerType !== "pen") return;
+  const view = target instanceof Element && target.ownerDocument.defaultView;
+  // While it's open, a press lands on the page's root, or a dialog's overlay.
+  // One that lands on a control finds one its author keeps usable meanwhile
+  // (`pointer-events: auto`), which a mouse click presses too.
+  if (!view || target.closest(`label,${FOCUSABLE}`)) return;
+
+  // Listening ends with this touch, or at the next press: a pen may send no
+  // touch events, and its own `mousedown` comes straight away, as a mouse's
+  const events = ["touchend", "touchcancel", "pointerdown"] as const;
+  const end = (event: Event) => {
+    for (const type of events) view.removeEventListener(type, end, true);
+    // A touch that scrolled the page can't be cancelled, and sends no `click`
+    if (event.type === "touchend" && event.cancelable) event.preventDefault();
+  };
+  for (const type of events) view.addEventListener(type, end, true);
+}
 
 /**
  * Keeps a Select's or Dropdown's trigger from ringing after its content

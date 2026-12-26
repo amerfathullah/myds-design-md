@@ -142,9 +142,10 @@ const dimWhenDisabled = [
  */
 const RadioItem: ForwardRefExoticComponent<
   ComponentProps<"div"> & { disabled?: boolean }
-> = forwardRef(({ className, children, ...props }, ref) => {
+> = forwardRef(({ className, children, disabled, ...props }, ref) => {
   const radioContext = useContext(RadioContext);
-  const itemDisabled = props.disabled ?? radioContext.disabled;
+  // Only for the item's context: a `<div>` takes no `disabled` (#352)
+  const itemDisabled = disabled ?? radioContext.disabled;
   // What the RadioButton reported, until which Radix's own rule predicts it:
   // the Radio's `disabled`, or the item's. On the server, too.
   const [reportedDisabled, setReportedDisabled] = useState<boolean | undefined>(

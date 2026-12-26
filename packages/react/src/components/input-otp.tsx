@@ -26,20 +26,48 @@ interface InputOTPProps
 const InputOTP = React.forwardRef<
   ElementRef<typeof PrimitiveInputOTP>,
   InputOTPProps
->(({ className, containerClassName, children, invalid, ...props }, ref) => (
-  <PrimitiveInputOTP
-    ref={ref}
-    containerClassName={clx(
-      "group/input-otp flex items-center gap-1.5",
+>(
+  (
+    {
+      className,
       containerClassName,
-    )}
-    className={clx("disabled:cursor-not-allowed", className)}
-    aria-invalid={invalid}
-    {...props}
-  >
-    {children}
-  </PrimitiveInputOTP>
-));
+      children,
+      invalid,
+      value,
+      defaultValue,
+      onChange,
+      ...props
+    },
+    ref,
+  ) => {
+    // The uncontrolled value, which starts as `defaultValue`'s text. input-otp
+    // keeps one too, but passes `defaultValue` on to its `<input>` beside its
+    // own `value`, which React logs as an error, and ignores a number (#331).
+    // So it always gets a `value`.
+    const [ownValue, setOwnValue] = React.useState(() =>
+      String(defaultValue ?? ""),
+    );
+    return (
+      <PrimitiveInputOTP
+        ref={ref}
+        containerClassName={clx(
+          "group/input-otp flex items-center gap-1.5",
+          containerClassName,
+        )}
+        className={clx("disabled:cursor-not-allowed", className)}
+        aria-invalid={invalid}
+        {...props}
+        value={value ?? ownValue}
+        onChange={(next) => {
+          setOwnValue(next);
+          onChange?.(next);
+        }}
+      >
+        {children}
+      </PrimitiveInputOTP>
+    );
+  },
+);
 InputOTP.displayName = "InputOTP";
 
 const slot_cva = cva(

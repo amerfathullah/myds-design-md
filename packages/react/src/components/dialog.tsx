@@ -10,9 +10,11 @@ import {
   ReactElement,
   JSXElementConstructor,
   ReactNode,
+  useCallback,
   useContext,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   LegacyRef,
@@ -24,19 +26,55 @@ import { Button } from "./button";
 import { cva } from "class-variance-authority";
 import { Slot } from "@radix-ui/react-slot";
 import { sharedContext } from "../utils/registry";
+import { focusWithoutScroll } from "../utils/focus";
 import {
-  focusWithoutScroll,
-  moveFocusToPlace,
-  rememberPlace,
-  type RemovedPlace,
-} from "../utils/focus";
+  findOpener,
+  keepRecord,
+  returnFocus,
+  takeOpener,
+  type Opener,
+  type OpenerRecord,
+} from "../utils/opener";
+import { setRef } from "../utils/set-ref";
 
 // Runs before the browser paints, as a layout effect. On the server, where
 // DialogBody renders nothing, it never runs, so React 18 doesn't warn.
 const useBeforePaint =
   typeof window === "undefined" ? useEffect : useLayoutEffect;
 
-const Dialog = DialogPrimitive.Root;
+interface DialogContextProps {
+  /**
+   * What had focus as Dialog rendered with `open` newly set, until DialogBody
+   * records it
+   */
+  asked?: OpenerRecord;
+}
+
+const DialogContext = sharedContext<DialogContextProps>("DialogContext", {});
+
+// Radix's Root, which also finds what set `open`. It does so as it renders,
+// before React removes a dialog or popover that closes in the same update:
+// Radix renders the dialog's content only after that (#537). A press on a
+// DialogTrigger doesn't come through here when `open` isn't set, and
+// DialogBody then finds the opener.
+const Dialog: typeof DialogPrimitive.Root = (props) => {
+  const { open = false, defaultOpen = false } = props;
+  const [wasOpen, setWasOpen] = useState(open);
+  const [asked, setAsked] = useState<OpenerRecord>(() => ({
+    current: open || defaultOpen ? findOpener() : null,
+  }));
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    setAsked({ current: open ? findOpener() : null });
+  }
+  const context = useMemo(() => ({ asked }), [asked]);
+  return (
+    <DialogContext.Provider value={context}>
+      <DialogPrimitive.Root {...props} />
+    </DialogContext.Provider>
+  );
+};
+Dialog.displayName = "Dialog";
 
 /*========================================================================================================================*/
 
@@ -115,57 +153,25 @@ const DialogBodyContext = sharedContext<DialogBodyContextProps>(
   },
 );
 
-/** What opened a dialog, and its place, for when it has gone by the close */
-interface Opener {
-  element: HTMLElement;
-  place: RemovedPlace;
-}
-
-// What has focus as a dialog opens: the DialogTrigger the user pressed, or
-// the control that set `open`. A menu's item goes with its menu, so the
-// button that opened the menu stands for it.
-function findOpener(): Opener | null {
-  let element = document.activeElement;
-  for (;;) {
-    const labelledBy = element
-      ?.closest('[role="menu"]')
-      ?.getAttribute("aria-labelledby");
-    const trigger = labelledBy ? document.getElementById(labelledBy) : null;
-    if (!trigger?.matches('[aria-haspopup="menu"]')) break;
-    element = trigger;
-  }
-  if (!(element instanceof HTMLElement) || element === document.body)
-    return null;
-  return { element, place: rememberPlace(element) };
-}
-
-// The overlay, which also records the dialog's opener as the dialog opens.
-// It comes before the content, so its layout effect runs before an
-// `autoFocus` inside the content moves focus. An opener already recorded
-// stays: StrictMode runs the effect twice, and a dialog can open again while
-// it animates closed. A non-modal dialog draws no overlay, but this still
-// mounts and records.
+// The overlay, which also records the dialog's opener as the dialog opens:
+// the one Dialog found, else what has focus as this renders. It comes before
+// the content, so an `autoFocus` inside the content can't hide it. An opener
+// already recorded stays: StrictMode runs the effect twice, and a dialog can
+// open again while it animates closed. A non-modal dialog draws no overlay,
+// but this still mounts and records.
 const DialogOverlay = forwardRef<
   HTMLDivElement,
-  ComponentProps<typeof DialogPrimitive.Overlay> & {
-    opener: { current: Opener | null };
-  }
+  ComponentProps<typeof DialogPrimitive.Overlay> & { opener: OpenerRecord }
 >(({ opener, ...props }, ref) => {
+  const { asked } = useContext(DialogContext);
+  const [found] = useState(findOpener);
   useBeforePaint(() => {
-    opener.current ??= findOpener();
-  }, [opener]);
+    opener.current ??= asked?.current ?? found;
+    if (asked) asked.current = null;
+  }, [asked, found, opener]);
   return <DialogPrimitive.Overlay ref={ref} {...props} />;
 });
 DialogOverlay.displayName = "DialogOverlay";
-
-// Returns focus to `opener` as its dialog closes, else, if it has gone or
-// can't take focus, moves focus to its place (ADR-0019). Returns whether
-// focus is where it should be.
-function returnFocus({ element, place }: Opener) {
-  if (element.isConnected && focusWithoutScroll(element)) return true;
-  moveFocusToPlace(place);
-  return document.activeElement !== document.body;
-}
 
 const DialogBody: ForwardRefExoticComponent<DialogBodyProps> = forwardRef(
   (
@@ -190,6 +196,16 @@ const DialogBody: ForwardRefExoticComponent<DialogBodyProps> = forwardRef(
     const [mounted, setMounted] = useState(false);
     useBeforePaint(() => setMounted(true), []);
     const opener = useRef<Opener | null>(null);
+    // The content goes to the author's ref too, with any cleanup it returns.
+    // It carries the record for a dialog that opens from it.
+    const setContent = useCallback(
+      (content: HTMLDivElement | null) => {
+        if (content) keepRecord(content, opener);
+        const cleanup = setRef(ref, content);
+        if (typeof cleanup === "function") return () => void cleanup();
+      },
+      [ref],
+    );
     if (!mounted) return null;
 
     return (
@@ -209,7 +225,7 @@ const DialogBody: ForwardRefExoticComponent<DialogBodyProps> = forwardRef(
           )}
         />
         <DialogPrimitive.Content
-          ref={ref}
+          ref={setContent}
           className={clx(
             "fixed left-[50%] top-[50%] z-[1000] box-border translate-x-[-50%] translate-y-[-50%]",
             "w-full min-w-[300px] max-w-[calc(100dvw-36px)] sm:max-w-lg",
@@ -241,8 +257,7 @@ const DialogBody: ForwardRefExoticComponent<DialogBodyProps> = forwardRef(
           // consumer's `onCloseAutoFocus` runs first. Focus it moved, or that
           // is already on a control outside a non-modal dialog, stays.
           onCloseAutoFocus={(event) => {
-            const recorded = opener.current;
-            opener.current = null;
+            const recorded = takeOpener(opener);
             onCloseAutoFocus?.(event);
             if (event.defaultPrevented) return;
             const { activeElement, body } = document;

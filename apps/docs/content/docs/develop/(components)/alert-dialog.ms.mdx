@@ -373,7 +373,7 @@ Untuk menggunakan dialog amaran dalam keadaan tidak terkawal, tetapkan prop `def
 
 Untuk menggunakan dialog amaran dalam keadaan terkawal, gunakan prop `open` dan `onOpenChange` untuk mengendalikan keadaan secara programatik.
 
-Apabila dialog amaran ditutup, fokus kembali kepada kawalan yang mempunyai fokus semasa ia dibuka, seperti butang yang menetapkan `open`. Jika item dropdown yang membukanya, fokus kembali kepada pencetus dropdown itu. Jika kawalan itu sudah tiada, contohnya kerana dialog amaran itu memadamkan barisnya, fokus beralih ke kawalan seterusnya. Untuk mengalihkan fokus ke tempat lain, panggil `event.preventDefault()` dalam `onCloseAutoFocus` pada `AlertDialogContent`, dan fokuskan elemen anda sendiri di situ.
+Apabila dialog amaran ditutup, fokus kembali kepada kawalan yang mempunyai fokus semasa ia dibuka, seperti butang yang menetapkan `open`. Jika item dropdown yang membukanya, fokus kembali kepada pencetus dropdown itu. Jika kawalan itu berada dalam dialog atau popover lain yang juga telah tiada, seperti apabila satu langkah membuka langkah seterusnya, fokus kembali kepada kawalan yang membukanya. Jika kawalan itu sudah tiada, contohnya kerana dialog amaran itu memadamkan barisnya, fokus beralih ke kawalan seterusnya. Untuk mengalihkan fokus ke tempat lain, panggil `event.preventDefault()` dalam `onCloseAutoFocus` pada `AlertDialogContent`, dan fokuskan elemen anda sendiri di situ.
 
 <Tabs items={["Pratonton", "Kod"]}>
   <Tab value="Pratonton">

@@ -10,17 +10,22 @@ import {
   ArrowBackIcon,
   ArrowForwardIcon,
 } from "@amerfathullah/myds-react/icon";
-import { Input, InputIcon, InputAddon } from "@/components/myds";
+import { Input, InputIcon, InputAddon, Label } from "@/components/myds";
 
 <Tabs items={["Preview", "Code"]}>
-  <Tab value="Preview" className="not-prose flex justify-center">
-    <Input placeholder="Enter your name" />
+  <Tab value="Preview" className="not-prose">
+    <div className="flex w-full flex-col gap-2">
+      <Label htmlFor="input-name" size="small">Name</Label>
+      <Input id="input-name" placeholder="Enter your name" />
+    </div>
   </Tab>
   <Tab value="Code">
 ```tsx
-<Input placeholder="Enter your name" />
+<div className="flex w-full flex-col gap-2">
+  <Label htmlFor="input-name" size="small">Name</Label>
+  <Input id="input-name" placeholder="Enter your name" />
+</div>
 ```
-
   </Tab>
 </Tabs>
 
@@ -37,11 +42,21 @@ import { Input, InputIcon, InputAddon } from "@/components/myds";
 
 ```ts copy title="Import"
 import { Input } from "@amerfathullah/myds-react/input";
+import { Label } from "@amerfathullah/myds-react/label";
 ```
 
 ```tsx copy title="Anatomy"
-<Input />
+export default () => (
+  <>
+    <Label htmlFor="input-name" size="small">Name</Label>
+    <Input id="input-name" />
+  </>
+);
 ```
+
+The input has no default name, so name each one. Give the `Input` an `id`, and pass the same id to a `Label`'s `htmlFor`, as above. The `id` goes on the `<input>` itself. A placeholder isn't a label: it disappears once the user types. Don't wrap the `Input` in a `Label`: `Input` renders `<div>`s around its `<input>`, and HTML doesn't allow a `<div>` inside a label.
+
+If no visible label names the input, pass an `aria-label` to `Input` to name it in your site's language, for example `<Input aria-label="Nama" />`. Or pass `aria-labelledby` with the id of an element whose text names it. An `aria-label` replaces a `Label`'s text, so don't pass one to an input that a `Label` already names.
 
 ## Examples
 
@@ -50,19 +65,39 @@ import { Input } from "@amerfathullah/myds-react/input";
 Use the `size` prop to change the size of the input. The default size is `small`.
 
 <Tabs items={["Preview", "Code"]}>
-  <Tab value="Preview" className="not-prose block space-y-1">
-  
-    <Input size="small" placeholder="Small" />
-    <Input size="medium" placeholder="Medium" />
-    <Input size="large" placeholder="Large" />
+  <Tab value="Preview" className="not-prose">
+    <div className="flex w-full flex-col gap-4">
+      <div className="flex w-full flex-col gap-2">
+        <Label htmlFor="input-small" size="small">Name</Label>
+        <Input id="input-small" size="small" placeholder="Small" />
+      </div>
+      <div className="flex w-full flex-col gap-2">
+        <Label htmlFor="input-medium" size="medium">Name</Label>
+        <Input id="input-medium" size="medium" placeholder="Medium" />
+      </div>
+      <div className="flex w-full flex-col gap-2">
+        <Label htmlFor="input-large" size="large">Name</Label>
+        <Input id="input-large" size="large" placeholder="Large" />
+      </div>
+    </div>
   </Tab>
   <Tab value="Code">
-    ```tsx
-    <Input size="small" placeholder="Small" />
-    <Input size="medium" placeholder="Medium" />
-    <Input size="large" placeholder="Large" />
-    ```
-
+```tsx
+<div className="flex w-full flex-col gap-4">
+  <div className="flex w-full flex-col gap-2">
+    <Label htmlFor="input-small" size="small">Name</Label>
+    <Input id="input-small" size="small" placeholder="Small" />
+  </div>
+  <div className="flex w-full flex-col gap-2">
+    <Label htmlFor="input-medium" size="medium">Name</Label>
+    <Input id="input-medium" size="medium" placeholder="Medium" />
+  </div>
+  <div className="flex w-full flex-col gap-2">
+    <Label htmlFor="input-large" size="large">Name</Label>
+    <Input id="input-large" size="large" placeholder="Large" />
+  </div>
+</div>
+```
   </Tab>
 </Tabs>
 
@@ -71,14 +106,19 @@ Use the `size` prop to change the size of the input. The default size is `small`
 Disable the input by setting the `disabled` prop to true.
 
 <Tabs items={["Preview", "Code"]}>
-  <Tab value="Preview" className="not-prose flex justify-center">
-    <Input disabled placeholder="Disabled" />
+  <Tab value="Preview" className="not-prose">
+    <div className="flex w-full flex-col gap-2">
+      <Label htmlFor="input-disabled" size="small" disabled>Name</Label>
+      <Input id="input-disabled" disabled placeholder="Disabled" />
+    </div>
   </Tab>
   <Tab value="Code">
-    ```tsx
-    <Input disabled placeholder="Disabled" />
-    ```
-
+```tsx
+<div className="flex w-full flex-col gap-2">
+  <Label htmlFor="input-disabled" size="small" disabled>Name</Label>
+  <Input id="input-disabled" disabled placeholder="Disabled" />
+</div>
+```
   </Tab>
 </Tabs>
 
@@ -87,14 +127,19 @@ Disable the input by setting the `disabled` prop to true.
 Invalid state is triggered when an input fails validation. To indicate an invalid input, set the `invalid` prop to `true`. It also sets `aria-invalid` on the input. Only the editable field turns red, not its addons.
 
 <Tabs items={["Preview", "Code"]}>
-  <Tab value="Preview" className="not-prose flex justify-center">
-    <Input invalid placeholder="Invalid" />
+  <Tab value="Preview" className="not-prose">
+    <div className="flex w-full flex-col gap-2">
+      <Label htmlFor="input-invalid" size="small">Name</Label>
+      <Input id="input-invalid" invalid placeholder="Invalid" />
+    </div>
   </Tab>
   <Tab value="Code">
-    ```tsx
-    <Input invalid placeholder="Invalid" />
-    ```
-
+```tsx
+<div className="flex w-full flex-col gap-2">
+  <Label htmlFor="input-invalid" size="small">Name</Label>
+  <Input id="input-invalid" invalid placeholder="Invalid" />
+</div>
+```
   </Tab>
 </Tabs>
 
@@ -105,16 +150,31 @@ To use the input in an uncontrolled state, set the `defaultValue` prop to the in
 To use the input in the controlled state, utilize the `value` and `onChange` prop to handle the state programmatically.
 
 <Tabs items={["Preview", "Code"]}>
-  <Tab value="Preview" className="not-prose block space-y-2">
-    <Input defaultValue="Uncontrolled" />
-    <Input value="Controlled" />
+  <Tab value="Preview" className="not-prose">
+    <div className="flex w-full flex-col gap-4">
+      <div className="flex w-full flex-col gap-2">
+        <Label htmlFor="input-uncontrolled" size="small">Name</Label>
+        <Input id="input-uncontrolled" defaultValue="Uncontrolled" />
+      </div>
+      <div className="flex w-full flex-col gap-2">
+        <Label htmlFor="input-controlled" size="small">Name</Label>
+        <Input id="input-controlled" value="Controlled" />
+      </div>
+    </div>
   </Tab>
   <Tab value="Code">
-    ```tsx
-    <Input defaultValue="Uncontrolled" />
-    <Input value="Controlled" />
-    ```
-
+```tsx
+<div className="flex w-full flex-col gap-4">
+  <div className="flex w-full flex-col gap-2">
+    <Label htmlFor="input-uncontrolled" size="small">Name</Label>
+    <Input id="input-uncontrolled" defaultValue="Uncontrolled" />
+  </div>
+  <div className="flex w-full flex-col gap-2">
+    <Label htmlFor="input-controlled" size="small">Name</Label>
+    <Input id="input-controlled" value="Controlled" />
+  </div>
+</div>
+```
   </Tab>
 </Tabs>
 
@@ -123,54 +183,74 @@ To use the input in the controlled state, utilize the `value` and `onChange` pro
 You can add an icon to the input field by using the `InputIcon` component. Its `position` places the icon on the `left` or `right` side of the input field. The default position is `left`, so an icon without `position` goes on the left. Both left and right icons can be used together. An `InputIcon` can also come from a Fragment or from a component of your own, and `Input` still makes room on the side the icon is drawn on.
 
 <Tabs items={["Preview", "Code"]}>
-  <Tab value="Preview" className="not-prose flex flex-col justify-center gap-2">
-    <Input placeholder="Input + Left Icon">
-      <InputIcon position="left">
-        <ArrowBackIcon />
-      </InputIcon>
-    </Input>
-    <Input placeholder="Input + Right Icon">
-      <InputIcon position="right">
-        <ArrowForwardIcon />
-      </InputIcon>
-    </Input>
-    <Input placeholder="Input + Left & Right Icon">
-      <InputIcon position="left">
-        <ArrowBackIcon />
-      </InputIcon>
-      <InputIcon position="right">
-        <ArrowForwardIcon />
-      </InputIcon>
-    </Input>
+  <Tab value="Preview" className="not-prose">
+    <div className="flex w-full flex-col gap-4">
+      {/* Left Icon */}
+      <div className="flex w-full flex-col gap-2">
+        <Label htmlFor="input-left-icon" size="small">Name</Label>
+        <Input id="input-left-icon" placeholder="Input + Left Icon">
+          <InputIcon position="left">
+            <ArrowBackIcon />
+          </InputIcon>
+        </Input>
+      </div>
+      {/* Right Icon */}
+      <div className="flex w-full flex-col gap-2">
+        <Label htmlFor="input-right-icon" size="small">Name</Label>
+        <Input id="input-right-icon" placeholder="Input + Right Icon">
+          <InputIcon position="right">
+            <ArrowForwardIcon />
+          </InputIcon>
+        </Input>
+      </div>
+      {/* Left & Right Icon */}
+      <div className="flex w-full flex-col gap-2">
+        <Label htmlFor="input-both-icons" size="small">Name</Label>
+        <Input id="input-both-icons" placeholder="Input + Left & Right Icon">
+          <InputIcon position="left">
+            <ArrowBackIcon />
+          </InputIcon>
+          <InputIcon position="right">
+            <ArrowForwardIcon />
+          </InputIcon>
+        </Input>
+      </div>
+    </div>
   </Tab>
   <Tab value="Code">
 ```tsx
-// Left Icon
-
-<Input placeholder="Input + Left Icon">
-  <InputIcon position="left">
-    <ArrowBackIcon />
-  </InputIcon>
-</Input>
-
-// Right Icon
-
-<Input placeholder="Input + Right Icon">
-  <InputIcon position="right">
-    <ArrowForwardIcon />
-  </InputIcon>
-</Input>
-
-// Left & Right Icon
-
-<Input placeholder="Input + Left & Right Icon">
-  <InputIcon position="left">
-    <ArrowBackIcon />
-  </InputIcon>
-  <InputIcon position="right">
-    <ArrowForwardIcon />
-  </InputIcon>
-</Input>
+<div className="flex w-full flex-col gap-4">
+  {/* Left Icon */}
+  <div className="flex w-full flex-col gap-2">
+    <Label htmlFor="input-left-icon" size="small">Name</Label>
+    <Input id="input-left-icon" placeholder="Input + Left Icon">
+      <InputIcon position="left">
+        <ArrowBackIcon />
+      </InputIcon>
+    </Input>
+  </div>
+  {/* Right Icon */}
+  <div className="flex w-full flex-col gap-2">
+    <Label htmlFor="input-right-icon" size="small">Name</Label>
+    <Input id="input-right-icon" placeholder="Input + Right Icon">
+      <InputIcon position="right">
+        <ArrowForwardIcon />
+      </InputIcon>
+    </Input>
+  </div>
+  {/* Left & Right Icon */}
+  <div className="flex w-full flex-col gap-2">
+    <Label htmlFor="input-both-icons" size="small">Name</Label>
+    <Input id="input-both-icons" placeholder="Input + Left & Right Icon">
+      <InputIcon position="left">
+        <ArrowBackIcon />
+      </InputIcon>
+      <InputIcon position="right">
+        <ArrowForwardIcon />
+      </InputIcon>
+    </Input>
+  </div>
+</div>
 ```
   </Tab>
 </Tabs>
@@ -180,30 +260,49 @@ You can add an icon to the input field by using the `InputIcon` component. Its `
 You can add an addon to the input field by using the `InputAddon` component. The addon can be appended or prepended to the input field. This is useful for attaching **submit buttons**, **currency symbols** or any other control to the input field.
 
 <Tabs items={["Preview", "Code"]}>
-  <Tab value="Preview" className="not-prose flex flex-col gap-2">
-    <Input
-      placeholder="Type something here"
-      prepend={<InputAddon>RM</InputAddon>}
-    />
-    <Input
-      placeholder="Type something here"
-      append={
-        <InputAddon>
-          <button>Submit</button>
-        </InputAddon>
-      }
-    />
+  <Tab value="Preview" className="not-prose">
+    <div className="flex w-full flex-col gap-4">
+      {/* Prepend */}
+      <div className="flex w-full flex-col gap-2">
+        <Label htmlFor="input-prepend" size="small">Amount</Label>
+        <Input
+          id="input-prepend"
+          placeholder="Type something here"
+          prepend={<InputAddon>RM</InputAddon>}
+        />
+      </div>
+      {/* Append */}
+      <div className="flex w-full flex-col gap-2">
+        <Label htmlFor="input-append" size="small">Name</Label>
+        <Input
+          id="input-append"
+          placeholder="Type something here"
+          append={
+            <InputAddon>
+              <button>Submit</button>
+            </InputAddon>
+          }
+        />
+      </div>
+    </div>
   </Tab>
   <Tab value="Code">
-    ```tsx
-    // Prepend
+```tsx
+<div className="flex w-full flex-col gap-4">
+  {/* Prepend */}
+  <div className="flex w-full flex-col gap-2">
+    <Label htmlFor="input-prepend" size="small">Amount</Label>
     <Input
+      id="input-prepend"
       placeholder="Type something here"
       prepend={<InputAddon>RM</InputAddon>}
     />
-
-    // Append
+  </div>
+  {/* Append */}
+  <div className="flex w-full flex-col gap-2">
+    <Label htmlFor="input-append" size="small">Name</Label>
     <Input
+      id="input-append"
       placeholder="Type something here"
       append={
         <InputAddon>
@@ -211,8 +310,9 @@ You can add an addon to the input field by using the `InputAddon` component. The
         </InputAddon>
       }
     />
-    ```
-
+  </div>
+</div>
+```
   </Tab>
 </Tabs>
 

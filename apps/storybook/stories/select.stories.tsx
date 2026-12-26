@@ -12,9 +12,6 @@ import {
   SelectGroupTitle,
   SelectFooter,
 } from "@amerfathullah/myds-react/select";
-import { Input, InputIcon } from "@amerfathullah/myds-react/input";
-import { SearchIcon } from "../../../packages/react/src/icons/search";
-import { Button } from "@amerfathullah/myds-react/button";
 import { Pill } from "@amerfathullah/myds-react/pill";
 
 const CONTENT = (
@@ -64,11 +61,9 @@ const CONTENT = (
  * <SelectContent>
  *   //* Header
  *   <SelectHeader>
- *     <Input size="small">
- *       <InputIcon position="right">
- *         <SearchIcon className="text-otl-gray-300" />
- *       </InputIcon>
- *     </Input>
+ *     <p className="text-body-xs text-txt-black-500 px-2.5 py-1">
+ *       Fruits in season
+ *     </p>
  *   </SelectHeader>
  *   //* Content
  *   <SelectGroup>
@@ -93,12 +88,9 @@ const CONTENT = (
  *   </SelectGroup>
  *   //* Footer
  *   <SelectFooter>
- *     <Button
- *       size="small"
- *       variant="default-ghost"
- *     >
- *       Reset
- *     </Button>
+ *     <p className="text-body-xs text-txt-black-500 px-2.5 py-1">
+ *       Prices are per kilogram
+ *     </p>
  *   </SelectFooter>
  * </SelectContent>
  * </Select>
@@ -179,11 +171,9 @@ const meta = {
           </SelectTrigger>,
           <SelectContent>
             <SelectHeader>
-              <Input size={"small"}>
-                <InputIcon position="right">
-                  <SearchIcon className="text-otl-gray-300" />
-                </InputIcon>
-              </Input>
+              <p className="text-body-xs text-txt-black-500 px-2.5 py-1">
+                Fruits in season
+              </p>
             </SelectHeader>
             {CONTENT}
           </SelectContent>,
@@ -195,9 +185,9 @@ const meta = {
           <SelectContent>
             {CONTENT}
             <SelectFooter>
-              <Button variant={"default-ghost"} size={"small"}>
-                Reset
-              </Button>
+              <p className="text-body-xs text-txt-black-500 px-2.5 py-1">
+                Prices are per kilogram
+              </p>
             </SelectFooter>
           </SelectContent>,
         ],
@@ -207,17 +197,15 @@ const meta = {
           </SelectTrigger>,
           <SelectContent>
             <SelectHeader>
-              <Input size={"small"}>
-                <InputIcon position="right">
-                  <SearchIcon className="text-otl-gray-300" />
-                </InputIcon>
-              </Input>
+              <p className="text-body-xs text-txt-black-500 px-2.5 py-1">
+                Fruits in season
+              </p>
             </SelectHeader>
             {CONTENT}
             <SelectFooter>
-              <Button variant={"default-ghost"} size={"small"}>
-                Reset
-              </Button>
+              <p className="text-body-xs text-txt-black-500 px-2.5 py-1">
+                Prices are per kilogram
+              </p>
             </SelectFooter>
           </SelectContent>,
         ],
@@ -262,11 +250,9 @@ export const WithHeader: Story = createStory({
     </SelectTrigger>,
     <SelectContent>
       <SelectHeader>
-        <Input size={"small"}>
-          <InputIcon position="right">
-            <SearchIcon className="text-otl-gray-300" />
-          </InputIcon>
-        </Input>
+        <p className="text-body-xs text-txt-black-500 px-2.5 py-1">
+          Fruits in season
+        </p>
       </SelectHeader>
       <SelectGroup>
         <SelectGroupTitle>Fruits</SelectGroupTitle>
@@ -311,9 +297,9 @@ export const WithFooter: Story = createStory({
         <SelectItem value="pineapple9">Pineapple9</SelectItem>
       </SelectGroup>
       <SelectFooter>
-        <Button variant={"default-ghost"} size={"small"}>
-          Reset
-        </Button>
+        <p className="text-body-xs text-txt-black-500 px-2.5 py-1">
+          Prices are per kilogram
+        </p>
       </SelectFooter>
     </SelectContent>,
   ],
@@ -351,9 +337,9 @@ export const CustomDisplay_Pill: Story = createStory({
         ))}
       </SelectGroup>
       <SelectFooter>
-        <Button variant={"default-ghost"} size={"small"}>
-          Reset
-        </Button>
+        <p className="text-body-xs text-txt-black-500 px-2.5 py-1">
+          Prices are per kilogram
+        </p>
       </SelectFooter>
     </SelectContent>,
   ],
@@ -369,11 +355,9 @@ export const DarkDefault: Story = createStory(
         ,
         <SelectContent className="dark">
           <SelectHeader>
-            <Input size="small">
-              <InputIcon position="right">
-                <SearchIcon className="text-otl-gray-300" />
-              </InputIcon>
-            </Input>
+            <p className="text-body-xs text-txt-black-500 px-2.5 py-1">
+              Fruits in season
+            </p>
           </SelectHeader>
           <SelectGroup>
             <SelectGroupTitle>Fruits</SelectGroupTitle>
@@ -393,9 +377,9 @@ export const DarkDefault: Story = createStory(
             <SelectItem value="pineapple9">Pineapple9</SelectItem>
           </SelectGroup>
           <SelectFooter>
-            <Button variant={"default-ghost"} size={"small"}>
-              Reset
-            </Button>
+            <p className="text-body-xs text-txt-black-500 px-2.5 py-1">
+              Prices are per kilogram
+            </p>
           </SelectFooter>
         </SelectContent>
       </div>,

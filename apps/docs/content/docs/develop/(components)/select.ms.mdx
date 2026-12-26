@@ -17,12 +17,8 @@ import {
   SelectItem,
   SelectSeparator,
   CustomValueSelect,
-  Button,
-  Input,
-  InputIcon,
   Pill,
 } from "@/components/myds";
-import { SearchIcon } from "@amerfathullah/myds-react/icon";
 import { TypeTable } from "fumadocs-ui/components/type-table";
 import { Tab, Tabs } from "fumadocs-ui/components/tabs";
 
@@ -420,7 +416,9 @@ Pilihan berkumpulan boleh dibuat dengan menggunakan komponen `SelectGroup` dan `
 
 ### Dengan Header
 
-Anda boleh menambah header pada pilihan dengan menggunakan komponen `SelectHeader`. Ia membolehkan anda menambah header pada pilihan, memberikan konteks tambahan, fungsi atau maklumat kepada pengguna.
+Gunakan `SelectHeader` untuk memaparkan sebaris teks pendek di atas pilihan.
+
+Jangan letakkan butang, pautan atau medan di dalamnya: papan kekunci tidak dapat mencapainya, dan menaip dalam medan mengalihkan fokus kepada pilihan yang sepadan. Pembaca skrin juga mungkin melangkau teks itu, jadi jangan letakkan apa-apa yang diperlukan pengguna untuk membuat pilihan. Untuk membolehkan pengguna mencari dalam senarai, gunakan [SearchBar](/docs/develop/search-bar).
 
 <Tabs items={["Pratonton", "Kod"]}>
   <Tab value="Pratonton">
@@ -431,11 +429,7 @@ Anda boleh menambah header pada pilihan dengan menggunakan komponen `SelectHeade
         </SelectTrigger>
         <SelectContent>
           <SelectHeader>
-            <Input size="small">
-              <InputIcon position="right">
-                <SearchIcon className="text-otl-gray-300" />
-              </InputIcon>
-            </Input>
+            <p className="text-body-xs text-txt-black-500 px-2.5 py-1">Buah-buahan bermusim</p>
           </SelectHeader>
           <SelectItem value="apple">Epal</SelectItem>
           <SelectItem value="banana">Pisang</SelectItem>
@@ -454,11 +448,7 @@ Anda boleh menambah header pada pilihan dengan menggunakan komponen `SelectHeade
       </SelectTrigger>
       <SelectContent>
         <SelectHeader>
-          <Input size="small">
-            <InputIcon position="right">
-              <SearchIcon className="text-otl-gray-300" />
-            </InputIcon>
-          </Input>
+          <p className="text-body-xs text-txt-black-500 px-2.5 py-1">Buah-buahan bermusim</p>
         </SelectHeader>
         <SelectItem value="apple">Epal</SelectItem>
         <SelectItem value="banana">Pisang</SelectItem>
@@ -473,7 +463,9 @@ Anda boleh menambah header pada pilihan dengan menggunakan komponen `SelectHeade
 
 ### Dengan Footer
 
-Anda boleh menambah footer pada pilihan dengan menggunakan komponen `SelectFooter`. Ia membolehkan anda menambah footer pada pilihan, memberikan konteks tambahan, fungsi atau maklumat kepada pengguna.
+Gunakan `SelectFooter` untuk memaparkan sebaris teks pendek di bawah pilihan.
+
+Seperti `SelectHeader`, jangan letakkan butang, pautan atau medan di dalamnya, kerana papan kekunci tidak dapat mencapainya, atau apa-apa yang diperlukan pengguna untuk membuat pilihan, kerana pembaca skrin mungkin melangkaunya.
 
 <Tabs items={["Pratonton", "Kod"]}>
   <Tab value="Pratonton">
@@ -489,9 +481,7 @@ Anda boleh menambah footer pada pilihan dengan menggunakan komponen `SelectFoote
           <SelectItem value="grapes">Anggur</SelectItem>
           <SelectItem value="pineapple">Nanas</SelectItem>
           <SelectFooter>
-            <Button variant={"default-ghost"} size={"small"}>
-              Reset
-            </Button>
+            <p className="text-body-xs text-txt-black-500 px-2.5 py-1">Harga adalah untuk setiap kilogram</p>
           </SelectFooter>
         </SelectContent>
       </Select>
@@ -510,9 +500,7 @@ Anda boleh menambah footer pada pilihan dengan menggunakan komponen `SelectFoote
         <SelectItem value="grapes">Anggur</SelectItem>
         <SelectItem value="pineapple">Nanas</SelectItem>
         <SelectFooter>
-          <Button variant={"default-ghost"} size={"small"}>
-            Reset
-          </Button>
+          <p className="text-body-xs text-txt-black-500 px-2.5 py-1">Harga adalah untuk setiap kilogram</p>
         </SelectFooter>
       </SelectContent>
     </Select>

@@ -20,6 +20,7 @@ import { keepDisabledTriggerShut } from "../utils/disabled-trigger";
 import { dropClosingTap, usePointerClose } from "../utils/pointer-close";
 import { sharedContext } from "../utils/registry";
 import { useBothRefs } from "../utils/set-ref";
+import { takeEscapeOnReact18 } from "../utils/take-escape";
 
 /**----------------------------------------------
  * *                   INFO
@@ -152,7 +153,10 @@ const DropdownContent = forwardRef<
     const { contentRef, leaveFocus, returnFocus } = usePointerClose(
       context?.trigger,
     );
-    const menuRef = useBothRefs(ref, contentRef);
+    const menuRef = useBothRefs(
+      useBothRefs(ref, contentRef),
+      takeEscapeOnReact18,
+    );
     return (
       <DropdownPrimitive.Portal>
         <DropdownPrimitive.Content

@@ -563,55 +563,74 @@ describe.each(
   },
 );
 
-// What each exported entry does under React's react-server build, measured
-// on main before the registry: it loads, or throws an error of this name.
-// The registry keeps it. An entry not listed throws the condition's `rest`.
-const reactServer = {
-  loads: [
-    "./utils",
-    "./textarea",
-    "./summary-list",
-    "./announce-bar",
-    "./skeleton",
-    "./spinner",
-    "./footer",
-    "./icon",
-    "./label",
-    "./date-field",
-    "./time-field",
-    "./tag",
-    "./breadcrumb",
-    "./link",
-  ],
-  require: { listed: { SyntaxError: ["./data-table"] }, rest: "TypeError" },
-  import: {
-    listed: {
-      TypeError: ["./input-otp", "./masthead", "./checkbox", "./accordion"],
-    },
-    rest: "SyntaxError",
-  },
+// The exported entries that throw under React's react-server build, and the
+// name of the error each throws through each condition, as measured on main
+// before the registry, which keeps it. Every other entry loads, as a new
+// component does until it imports something that needs the full React, such
+// as a Radix primitive. List an entry here only once someone has decided that
+// it may throw.
+const reactServerThrows: Record<string, Record<Condition, string>> = {
+  "./navbar": { require: "TypeError", import: "SyntaxError" },
+  "./table": { require: "TypeError", import: "SyntaxError" },
+  "./data-table": { require: "SyntaxError", import: "SyntaxError" },
+  "./callout": { require: "TypeError", import: "SyntaxError" },
+  "./dropdown": { require: "TypeError", import: "SyntaxError" },
+  "./cookie-banner": { require: "TypeError", import: "SyntaxError" },
+  "./search-bar": { require: "TypeError", import: "SyntaxError" },
+  "./tooltip": { require: "TypeError", import: "SyntaxError" },
+  "./input-otp": { require: "TypeError", import: "TypeError" },
+  "./masthead": { require: "TypeError", import: "TypeError" },
+  "./skiplink": { require: "TypeError", import: "SyntaxError" },
+  "./select": { require: "TypeError", import: "SyntaxError" },
+  "./pagination": { require: "TypeError", import: "SyntaxError" },
+  "./input": { require: "TypeError", import: "SyntaxError" },
+  "./pill": { require: "TypeError", import: "SyntaxError" },
+  "./tabs": { require: "TypeError", import: "SyntaxError" },
+  "./checkbox": { require: "TypeError", import: "TypeError" },
+  "./hooks": { require: "TypeError", import: "SyntaxError" },
+  "./toast": { require: "TypeError", import: "SyntaxError" },
+  "./radio": { require: "TypeError", import: "SyntaxError" },
+  "./accordion": { require: "TypeError", import: "TypeError" },
+  "./button": { require: "TypeError", import: "SyntaxError" },
+  "./alert-dialog": { require: "TypeError", import: "SyntaxError" },
+  "./dialog": { require: "TypeError", import: "SyntaxError" },
+  "./toggle": { require: "TypeError", import: "SyntaxError" },
+  "./date-picker": { require: "TypeError", import: "SyntaxError" },
+  "./daterange-picker": { require: "TypeError", import: "SyntaxError" },
+  "./theme-switch": { require: "TypeError", import: "SyntaxError" },
 };
+
+// How `subpath`'s outcome through `condition` differs from the list above, or
+// undefined if it doesn't
+function reactServerChange(
+  subpath: string,
+  condition: Condition,
+  outcome: string | undefined,
+): string | undefined {
+  const listed = reactServerThrows[subpath]?.[condition];
+  if (outcome === (listed ?? "loads")) return undefined;
+  const does = `"${subpath}" ${outcome === "loads" ? "loads" : `throws ${outcome}`} through \`${condition}\` under react-server`;
+  if (!listed)
+    return `${does}, but isn't listed. If it may throw, list it in reactServerThrows.`;
+  if (outcome === "loads")
+    return `${does}, but is listed to throw ${listed}. If it should load, take it out of reactServerThrows.`;
+  return `${does}, but is listed to throw ${listed}. If that's right, change it in reactServerThrows.`;
+}
 
 describe.each(conditions)(
   "every exported entry, loaded through `%s` under React's react-server build",
   { timeout },
   (condition) => {
-    test("loads or throws as on main", async () => {
+    test("loads, unless it's listed to throw", async () => {
       const { createContext, results } = await reactServerRun[condition]();
-      const { listed, rest } = reactServer[condition];
-      const named = Object.entries(listed as Record<string, string[]>);
       expect(createContext).toBe("undefined");
-      expect(results).toEqual(
-        Object.fromEntries(
-          subpaths.map((subpath) => [
-            subpath,
-            reactServer.loads.includes(subpath)
-              ? "loads"
-              : (named.find(([, entries]) => entries.includes(subpath))?.[0] ??
-                rest),
-          ]),
+      expect(Object.keys(results)).toEqual(subpaths);
+      expect(
+        subpaths.flatMap(
+          (subpath) =>
+            reactServerChange(subpath, condition, results[subpath]) ?? [],
         ),
-      );
+      ).toEqual([]);
     });
   },
 );

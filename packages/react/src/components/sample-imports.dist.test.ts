@@ -1,5 +1,5 @@
 // Every import of this package that a reader can copy from the docs pages
-// (all of `apps/docs/content`, EN and MS), and from the Breadcrumb and
+// (all of `apps/docs/content`, EN and MS), and from the Breadcrumb, Tabs and
 // AnnounceBar stories' doc comments, names an entry the package exports and
 // only names that entry exports, as TypeScript finds them in the built
 // declarations (#278). The Breadcrumb develop pages' first Code tab imported
@@ -49,7 +49,11 @@ function pageSamples(): Sample[] {
 }
 
 // The story files whose doc comments are checked
-const checkedStories = ["announce-bar.stories.tsx", "breadcrumb.stories.tsx"];
+const checkedStories = [
+  "announce-bar.stories.tsx",
+  "breadcrumb.stories.tsx",
+  "tabs.stories.tsx",
+];
 
 // Every fenced code block in any doc comment of those story files. Most sit
 // in the JSDoc on `meta`, which Storybook shows as the story's docs page.
@@ -164,7 +168,7 @@ describe.each([
   // about 480 on the pages and one in each story's Usage block today), not
   // that they're all right.
   { from: "docs pages", samples: pageSamples, atLeast: 400 },
-  { from: "stories' doc comments", samples: storySamples, atLeast: 2 },
+  { from: "stories' doc comments", samples: storySamples, atLeast: 3 },
 ])("imports of the package in the $from", ({ samples, atLeast }) => {
   const imports = packageImports(samples());
 

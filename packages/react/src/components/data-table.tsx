@@ -246,11 +246,16 @@ interface DataTableProps<TData extends Record<string, any>> {
   emptyState?: ReactNode;
 }
 
+// Table sets `--table-pin-<side>-release` to `auto` while a side's pinned
+// columns leave too little room for the others (ADR-0022). Each cell then has
+// `auto` for its offset (`getPinnedOffset`), so it doesn't stick, for its
+// `z-index`, so it passes under a side still pinned, and for its edge
+// shadow's width, which leaves nothing to draw.
 const pin_cva = cva(["bg-bg-white"], {
   variants: {
     pin_direction: {
-      left: "sticky z-10",
-      right: "sticky z-10 pl-2",
+      left: "sticky z-[var(--table-pin-left-release,10)]",
+      right: "sticky z-[var(--table-pin-right-release,10)] pl-2",
       false: "",
     },
     pin_last: {
@@ -263,13 +268,13 @@ const pin_cva = cva(["bg-bg-white"], {
       pin_direction: ["left"],
       pin_last: true,
       className:
-        "before:right-0 before:border-none before:bottom-0 before:pointer-events-none before:absolute before:w-1 before:bg-transparent before:h-full before:py-0 before:shadow-[inset_3px_0_8px_-8px]",
+        "before:right-0 before:border-none before:bottom-0 before:pointer-events-none before:absolute before:w-[var(--table-pin-left-release,4px)] before:bg-transparent before:h-full before:py-0 before:shadow-[inset_3px_0_8px_-8px]",
     },
     {
       pin_direction: ["right"],
       pin_last: true,
       className:
-        "before:left-0 before:border-none before:bottom-0 before:pointer-events-none before:absolute before:w-1 before:bg-transparent before:h-full before:py-0 before:shadow-[inset_-3px_0_8px_-8px]",
+        "before:left-0 before:border-none before:bottom-0 before:pointer-events-none before:absolute before:w-[var(--table-pin-right-release,4px)] before:bg-transparent before:h-full before:py-0 before:shadow-[inset_-3px_0_8px_-8px]",
     },
   ],
 });
@@ -332,8 +337,9 @@ const DataTableContext = sharedContext<DataTableContextProps>(
   },
 );
 
-interface DataTableProviderProps<TData extends Record<string, any>>
-  extends DataTableProps<TData> {
+interface DataTableProviderProps<
+  TData extends Record<string, any>,
+> extends DataTableProps<TData> {
   children: ReactNode;
 }
 const DataTableProvider = <TData extends Record<string, any>>({
@@ -819,7 +825,7 @@ const RadioColumn = <TData extends Record<string, any>>() => {
             "has-[:checked]:bg-primary-600 has-[:checked]:border-transparent has-[:disabled]:text-[color:GrayText] has-[:disabled]:has-[:checked]:opacity-30",
             // Checked, it's filled, so the ring is 2px, outside a 2px fr-gap
             // band that separates it from the fill
-            "has-[:checked:focus-visible]:ring-2 has-[:checked:focus-visible]:ring-offset-2 has-[:checked:focus-visible]:ring-offset-fr-gap",
+            "has-[:checked:focus-visible]:ring-offset-fr-gap has-[:checked:focus-visible]:ring-2 has-[:checked:focus-visible]:ring-offset-2",
           )}
         >
           <input
@@ -933,21 +939,24 @@ const getPinnedSide = <TData extends Record<string, any>>(
  * `getPinnedVisibleLeafColumns` gives. Until Table has measured them, on the
  * server and before hydration, the offset falls back to the sum of TanStack's
  * sizes. A pinned group header cell isn't in the last row: it reads its first
- * or last leaf's offset (`getHeaderPinningStyles`).
+ * or last leaf's offset (`getHeaderPinningStyles`). While Table releases the
+ * side, the offset is `auto` (`pin_cva`).
  */
 const getPinnedOffset = <TData extends Record<string, any>>(
   column: Column<DataTableFeatures, TData>,
   position: "start" | "end",
 ) => {
+  const released = (offset: string) =>
+    `var(--table-pin-${position === "start" ? "left" : "right"}-release, ${offset})`;
   const fallback = `${position === "start" ? column.getStart("start") : column.getAfter("end")}px`;
   const leaves = column.table.getPinnedVisibleLeafColumns(position);
   const index = leaves.findIndex((leaf) => leaf.id === column.id);
-  if (index < 0) return fallback;
+  if (index < 0) return released(fallback);
   const [side, n] =
     position === "start"
       ? ["left", index]
       : ["right", leaves.length - 1 - index];
-  return `var(--table-pin-${side}-${n}, ${fallback})`;
+  return released(`var(--table-pin-${side}-${n}, ${fallback})`);
 };
 
 const getCommonPinningStyles = <TData extends Record<string, any>>(

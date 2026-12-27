@@ -42,6 +42,20 @@ type Cover = Partial<Record<keyof typeof coverProperties, number>>;
 const pinProperty = (side: "left" | "right", n: number) =>
   `--table-pin-${side}-${n}`;
 
+/**
+ * The custom property Table sets to `auto` on its scroll wrapper while the
+ * columns pinned to `side` scroll with the table, for want of room (ADR-0022).
+ * DataTable's pinned cells read it, and spell the same name.
+ */
+const releaseProperty = (side: "left" | "right") =>
+  `--table-pin-${side}-release`;
+
+/**
+ * The least room, in pixels, that pinned columns leave the others. With less,
+ * the right ones scroll with the table, and then the left ones.
+ */
+const leastRoom = 100;
+
 /** A header cell that sticks to a side, and the width it renders */
 type PinnedCell = { cell: Element; width: number };
 
@@ -137,13 +151,33 @@ function setProperties(
 }
 
 /**
+ * Scrolls `box` sideways until its focused control, if it has one, is clear of
+ * its edges and of what `cover` says sticks there. The page doesn't scroll, as
+ * it would with `scrollIntoView()`: the control may be far off screen.
+ */
+function revealFocus(box: HTMLElement, cover: Cover) {
+  const { activeElement } = box.ownerDocument;
+  if (!activeElement || !box.contains(activeElement)) return;
+  const control = activeElement.getBoundingClientRect();
+  const left = box.getBoundingClientRect().left + box.clientLeft;
+  // 4px more, as in the scroll padding
+  const start = left + (cover.left ?? 0) + 4;
+  const end = left + box.clientWidth - (cover.right ?? 0) - 4;
+  if (control.left < start) box.scrollLeft += control.left - start;
+  else if (control.right > end)
+    box.scrollLeft += Math.min(control.right - end, control.left - start);
+}
+
+/**
  * Publishes, on the scroll wrapper `box`, the offset each of `table`'s
  * pinned header cells sticks at (#288), and pads `box` by how far its sticky
  * header and pinned columns reach into it, so focus, `focus()` and
  * `scrollIntoView()` stop clear of them (WCAG 2.2 SC 2.4.11). Both follow
  * the sizes of the header and its cells in one measurement, so the padding
- * is never a step behind the offsets. Runs after every render too, as pins
- * or a header can change without any size changing.
+ * is never a step behind the offsets. Where the pinned columns leave the
+ * others too little room, it releases them, a side at a time (ADR-0022). Runs
+ * after every render too, as pins or a header can change without any size
+ * changing.
  */
 function useStickyMeasurements(
   box: RefObject<HTMLDivElement | null>,
@@ -152,15 +186,35 @@ function useStickyMeasurements(
   const observer = useRef<ResizeObserver>(undefined);
   const observed = useRef(new Set<Element>());
   const published = useRef(new Set<string>());
+  const released = useRef(new Set<"left" | "right">());
 
   const pad = useCallback(() => {
     if (!box.current || !table.current) return;
-    const style = box.current.style;
+    const { style, clientWidth, scrollWidth } = box.current;
+    // Released cells don't stick, so measure with every side pinned
+    for (const side of released.current)
+      style.removeProperty(releaseProperty(side));
     const sticky = findSticky(table.current);
     // The offsets first, so the cover reads the offsets they resolve to
     const offsets = sticky ? measureOffsets(sticky) : {};
     published.current = setProperties(style, offsets, published.current);
-    const cover = sticky ? measureCover(sticky) : {};
+    let cover = sticky ? measureCover(sticky) : {};
+    const release = new Set<"left" | "right">();
+    if (sticky && scrollWidth > clientWidth)
+      for (const side of ["right", "left"] as const) {
+        const room = clientWidth - (cover.left ?? 0) - (cover.right ?? 0);
+        if (room >= leastRoom) break;
+        if (cover[side] === undefined) continue;
+        style.setProperty(releaseProperty(side), "auto");
+        release.add(side);
+        // Measured again, as a cell an author makes sticky on a plain Table
+        // doesn't read the property, and still sticks
+        cover = measureCover(sticky);
+      }
+    // A control in a column that has just let go can be out of view
+    const letGo = [...release].some((side) => !released.current.has(side));
+    released.current = release;
+    if (letGo) revealFocus(box.current, cover);
     const sizes: Record<string, string> = {};
     for (const [side, property] of Object.entries(coverProperties)) {
       const value = cover[side as keyof Cover];
@@ -168,12 +222,15 @@ function useStickyMeasurements(
     }
     setProperties(style, sizes, Object.values(coverProperties));
     // Follow the sizes of the header and its last row's cells, which change
-    // with their content, a widened column or the window, and the table's,
-    // which changes when a header is added or removed
+    // with their content, a widened column or the window, the table's, which
+    // changes when a header is added or removed, and the wrapper's, which
+    // changes the room pinned columns leave
     const watch = observer.current;
     if (!watch) return;
     const next = new Set<Element>(
-      sticky ? [table.current, sticky.thead, ...sticky.cells] : [table.current],
+      sticky
+        ? [box.current, table.current, sticky.thead, ...sticky.cells]
+        : [box.current, table.current],
     );
     for (const element of observed.current)
       if (!next.has(element)) watch.unobserve(element);
@@ -193,9 +250,11 @@ function useStickyMeasurements(
       for (const property of [
         ...Object.values(coverProperties),
         ...published.current,
+        ...[...released.current].map(releaseProperty),
       ])
         wrapper?.style.removeProperty(property);
       published.current = new Set();
+      released.current = new Set();
     };
   }, [box, pad]);
 
@@ -227,6 +286,8 @@ const Table: ForwardRefExoticComponent<ComponentProps<"table">> = forwardRef(
         ref={box}
         className={clx(
           "relative isolate w-full overflow-auto",
+          // A table inside a cell of another doesn't take its releases
+          "[--table-pin-left-release:initial] [--table-pin-right-release:initial]",
           // The sticky header's and pinned columns' sizes, measured above,
           // and 4px more, so a focused control's ring and forced-colours
           // outline clear them too. An unset size leaves its side `auto`.
@@ -247,7 +308,11 @@ Table.displayName = "Table";
 
 const TableHeader: ForwardRefExoticComponent<ComponentProps<"thead">> =
   forwardRef(({ className, ...props }, ref) => (
-    <thead ref={ref} className={clx("sticky top-0 z-20", className)} {...props} />
+    <thead
+      ref={ref}
+      className={clx("sticky top-0 z-20", className)}
+      {...props}
+    />
   ));
 TableHeader.displayName = "TableHeader";
 

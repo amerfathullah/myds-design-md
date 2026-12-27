@@ -148,7 +148,7 @@ const mainPinning = {
   },
 };
 
-test("the docs' Pinned Columns preview and Storybook's PinnedColumns keep main's pinned offsets and widths, and table width", async () => {
+test("the docs' Pinned Columns preview and Storybook's PinnedColumns keep main's pinned widths and table width, and its offsets where they have room", async () => {
   const actual = {};
   for (const width of [390, 1280])
     await withPage(width, async (page) => {
@@ -159,12 +159,24 @@ test("the docs' Pinned Columns preview and Storybook's PinnedColumns keep main's
         );
       }
     });
-  assert.deepEqual(
-    actual,
-    Object.fromEntries(
-      Object.keys(actual).map((key) => [key, mainPinning[key.split(",")[0]]]),
+  // On a phone, the pins leave less than 100px. The preview's Action lets go,
+  // and all of the story's pins do (#381).
+  const released = ({ width, rows }, cell) => ({
+    width,
+    rows: rows.map((row) => row.map((is) => is.replace(cell, "$1auto;"))),
+  });
+  assert.deepEqual(actual, {
+    "pinned-docs, 390px": released(
+      mainPinning["pinned-docs"],
+      /^(right right: )\w+;/,
     ),
-  );
+    "pinned-story, 390px": released(
+      mainPinning["pinned-story"],
+      /^(\w+ \w+: )\w+;/,
+    ),
+    "pinned-docs, 1280px": mainPinning["pinned-docs"],
+    "pinned-story, 1280px": mainPinning["pinned-story"],
+  });
 });
 
 // The widen button of the column headed `name` in the table `table`

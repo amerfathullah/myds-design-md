@@ -707,10 +707,10 @@ describe("Server rendering a pinned DataTable", () => {
       renderToString(createElement(DataTable<Row>, { columns, data, pin })),
     );
     expect(header).toEqual({
-      A: "left:var(--table-pin-left-0, 0px)",
-      B: "left:var(--table-pin-left-1, 100px)",
-      D: "right:var(--table-pin-right-1, 60px)",
-      E: "right:var(--table-pin-right-0, 0px)",
+      A: "left:var(--table-pin-left-release, var(--table-pin-left-0, 0px))",
+      B: "left:var(--table-pin-left-release, var(--table-pin-left-1, 100px))",
+      D: "right:var(--table-pin-right-release, var(--table-pin-right-1, 60px))",
+      E: "right:var(--table-pin-right-release, var(--table-pin-right-0, 0px))",
     });
     expect(Object.values(body!)).toEqual(Object.values(header!));
   });
@@ -729,10 +729,13 @@ describe("Server rendering a pinned DataTable", () => {
         }),
       ),
     );
-    expect(groups).toEqual({ Group: "right:var(--table-pin-right-0, 0px)" });
+    expect(groups).toEqual({
+      Group:
+        "right:var(--table-pin-right-release, var(--table-pin-right-0, 0px))",
+    });
     expect(leaves).toEqual({
-      D: "right:var(--table-pin-right-1, 60px)",
-      E: "right:var(--table-pin-right-0, 0px)",
+      D: "right:var(--table-pin-right-release, var(--table-pin-right-1, 60px))",
+      E: "right:var(--table-pin-right-release, var(--table-pin-right-0, 0px))",
     });
   });
 });

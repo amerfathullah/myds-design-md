@@ -1508,6 +1508,8 @@ Anda boleh menyangkut lajur ke kiri atau kanan jadual dengan menetapkan sifat `p
 - `left`: Array ID lajur untuk disangkut ke kiri.
 - `right`: Array ID lajur untuk disangkut ke kanan.
 
+Pada skrin yang sempit, lajur yang disangkut boleh mengambil sebahagian besar jadual. Apabila lajur itu meninggalkan kurang daripada 100px untuk lajur lain, lajur yang disangkut di kanan akan menatal bersama jadual. Jika itu tidak mencukupi, lajur yang disangkut di kiri juga akan menatal. Lajur itu disangkut semula apabila ada ruang, jadi anda tidak perlu mengubah `pin` untuk telefon. Untuk mengekalkan lajur tersangkut pada telefon, sangkut seberapa sedikit dan seberapa sempit lajur yang boleh.
+
 <Tabs items={["Pratonton", "Kod"]}>
  <Tab value="Pratonton">
     <div className="not-prose flex flex-col gap-3 items-center">
@@ -1793,7 +1795,7 @@ Anda boleh menambah kaki per lajur dengan menetapkan `footer` dalam objek **Colu
       type: "string | (context) => ReactNode",
     },
     size: {
-      description: "Lebar pilihan lajur, dalam px. Jadual masih menyusun lajur mengikut kandungannya, jadi lajur boleh dipaparkan lebih lebar atau lebih sempit. Lajur yang disematkan melekat pada lebar yang dipaparkan, jadi lajur yang disematkan pada sisi yang sama tidak bertindih atau meninggalkan ruang kosong (kecuali jika lajur itu lebih lebar daripada kotak jadual)",
+      description: "Lebar pilihan lajur, dalam px. Jadual masih menyusun lajur mengikut kandungannya, jadi lajur boleh dipaparkan lebih lebar atau lebih sempit. Lajur yang disematkan melekat pada lebar yang dipaparkan, jadi lajur yang disematkan pada sisi yang sama tidak bertindih atau meninggalkan ruang kosong (pada skrin yang sempit, lajur itu boleh menatal bersama jadual; lihat Lajur Tersangkut)",
       type: "number",
     },
     cell: {

@@ -26,6 +26,12 @@ import { Button } from "./button";
 import { cva } from "class-variance-authority";
 import { Slot } from "@radix-ui/react-slot";
 import { sharedContext } from "../utils/registry";
+import {
+  dialogPart,
+  followParts,
+  stickyPart,
+  type FollowedParts,
+} from "../utils/dialog-parts";
 import { focusTop, focusWithoutScroll } from "../utils/focus";
 import { InDialogContext } from "../utils/layer";
 import {
@@ -36,7 +42,7 @@ import {
   type Opener,
   type OpenerRecord,
 } from "../utils/opener";
-import { setRef } from "../utils/set-ref";
+import { useBothRefs } from "../utils/set-ref";
 import { takeEscape } from "../utils/take-escape";
 
 // Runs before the browser paints, as a layout effect. On the server, where
@@ -201,17 +207,18 @@ const DialogBody: ForwardRefExoticComponent<DialogBodyProps> = forwardRef(
     const [mounted, setMounted] = useState(false);
     useBeforePaint(() => setMounted(true), []);
     const opener = useRef<Opener | null>(null);
-    // The content goes to the author's ref too, with any cleanup it returns.
-    // It carries the record for a dialog that opens from it.
-    const setContent = useCallback(
-      (content: HTMLDivElement | null) => {
-        if (content) keepRecord(content, opener);
-        takeEscape(content);
-        const cleanup = setRef(ref, content);
-        if (typeof cleanup === "function") return () => void cleanup();
-      },
-      [ref],
-    );
+    const parts = useRef<FollowedParts | null>(null);
+    // The content carries the record for a dialog that opens from it. Its
+    // header, footer and close cross are in the page by now, so they stick, if
+    // they do, before the browser paints.
+    const ownContent = useCallback((content: HTMLDivElement | null) => {
+      if (content) keepRecord(content, opener);
+      takeEscape(content);
+      parts.current?.stop();
+      parts.current = content && followParts(content);
+    }, []);
+    const setContent = useBothRefs(ref, ownContent);
+    useBeforePaint(() => parts.current?.update());
     if (!mounted) return null;
 
     return (
@@ -240,8 +247,11 @@ const DialogBody: ForwardRefExoticComponent<DialogBodyProps> = forwardRef(
             "border-otl-gray-200 border",
             "bg-bg-white",
             // Taller than the screen, it scrolls (#567). The keyboard scrolls
-            // a control 4px clear of its top or bottom, room for a focus ring
-            "max-h-[calc(100dvh-36px)] scroll-py-1 overflow-y-auto",
+            // a control 4px clear of its top or bottom, room for a focus ring,
+            // or of the header or footer stuck there, which followParts
+            // measures (#569)
+            "max-h-[calc(100dvh-36px)] overflow-y-auto",
+            "scroll-pt-[calc(var(--dialog-header-height,0px)+4px)] scroll-pb-[calc(var(--dialog-footer-height,0px)+4px)]",
             // Room for the close cross, with its 16px on both sides, so that
             // a dialog of a line or two doesn't scroll to show it
             !hideClose && "min-h-18",
@@ -312,8 +322,14 @@ const DialogBody: ForwardRefExoticComponent<DialogBodyProps> = forwardRef(
             </InDialogContext.Provider>
             {!hideClose && (
               <DialogClose
+                {...dialogPart("close")}
                 className={clx(
                   "absolute top-4 right-4",
+                  // With a header that sticks, it stays in its corner. It's
+                  // last in the page, so it goes first in the column, and its
+                  // margins, which `followParts` sets, take up no height
+                  "data-sticks:sticky data-sticks:top-(--dialog-part-inset) data-sticks:right-auto data-sticks:z-51 data-sticks:-order-1 data-sticks:m-(--dialog-close-margin) data-sticks:shrink-0",
+                  "data-sticks:scroll-mt-[calc(-1*var(--dialog-header-height,0px)-4px)]",
                   "grid place-content-center",
                   "text-txt-black-900",
                   "disabled:pointer-events-none",
@@ -341,24 +357,42 @@ interface DialogHeaderProps extends ComponentProps<"div"> {
   border?: boolean;
 }
 
-const dialog_header_cva = cva("flex w-full flex-col text-left px-6 pt-6", {
-  variants: {
-    border: {
-      true: "border-otl-gray-200 border-b pb-4.5 mb-6",
-      false: "pb-2",
+// DialogBody marks a header or footer of its own with `data-sticks` while it
+// sticks. `stickyPart` has the classes both take then.
+const dialog_header_cva = cva(
+  [
+    "flex w-full flex-col text-left px-6 pt-6",
+    "data-sticks:top-(--dialog-part-inset) data-sticks:rounded-t-[inherit]",
+    // It covers the top of the ring DialogBody draws inside its edges when it
+    // has focus itself, so it draws that part
+    "[:focus-visible>&[data-sticks]]:shadow-[inset_3px_3px_var(--color-fr-primary),inset_-3px_3px_var(--color-fr-primary)]",
+    // Its controls are in view already, so focus on one doesn't scroll the
+    // content: this cancels DialogBody's scroll padding
+    "data-sticks:**:scroll-mt-[calc(-1*var(--dialog-header-height,0px)-4px)]",
+  ],
+  {
+    variants: {
+      border: {
+        true: "border-otl-gray-200 border-b pb-4.5 mb-6",
+        // While content passes under it, a line that takes no room
+        false:
+          "pb-2 data-covers:after:border-otl-gray-200 data-covers:after:absolute data-covers:after:inset-x-0 data-covers:after:top-full data-covers:after:border-b",
+      },
+    },
+    defaultVariants: {
+      border: false,
     },
   },
-  defaultVariants: {
-    border: false,
-  },
-});
+);
 
 const DialogHeader: ForwardRefExoticComponent<DialogHeaderProps> = forwardRef(
   ({ className, border, ...props }, ref) => {
+    const { mark, classes } = stickyPart("header", className);
     return (
       <div
         ref={ref}
-        className={clx(dialog_header_cva({ border }), className)}
+        {...mark}
+        className={clx(dialog_header_cva({ border }), classes, className)}
         {...props}
       />
     );
@@ -387,6 +421,9 @@ interface DialogFooterProps extends ComponentProps<"div"> {
 const dialog_footer_cva = cva(
   [
     "flex w-full justify-between items-end p-6 gap-3",
+    "data-sticks:bottom-(--dialog-part-inset) data-sticks:rounded-b-[inherit]",
+    "[:focus-visible>&[data-sticks]]:shadow-[inset_3px_-3px_var(--color-fr-primary),inset_-3px_-3px_var(--color-fr-primary)]",
+    "data-sticks:**:scroll-mb-[calc(-1*var(--dialog-footer-height,0px)-4px)]",
     "[&>*]:w-full sm:[&>*]:w-auto",
     "[&>button]:place-content-center",
   ],
@@ -399,7 +436,9 @@ const dialog_footer_cva = cva(
       },
       border: {
         true: "border-otl-gray-200 border-t",
-        false: "",
+        // While content passes under it, a line that takes no room
+        false:
+          "data-covers:after:border-otl-gray-200 data-covers:after:absolute data-covers:after:inset-x-0 data-covers:after:bottom-full data-covers:after:border-t",
       },
     },
     defaultVariants: {
@@ -464,6 +503,7 @@ const DialogFooter: ForwardRefExoticComponent<DialogFooterProps> = forwardRef(
     const start = align === "start";
     const items = flatten(children);
     const actions = flatten(action, "action");
+    const { mark, classes } = stickyPart("footer", className);
     const row = (
       <div
         key="row"
@@ -475,7 +515,14 @@ const DialogFooter: ForwardRefExoticComponent<DialogFooterProps> = forwardRef(
       </div>
     );
     return (
-      <div className={clx(dialog_footer_cva({ border, align }), className)}>
+      <div
+        {...mark}
+        className={clx(
+          dialog_footer_cva({ border, align }),
+          classes,
+          className,
+        )}
+      >
         {start ? [row, ...reverseKeepingText(actions)] : [...actions, row]}
       </div>
     );

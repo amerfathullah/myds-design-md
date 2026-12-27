@@ -1,7 +1,8 @@
 // The page dialog-scroll.test.mjs renders in Chromium, as `window.scenario`:
 // `"dialog"`, a Dialog with a header, a text, a field and four stacked
 // actions; `"alert"`, an AlertDialog with a long message; `"long"`, a Dialog
-// whose text is taller than any window, with its only controls after it;
+// whose text is taller than any window, with its only controls after it, in a
+// footer that's `static`, so that it scrolls away (#569);
 // `"cancel"`, the same with `autoFocus` on Cancel; or `"short"`, a Dialog of
 // two lines without padding, shorter than its close cross needs.
 // `window.className` goes to the dialog. The page behind is taller than the window. The test bundles this
@@ -79,7 +80,7 @@ const scenarios = {
         <DialogContent>
           <DialogDescription>{message.repeat(200)}</DialogDescription>
         </DialogContent>
-        <DialogFooter>
+        <DialogFooter className="static">
           <Button variant="primary-fill">Setuju</Button>
           <Button variant="default-outline" autoFocus={cancel}>
             Batal

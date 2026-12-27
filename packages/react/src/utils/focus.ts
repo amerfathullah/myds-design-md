@@ -4,6 +4,8 @@
  * re-export any of this.
  */
 
+import { shownRange } from "./dialog-parts";
+
 /** What can take focus */
 export const FOCUSABLE = [
   "a[href]",
@@ -47,9 +49,9 @@ export function focusWithoutScroll(element: HTMLElement) {
 /**
  * Moves focus to `dialog` itself, for it to open at its top, when the control
  * Radix would focus as it opens is out of view, past the end of what the
- * dialog shows before it scrolls. Radix takes the first control Tab reaches
- * that isn't a link. Returns whether it moved focus: not when something in the
- * dialog, such as an `autoFocus`, already has it.
+ * dialog shows before it scrolls, or behind its stuck footer. Radix takes the
+ * first control Tab reaches that isn't a link. Returns whether it moved focus:
+ * not when something in the dialog, such as an `autoFocus`, already has it.
  */
 export function focusTop(dialog: HTMLElement) {
   if (dialog.contains(dialog.ownerDocument.activeElement)) return false;
@@ -59,9 +61,10 @@ export function focusTop(dialog: HTMLElement) {
   if (!first) return false;
   // What sticks out of a dialog that doesn't clip it is in view
   if (getComputedStyle(dialog).overflowY === "visible") return false;
-  const shown = dialog.getBoundingClientRect();
+  const range = shownRange(dialog, first);
+  if (!range) return false;
   const { bottom } = first.getBoundingClientRect();
-  return bottom > shown.bottom && focusWithoutScroll(dialog);
+  return bottom > range.end && focusWithoutScroll(dialog);
 }
 
 /**

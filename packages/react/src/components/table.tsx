@@ -1,5 +1,6 @@
 import { QuestionCircleIcon } from "../icons";
 import { clx } from "../utils";
+import { leastRoom } from "../utils/least-room";
 import { setRef } from "../utils/set-ref";
 import {
   forwardRef,
@@ -49,12 +50,6 @@ const pinProperty = (side: "left" | "right", n: number) =>
  */
 const releaseProperty = (side: "left" | "right") =>
   `--table-pin-${side}-release`;
-
-/**
- * The least room, in pixels, that pinned columns leave the others. With less,
- * the right ones scroll with the table, and then the left ones.
- */
-const leastRoom = 100;
 
 /** A header cell that sticks to a side, and the width it renders */
 type PinnedCell = { cell: Element; width: number };

@@ -654,9 +654,36 @@ You can add special actions to the dialog by utilising the `action` prop on the 
 
 ### Long dialogs
 
-A dialog is never taller than the screen, less 18px at its top and bottom. When its content is taller, as when a user zooms to 400%, the whole dialog scrolls, and the control the keyboard moves to scrolls into view.
+A dialog is never taller than the screen, less 18px at its top and bottom. When its content is taller, as when a user zooms to 400%, it scrolls, and the control the keyboard moves to scrolls into view.
 
-It opens at its top, so the title is read first. When the first control isn't in view there, focus at open goes to the dialog itself instead. An `autoFocus` inside the dialog, or an `onOpenAutoFocus` that calls `event.preventDefault()`, still decides.
+The header, the footer and the close button stay in view while the content scrolls between them, and a line shows where content passes under one. When they'd leave the content less than 100px, as at 400% zoom, the footer scrolls with the content, and if that isn't enough, the header and the close button do too.
+
+This needs `DialogHeader` and `DialogFooter` straight inside `DialogBody`. Inside a wrapper, such as a `<form>` around both, they scroll with the content. So put the form inside `DialogContent`, and give its submit button the form's `id`:
+
+```tsx copy title="A form in a long dialog"
+<DialogBody>
+  <DialogHeader border>
+    <DialogTitle>Edit profile</DialogTitle>
+  </DialogHeader>
+  <DialogContent>
+    <form id="profile" onSubmit={save}>
+      {/* Fields */}
+    </form>
+  </DialogContent>
+  <DialogFooter border>
+    <DialogClose>
+      <Button variant="default-outline">Cancel</Button>
+    </DialogClose>
+    <Button type="submit" form="profile" variant="primary-fill">
+      Save
+    </Button>
+  </DialogFooter>
+</DialogBody>
+```
+
+To let a header or footer scroll with the content, pass it `className="static"`. The close button goes with the header. While it stays in view, a header or footer takes `DialogBody`'s background colour, to cover what passes under it. If you give `DialogBody` a see-through background, or an image, give them a solid colour of their own.
+
+It opens at its top, so the title is read first. When the first control isn't in view there, or is behind the footer, focus at open goes to the dialog itself instead. An `autoFocus` inside the dialog, or an `onOpenAutoFocus` that calls `event.preventDefault()`, still decides.
 
 A `max-h-*` in `DialogBody`'s `className` replaces the height. A dialog that scrolls cuts off anything you place past its edges. To show it, pass `className="overflow-visible"`, and make sure the dialog fits a short screen another way.
 

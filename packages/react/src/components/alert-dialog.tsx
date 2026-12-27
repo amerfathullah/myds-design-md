@@ -72,7 +72,8 @@ const AlertDialogAction: ForwardRefExoticComponent<AlertDialogActionProps> =
     return (
       <DialogFooter
         ref={ref}
-        className={clx("px-0 pb-0", className)}
+        // It scrolls with the message, unlike a Dialog's footer (ADR-0025)
+        className={clx("static px-0 pb-0", className)}
         {...props}
       >
         {children}

@@ -330,9 +330,9 @@ function contrast(a, b) {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
-// The pixels of `clip` that differ between two screenshots: how many rows they
-// span, and the commonest one's colour in each, `line` in the first and
-// `behind` in the second
+// The pixels of `clip` that differ between two screenshots: the `rows` they're
+// on, from the clip's top, and their commonest `colours`, each as the first
+// screenshot's, the second's and how many pixels
 const changed = (shot, clip, other) =>
   decoder.evaluate(
     async ([clip, ...shots]) => {
@@ -348,9 +348,13 @@ const changed = (shot, clip, other) =>
         const key = JSON.stringify(pair);
         counts[key] = (counts[key] ?? 0) + 1;
       }
-      const [commonest] = Object.entries(counts).sort((p, q) => q[1] - p[1]);
-      const [line, behind] = commonest ? JSON.parse(commonest[0]) : [];
-      return { rows: rows.size, line, behind };
+      return {
+        rows: [...rows],
+        colours: Object.entries(counts)
+          .sort((p, q) => q[1] - p[1])
+          .slice(0, 4)
+          .map(([pair, count]) => [...JSON.parse(pair), count]),
+      };
     },
     [clip, ...[shot, other].map((s) => s.toString("base64"))],
   );
@@ -458,17 +462,20 @@ test("today is underlined in every mode, and the open caption toggle under force
 });
 
 test("today's underline is 2px, in the number's colour, at 3:1 or more against what's behind it, at rest and hovered", () => {
-  for (const [name, { underlines }] of Object.entries(readings)) {
+  const wrong = Object.entries(readings).flatMap(([name, { underlines }]) => {
     assert.equal(Object.keys(underlines).length, 12);
-    for (const [day, { rows, line, behind, text }] of Object.entries(
-      underlines,
-    )) {
-      assert.equal(rows, 2, `${name}: ${day}`);
-      assert.deepEqual(line, text, `${name}: ${day}`);
-      const ratio = contrast(line, behind);
-      assert.ok(ratio >= 3, `${name}: ${day} is ${ratio}:1`);
-    }
-  }
+    return Object.entries(underlines)
+      .filter(([, { rows, colours, text }]) => {
+        const [line, behind] = colours[0] ?? [];
+        return !(
+          rows.length === 2 &&
+          `${line}` === `${text}` &&
+          contrast(line, behind) >= 3
+        );
+      })
+      .map(([day, read]) => `${name}: ${day}: ${JSON.stringify(read)}`);
+  });
+  assert.ok(wrong.length === 0, wrong.join("\n"));
 });
 
 test("a disabled today has a disabled day's text colour, focused or not", () => {

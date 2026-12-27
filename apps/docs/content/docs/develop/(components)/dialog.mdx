@@ -652,6 +652,14 @@ You can add special actions to the dialog by utilising the `action` prop on the 
   </Tab>
 </Tabs>
 
+### Long dialogs
+
+A dialog is never taller than the screen, less 18px at its top and bottom. When its content is taller, as when a user zooms to 400%, the whole dialog scrolls, and the control the keyboard moves to scrolls into view.
+
+It opens at its top, so the title is read first. When the first control isn't in view there, focus at open goes to the dialog itself instead. An `autoFocus` inside the dialog, or an `onOpenAutoFocus` that calls `event.preventDefault()`, still decides.
+
+A `max-h-*` in `DialogBody`'s `className` replaces the height. A dialog that scrolls cuts off anything you place past its edges. To show it, pass `className="overflow-visible"`, and make sure the dialog fits a short screen another way.
+
 ### Screen readers
 
 `DialogBody` renders `role="dialog"`. Use Dialog for forms, settings and other interactive content the user fills in. For a confirmation, an error or another message the user must respond to, use [AlertDialog](/docs/develop/alert-dialog), which screen readers present as an alert dialog (`role="alertdialog"`).

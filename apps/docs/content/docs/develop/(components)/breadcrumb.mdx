@@ -165,6 +165,8 @@ Use the `variant` prop to change the breadcrumb style!
 
 `BreadcrumbLink` is used for the parent page, while `BreadcrumbPage` is used for the current page. The current page is typically not clickable.
 
+`BreadcrumbPage` renders plain text with `aria-current="page"`, which marks it as the current page for screen readers. It isn't a link, and Tab skips it. If the current page must be a link, use `BreadcrumbLink` with `aria-current="page"`, for example `<BreadcrumbLink href="/your-page" aria-current="page">`. It has the parent links' colour.
+
 <Tabs items={["Preview", "Code"]}>
   <Tab value="Preview">
     <div className="not-prose space-y-2">
@@ -206,7 +208,7 @@ Use the `variant` prop to change the breadcrumb style!
 
 Crumbs that are too long will be truncated with an ellipsis. The maximum width limit is `200px`. User may hover over a plain-text crumb to see the full text.
 
-A crumb whose children aren't plain text, such as an icon, a `<span>`, a translation component or `asChild` around a router link, doesn't show its full text on hover: give it its full text in `title`. Name an icon-only crumb with `aria-label`, not `title`, for example `aria-label="Laman Utama"`.
+A crumb whose children aren't plain text, such as an icon, a `<span>`, a translation component or `asChild` around a router link, doesn't show its full text on hover: give it its full text in `title`. Name an icon-only `BreadcrumbLink` with `aria-label`, not `title`, for example `aria-label="Laman Utama"`. `BreadcrumbPage` is plain text, which ARIA doesn't allow an `aria-label` on: put visually hidden text beside its icon instead, for example `<span className="sr-only">Your Page</span>`.
 
 <Tabs items={["Preview", "Code"]}>
   <Tab value="Preview">

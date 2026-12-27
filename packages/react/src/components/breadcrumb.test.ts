@@ -156,11 +156,11 @@ describe("BreadcrumbLink asChild", () => {
   });
 });
 
-// BreadcrumbPage marks the current page with `role="link"`,
-// `aria-disabled="true"` and `aria-current="page"`. Like the other
-// Breadcrumb parts and Callout (ADR-0010), a value you pass for any of them
-// replaces the built-in one, and `undefined` removes it
-describe("BreadcrumbPage's built-in attributes", () => {
+// BreadcrumbPage is plain text marked `aria-current="page"`, not a link
+// (ADR-0024). Like the other Breadcrumb parts and Callout (ADR-0010), an
+// `aria-current` you pass replaces the built-in one, and `undefined` removes
+// it. A `role` or `aria-disabled` you pass renders as given
+describe("BreadcrumbPage's semantics", () => {
   type PageProps = Pick<
     ComponentProps<typeof BreadcrumbPage>,
     "role" | "aria-disabled" | "aria-current"
@@ -172,9 +172,9 @@ describe("BreadcrumbPage's built-in attributes", () => {
     );
   }
 
-  test("with none of them passed, renders a disabled link to the current page", () => {
+  test("with no props, renders plain text marked as the current page", () => {
     expect(renderPage()).toBe(
-      '<span role="link" aria-disabled="true" aria-current="page" class="text-txt-black-900 line-clamp-1 max-w-[200px]" title="Your Page">Your Page</span>',
+      '<span aria-current="page" class="text-txt-black-900 line-clamp-1 max-w-[200px]" title="Your Page">Your Page</span>',
     );
   });
 
@@ -215,15 +215,9 @@ describe("BreadcrumbPage's built-in attributes", () => {
     expect(attributeOf(renderPage(props), name)).toBe(value);
   });
 
-  test("`role` and `aria-disabled` of `undefined` leave only `aria-current`", () => {
-    const html = renderPage({ role: undefined, "aria-disabled": undefined });
-    expect(attributeOf(html, "role")).toBeUndefined();
-    expect(attributeOf(html, "aria-disabled")).toBeUndefined();
-    expect(attributeOf(html, "aria-current")).toBe("page");
-  });
-
-  test("passing one attribute keeps the other two built-in values", () => {
-    const html = renderPage({ role: "none" });
+  test('`role="link" aria-disabled="true"` make it a disabled link, still marked as the current page', () => {
+    const html = renderPage({ role: "link", "aria-disabled": "true" });
+    expect(attributeOf(html, "role")).toBe("link");
     expect(attributeOf(html, "aria-disabled")).toBe("true");
     expect(attributeOf(html, "aria-current")).toBe("page");
   });

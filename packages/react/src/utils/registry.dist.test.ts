@@ -567,14 +567,15 @@ describe.each(
 
 // The exported entries that throw under React's react-server build, and the
 // name of the error each throws through each condition, as measured on main
-// before the registry, which keeps it. Every other entry loads, as a new
+// before the registry, which keeps it. Only `./data-table` changed since, when
+// the CommonJS build took in TanStack Table (#435). Every other entry loads, as a new
 // component does until it imports something that needs the full React, such
 // as a Radix primitive. List an entry here only once someone has decided that
 // it may throw.
 const reactServerThrows: Record<string, Record<Condition, string>> = {
   "./navbar": { require: "TypeError", import: "SyntaxError" },
   "./table": { require: "TypeError", import: "SyntaxError" },
-  "./data-table": { require: "SyntaxError", import: "SyntaxError" },
+  "./data-table": { require: "TypeError", import: "SyntaxError" },
   "./callout": { require: "TypeError", import: "SyntaxError" },
   "./dropdown": { require: "TypeError", import: "SyntaxError" },
   "./cookie-banner": { require: "TypeError", import: "SyntaxError" },

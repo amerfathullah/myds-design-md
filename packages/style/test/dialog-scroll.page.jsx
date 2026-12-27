@@ -1,9 +1,10 @@
 // The page dialog-scroll.test.mjs renders in Chromium, as `window.scenario`:
 // `"dialog"`, a Dialog with a header, a text, a field and four stacked
 // actions; `"alert"`, an AlertDialog with a long message; `"long"`, a Dialog
-// whose text is taller than any window, with its only controls after it; or
-// `"cancel"`, the same with `autoFocus` on Cancel. `window.className` goes to
-// the dialog. The page behind is taller than the window. The test bundles this
+// whose text is taller than any window, with its only controls after it;
+// `"cancel"`, the same with `autoFocus` on Cancel; or `"short"`, a Dialog of
+// two lines without padding, shorter than its close cross needs.
+// `window.className` goes to the dialog. The page behind is taller than the window. The test bundles this
 // file with esbuild.
 import { useEffect } from "react";
 import { createRoot } from "react-dom/client";
@@ -88,6 +89,17 @@ const scenarios = {
     </Dialog>
   ),
 };
+scenarios.short = () => (
+  <Dialog>
+    <DialogTrigger>{Open}</DialogTrigger>
+    <DialogBody className={window.className}>
+      <DialogContent>
+        <DialogTitle>Disimpan</DialogTitle>
+        <DialogDescription>Perubahan anda disimpan.</DialogDescription>
+      </DialogContent>
+    </DialogBody>
+  </Dialog>
+);
 scenarios.cancel = () => scenarios.long({ cancel: true });
 
 function Page() {

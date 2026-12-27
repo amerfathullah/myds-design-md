@@ -241,6 +241,9 @@ const DialogBody: ForwardRefExoticComponent<DialogBodyProps> = forwardRef(
             // Taller than the screen, it scrolls (#567). The keyboard scrolls
             // a control 4px clear of its top or bottom, room for a focus ring
             "max-h-[calc(100dvh-36px)] scroll-py-1 overflow-y-auto",
+            // Room for the close cross, with its 16px on both sides, so that
+            // a dialog of a line or two doesn't scroll to show it
+            !hideClose && "min-h-18",
             // Its own ring, when it takes focus itself. Inset, or the screen's
             // edge could cut it off
             "focus-visible:ring-fr-primary focus-visible:ring-3 focus-visible:outline-hidden focus-visible:ring-inset",

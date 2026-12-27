@@ -57,6 +57,8 @@ export function focusTop(dialog: HTMLElement) {
     (element) => isTabbable(element) && !element.matches("a"),
   );
   if (!first) return false;
+  // What sticks out of a dialog that doesn't clip it is in view
+  if (getComputedStyle(dialog).overflowY === "visible") return false;
   const shown = dialog.getBoundingClientRect();
   const { bottom } = first.getBoundingClientRect();
   return bottom > shown.bottom && focusWithoutScroll(dialog);

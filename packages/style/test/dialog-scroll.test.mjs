@@ -49,7 +49,7 @@ before(async () => {
       logLevel: "silent",
     }),
     compile(
-      `${fullCssSources()}\n@source "${pageSource}";\n@source inline("max-h-none overflow-visible");`,
+      `${fullCssSources()}\n@source "${pageSource}";\n@source inline("max-h-none min-h-0 overflow-visible");`,
     ),
   ]);
   css = compiled;
@@ -171,6 +171,7 @@ for (const [name, scenario, viewport, focused] of [
   ["whose first control is out of view", "alert", zoomed, "the dialog"],
   ["taller than any window", "long", desktop, "the dialog"],
   ["that fits", "alert", desktop, "Kembali"],
+  ["whose only control is its close cross", "short", desktop, "Close"],
 ])
   test(`a dialog ${name} opens at its top, with focus on ${focused}`, () =>
     withDialog(scenario, viewport, async (page) => {
@@ -225,6 +226,28 @@ test("a press on a control that's partly out of view doesn't scroll the dialog",
     await page.mouse.click(160, y);
     assert.equal((await read(page)).scrolled, scrolled);
   }));
+
+test("a dialog of two lines holds its close cross, and doesn't scroll", () =>
+  withDialog("short", desktop, async (page) => {
+    const [scrolls, clear] = await dialog(page).evaluate((dialog) => {
+      const cross = dialog.querySelector("button").getBoundingClientRect();
+      const box = dialog.getBoundingClientRect();
+      return [
+        dialog.scrollHeight > dialog.clientHeight,
+        // As far from the bottom as from the top
+        Math.round(box.bottom - cross.bottom - (cross.top - box.top)),
+      ];
+    });
+    assert.deepEqual([scrolls, clear], [false, 0]);
+  }));
+
+test("with `overflow-visible`, focus at open goes to a control past the dialog's edge", () =>
+  withDialog(
+    "short",
+    desktop,
+    async (page) => assert.equal((await read(page)).focused, "Close"),
+    { className: "min-h-0 overflow-visible" },
+  ));
 
 test("an author's `max-h-none` and `overflow-visible` win", () =>
   withDialog(

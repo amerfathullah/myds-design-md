@@ -38,7 +38,8 @@ import { Skiplink } from "@/components/myds";
           </ul>
         </div>
       </nav>
-      <main id="main-content" className="flex-1" tabIndex={-1}>
+      {/* Not a <main>: this page has its own */}
+      <div id="main-content" className="flex-1 outline-none" tabIndex={-1}>
         <div className="mx-auto max-w-7xl">
           <h1 className="mb-4 text-2xl font-bold">Main Content</h1>
           <span className="text-slate-600">
@@ -51,7 +52,7 @@ import { Skiplink } from "@/components/myds";
             keyboard users and people using screen readers.
           </span>
         </div>
-      </main>
+      </div>
     </div>
   </Tab>
   <Tab value="Code">

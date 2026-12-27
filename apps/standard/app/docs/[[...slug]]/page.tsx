@@ -18,7 +18,13 @@ export default async function Page({ params }: PageProps<"/docs/[[...slug]]">) {
   const { body: MDX, toc } = await page.data.load();
 
   return (
-    <DocsPage toc={toc} full={page.data.full}>
+    <DocsPage
+      toc={toc}
+      full={page.data.full}
+      // The skip link's target. Its title lands below the sticky bars.
+      tabIndex={-1}
+      className="scroll-mt-(--fd-docs-row-3) outline-none"
+    >
       <DocsTitle className="font-body font-semibold">
         {page.data.title}
       </DocsTitle>

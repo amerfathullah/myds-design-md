@@ -1,5 +1,6 @@
 import { HomeLayout } from "fumadocs-ui/layouts/home";
 import { getMYDSConfig } from "@/app/[lang]/layout.config";
+import { HomeContainer } from "@/components/home-container";
 import Masthead from "@/components/Masthead";
 
 export default async function Layout({
@@ -12,7 +13,9 @@ export default async function Layout({
   return (
     <div>
       <Masthead lang={lang} />
-      <HomeLayout {...config}>{children}</HomeLayout>
+      <HomeLayout {...config} slots={{ container: HomeContainer }}>
+        {children}
+      </HomeLayout>
     </div>
   );
 }

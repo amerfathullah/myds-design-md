@@ -42,7 +42,11 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
 
   return (
     <>
-      <main className="xl:border-otl-divider divide-otl-divider flex min-h-screen flex-col divide-y">
+      <main
+        id="nd-page"
+        tabIndex={-1}
+        className="xl:border-otl-divider divide-otl-divider flex min-h-screen scroll-mt-14 flex-col divide-y"
+      >
         <Hero />
         <About lang={lang} />
         {previewItems.map((item, i) => (
@@ -77,42 +81,42 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
           }))}
         />
         <Feedback id="contribute" />
-        <Footer
-          ministry={t("common.names.kd")}
-          descriptionWithNewlines={`Aras 13, 14 dan 15, Blok Menara, Menara Usahawan
+      </main>
+      <Footer
+        ministry={t("common.names.kd")}
+        descriptionWithNewlines={`Aras 13, 14 dan 15, Blok Menara, Menara Usahawan
 No. 18, Persiaran Perdana, Presint 2
 Pusat Pentadbiran Kerajaan Persekutuan
 62000 Putrajaya, Malaysia.`}
-          links={[
-            {
-              title: t("Footer.designSystem"),
-              links: [
-                {
-                  name: t("Footer.designStandards"),
-                  href: links.standard,
-                },
-                {
-                  name: t("Footer.figmaBeta"),
-                  href: links.figma,
-                },
-              ],
-            },
-            {
-              title: t("Footer.openSource"),
-              links: [
-                {
-                  name: t("Footer.github"),
-                  href: links.github,
-                },
-                {
-                  name: t("Footer.figma"),
-                  href: links.figma,
-                },
-              ],
-            },
-          ]}
-        />
-      </main>
+        links={[
+          {
+            title: t("Footer.designSystem"),
+            links: [
+              {
+                name: t("Footer.designStandards"),
+                href: links.standard,
+              },
+              {
+                name: t("Footer.figmaBeta"),
+                href: links.figma,
+              },
+            ],
+          },
+          {
+            title: t("Footer.openSource"),
+            links: [
+              {
+                name: t("Footer.github"),
+                href: links.github,
+              },
+              {
+                name: t("Footer.figma"),
+                href: links.figma,
+              },
+            ],
+          },
+        ]}
+      />
     </>
   );
 }

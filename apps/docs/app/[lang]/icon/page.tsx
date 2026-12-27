@@ -14,7 +14,7 @@ export default async function IconHomepage({
   const { t } = getRosetta(lang);
   return (
     <SearchProvider>
-      <div className="container">
+      <main id="nd-page" tabIndex={-1} className="container scroll-mt-14">
         <div className="relative mb-6">
           <IconsHeroDesktopLight className="img-light hidden h-[300px] w-full min-[640px]:block" />
           <IconsHeroDesktopDark className="img-dark hidden h-[300px] w-full min-[640px]:block" />
@@ -33,7 +33,7 @@ export default async function IconHomepage({
           </div>
         </div>
         <TabFiltered />
-      </div>
+      </main>
     </SearchProvider>
   );
 }

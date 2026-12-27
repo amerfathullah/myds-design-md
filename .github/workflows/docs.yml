@@ -7,7 +7,8 @@ name: "docs"
 # fails when a docs page links to a page, a section or a component's code, or
 # imports a name, that doesn't exist (#343, #358, #360), or when a code sample
 # has a syntax error (#342).
-# It also runs the docs site's own components (#349).
+# It also runs the docs site's own components (#349), and checks that every page
+# of the docs site and apps/standard opens with a skip link (#421).
 
 on:
   push:
@@ -15,6 +16,7 @@ on:
       - "**"
     paths:
       - "apps/docs/**"
+      - "apps/standard/**"
       # The components the docs pages import, and link to the code of
       - "packages/react/src/**"
       - "packages/react/package.json"

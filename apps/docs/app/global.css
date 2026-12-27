@@ -30,6 +30,14 @@
 }
 
 /*
+ * The skip link comes first on every page, in app/[lang]/layout.tsx. Fumadocs has its own
+ * on docs pages, with no option to turn it off, so hide that one (#421).
+ */
+#nd-docs-layout > a[href="#nd-page"] {
+  display: none;
+}
+
+/*
  * Fumadocs sizes the home navbar with --fd-layout-width (1400px) instead of
  * the .max-w-container class overridden below, so match that override here.
  * Unlayered, to win over the Fumadocs utilities.

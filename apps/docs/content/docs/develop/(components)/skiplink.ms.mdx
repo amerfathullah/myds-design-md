@@ -38,14 +38,15 @@ import { Skiplink } from "@/components/myds";
           </ul>
         </div>
       </nav>
-      <main id="main-content" className="flex-1" tabIndex={-1}>
+      {/* Not a <main>: this page has its own */}
+      <div id="main-content" className="flex-1 outline-none" tabIndex={-1}>
         <div className="mx-auto max-w-7xl">
           <h1 className="mb-4 text-2xl font-bold">Main Content</h1>
           <span className="text-slate-600">
             Untuk menggunakan skiplink component: Tekan kekunci Tab selepas mengklik dalam kawasan tab 'Pratonton'. Komponen skiplink akan muncul dan membolehkan anda melangkau menu navigasi dan terus ke kandungan utama.
           </span>
         </div>
-      </main>
+      </div>
     </div>
   </Tab>
   <Tab value="Kod">

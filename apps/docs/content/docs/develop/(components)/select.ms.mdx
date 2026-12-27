@@ -4,6 +4,7 @@ description: Membenarkan pengguna memilih dari senarai pilihan. Komponen ini ser
 ---
 
 import { Quicklinks } from "@/components/quicklinks";
+import { SelectClearExample } from "@/components/select-clear";
 import {
   Select,
   SelectGroup,
@@ -422,7 +423,7 @@ Pilihan berkumpulan boleh dibuat dengan menggunakan komponen `SelectGroup` dan `
 
 Gunakan `SelectHeader` untuk memaparkan sebaris teks pendek di atas pilihan.
 
-Jangan letakkan butang, pautan atau medan di dalamnya: papan kekunci tidak dapat mencapainya, dan menaip dalam medan mengalihkan fokus kepada pilihan yang sepadan. Pembaca skrin juga mungkin melangkau teks itu, jadi jangan letakkan apa-apa yang diperlukan pengguna untuk membuat pilihan. Untuk membolehkan pengguna mencari dalam senarai, gunakan [SearchBar](/docs/develop/search-bar).
+Jangan letakkan butang, pautan atau medan di dalamnya: papan kekunci tidak dapat mencapainya, dan menaip dalam medan mengalihkan fokus kepada pilihan yang sepadan. Pembaca skrin juga mungkin melangkau teks itu, jadi jangan letakkan apa-apa yang diperlukan pengguna untuk membuat pilihan. Select tiada medan carian, tetapi menaip semasa senarainya terbuka akan beralih ke pilihan yang bermula dengan apa yang ditaip. [SearchBar](/docs/develop/search-bar) adalah untuk mencari sesuatu, seperti halaman, dan tidak menggantikan Select: ia tidak menyimpan pemilihan.
 
 <Tabs items={["Pratonton", "Kod"]}>
   <Tab value="Pratonton">
@@ -548,6 +549,65 @@ Pilih juga menyokong pemilihan berbilang. Untuk membolehkan pemilihan berbilang,
             <SelectItem value="pineapple">Nanas</SelectItem>
         </SelectContent>
     </Select>
+    ```
+  </Tab>
+</Tabs>
+
+### Butang Kosongkan
+
+Untuk membolehkan pengguna mengosongkan pilihan `multiple` dengan satu langkah, letakkan butang di sebelahnya, bukan dalam `SelectFooter`, yang tidak dapat dicapai oleh papan kekunci. Simpan pemilihan dalam `value`, tetapkannya kepada `[]`, dan paparkan butang itu hanya semasa ada item yang dipilih.
+
+Butang itu menyembunyikan dirinya, jadi alihkan fokus kepada pencetus apabila ia ditekan. Jika tidak, pengguna papan kekunci dan pembaca skrin akan hilang kedudukan mereka pada halaman. Berikan butang itu nama yang menyatakan apa yang dikosongkannya dan mengandungi teksnya yang kelihatan, seperti "Kosongkan buah".
+
+<Tabs items={["Pratonton", "Kod"]}>
+  <Tab value="Pratonton">
+    <div className="not-prose">
+      <SelectClearExample lang="bm" />
+    </div>
+  </Tab>
+  <Tab value="Kod">
+    ```tsx
+    import { useRef, useState } from "react";
+    import { Button, ButtonIcon } from "@amerfathullah/myds-react/button";
+    import { CrossIcon } from "@amerfathullah/myds-react/icon";
+    import {
+      Select,
+      SelectContent,
+      SelectItem,
+      SelectTrigger,
+      SelectValue,
+    } from "@amerfathullah/myds-react/select";
+
+    const triggerRef = useRef<HTMLButtonElement>(null);
+    const [fruit, setFruit] = useState(["apple", "banana"]);
+
+    <div className="flex items-center gap-2">
+      <Select multiple value={fruit} onValueChange={setFruit}>
+        <SelectTrigger ref={triggerRef}>
+          <SelectValue label="Buah" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="apple">Epal</SelectItem>
+          <SelectItem value="banana">Pisang</SelectItem>
+          <SelectItem value="grapes">Anggur</SelectItem>
+        </SelectContent>
+      </Select>
+      {fruit.length > 0 && (
+        <Button
+          variant="default-ghost"
+          aria-label="Kosongkan buah"
+          onClick={() => {
+            setFruit([]);
+            triggerRef.current?.focus();
+          }}
+        >
+          <ButtonIcon>
+            <CrossIcon />
+          </ButtonIcon>
+          Kosongkan
+        </Button>
+      )}
+    </div>
     ```
   </Tab>
 </Tabs>

@@ -4,6 +4,7 @@ description: Allowing users to choose from a list of options. The component ofte
 ---
 
 import { Quicklinks } from "@/components/quicklinks";
+import { SelectClearExample } from "@/components/select-clear";
 import {
   Select,
   SelectGroup,
@@ -422,7 +423,7 @@ Grouped options can be created by using the `SelectGroup` and `SelectGroupTitle`
 
 Use `SelectHeader` to show a short line of text above the options.
 
-Don't put a button, link or field in it: the keyboard can't reach it, and typing in a field moves focus to a matching option. Screen readers may skip the text too, so don't put anything there that people need in order to choose. To let people search a list, use a [SearchBar](/docs/develop/search-bar).
+Don't put a button, link or field in it: the keyboard can't reach it, and typing in a field moves focus to a matching option. Screen readers may skip the text too, so don't put anything there that people need in order to choose. Select has no search field, but typing while its list is open moves to the option that starts with what was typed. A [SearchBar](/docs/develop/search-bar) is for finding something, such as a page, and doesn't replace a Select: it holds no selection.
 
 <Tabs items={["Preview", "Code"]}>
   <Tab value="Preview">
@@ -548,6 +549,65 @@ Select also supports multiple selection. To enable multiple selection, set the `
             <SelectItem value="pineapple">Pineapple</SelectItem>
         </SelectContent>
     </Select>
+    ```
+  </Tab>
+</Tabs>
+
+### Clear Button
+
+To let people clear a `multiple` select in one step, put a button beside it, not in `SelectFooter`, where the keyboard can't reach it. Hold the selection in `value`, set it to `[]`, and show the button only while something is selected.
+
+The button hides itself, so move focus to the trigger as it's pressed. Otherwise keyboard and screen reader users lose their place on the page. Give the button a name that says what it clears and includes its visible text, such as "Clear fruit".
+
+<Tabs items={["Preview", "Code"]}>
+  <Tab value="Preview">
+    <div className="not-prose">
+      <SelectClearExample lang="eng" />
+    </div>
+  </Tab>
+  <Tab value="Code">
+    ```tsx
+    import { useRef, useState } from "react";
+    import { Button, ButtonIcon } from "@amerfathullah/myds-react/button";
+    import { CrossIcon } from "@amerfathullah/myds-react/icon";
+    import {
+      Select,
+      SelectContent,
+      SelectItem,
+      SelectTrigger,
+      SelectValue,
+    } from "@amerfathullah/myds-react/select";
+
+    const triggerRef = useRef<HTMLButtonElement>(null);
+    const [fruit, setFruit] = useState(["apple", "banana"]);
+
+    <div className="flex items-center gap-2">
+      <Select multiple value={fruit} onValueChange={setFruit}>
+        <SelectTrigger ref={triggerRef}>
+          <SelectValue label="Fruit" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="apple">Apple</SelectItem>
+          <SelectItem value="banana">Banana</SelectItem>
+          <SelectItem value="grapes">Grapes</SelectItem>
+        </SelectContent>
+      </Select>
+      {fruit.length > 0 && (
+        <Button
+          variant="default-ghost"
+          aria-label="Clear fruit"
+          onClick={() => {
+            setFruit([]);
+            triggerRef.current?.focus();
+          }}
+        >
+          <ButtonIcon>
+            <CrossIcon />
+          </ButtonIcon>
+          Clear
+        </Button>
+      )}
+    </div>
     ```
   </Tab>
 </Tabs>

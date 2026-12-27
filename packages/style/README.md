@@ -21,6 +21,8 @@ yarn add @amerfathullah/myds-style
 pnpm add @amerfathullah/myds-style
 ```
 
+If you use [@amerfathullah/myds-react](https://www.npmjs.com/package/@amerfathullah/myds-react), upgrade both packages together: its version 2.1.0 needs this package at 2.1.0 or newer.
+
 ## Usage
 
 ### With Tailwind CSS 4

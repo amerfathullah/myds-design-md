@@ -45,6 +45,24 @@ export function focusWithoutScroll(element: HTMLElement) {
 }
 
 /**
+ * Moves focus to `dialog` itself, for it to open at its top, when the control
+ * Radix would focus as it opens is out of view, past the end of what the
+ * dialog shows before it scrolls. Radix takes the first control Tab reaches
+ * that isn't a link. Returns whether it moved focus: not when something in the
+ * dialog, such as an `autoFocus`, already has it.
+ */
+export function focusTop(dialog: HTMLElement) {
+  if (dialog.contains(dialog.ownerDocument.activeElement)) return false;
+  const first = [...dialog.querySelectorAll(FOCUSABLE)].find(
+    (element) => isTabbable(element) && !element.matches("a"),
+  );
+  if (!first) return false;
+  const shown = dialog.getBoundingClientRect();
+  const { bottom } = first.getBoundingClientRect();
+  return bottom > shown.bottom && focusWithoutScroll(dialog);
+}
+
+/**
  * The place of content that is about to go, for `moveFocusToPlace` to move
  * focus to once it has gone: `range`, a live range collapsed before the
  * content, which stays put as the page changes around it, and `scope`, the

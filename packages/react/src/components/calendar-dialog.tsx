@@ -16,12 +16,11 @@ type CalendarDialogBodyProps = Omit<
 /**
  * The dialog a date picker's calendar opens in below `lg:`: the calendar, then
  * a button that closes it without a pick (#485). DialogBody's own cross would
- * cover the calendar's next button. The dialog is never taller than the
- * screen: there the calendar scrolls, and the button stays in view.
+ * cover the calendar's next button. On a short screen the calendar scrolls,
+ * not the dialog, so the button stays in view.
  */
 const CalendarDialogBody: FC<CalendarDialogBodyProps> = ({
   children,
-  className,
   closeLabel,
   contentClassName,
   onOpenAutoFocus,
@@ -33,7 +32,6 @@ const CalendarDialogBody: FC<CalendarDialogBodyProps> = ({
     <DialogBody
       {...props}
       hideClose
-      className={clx("max-h-[calc(100dvh-36px)]", className)}
       onOpenAutoFocus={(event) => {
         onOpenAutoFocus?.(event);
         // The calendar focuses its day without scrolling, and on a short

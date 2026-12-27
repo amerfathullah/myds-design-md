@@ -642,6 +642,14 @@ Anda boleh menambah tindakan khas pada dialog dengan menggunakan prop `action` p
   </Tab>
 </Tabs>
 
+### Dialog panjang [#long-dialogs]
+
+Dialog tidak pernah lebih tinggi daripada skrin, ditolak 18px di atas dan di bawahnya. Apabila kandungannya lebih tinggi, contohnya apabila pengguna mengezum ke 400%, seluruh dialog boleh diskrol, dan kawalan yang difokuskan dengan papan kekunci diskrol ke dalam paparan.
+
+Dialog dibuka pada bahagian atasnya, jadi tajuknya dibaca dahulu. Apabila kawalan pertama tidak kelihatan di situ, fokus semasa dibuka pergi kepada dialog itu sendiri. `autoFocus` di dalam dialog, atau `onOpenAutoFocus` yang memanggil `event.preventDefault()`, tetap menentukannya.
+
+`max-h-*` dalam `className` pada `DialogBody` menggantikan ketinggian itu. Dialog yang boleh diskrol memotong apa-apa yang anda letakkan melepasi tepinya. Untuk memaparkannya, hantar `className="overflow-visible"`, dan pastikan dialog itu muat pada skrin yang pendek dengan cara lain.
+
 ### Pembaca skrin [#screen-readers]
 
 `DialogBody` dipaparkan dengan `role="dialog"`. Gunakan Dialog untuk borang, tetapan dan kandungan interaktif lain yang diisi oleh pengguna. Untuk pengesahan, ralat atau mesej lain yang mesti dijawab oleh pengguna, gunakan [AlertDialog](/docs/develop/alert-dialog), yang disebut oleh pembaca skrin sebagai dialog amaran (`role="alertdialog"`).

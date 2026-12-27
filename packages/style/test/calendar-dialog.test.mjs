@@ -154,6 +154,15 @@ for (const [where, size] of [
           assert.deepEqual(await focused(), [], key);
         }
 
+        // Tab wraps from Close to the month toggle, and Shift+Tab back (#567)
+        await close(page).focus();
+        await page.keyboard.press("Tab");
+        assert.deepEqual(await focused(), [], "Tab from Close");
+        await page.keyboard.press("Shift+Tab");
+        assert.ok(
+          await close(page).evaluate((el) => el === document.activeElement),
+        );
+
         // Every button of the day, month and year views
         const views = { day: null, month: 0, year: 1 };
         for (const [view, toggle] of Object.entries(views)) {

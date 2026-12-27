@@ -685,7 +685,7 @@ Anda boleh menetapkan `align` kepada `DialogAction` untuk menjajarkan anak-anak 
 
 ### Membuka pada tindakan yang lebih selamat
 
-Fokus semasa dibuka jatuh pada tindakan pertama yang dipaparkan oleh footer: dengan `align="start"`, tindakan yang anda tulis terakhir, biasanya tindakan utama. Dalam dialog yang tindakan utamanya tidak boleh dibatalkan, seperti memadam sesuatu, menekan Enter semasa dibuka akan mengesahkannya. Untuk membuka pada tindakan yang lebih selamat, hantar `onOpenAutoFocus` kepada `AlertDialogContent`, panggil `event.preventDefault()`, dan fokuskan tindakan itu sendiri.
+Fokus semasa dibuka jatuh pada tindakan pertama yang dipaparkan oleh footer: dengan `align="start"`, tindakan yang anda tulis terakhir, biasanya tindakan utama. Dalam dialog yang tindakan utamanya tidak boleh dibatalkan, seperti memadam sesuatu, menekan Enter semasa dibuka akan mengesahkannya. Apabila skrin terlalu pendek untuk memaparkan tindakan itu, fokus pergi kepada [dialog itu sendiri](/docs/develop/dialog#long-dialogs). Untuk membuka pada tindakan yang lebih selamat, hantar `onOpenAutoFocus` kepada `AlertDialogContent`, panggil `event.preventDefault()`, dan fokuskan tindakan itu sendiri.
 
 ```tsx
 const cancel = useRef<HTMLButtonElement>(null);

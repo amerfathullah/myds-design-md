@@ -26,7 +26,7 @@ import { Button } from "./button";
 import { cva } from "class-variance-authority";
 import { Slot } from "@radix-ui/react-slot";
 import { sharedContext } from "../utils/registry";
-import { focusWithoutScroll } from "../utils/focus";
+import { focusTop, focusWithoutScroll } from "../utils/focus";
 import {
   findOpener,
   keepRecord,
@@ -135,7 +135,8 @@ interface DialogBodyContextProps {
   onDismiss?: () => void;
 }
 interface DialogBodyProps
-  extends ComponentProps<typeof DialogPrimitive.Content>,
+  extends
+    ComponentProps<typeof DialogPrimitive.Content>,
     DialogBodyContextProps {
   hideClose?: boolean;
   /**
@@ -185,7 +186,9 @@ const DialogBody: ForwardRefExoticComponent<DialogBodyProps> = forwardRef(
       closeLabel = "Close",
       onInteractOutside,
       onEscapeKeyDown,
+      onOpenAutoFocus,
       onCloseAutoFocus,
+      onKeyDown,
       ...props
     },
     ref,
@@ -229,12 +232,18 @@ const DialogBody: ForwardRefExoticComponent<DialogBodyProps> = forwardRef(
         <DialogPrimitive.Content
           ref={setContent}
           className={clx(
-            "fixed left-[50%] top-[50%] z-[1000] box-border translate-x-[-50%] translate-y-[-50%]",
-            "w-full min-w-[300px] max-w-[calc(100dvw-36px)] sm:max-w-lg",
+            "fixed top-[50%] left-[50%] z-[1000] box-border translate-x-[-50%] translate-y-[-50%]",
+            "w-full max-w-[calc(100dvw-36px)] min-w-[300px] sm:max-w-lg",
             "flex flex-col items-start",
             "rounded-lg shadow-lg",
             "border-otl-gray-200 border",
             "bg-bg-white",
+            // Taller than the screen, it scrolls (#567). The keyboard scrolls
+            // a control 4px clear of its top or bottom, room for a focus ring
+            "max-h-[calc(100dvh-36px)] scroll-py-1 overflow-y-auto",
+            // Its own ring, when it takes focus itself. Inset, or the screen's
+            // edge could cut it off
+            "focus-visible:ring-fr-primary focus-visible:ring-3 focus-visible:outline-hidden focus-visible:ring-inset",
             // The animation adds to the centring translate, so it slides only the 2% between 48% and 50%
             "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:slide-in-from-bottom-[2%]",
             "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=closed]:slide-out-to-bottom-[2%]",
@@ -255,6 +264,30 @@ const DialogBody: ForwardRefExoticComponent<DialogBodyProps> = forwardRef(
           onEscapeKeyDown={composeEventHandlers(onEscapeKeyDown, () =>
             onDismiss?.(),
           )}
+          // Radix focuses the first control without scrolling, so a dialog that
+          // scrolls would open with focus out of view, or, if it scrolled
+          // there, past its title and message. It opens at its top instead
+          // (#567). The consumer's `onOpenAutoFocus` runs first.
+          onOpenAutoFocus={composeEventHandlers(onOpenAutoFocus, (event) => {
+            if (focusTop(event.currentTarget as HTMLElement))
+              event.preventDefault();
+          })}
+          // Past the last control, or back past the first, Radix cancels Tab
+          // and moves focus round without scrolling. It does so after this
+          // handler, so look once it has (#567).
+          onKeyDown={composeEventHandlers(onKeyDown, (event) => {
+            if (event.key !== "Tab") return;
+            const { currentTarget, nativeEvent } = event;
+            queueMicrotask(() => {
+              const { activeElement } = document;
+              if (
+                nativeEvent.defaultPrevented &&
+                activeElement !== currentTarget &&
+                currentTarget.contains(activeElement)
+              )
+                activeElement?.scrollIntoView({ block: "nearest" });
+            });
+          })}
           // Radix would focus the DialogTrigger that mounted last (#371). The
           // consumer's `onCloseAutoFocus` runs first. Focus it moved, or that
           // is already on a control outside a non-modal dialog, stays.
@@ -273,7 +306,7 @@ const DialogBody: ForwardRefExoticComponent<DialogBodyProps> = forwardRef(
             {!hideClose && (
               <DialogClose
                 className={clx(
-                  "absolute right-4 top-4",
+                  "absolute top-4 right-4",
                   "grid place-content-center",
                   "text-txt-black-900",
                   "disabled:pointer-events-none",

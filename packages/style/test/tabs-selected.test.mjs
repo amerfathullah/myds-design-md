@@ -1,9 +1,11 @@
 // A Tabs shows which tab is selected in light, dark and forced colours, with
-// a light and a dark Canvas, in every variant and size (#318). The marks in
-// normal colours, the `line` bar and the `pill` and `enclosed` fills, are
-// backgrounds, which forced colours paint as Canvas. Each reading compares
-// one tab with itself, unselected and then selected with focus gone, so any
-// pixel that changes is the selection's mark.
+// a light and a dark Canvas, in every variant and size (#318). The `line` bar
+// and the `pill` and `enclosed` fills are backgrounds, which forced colours
+// paint as Canvas, so a 2px line under the selected tab's label marks it
+// there. Normal colours show that line on `pill` and `enclosed` too, whose
+// fills are under 3:1 (#503). The first test compares one tab with itself,
+// unselected and then selected with focus gone, so any pixel that changes is
+// the selection's mark.
 //
 // The page is tabs-selected.page.jsx: the React components themselves,
 // bundled with esbuild, on the stylesheet the Tailwind import compiles for
@@ -240,7 +242,75 @@ async function underlineRows(page, tab) {
   ).length;
 }
 
-test("with manual activation, moving focus leaves the 2px line under the selected tab's label only, and only forced colours show it", async () => {
+// WCAG 2.x relative luminance of an [r, g, b]
+function luminance(rgb) {
+  const [r, g, b] = rgb.map((channel) => {
+    const value = channel / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+// WCAG 2.x contrast ratio between two colours
+function contrast(a, b) {
+  const [lighter, darker] = [luminance(a), luminance(b)].sort((p, q) => q - p);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+test("in light and dark, the selected `pill` and `enclosed` tab has a 2px `txt-primary` line under its label, at least 3:1 with its fill, and forced colours paint it in the text colour (#503)", async () => {
+  const actual = await inEachMode(async (page) => {
+    const readings = {};
+    for (const look of looks.filter((look) => !look.startsWith("line"))) {
+      const tab = tabsOf(page, look).nth(0);
+      const { x, y, width, height } = await tab.boundingBox();
+      const padding = await tab.evaluate((element) =>
+        parseFloat(getComputedStyle(element).paddingBottom),
+      );
+      // The middle column of the padding under the label, inside the border
+      const column = await pixels(page, {
+        x: Math.round(x + width / 2),
+        y: y + height - 1 - padding,
+        width: 1,
+        height: padding,
+      });
+      const [[fill]] = column;
+      const line = column
+        .map(([pixel]) => pixel)
+        .filter((pixel) => String(pixel) !== String(fill));
+      readings[look] = {
+        line: line.map(String),
+        "at least 3:1 with the fill":
+          line.length > 0 && line.every((pixel) => contrast(pixel, fill) >= 3),
+      };
+    }
+    return readings;
+  });
+  // `txt-primary` is primary-600 in light and primary-400 in dark. Forced
+  // colours paint the line in the text colour of their Canvas.
+  const colours = {
+    light: "37,99,235",
+    dark: "99,148,255",
+    "forced colours, light Canvas": "0,0,0",
+    "forced colours, dark Canvas": "255,255,255",
+  };
+  assert.deepEqual(
+    actual,
+    inAllModes((mode) => {
+      const reading = {
+        line: [colours[mode], colours[mode]],
+        "at least 3:1 with the fill": true,
+      };
+      return {
+        "pill small": reading,
+        "pill medium": reading,
+        "enclosed small": reading,
+        "enclosed medium": reading,
+      };
+    }),
+  );
+});
+
+test("with manual activation, moving focus leaves the 2px line under the selected tab's label only, and normal colours don't show it on `line`", async () => {
   const actual = await inEachMode(async (page) => {
     const readings = {};
     for (const look of looks) {
@@ -258,9 +328,46 @@ test("with manual activation, moving focus leaves the 2px line under the selecte
   assert.deepEqual(
     actual,
     inAllModes((mode) => {
-      const rows =
-        modes[mode].forcedColors === "active" ? [2, 0, 0] : [0, 0, 0];
-      return Object.fromEntries(looks.map((look) => [look, rows]));
+      const line = modes[mode].forcedColors === "active" ? 2 : 0;
+      return {
+        "line small": [line, 0, 0],
+        "line medium": [line, 0, 0],
+        "pill small": [2, 0, 0],
+        "pill medium": [2, 0, 0],
+        "enclosed small": [2, 0, 0],
+        "enclosed medium": [2, 0, 0],
+      };
     }),
+  );
+});
+
+test("a tab's label has the same space on both sides, its border and side padding, in every variant and size (#503)", async () => {
+  const actual = await inEachMode(async (page) => {
+    const readings = {};
+    for (const look of looks) {
+      readings[look] = await tabsOf(page, look)
+        .nth(0)
+        .evaluate((element) => {
+          const range = document.createRange();
+          range.selectNodeContents(element);
+          const label = range.getBoundingClientRect();
+          const tab = element.getBoundingClientRect();
+          return [label.left - tab.left, tab.right - label.right].map(
+            (space) => Math.round(space * 10) / 10,
+          );
+        });
+    }
+    return readings;
+  });
+  assert.deepEqual(
+    actual,
+    inAllModes(() => ({
+      "line small": [11, 11],
+      "line medium": [13, 13],
+      "pill small": [11, 11],
+      "pill medium": [13, 13],
+      "enclosed small": [11, 11],
+      "enclosed medium": [13, 13],
+    })),
   );
 });

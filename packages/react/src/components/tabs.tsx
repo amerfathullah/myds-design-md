@@ -90,8 +90,11 @@ const tabs_trigger_cva = cva(
     "focus-visible:ring-2 focus-visible:ring-fr-primary",
     // Forced colours paint the `line` bar and the `pill` and `enclosed` fills
     // as Canvas, so a 2px line under the label marks the active tab there. It
-    // is a transparent border: normal colours don't show it, and forced
-    // colours paint it, as they paint `outline-hidden`'s outline (#318)
+    // is a border, which forced colours paint even while it's transparent, as
+    // they paint `outline-hidden`'s outline (#318). Normal colours show it on
+    // `pill` and `enclosed`, whose fills are under 3:1: those variants colour
+    // it `txt-primary` (#503). On `line`, whose bar is enough, it stays
+    // transparent.
     "after:absolute after:bottom-0.5 after:h-0 after:border-transparent data-[state=active]:after:border-b-2",
   ],
   {
@@ -99,9 +102,11 @@ const tabs_trigger_cva = cva(
       variant: {
         pill: [
           "bg-transparent data-[state=active]:bg-bg-washed-active transition-colors rounded-full",
+          "data-[state=active]:after:border-txt-primary",
         ],
         enclosed: [
           "data-[state=active]:bg-bg-dialog-active rounded-md transition-[border] data-[state=active]:border-otl-gray-200",
+          "data-[state=active]:after:border-txt-primary",
           // "before:h-auto before:w-[1px] before:content-[''] before:absolute before:-left-1 before:bg-otl-gray-300 before:first-of-type:hidden",
         ],
         line: "rounded-md before:h-0.5 before:content-[''] before:absolute before:-bottom-2.5 before:left-0 before:right-0 data-[state=active]:before:bg-primary-600 before:transition-all before:duration-200",
@@ -112,16 +117,6 @@ const tabs_trigger_cva = cva(
       },
     },
     compoundVariants: [
-      {
-        variant: "enclosed",
-        size: "small",
-        className: "before:py-2",
-      },
-      {
-        variant: "enclosed",
-        size: "medium",
-        className: "before:py-2.5",
-      },
       {
         variant: "line",
         size: "small",

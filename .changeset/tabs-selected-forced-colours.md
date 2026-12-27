@@ -3,7 +3,7 @@
 "@amerfathullah/myds-style": patch
 ---
 
-Tabs now show which tab is selected under forced colours, as in Windows High Contrast. In every variant and size, the selected tab has a 2px line under its label, as wide as the tab's content, in the text colour. The `line` variant's baseline shows there too. Before, every mark of the selected tab was a background (the `line` bar, the `pill` and `enclosed` fills), and so was the baseline. Forced colours paint a background as Canvas, so once focus left the list, the selected tab looked like the others. The new line is a transparent border, which only forced colours paint, and the baseline is now a border, in the same place and colour. Normal colours look the same as before.
+Tabs now show which tab is selected under forced colours, as in Windows High Contrast. In every variant and size, the selected tab has a 2px line under its label, as wide as the tab's content, in the text colour. The `line` variant's baseline shows there too. Before, every mark of the selected tab was a background (the `line` bar, the `pill` and `enclosed` fills), and so was the baseline. Forced colours paint a background as Canvas, so once focus left the list, the selected tab looked like the others. The new line is a border, which forced colours paint even while it's transparent, as it is on the `line` variant. The baseline is now a border, in the same place and colour. In normal colours, the `line` variant looks the same as before.
 
 **If you style TabsTrigger or a `line` TabsList through `className`:**
 

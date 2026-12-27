@@ -10,7 +10,8 @@
 // `aria-invalid`, which the `invalid` prop sets and an `aria-invalid` prop
 // overrides, so it matches what assistive technology announces. On Input only
 // the editable field turns red: the wrapper keeps its `bg-black-500` border,
-// `otl-gray-200` when disabled, and the addons and icons keep their colours.
+// `otl-gray-200` when disabled, and the addons and icons keep their colours,
+// but for the dividers beside an enabled invalid field, which are red too.
 //
 // Input also pads its field 40px on the side of each InputIcon after it, and
 // keeps its size's own padding elsewhere. The padding follows the side mark
@@ -101,18 +102,27 @@ const fields = [
       });
     },
     // What every look keeps around the <input>: the wrapper's border, fainter
-    // when disabled, and no shadow, each addon's divider against the field,
-    // and the addons' and icons' inherited colour
-    around({ props, decorated }, colour) {
+    // when disabled, and no shadow, each addon's divider against the field, in
+    // that border's colour or, beside an enabled invalid field, its red, and
+    // the addons' and icons' inherited colour
+    around({ props, look, decorated }, colour) {
       const none = colour("transparent");
       const grey = colour(props.disabled ? "otl-gray-200" : "bg-black-500");
+      const divider =
+        look === "invalid" && !props.disabled ? colour("bg-danger-600") : grey;
       // Border colours run top, right, bottom, left
       return {
         wrapper: { border: grey, shadow: "none" },
         addons: decorated
           ? [
-              { border: `${none} ${grey} ${none} ${none}`, colour: inherited },
-              { border: `${none} ${none} ${none} ${grey}`, colour: inherited },
+              {
+                border: `${none} ${divider} ${none} ${none}`,
+                colour: inherited,
+              },
+              {
+                border: `${none} ${none} ${none} ${divider}`,
+                colour: inherited,
+              },
             ]
           : [],
         icons: decorated ? [inherited, inherited] : [],

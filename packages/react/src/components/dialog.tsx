@@ -27,6 +27,7 @@ import { cva } from "class-variance-authority";
 import { Slot } from "@radix-ui/react-slot";
 import { sharedContext } from "../utils/registry";
 import { focusTop, focusWithoutScroll } from "../utils/focus";
+import { InDialogContext } from "../utils/layer";
 import {
   findOpener,
   keepRecord,
@@ -305,7 +306,10 @@ const DialogBody: ForwardRefExoticComponent<DialogBodyProps> = forwardRef(
           }}
         >
           <DialogBodyContext.Provider value={{ dismissible, onDismiss }}>
-            {children}
+            {/* What opens from inside the dialog opens above it (#573) */}
+            <InDialogContext.Provider value>
+              {children}
+            </InDialogContext.Provider>
             {!hideClose && (
               <DialogClose
                 className={clx(

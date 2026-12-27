@@ -107,7 +107,6 @@ const tabs_trigger_cva = cva(
         enclosed: [
           "data-[state=active]:bg-bg-dialog-active rounded-md transition-[border] data-[state=active]:border-otl-gray-200",
           "data-[state=active]:after:border-txt-primary",
-          // "before:h-auto before:w-[1px] before:content-[''] before:absolute before:-left-1 before:bg-otl-gray-300 before:first-of-type:hidden",
         ],
         line: "rounded-md before:h-0.5 before:content-[''] before:absolute before:-bottom-2.5 before:left-0 before:right-0 data-[state=active]:before:bg-primary-600 before:transition-all before:duration-200",
       },

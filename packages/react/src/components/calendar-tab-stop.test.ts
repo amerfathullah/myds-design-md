@@ -166,6 +166,12 @@ describe.each([
     await focus(may20);
     await act(async () => may20.click());
     expect(document.querySelector('[role="dialog"]')).toBeNull();
+    // Radix returns focus to the trigger on a timer. Reopened before it runs,
+    // the calendar would lose focus to the trigger.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+    expect(document.activeElement).toBe(
+      page.querySelectorAll("button")[trigger],
+    );
 
     root = await open(page, trigger);
     expect(focusAndTabStops(root)).toEqual(onlyTabStop("2026-05-20"));

@@ -2,7 +2,8 @@
 //
 // AutoToast's list of toasts. A toast leaves it once it has closed and Radix
 // has unmounted it, so the ToastRoots AutoToast keeps mounted don't grow with
-// every toast (#362), and an `id` names the list, not each toast (#361). Each
+// every toast (#362), and an `id` names the list, not each toast (#361). A
+// toast's own `duration` sets how long it stays (#392). Each
 // test runs with and without StrictMode, which runs effects and their
 // cleanups an extra time. Nothing animates here, so these toasts close with
 // no exit animation; the style package's toast test covers one that has it.
@@ -69,8 +70,9 @@ describe.each([
   ["in StrictMode", StrictMode],
   ["outside StrictMode", Fragment],
 ] as const)("AutoToast %s", (_, Mode) => {
-  // An AutoToast with `props`. `fire` fires a toast with each title, through
-  // the library's toast hook, as an app fires them.
+  // An AutoToast with `props`. `fire` fires a toast with each title, and
+  // `fireEvent` one toast, through the library's toast hook, as an app fires
+  // them.
   async function autoToast(props: ComponentProps<typeof AutoToast> = {}) {
     let toast: (event: ToastEvent) => void = () => {};
     const Fire = () => {
@@ -101,6 +103,7 @@ describe.each([
         for (const title of titles)
           await act(async () => toast({ variant: "info", title }));
       },
+      fireEvent: (event: ToastEvent) => act(async () => toast(event)),
     };
   }
 
@@ -169,6 +172,68 @@ describe.each([
     await fire("A");
     expect(titles()).toEqual([]);
     expect(roots.mounted).toBe(1);
+  });
+
+  // How long each toast's countdown bar takes, by title, or `null` without one
+  const bars = () =>
+    Object.fromEntries(
+      toasts().map((toast) => [
+        toast.textContent,
+        toast.querySelector<HTMLElement>(".animate-expire")?.style
+          .animationDuration ?? null,
+      ]),
+    );
+
+  test("closes a toast after its own `duration`, and the rest after AutoToast's", async () => {
+    const { fire, fireEvent } = await autoToast({ duration: 3000 });
+    await fireEvent({ variant: "error", title: "Own", duration: 8000 });
+    await fireEvent({ variant: "error", title: "Zero", duration: 0 });
+    await fireEvent({ variant: "error", title: "Unset", duration: undefined });
+    await fire("None");
+    expect(bars()).toEqual({
+      Own: "8000ms",
+      Zero: "3000ms",
+      Unset: "3000ms",
+      None: "3000ms",
+    });
+    await wait(2999);
+    expect(titles()).toEqual(["Own", "Zero", "Unset", "None"]);
+    await wait(1);
+    expect(titles()).toEqual(["Own"]);
+    await wait(4999);
+    expect(titles()).toEqual(["Own"]);
+    await wait(1);
+    expect(titles()).toEqual([]);
+    expect(roots.mounted).toBe(0);
+  });
+
+  test("keeps a toast whose `duration` is Infinity open, without a bar, until it's closed", async () => {
+    const { fire, fireEvent } = await autoToast();
+    await fireEvent({ variant: "error", title: "Stay", duration: Infinity });
+    await fire("Go");
+    expect(bars()).toEqual({ Stay: null, Go: "5000ms" });
+    await wait(600_000);
+    expect(titles()).toEqual(["Stay"]);
+    await close("Stay");
+    expect(titles()).toEqual([]);
+    expect(roots.mounted).toBe(0);
+  });
+
+  test("closes a toast of every Variant after 5 seconds by default, an error too", async () => {
+    const { fireEvent } = await autoToast();
+    const variants = [
+      "message",
+      "success",
+      "info",
+      "warning",
+      "error",
+    ] as const;
+    for (const variant of variants)
+      await fireEvent({ variant, title: variant });
+    await wait(4999);
+    expect(titles()).toEqual([...variants]);
+    await wait(1);
+    expect(titles()).toEqual([]);
   });
 
   test("puts an `id` on the list that holds the toasts, and on no toast", async () => {

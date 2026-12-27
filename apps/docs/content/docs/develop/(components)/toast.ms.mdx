@@ -136,6 +136,7 @@ export default function Toaster() {
           key={index}
           variant={event.variant || "message"}
           type={event.type}
+          duration={event.duration}
         >
           <ToastIcon />
           <div className="space-y-1">
@@ -213,6 +214,28 @@ const { toast } = useToast();
   </Tab>
 </Tabs>
 
+### Tempoh [#duration]
+
+Setiap toast ditutup selepas 5 saat, termasuk `error`. Pengguna yang membaca perlahan, mengezum atau menggunakan pembaca skrin mungkin terlepas. Jadi jangan jadikan toast satu-satunya tempat ralat dipaparkan: paparkannya juga di tempat yang kekal, seperti di sebelah medan atau dalam [Callout](/docs/develop/callout).
+
+Apabila toast ialah satu-satunya tempat, kekalkannya terbuka dengan `duration: Infinity`. Toast itu tidak mempunyai bar kiraan detik, dan kekal sehingga pengguna menutupnya. Toast yang dikekalkan terbuka akan bertimbun, dan boleh menutupi halaman pada skrin kecil, jadi jangan lakukannya untuk setiap ralat.
+
+```tsx copy title="Mengekalkan satu toast terbuka"
+import { useToast } from "@amerfathullah/myds-react/hooks";
+
+//... di dalam komponen anda
+const { toast } = useToast();
+
+toast({
+  variant: "error",
+  title: "Ralat: Draf anda tidak disimpan",
+  description: "Semak sambungan anda dan simpan semula.",
+  duration: Infinity,
+});
+```
+
+`duration` menerima sebarang tempoh dalam milisaat. `AutoToast` juga menerimanya, untuk setiap toast, dan `duration` toast itu sendiri, yang dihantar kepada `toast()`, diutamakan. Dalam toaster yang anda susun sendiri, hantar `duration` setiap peristiwa kepada `ToastRoot`nya, seperti toaster dalam [Penggunaan Lanjutan](#advanced-usage). Jika tidak, `duration` yang dihantar kepada `toast()` tidak memberi kesan.
+
 ### Pembaca skrin [#screen-readers]
 
 Ikon dan warna menunjukkan varian, tetapi kedua-duanya tidak sampai kepada pembaca skrin. Oleh itu, perkataan dalam tajuk mesti menyebut varian, dalam bahasa laman anda. Sama ada tulis tajuk supaya perkataannya menyebut varian, seperti "Draf anda tidak disimpan", atau mulakan tajuk dengan nama varian: Maklumat (`info`), Berjaya (`success`), Amaran (`warning`) atau Ralat (`error`). Contohnya `title: "Berjaya: Data disimpan"`. Toast `message` tidak mempunyai varian untuk disebut.
@@ -253,7 +276,7 @@ Elakkan memaparkan dua toast `error` serentak: setiap satu boleh memotong sebuta
 ## Props
 
 ### AutoToast
-`AutoToast` menghantar prop selain `closeLabel`, `viewportLabel`, `announceLabel` dan `id` kepada `ToastRoot` setiap toast. `type`nya hanya digunakan untuk toast yang tidak menetapkan `type` sendiri.
+`AutoToast` menghantar prop selain `closeLabel`, `viewportLabel`, `announceLabel` dan `id` kepada `ToastRoot` setiap toast. `type` dan `duration`nya hanya digunakan untuk toast yang tidak menetapkannya sendiri.
 <TypeTable
   type={{
     closeLabel: {
@@ -280,6 +303,12 @@ Elakkan memaparkan dua toast `error` serentak: setiap satu boleh memotong sebuta
       type: "enum",
       typeDescription: "foreground | background",
       default: "foreground untuk error, background untuk yang lain",
+    },
+    duration: {
+      description:
+        "Tempoh (ms) sebelum setiap toast ditutup. duration toast itu sendiri, yang dihantar kepada toast(), diutamakan.",
+      type: "number",
+      default: "5000",
     },
     id: {
       description:

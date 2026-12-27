@@ -124,10 +124,10 @@ Teks yang anda hantar sebagai `children` `MastheadTrigger` menamakannya untuk pe
 
 Masthead ialah kawasan halaman yang dinamakan oleh `MastheadTitle`nya. Pembaca skrin menyebut kawasan bernama "Portal Rasmi Kerajaan Malaysia", iaitu teks tajuk itu sendiri, jadi nama itu mengikut bahasa halaman anda tanpa apa-apa untuk diterjemahkan. Pengguna pembaca skrin yang bergerak mengikut landmark sampai kepada tajuk dan penerangannya, dan semakan axe ke atas seluruh halaman mendapati kedua-duanya berada dalam landmark.
 
-- **Sentiasa sertakan `MastheadTitle`.** Tanpa tajuk, dan tanpa `aria-label` atau `aria-labelledby` anda sendiri, Masthead ialah `<div id="masthead">` biasa tanpa peranan, di luar semua landmark. Jangan hantar `role="region"` sahaja sebagai ganti tajuk: kawasan tanpa nama lulus peraturan `region` axe, tetapi pelayar tidak mendedahkannya sebagai landmark.
+- **Sentiasa sertakan `MastheadTitle`.** Tanpa tajuk, atau dengan tajuk tanpa `children`, dan tanpa `aria-label` atau `aria-labelledby` anda sendiri, Masthead ialah `<div id="masthead">` biasa tanpa peranan, di luar semua landmark. Jangan hantar `role="region"` sahaja sebagai ganti tajuk: kawasan tanpa nama lulus peraturan `region` axe, tetapi pelayar tidak mendedahkannya sebagai landmark.
 - **Untuk menukar namanya,** hantar `aria-label` kepada `Masthead`, contohnya `aria-label="Laman web rasmi kerajaan"`. Ia menggantikan tajuk sebagai nama. Jika anda menghantar kedua-dua `aria-label` dan `aria-labelledby`, `aria-labelledby` diutamakan.
 - **Untuk mematikannya,** hantar `role="none"`, contohnya apabila anda membalut Masthead dengan `<section>` bernama anda sendiri. Tajuk menamakan Masthead hanya apabila peranannya `region`.
-- **Pada halaman yang dipaparkan oleh pelayan,** tajuk menamakan kawasan itu selepas halaman dihidrasi, iaitu selepas React mengambil alih HTML pelayan dalam pelayar. Sebelum itu, dan tanpa JavaScript, Masthead ialah `<div>` biasa. Supaya kawasan itu ada dalam HTML pelayan juga, hantar sendiri peranan dan id tajuk. Id itu mesti unik pada halaman.
+- **Pada halaman yang dipaparkan oleh pelayan,** tajuk menamakan kawasan itu selepas halaman dihidrasi, iaitu selepas React mengambil alih HTML pelayan dalam pelayar. Sebelum itu, dan tanpa JavaScript, Masthead yang tidak anda namakan sendiri ialah `<div>` biasa. Supaya kawasan itu ada dalam HTML pelayan juga, hantar sendiri peranan dan id tajuk. Id itu mesti unik pada halaman.
 
 ```tsx copy title="Kawasan dalam HTML pelayan"
 <Masthead role="region" aria-labelledby="masthead-title">
@@ -156,9 +156,8 @@ Setiap bahagian meneruskan `ref`nya kepada elemen yang dipaparkannya. Ref `Masth
     },
     role: {
       description:
-        "Peranan Masthead. Secara lalai ia `region` selagi Masthead mempunyai nama, daripada `MastheadTitle`nya, `aria-label` atau `aria-labelledby`, dan tiada peranan jika sebaliknya. Peranan yang anda hantar diutamakan: `none` mematikannya. Dengan peranan selain `region`, tajuk tidak menamakan Masthead.",
+        "Peranan Masthead. Secara lalai ia `region` selagi Masthead mempunyai nama, daripada `MastheadTitle`nya, `aria-label` atau `aria-labelledby`, dan tiada peranan tanpanya. Peranan yang anda hantar diutamakan: `none` mematikannya. Dengan peranan selain `region`, tajuk tidak menamakan Masthead.",
       type: "string",
-      default: "region",
     },
     "aria-labelledby": {
       description:

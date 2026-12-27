@@ -10,6 +10,7 @@ import {
   useEffect,
   useId,
   useLayoutEffect,
+  useMemo,
   useState,
 } from "react";
 import {
@@ -23,11 +24,16 @@ import { clx } from "../utils";
 import { sharedContext } from "../utils/registry";
 import { Slot } from "@radix-ui/react-slot";
 
-// Takes the id the MastheadTitle renders with, which names the Masthead. Null
-// outside a Masthead, where a MastheadTitle names nothing.
-const MastheadContext = sharedContext<Dispatch<
-  SetStateAction<string | undefined>
-> | null>("MastheadContext", null);
+interface MastheadContextValue {
+  // The id the MastheadTitle renders with, which names the Masthead
+  setTitleId: Dispatch<SetStateAction<string | undefined>>;
+}
+
+// Null outside a Masthead, where a MastheadTitle names nothing
+const MastheadContext = sharedContext<MastheadContextValue | null>(
+  "MastheadContext",
+  null,
+);
 
 // Runs before the browser paints, as a layout effect. On the server it's an
 // effect, which never runs there, so React 18 doesn't warn.
@@ -52,6 +58,7 @@ const Masthead: ForwardRefExoticComponent<ComponentProps<"div">> = forwardRef(
     ref,
   ) => {
     const [titleId, setTitleId] = useState<string | undefined>();
+    const context = useMemo(() => ({ setTitleId }), []);
     // An author's name wins over the title, and an author's role other than
     // `region` takes no name from it. Worked out here, not put before the
     // props, where a wrapper's `undefined` would erase it.
@@ -87,7 +94,7 @@ const Masthead: ForwardRefExoticComponent<ComponentProps<"div">> = forwardRef(
     // }, []);
 
     return (
-      <MastheadContext.Provider value={setTitleId}>
+      <MastheadContext.Provider value={context}>
         <Collapsible>
           <div
             ref={ref}
@@ -135,18 +142,21 @@ const MastheadHeader: ForwardRefExoticComponent<ComponentProps<"div">> =
 
 MastheadHeader.displayName = "MastheadHeader";
 
-/** Its id names the Masthead: the author's `id`, or one of its own. */
+/** Its text names the Masthead, through the author's `id` or one of its own. */
 const MastheadTitle: ForwardRefExoticComponent<ComponentProps<"p">> =
-  forwardRef(({ className, id, ...props }, ref) => {
-    const setTitleId = useContext(MastheadContext);
+  forwardRef(({ children, className, id, ...props }, ref) => {
+    const setTitleId = useContext(MastheadContext)?.setTitleId;
     const generatedId = useId();
     const titleId = id ?? generatedId;
+    // With no children, such as a translation that hasn't loaded, it has no
+    // name to give
+    const isEmpty = !children;
     useBeforePaint(() => {
-      if (!setTitleId) return;
+      if (!setTitleId || isEmpty) return;
       setTitleId(titleId);
       return () =>
         setTitleId((current) => (current === titleId ? undefined : current));
-    }, [setTitleId, titleId]);
+    }, [setTitleId, titleId, isEmpty]);
 
     return (
       <p
@@ -157,7 +167,9 @@ const MastheadTitle: ForwardRefExoticComponent<ComponentProps<"p">> =
           className,
         )}
         {...props}
-      />
+      >
+        {children}
+      </p>
     );
   });
 

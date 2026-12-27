@@ -121,6 +121,21 @@ describe("with no role or name from the author", () => {
     expect(container.querySelector("p")!.id).toBe("tajuk");
   });
 
+  // Such as a translation that hasn't loaded yet
+  test.each([undefined, null, false, ""])(
+    "has no role and no name while its MastheadTitle's children are %j",
+    async (children) => {
+      const tree = (inside: typeof children | string) =>
+        masthead({}, createElement(MastheadTitle, null, inside));
+      const { container, rerender } = await serverThenHydrate(tree(children));
+      expect(read(container)).toEqual(none);
+      await rerender(tree(text));
+      expect(read(container)).toEqual(named);
+      await rerender(tree(children));
+      expect(read(container)).toEqual(none);
+    },
+  );
+
   test("has no role and no name without a MastheadTitle", async () => {
     const { container, server } = await serverThenHydrate(masthead({}, null));
     expect(server).toEqual(none);
@@ -162,6 +177,22 @@ describe("with a role or a name from the author", () => {
       masthead(
         { "aria-labelledby": "own" },
         createElement("p", { id: "own" }, own),
+      ),
+      {
+        server: { role: "region", name: own },
+        hydrated: { role: "region", name: own },
+      },
+    ],
+    [
+      "an `aria-labelledby` names it by what it points at, not by its title",
+      masthead(
+        { "aria-labelledby": "own" },
+        createElement(
+          "div",
+          null,
+          title(),
+          createElement("p", { id: "own" }, own),
+        ),
       ),
       {
         server: { role: "region", name: own },

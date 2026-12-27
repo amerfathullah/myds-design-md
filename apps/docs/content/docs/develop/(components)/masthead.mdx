@@ -124,10 +124,10 @@ The text you pass as `MastheadTrigger`'s children names it for screen readers an
 
 The Masthead is a page region named by its `MastheadTitle`. Screen readers announce a region named "Official Malaysian Government Website", the title's own text, so the name follows your page's language with nothing to translate. Screen reader users who move by landmark reach the title and explainer, and an axe check of the whole page finds them inside a landmark.
 
-- **Always include a `MastheadTitle`.** With no title, and no `aria-label` or `aria-labelledby` of your own, the Masthead is a plain `<div id="masthead">` with no role, outside every landmark. Don't pass `role="region"` alone in place of a title: a region with no name passes axe's `region` rule, but browsers don't expose it as a landmark.
+- **Always include a `MastheadTitle`.** With no title, or a title with no children, and no `aria-label` or `aria-labelledby` of your own, the Masthead is a plain `<div id="masthead">` with no role, outside every landmark. Don't pass `role="region"` alone in place of a title: a region with no name passes axe's `region` rule, but browsers don't expose it as a landmark.
 - **To rename it,** pass an `aria-label` to `Masthead`, e.g. `aria-label="Official government website"`. It replaces the title as the name. If you pass both `aria-label` and `aria-labelledby`, `aria-labelledby` wins.
 - **To opt out,** pass `role="none"`, for example when you wrap the Masthead in a named `<section>` of your own. The title names the Masthead only while its role is `region`.
-- **On a server-rendered page,** the title names the region once the page has hydrated. Until then, and without JavaScript, the Masthead is a plain `<div>`. To have the region in the server's HTML too, pass the role and the title's id yourself. The id must be unique on the page.
+- **On a server-rendered page,** the title names the region once the page has hydrated. Until then, and without JavaScript, a Masthead you haven't named yourself is a plain `<div>`. To have the region in the server's HTML too, pass the role and the title's id yourself. The id must be unique on the page.
 
 ```tsx copy title="Region in server-rendered HTML"
 <Masthead role="region" aria-labelledby="masthead-title">
@@ -156,9 +156,8 @@ Each part forwards its `ref` to the element it renders. `Masthead`'s ref is its 
     },
     role: {
       description:
-        "The Masthead's role. By default it's `region` while the Masthead has a name, from its `MastheadTitle`, an `aria-label` or an `aria-labelledby`, and no role otherwise. A role you pass wins: `none` opts out. With a role other than `region`, the title doesn't name the Masthead.",
+        "The Masthead's role. By default it's `region` while the Masthead has a name, from its `MastheadTitle`, an `aria-label` or an `aria-labelledby`, and no role without one. A role you pass wins: `none` opts out. With a role other than `region`, the title doesn't name the Masthead.",
       type: "string",
-      default: "region",
     },
     "aria-labelledby": {
       description:

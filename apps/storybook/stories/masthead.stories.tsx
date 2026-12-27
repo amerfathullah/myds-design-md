@@ -30,8 +30,9 @@ import { createStory } from "../utils";
  *
  * ### Accessibility
  * - Tab reaches the trigger, and Enter or Space toggles the panel
- * - A page region named by its `MastheadTitle`, so always include one. An
- *   `aria-label` on `Masthead` renames it, and `role="none"` opts out
+ * - A page region named by its `MastheadTitle`. An `aria-label` on `Masthead`
+ *   renames it, and `role="none"` opts out. With no title and no name of its
+ *   own it has no role, so always include a title
  * - On a server-rendered page, the title names the region once the page has
  *   hydrated. To have it in the server's HTML too, pass `role="region"` and
  *   `aria-labelledby` to `Masthead`, pointing at an `id` on `MastheadTitle`

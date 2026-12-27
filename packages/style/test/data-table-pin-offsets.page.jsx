@@ -75,7 +75,12 @@ const docsColumns = [
 
 const tables = {
   "left-two": { pin: { left: ["name", "age"], right: ["action"] } },
-  "right-two": { pin: { left: ["age"], right: ["position", "name"] } },
+  // Wider than the others, as its pins would leave the rest less than 100px
+  // in 600px, and let go (#381)
+  "right-two": {
+    pin: { left: ["age"], right: ["position", "name"] },
+    width: 680,
+  },
   widened: { pin: { left: ["age", "name"], right: ["action"] } },
   "checkbox-right": {
     pin: { right: ["_checkbox", "name"] },
@@ -87,8 +92,8 @@ function Page() {
   useEffect(() => void window.ready.push("page"), []);
   return (
     <main style={{ padding: 16 }}>
-      {Object.entries(tables).map(([id, props]) => (
-        <div key={id} data-test={id} style={{ width: 600, marginTop: 24 }}>
+      {Object.entries(tables).map(([id, { width = 600, ...props }]) => (
+        <div key={id} data-test={id} style={{ width, marginTop: 24 }}>
           <DataTable
             aria-label={id}
             data={docsData}

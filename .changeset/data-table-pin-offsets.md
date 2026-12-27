@@ -7,7 +7,7 @@ DataTable's pinned columns no longer cover each other or leave gaps. With two or
 
 - **Pinned columns stick at the widths they render.** Table measures its header's pinned cells as they render and resize, in the same measurement as its scroll padding, and sets each one's offset on its scroll box (`--table-pin-left-<n>` and `--table-pin-right-<n>`). DataTable's pinned cells stick at those, so pinned columns on one side touch at every scroll position, after a column is widened or collapsed, and when the window or the content changes their widths.
 - **Server markup is unchanged.** Until the table is measured, on the server and before hydration, pinned cells fall back to the old offsets.
-- **Pins wider than the box** still overlap each other: both sides now take their true widths.
+- **Pins wider than the box** no longer overlap either: they scroll with the table while they leave the other columns too little room (#381).
 
 A column's `size` is a preferred width: the table's width still adds up the sizes, but its columns render as wide as their content needs. Props and types don't change.
 

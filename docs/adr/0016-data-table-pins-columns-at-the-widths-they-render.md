@@ -32,6 +32,6 @@ Figures are from headless Chromium 158 at 1280px, on 600px DataTables with the d
 - DataTable's cells depend on Table's custom property names and on Table's rule for which cells are sticky: those in the header's last row whose computed `position` is `sticky`, on the side whose offset isn't `auto`.
 - Table publishes offsets for any sticky header cells, even where nothing reads them.
 - Until Table has measured, on the server and before hydration, a pinned cell falls back to TanStack's offset, so server markup resolves to the old offsets.
-- In a box narrower than its pins, both sides take their true widths and overlap each other more evenly than before (#381).
+- In a box narrower than its pins, both sides took their true widths and overlapped each other. Since ADR-0022, they let go instead (#381).
 - Pinned cells keep `width: column.getSize()`, the table keeps its `getTotalSize()` width, and its layout stays automatic. A column's `size` is a preferred width, as `DESIGN.md` and the docs now say.
 - DataTable's and Table's props don't change. The change ships as a patch release of `@amerfathullah/myds-react`, since the old behaviour was a Defect (#288).

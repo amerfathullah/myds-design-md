@@ -3,6 +3,8 @@ title: Select
 description: Allowing users to choose from a list of options. The component often appears as a popup menu where user clicks on the select button, to make a list of options appear.
 ---
 
+import { InfoIcon } from "@amerfathullah/myds-react/icon";
+
 ## Select button
 
 ### Type
@@ -58,6 +60,17 @@ Select menu is a popup menu that appears upon user clicked a select button.
 2. Select: Multiple
 3. Select: Single
 
+<Callout
+  type="info"
+  title="Note"
+  className="bg-bg-primary-50 text-txt-primary border-transparent"
+  icon={<InfoIcon className="size-5" />}
+>
+  This image and the next show a Clear button inside the list. The library's
+  Select has none, because the keyboard can't reach a control there. Put a
+  [Clear button](/docs/develop/select#clear-button) beside the Select instead.
+</Callout>
+
 ### Menu list state
 
 ![select-menu-list-state.png](/design/select-menu-list-state.png)
@@ -75,6 +88,17 @@ Select menu is a popup menu that appears upon user clicked a select button.
 2. With search function on top.
    2a. Show overlapped “Clear” button at the bottom of the multi-select type context menu when at least ONE option is selected. If none is selected, hide it.
 3. With search function at the bottom.
+
+<Callout
+  type="info"
+  title="Note"
+  className="bg-bg-primary-50 text-txt-primary border-transparent"
+  icon={<InfoIcon className="size-5" />}
+>
+  The library's Select has no search field or Clear button inside its list,
+  because the keyboard can't reach a control there. Put a [Clear
+  button](/docs/develop/select#clear-button) beside the Select instead.
+</Callout>
 
 ### Grouped menu items
 

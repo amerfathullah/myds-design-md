@@ -3,6 +3,8 @@ title: Pilihan
 description: Membenarkan pengguna memilih dari senarai pilihan. Komponen ini sering muncul sebagai menu timbul di mana pengguna klik pada butang pilih, untuk membuat senarai pilihan muncul.
 ---
 
+import { InfoIcon } from "@amerfathullah/myds-react/icon";
+
 ## Butang pilih
 
 ### Jenis
@@ -58,6 +60,18 @@ Menu Pilih ialah menu pop timbul yang muncul apabila pengguna mengklik butang pi
 2. Pilih: Berbilang
 3. Pilih: Tunggal
 
+<Callout
+  type="info"
+  title="Nota"
+  className="bg-bg-primary-50 text-txt-primary border-transparent"
+  icon={<InfoIcon className="size-5" />}
+>
+  Imej ini dan imej seterusnya menunjukkan butang Kosongkan di dalam senarai.
+  Select dalam pustaka ini tiada butang itu, kerana papan kekunci tidak dapat
+  mencapai kawalan di situ. Sebaliknya, letakkan [butang
+  Kosongkan](/docs/develop/select#butang-kosongkan) di sebelah Select.
+</Callout>
+
 ### Keadaan Senarai Menu
 
 ![select-menu-list-state.png](/design/select-menu-list-state.png)
@@ -75,6 +89,18 @@ Menu Pilih ialah menu pop timbul yang muncul apabila pengguna mengklik butang pi
 2. Fungsi carian di bahagian atas:
    2a. Paparkan butang "Kosongkan" di bahagian bawah menu konteks berbilang-pilih apabila sekurang-kurangnya satu pilihan dipilih. Jika tiada pilihan, sembunyikan butang tersebut.
 3. Fungsi carian di bahagian bawah untuk mencari pilihan.
+
+<Callout
+  type="info"
+  title="Nota"
+  className="bg-bg-primary-50 text-txt-primary border-transparent"
+  icon={<InfoIcon className="size-5" />}
+>
+  Select dalam pustaka ini tiada medan carian atau butang Kosongkan di dalam
+  senarainya, kerana papan kekunci tidak dapat mencapai kawalan di situ.
+  Sebaliknya, letakkan [butang Kosongkan](/docs/develop/select#butang-kosongkan)
+  di sebelah Select.
+</Callout>
 
 ### Item Menu Kumpulan
 

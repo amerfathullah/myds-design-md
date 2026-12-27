@@ -423,7 +423,7 @@ Pilihan berkumpulan boleh dibuat dengan menggunakan komponen `SelectGroup` dan `
 
 Gunakan `SelectHeader` untuk memaparkan sebaris teks pendek di atas pilihan.
 
-Jangan letakkan butang, pautan atau medan di dalamnya: papan kekunci tidak dapat mencapainya, dan menaip dalam medan mengalihkan fokus kepada pilihan yang sepadan. Pembaca skrin juga mungkin melangkau teks itu, jadi jangan letakkan apa-apa yang diperlukan pengguna untuk membuat pilihan. Select tiada medan carian, tetapi menaip semasa senarainya terbuka akan beralih ke pilihan yang bermula dengan apa yang ditaip. [SearchBar](/docs/develop/search-bar) adalah untuk mencari sesuatu, seperti laman, dan tidak menggantikan Select: ia tidak menyimpan pilihan.
+Jangan letakkan butang, pautan atau medan di dalamnya: papan kekunci tidak dapat mencapainya, dan menaip dalam medan mengalihkan fokus kepada pilihan yang sepadan. Pembaca skrin juga mungkin melangkau teks itu, jadi jangan letakkan apa-apa yang diperlukan pengguna untuk membuat pilihan. Select tiada medan carian, tetapi menaip semasa senarainya terbuka akan beralih ke pilihan yang bermula dengan apa yang ditaip. [SearchBar](/docs/develop/search-bar) adalah untuk mencari sesuatu, seperti halaman, dan tidak menggantikan Select: ia tidak menyimpan pemilihan.
 
 <Tabs items={["Pratonton", "Kod"]}>
   <Tab value="Pratonton">
@@ -555,9 +555,9 @@ Pilih juga menyokong pemilihan berbilang. Untuk membolehkan pemilihan berbilang,
 
 ### Butang Kosongkan
 
-Untuk membolehkan pengguna mengosongkan pilihan `multiple` dengan satu langkah, letakkan butang di sebelahnya, bukan dalam `SelectFooter`, yang tidak dapat dicapai oleh papan kekunci. Simpan pilihan dalam `value`, tetapkannya kepada `[]`, dan paparkan butang itu hanya semasa ada item yang dipilih.
+Untuk membolehkan pengguna mengosongkan pilihan `multiple` dengan satu langkah, letakkan butang di sebelahnya, bukan dalam `SelectFooter`, yang tidak dapat dicapai oleh papan kekunci. Simpan pemilihan dalam `value`, tetapkannya kepada `[]`, dan paparkan butang itu hanya semasa ada item yang dipilih.
 
-Butang itu menyembunyikan dirinya, jadi alihkan fokus kepada pencetus apabila ia ditekan. Jika tidak, pengguna papan kekunci dan pembaca skrin akan hilang kedudukan mereka pada laman. Berikan butang itu nama yang menyatakan apa yang dikosongkannya dan mengandungi teksnya yang kelihatan, seperti "Kosongkan buah".
+Butang itu menyembunyikan dirinya, jadi alihkan fokus kepada pencetus apabila ia ditekan. Jika tidak, pengguna papan kekunci dan pembaca skrin akan hilang kedudukan mereka pada halaman. Berikan butang itu nama yang menyatakan apa yang dikosongkannya dan mengandungi teksnya yang kelihatan, seperti "Kosongkan buah".
 
 <Tabs items={["Pratonton", "Kod"]}>
   <Tab value="Pratonton">

@@ -26,6 +26,7 @@ import {
   SearchBarGroupedResultsExample,
   SearchBarControlledStateExample,
   SearchBarClearButtonExample,
+  SearchBarHintExample,
 } from "./search-bar.client";
 
 import {
@@ -38,7 +39,7 @@ import {
 
 <Tabs items={["Preview", "Code"]}>
   <Tab value="Preview" className="not-prose h-[420px]">
-    <SearchBarControlledStateExample />
+    <SearchBarControlledStateExample lang="bm" />
   </Tab>
   <Tab value="Code">
   ```tsx
@@ -61,8 +62,10 @@ import {
       TrophyIcon,
       UserIcon,
     } from "@amerfathullah/myds-react/icon";
+    import { SearchShortcutCheckbox, useSearchShortcut } from "./search-shortcut";
 
     const inputRef = useRef<HTMLInputElement>(null);
+    const shortcut = useSearchShortcut(inputRef);
     const [hasFocus, setHasFocus] = useState(false);
     const [dismissed, setDismissed] = useState(false);
     const [query, setQuery] = useState("");
@@ -73,67 +76,70 @@ import {
       person.name.toLowerCase().includes(query.toLocaleLowerCase()),
     );
 
-    <SearchBar
-      size="large"
-      onFocus={() => setHasFocus(true)}
-      onBlur={(e) => {
-        const blurredByChild = e.currentTarget.contains(e.relatedTarget);
-        if (blurredByChild) return;
-        setHasFocus(false);
-        setDismissed(false);
-      }}
-      onKeyDown={(e) => {
-        if (e.key !== "Escape" || !open) return;
-        setDismissed(true);
-        inputRef.current?.focus();
-      }}
-    >
-      <SearchBarInputContainer>
-        <SearchBarInput
-          aria-label="Cari nama"
-          placeholder="Search by name"
-          ref={inputRef}
-          value={query}
-          onValueChange={(value) => {
-            setQuery(value);
-            setDismissed(false);
-          }}
-        />
-        {query && <SearchBarClearButton onClick={() => setQuery("")} />}
-        {!hasFocus && !hasQuery && (
-          <SearchBarHint className="hidden lg:flex">
-            Press <Pill size="small">/</Pill> to search
-          </SearchBarHint>
-        )}
-        <SearchBarSearchButton />
-      </SearchBarInputContainer>
-      <SearchBarResults open={open}>
-        {hasQuery && !results.length && (
-          <p className="text-txt-black-900 text-center">No results found</p>
-        )}
-        {hasQuery && results.length > 0 && (
-          <SearchBarResultsList className="max-h-[400px] overflow-y-scroll">
-            {results.map((item) => (
-              <SearchBarResultsItem key={item.name} value={item.name}>
-                <span className="bg-primary-50 text-txt-primary rounded-full p-px">
-                  <UserIcon className="size-4" />
-                </span>
-                <p className="line-clamp-1 flex-1">
-                  {item.name}{" "}
-                  <span className="text-txt-black-500 text-xs">
-                    {item.note}
+    <div className="flex flex-col gap-3">
+      <SearchBar
+        size="large"
+        onFocus={() => setHasFocus(true)}
+        onBlur={(e) => {
+          const blurredByChild = e.currentTarget.contains(e.relatedTarget);
+          if (blurredByChild) return;
+          setHasFocus(false);
+          setDismissed(false);
+        }}
+        onKeyDown={(e) => {
+          if (e.key !== "Escape" || !open) return;
+          setDismissed(true);
+          inputRef.current?.focus();
+        }}
+      >
+        <SearchBarInputContainer>
+          <SearchBarInput
+            aria-label="Cari nama"
+            placeholder="Search by name"
+            ref={inputRef}
+            value={query}
+            onValueChange={(value) => {
+              setQuery(value);
+              setDismissed(false);
+            }}
+          />
+          {query && <SearchBarClearButton onClick={() => setQuery("")} />}
+          {shortcut && !hasFocus && !hasQuery && (
+            <SearchBarHint className="hidden lg:flex">
+              Tekan <Pill size="small">/</Pill> untuk mencari
+            </SearchBarHint>
+          )}
+          <SearchBarSearchButton />
+        </SearchBarInputContainer>
+        <SearchBarResults open={open}>
+          {hasQuery && !results.length && (
+            <p className="text-txt-black-900 text-center">No results found</p>
+          )}
+          {hasQuery && results.length > 0 && (
+            <SearchBarResultsList className="max-h-[400px] overflow-y-scroll">
+              {results.map((item) => (
+                <SearchBarResultsItem key={item.name} value={item.name}>
+                  <span className="bg-primary-50 text-txt-primary rounded-full p-px">
+                    <UserIcon className="size-4" />
                   </span>
-                </p>
-                <ChevronRightIcon />
-              </SearchBarResultsItem>
-            ))}
-          </SearchBarResultsList>
-        )}
-      </SearchBarResults>
-      <p role="status" className="sr-only">
-        {open && !results.length && "No results found"}
-      </p>
-    </SearchBar>
+                  <p className="line-clamp-1 flex-1">
+                    {item.name}{" "}
+                    <span className="text-txt-black-500 text-xs">
+                      {item.note}
+                    </span>
+                  </p>
+                  <ChevronRightIcon />
+                </SearchBarResultsItem>
+              ))}
+            </SearchBarResultsList>
+          )}
+        </SearchBarResults>
+        <p role="status" className="sr-only">
+          {open && !results.length && "No results found"}
+        </p>
+      </SearchBar>
+      <SearchShortcutCheckbox>Guna kekunci / untuk mencari</SearchShortcutCheckbox>
+    </div>
 
 ````
 </Tab>
@@ -167,9 +173,7 @@ export default () => (
   <SearchBar size="large">
     <SearchBarInputContainer>
       <SearchBarInput aria-label="Cari nama" value={query} onValueChange={setQuery} />
-      <SearchBarHint>
-        Press <Pill size="small">/</Pill> to search
-      </SearchBarHint>
+      <SearchBarHint />
       <SearchBarClearButton />
       <SearchBarSearchButton />
     </SearchBarInputContainer>
@@ -294,40 +298,140 @@ Anda boleh menggunakan `SearchBarClearButton` untuk menunjukkan butang _clear_. 
 
 ### Hint
 
-Tunjukkan _hint_ dengan `SearchBarHint`.
+`SearchBarHint` memaparkan teks di sebelah input, contohnya kekunci untuk ditekan. Ia tidak menambah pintasan, jadi tunjukkan kekunci hanya jika anda sudah menyediakannya.
+
+Contoh pada halaman ini menggunakan fail di bawah. `useSearchShortcut` memfokuskan input apabila "/" ditekan, kecuali semasa pengguna menaip dalam medan lain atau menekan Ctrl, Alt atau ⌘. [WCAG 2.1.4](https://www.w3.org/WAI/WCAG22/Understanding/character-key-shortcuts.html) mewajibkan cara untuk mematikan pintasan satu kekunci, jadi letakkan `SearchShortcutCheckbox` pada laman anda juga. Ia mengingati pilihan pengguna dalam pelayar.
+
+```tsx copy title="search-shortcut.tsx"
+import {
+  useEffect,
+  useSyncExternalStore,
+  type ReactNode,
+  type RefObject,
+} from "react";
+import { Checkbox } from "@amerfathullah/myds-react/checkbox";
+import { Label } from "@amerfathullah/myds-react/label";
+
+// Whether the shortcut is on: the person's last choice, kept in this browser
+const key = "search-shortcut";
+const listeners = new Set<() => void>();
+let choice: boolean | undefined;
+
+function read() {
+  if (choice === undefined) {
+    try {
+      choice = localStorage.getItem(key) !== "off";
+    } catch {
+      choice = true; // The browser blocks storage
+    }
+  }
+  return choice;
+}
+
+function choose(on: boolean) {
+  choice = on;
+  try {
+    localStorage.setItem(key, on ? "on" : "off");
+  } catch {
+    // The choice lasts until the page is left
+  }
+  listeners.forEach((listener) => listener());
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => void listeners.delete(listener);
+}
+
+const useChoice = () => useSyncExternalStore(subscribe, read, () => true);
+
+/**
+ * Focuses `input` when "/" is pressed, unless the person has turned that off.
+ * Returns whether it's on, so that the hint can show only then. With several
+ * search bars on a page, pass `active` to pick the one that answers.
+ */
+export function useSearchShortcut(
+  input: RefObject<HTMLInputElement | null>,
+  active = true,
+) {
+  const on = useChoice();
+
+  useEffect(() => {
+    if (!on || !active) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "/" || event.defaultPrevented) return;
+      if (event.ctrlKey || event.altKey || event.metaKey) return;
+      // A "/" typed in a field belongs there
+      const { target } = event;
+      if (
+        target instanceof HTMLElement &&
+        (target.isContentEditable || target.matches("input, textarea, select"))
+      )
+        return;
+      event.preventDefault(); // Keeps the "/" out of the search
+      input.current?.focus();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [input, on, active]);
+
+  return on;
+}
+
+/** Turns the shortcut on and off. Its children are its label. */
+export function SearchShortcutCheckbox({ children }: { children: ReactNode }) {
+  const on = useChoice();
+  return (
+    <Label size="small" className="flex w-fit items-center gap-2">
+      <Checkbox
+        checked={on}
+        onCheckedChange={(value) => choose(value === true)}
+      />
+      <span>{children}</span>
+    </Label>
+  );
+}
+```
 
 <Tabs items={["Preview", "Code"]}>
-<Tab value="Preview" className="not-prose">
-  <SearchBar size="large">
-    <SearchBarInputContainer>
-      <SearchBarInput aria-label="Cari nama" placeholder="Search by name" />
-      <SearchBarHint className="hidden lg:flex">Press <Pill size="small">/</Pill> to search</SearchBarHint>
-      <SearchBarSearchButton />
-    </SearchBarInputContainer>
-  </SearchBar>
-</Tab>
-<Tab value="Code">
+  <Tab value="Preview" className="not-prose">
+    <SearchBarHintExample lang="bm" />
+  </Tab>
+  <Tab value="Code">
 ```tsx
-  import {
-      SearchBar,
-      SearchBarInput,
-      SearchBarInputContainer,
-      SearchBarSearchButton,
-      SearchBarHint,
-  } from "@amerfathullah/myds-react/search-bar";
-  import { Pill } from "@amerfathullah/myds-react/pill";
+import { useRef } from "react";
+import { Pill } from "@amerfathullah/myds-react/pill";
+import {
+  SearchBar,
+  SearchBarHint,
+  SearchBarInput,
+  SearchBarInputContainer,
+  SearchBarSearchButton,
+} from "@amerfathullah/myds-react/search-bar";
+import { SearchShortcutCheckbox, useSearchShortcut } from "./search-shortcut";
 
+const inputRef = useRef<HTMLInputElement>(null);
+const shortcut = useSearchShortcut(inputRef);
+
+<div className="flex flex-col gap-3">
   <SearchBar size="large">
     <SearchBarInputContainer>
-      <SearchBarInput aria-label="Cari nama" placeholder="Search by name" />
-      <SearchBarHint className="hidden lg:flex">
-        Press <Pill size="small">/</Pill> to search
-      </SearchBarHint>
+      <SearchBarInput
+        aria-label="Cari nama"
+        placeholder="Search by name"
+        ref={inputRef}
+      />
+      {shortcut && (
+        <SearchBarHint className="hidden lg:flex">
+          Tekan <Pill size="small">/</Pill> untuk mencari
+        </SearchBarHint>
+      )}
       <SearchBarSearchButton />
     </SearchBarInputContainer>
   </SearchBar>
-````
-
+  <SearchShortcutCheckbox>Guna kekunci / untuk mencari</SearchShortcutCheckbox>
+</div>
+```
   </Tab>
 </Tabs>
 
@@ -507,7 +611,7 @@ Contoh ini juga meletakkan "No results found" dalam elemen `role="status"`, yang
 
 <Tabs items={["Preview", "Code"]}>
   <Tab value="Preview" className="not-prose h-[420px]">
-    <SearchBarControlledStateExample />
+    <SearchBarControlledStateExample lang="bm" />
   </Tab>
   <Tab value="Code">
   ```tsx
@@ -530,8 +634,10 @@ Contoh ini juga meletakkan "No results found" dalam elemen `role="status"`, yang
       TrophyIcon,
       UserIcon,
     } from "@amerfathullah/myds-react/icon";
+    import { SearchShortcutCheckbox, useSearchShortcut } from "./search-shortcut";
 
     const inputRef = useRef<HTMLInputElement>(null);
+    const shortcut = useSearchShortcut(inputRef);
     const [hasFocus, setHasFocus] = useState(false);
     const [dismissed, setDismissed] = useState(false);
     const [query, setQuery] = useState("");
@@ -542,67 +648,70 @@ Contoh ini juga meletakkan "No results found" dalam elemen `role="status"`, yang
       person.name.toLowerCase().includes(query.toLocaleLowerCase()),
     );
 
-    <SearchBar
-      size="large"
-      onFocus={() => setHasFocus(true)}
-      onBlur={(e) => {
-        const blurredByChild = e.currentTarget.contains(e.relatedTarget);
-        if (blurredByChild) return;
-        setHasFocus(false);
-        setDismissed(false);
-      }}
-      onKeyDown={(e) => {
-        if (e.key !== "Escape" || !open) return;
-        setDismissed(true);
-        inputRef.current?.focus();
-      }}
-    >
-      <SearchBarInputContainer>
-        <SearchBarInput
-          aria-label="Cari nama"
-          placeholder="Search by name"
-          ref={inputRef}
-          value={query}
-          onValueChange={(value) => {
-            setQuery(value);
-            setDismissed(false);
-          }}
-        />
-        {query && <SearchBarClearButton onClick={() => setQuery("")} />}
-        {!hasFocus && !hasQuery && (
-          <SearchBarHint className="hidden lg:flex">
-            Press <Pill size="small">/</Pill> to search
-          </SearchBarHint>
-        )}
-        <SearchBarSearchButton />
-      </SearchBarInputContainer>
-      <SearchBarResults open={open}>
-        {hasQuery && !results.length && (
-          <p className="text-txt-black-900 text-center">No results found</p>
-        )}
-        {hasQuery && results.length > 0 && (
-          <SearchBarResultsList className="max-h-[400px] overflow-y-scroll">
-            {results.map((item) => (
-              <SearchBarResultsItem key={item.name} value={item.name}>
-                <span className="bg-primary-50 text-txt-primary rounded-full p-px">
-                  <UserIcon className="size-4" />
-                </span>
-                <p className="line-clamp-1 flex-1">
-                  {item.name}{" "}
-                  <span className="text-txt-black-500 text-xs">
-                    {item.note}
+    <div className="flex flex-col gap-3">
+      <SearchBar
+        size="large"
+        onFocus={() => setHasFocus(true)}
+        onBlur={(e) => {
+          const blurredByChild = e.currentTarget.contains(e.relatedTarget);
+          if (blurredByChild) return;
+          setHasFocus(false);
+          setDismissed(false);
+        }}
+        onKeyDown={(e) => {
+          if (e.key !== "Escape" || !open) return;
+          setDismissed(true);
+          inputRef.current?.focus();
+        }}
+      >
+        <SearchBarInputContainer>
+          <SearchBarInput
+            aria-label="Cari nama"
+            placeholder="Search by name"
+            ref={inputRef}
+            value={query}
+            onValueChange={(value) => {
+              setQuery(value);
+              setDismissed(false);
+            }}
+          />
+          {query && <SearchBarClearButton onClick={() => setQuery("")} />}
+          {shortcut && !hasFocus && !hasQuery && (
+            <SearchBarHint className="hidden lg:flex">
+              Tekan <Pill size="small">/</Pill> untuk mencari
+            </SearchBarHint>
+          )}
+          <SearchBarSearchButton />
+        </SearchBarInputContainer>
+        <SearchBarResults open={open}>
+          {hasQuery && !results.length && (
+            <p className="text-txt-black-900 text-center">No results found</p>
+          )}
+          {hasQuery && results.length > 0 && (
+            <SearchBarResultsList className="max-h-[400px] overflow-y-scroll">
+              {results.map((item) => (
+                <SearchBarResultsItem key={item.name} value={item.name}>
+                  <span className="bg-primary-50 text-txt-primary rounded-full p-px">
+                    <UserIcon className="size-4" />
                   </span>
-                </p>
-                <ChevronRightIcon />
-              </SearchBarResultsItem>
-            ))}
-          </SearchBarResultsList>
-        )}
-      </SearchBarResults>
-      <p role="status" className="sr-only">
-        {open && !results.length && "No results found"}
-      </p>
-    </SearchBar>
+                  <p className="line-clamp-1 flex-1">
+                    {item.name}{" "}
+                    <span className="text-txt-black-500 text-xs">
+                      {item.note}
+                    </span>
+                  </p>
+                  <ChevronRightIcon />
+                </SearchBarResultsItem>
+              ))}
+            </SearchBarResultsList>
+          )}
+        </SearchBarResults>
+        <p role="status" className="sr-only">
+          {open && !results.length && "No results found"}
+        </p>
+      </SearchBar>
+      <SearchShortcutCheckbox>Guna kekunci / untuk mencari</SearchShortcutCheckbox>
+    </div>
 
 ```
 </Tab>
@@ -680,7 +789,7 @@ Nama boleh capainya ialah "Clear" secara lalai. Hantar `aria-label` untuk mengga
 
 ### SearchBarHint
 
-`SearchBarInputContainer` menggunakan prop yang sama seperti elemen `div` biasa.
+`SearchBarHint` menggunakan prop yang sama seperti elemen `div` biasa.
 
 ### SearchBarResults
 

@@ -1,11 +1,5 @@
 "use client";
-import {
-  useContext,
-  useRef,
-  useState,
-  useEffect,
-  FunctionComponent,
-} from "react";
+import { useContext, useRef, useState, FunctionComponent } from "react";
 import {
   SearchBar,
   SearchBarInput,
@@ -15,31 +9,10 @@ import {
   SearchBarHint,
 } from "@amerfathullah/myds-react/search-bar";
 import { Pill } from "@amerfathullah/myds-react/pill";
+import { SearchShortcutCheckbox, useSearchShortcut } from "../search-shortcut";
 import { SearchContext } from "./SearchProvider";
 import { getRosetta } from "@/locales/_server";
 import { useParams } from "next/navigation";
-
-function useFocusOnKeyPress<T extends HTMLElement>(
-  key: string,
-  isFocused: boolean,
-) {
-  const ref = useRef<T>(null);
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (!isFocused && e.key === key) {
-        ref.current?.focus();
-        e.preventDefault();
-      }
-    };
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isFocused, key]);
-
-  return ref;
-}
 
 const SearchBarIcon: FunctionComponent = () => {
   const params = useParams();
@@ -50,41 +23,45 @@ const SearchBarIcon: FunctionComponent = () => {
   const { query, setQuery } = context;
 
   const [hasFocus, setHasFocus] = useState(false);
-  const inputRef = useFocusOnKeyPress<HTMLInputElement>("/", hasFocus);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const shortcut = useSearchShortcut(inputRef);
 
   return (
-    <SearchBar
-      size="large"
-      onBlur={(e) => {
-        const blurredByChild = e.currentTarget.contains(e.relatedTarget);
-        if (blurredByChild) return;
-        setHasFocus(false);
-      }}
-    >
-      <SearchBarInputContainer>
-        <SearchBarInput
-          ref={inputRef}
-          aria-label={t("searchbar.searchname")}
-          placeholder={t("searchbar.searchname")}
-          onValueChange={(newValue) => setQuery(newValue)}
-          onFocus={() => setHasFocus(true)}
-          onBlur={() => setHasFocus(false)}
-        />
-        {query && (
-          <SearchBarClearButton
-            aria-label={t("searchbar.clear")}
-            onClick={() => setQuery("")}
+    <div className="flex flex-col items-center gap-3 *:first:w-full">
+      <SearchBar
+        size="large"
+        onBlur={(e) => {
+          const blurredByChild = e.currentTarget.contains(e.relatedTarget);
+          if (blurredByChild) return;
+          setHasFocus(false);
+        }}
+      >
+        <SearchBarInputContainer>
+          <SearchBarInput
+            ref={inputRef}
+            aria-label={t("searchbar.searchname")}
+            placeholder={t("searchbar.searchname")}
+            onValueChange={(newValue) => setQuery(newValue)}
+            onFocus={() => setHasFocus(true)}
+            onBlur={() => setHasFocus(false)}
           />
-        )}
-        {!hasFocus && (
-          <SearchBarHint className="hidden sm:flex">
-            {t("searchbar.press")} <Pill size="small">/</Pill>{" "}
-            {t("searchbar.tosearch")}
-          </SearchBarHint>
-        )}
-        <SearchBarSearchButton aria-label={t("searchbar.search")} />
-      </SearchBarInputContainer>
-    </SearchBar>
+          {query && (
+            <SearchBarClearButton
+              aria-label={t("searchbar.clear")}
+              onClick={() => setQuery("")}
+            />
+          )}
+          {shortcut && !hasFocus && (
+            <SearchBarHint className="hidden sm:flex">
+              {t("searchbar.press")} <Pill size="small">/</Pill>{" "}
+              {t("searchbar.tosearch")}
+            </SearchBarHint>
+          )}
+          <SearchBarSearchButton aria-label={t("searchbar.search")} />
+        </SearchBarInputContainer>
+      </SearchBar>
+      <SearchShortcutCheckbox>{t("searchbar.shortcut")}</SearchShortcutCheckbox>
+    </div>
   );
 };
 

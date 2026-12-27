@@ -40,7 +40,11 @@ import { createStory } from "../utils";
  *
  * ### Usage
  * ```tsx
- * import { PutrajayaIcon } from "@amerfathullah/myds-react/icon";
+ * import {
+ *   Lock2Icon,
+ *   LockFillIcon,
+ *   PutrajayaIcon,
+ * } from "@amerfathullah/myds-react/icon";
  * import {
  *   Masthead,
  *   MastheadContent,
@@ -50,29 +54,29 @@ import { createStory } from "../utils";
  *   MastheadTrigger,
  * } from "@amerfathullah/myds-react/masthead";
  *
- * // Basic usage with all defaults
- * const MyPage = () => <Masthead />;
- *
- * // Custom header text
- * const CustomHeader = () => (
- *   <Masthead>
+ * const OfficialMasthead = () => (
+ *   <Masthead role="region" aria-labelledby="masthead-title">
  *     <MastheadHeader>
- *       <MastheadTitle>
- *         Custom Official Text
+ *       <MastheadTitle id="masthead-title">
+ *         Official Malaysian Government Website
  *       </MastheadTitle>
- *       <MastheadTrigger>
- *         Custom Toggle Text
- *       </MastheadTrigger>
+ *       <MastheadTrigger>Here's how you know</MastheadTrigger>
  *     </MastheadHeader>
- *   </Masthead>
- * );
- *
- * // Custom content
- * const CustomContent = () => (
- *   <Masthead>
  *     <MastheadContent>
- *       <MastheadSection icon={<PutrajayaIcon />} title="Custom Title">
- *         Custom content here
+ *       <MastheadSection
+ *         icon={<PutrajayaIcon />}
+ *         title="Official government websites end with .gov.my"
+ *       >
+ *         If the link does not end with <b>.gov.my</b>, exit the website immediately
+ *         even if it looks similar.
+ *       </MastheadSection>
+ *       <MastheadSection
+ *         icon={<Lock2Icon className="inline-block size-3.5" />}
+ *         title="Secure websites use HTTPS"
+ *       >
+ *         Look for a lock (<LockFillIcon className="inline-block size-3.5" />) or
+ *         https:// as an added precaution. If not present, do not share any
+ *         sensitive information.
  *       </MastheadSection>
  *     </MastheadContent>
  *   </Masthead>

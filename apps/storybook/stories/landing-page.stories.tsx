@@ -27,10 +27,15 @@ export default {
 
     // The skip link comes before the Masthead, outside it and outside the
     // Navbar's <header> and any <nav>.
-    const masthead = canvasElement.querySelector<HTMLElement>("#masthead");
-    await expect(masthead).not.toBeNull();
+    const masthead = canvas.getByRole("region", {
+      name: "Official Malaysian Government Website",
+    });
+    await expect(masthead).toHaveAttribute("id", "masthead");
     await expect(
-      skipLink.compareDocumentPosition(masthead!) &
+      within(masthead).getByRole("button", { name: "Here's how you know" }),
+    ).toBeVisible();
+    await expect(
+      skipLink.compareDocumentPosition(masthead) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
     await expect(skipLink.closest("#masthead, header, nav")).toBeNull();

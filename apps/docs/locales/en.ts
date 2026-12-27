@@ -297,6 +297,7 @@ export default {
     searchname: "Search by name",
     press: "Press",
     tosearch: "to search",
+    shortcut: "Use the / key to search",
     clear: "Clear",
     search: "Search",
   },

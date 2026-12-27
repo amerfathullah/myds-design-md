@@ -10,12 +10,22 @@ import {
 import {
   FacebookIcon,
   InstagramIcon,
+  Lock2Icon,
+  LockFillIcon,
+  PutrajayaIcon,
   SearchIcon,
   TwitterXIcon,
   YoutubeIcon,
 } from "@amerfathullah/myds-react/icon";
 import { Link } from "@amerfathullah/myds-react/link";
-import { Masthead } from "@amerfathullah/myds-react/masthead";
+import {
+  Masthead,
+  MastheadContent,
+  MastheadHeader,
+  MastheadSection,
+  MastheadTitle,
+  MastheadTrigger,
+} from "@amerfathullah/myds-react/masthead";
 import {
   Navbar,
   NavbarAction,
@@ -27,6 +37,36 @@ import { Skiplink } from "@amerfathullah/myds-react/skiplink";
 
 import { clx } from "@amerfathullah/myds-react/utils";
 import { useState } from "react";
+
+const DemoMasthead = () => {
+  return (
+    <Masthead role="region" aria-labelledby="masthead-title">
+      <MastheadHeader>
+        <MastheadTitle id="masthead-title">
+          Official Malaysian Government Website
+        </MastheadTitle>
+        <MastheadTrigger>Here's how you know</MastheadTrigger>
+      </MastheadHeader>
+      <MastheadContent>
+        <MastheadSection
+          icon={<PutrajayaIcon />}
+          title="Official government websites end with .gov.my"
+        >
+          If the link does not end with <b>.gov.my</b>, exit the website
+          immediately even if it looks similar.
+        </MastheadSection>
+        <MastheadSection
+          icon={<Lock2Icon className="inline-block size-3.5" />}
+          title="Secure websites use HTTPS"
+        >
+          Look for a lock (<LockFillIcon className="inline-block size-3.5" />)
+          or https:// as an added precaution. If not present, do not share any
+          sensitive information.
+        </MastheadSection>
+      </MastheadContent>
+    </Masthead>
+  );
+};
 
 const DemoNavbar = () => {
   const [showMenu, setMenu] = useState<boolean>(false);
@@ -76,7 +116,7 @@ const DemoFooter = () => {
           <div className="text-txt-black-900 flex items-center gap-x-2.5">
             <FooterLogo
               logoTitle={
-                <p className="font-poppins text-body-md whitespace-nowrap font-semibold">
+                <p className="font-poppins text-body-md font-semibold whitespace-nowrap">
                   Brand name
                 </p>
               }
@@ -157,7 +197,7 @@ const DemoFooter = () => {
           <SiteLink href="#">Link 4</SiteLink>
         </SiteLinkGroup>
       </FooterSection>
-      <FooterSection className="text-txt-black-500 md:max-lg:gap-4.5 mx-auto flex w-full max-w-[1280px] flex-col justify-between border-none text-sm max-md:gap-4 lg:flex-row lg:gap-6">
+      <FooterSection className="text-txt-black-500 mx-auto flex w-full max-w-[1280px] flex-col justify-between border-none text-sm max-md:gap-4 md:max-lg:gap-4.5 lg:flex-row lg:gap-6">
         <div className="flex flex-col gap-3 lg:flex-row">
           <p>All Rights Reserved © </p>
           <p className="hidden lg:inline">|</p>
@@ -175,14 +215,14 @@ export default function LandingPage() {
   return (
     <div>
       <Skiplink href="#main-content">Skip to main content</Skiplink>
-      <Masthead />
+      <DemoMasthead />
       <DemoNavbar />
       <main id="main-content" tabIndex={-1}>
         <section className="flex h-screen flex-col items-center justify-center">
           <div
             className={clx(
-              "grid w-full pb-8 pt-8",
-              "gap-4.5 px-4.5 grid-cols-4",
+              "grid w-full pt-8 pb-8",
+              "grid-cols-4 gap-4.5 px-4.5",
               "md:gap-6 md:px-6 md:max-lg:grid-cols-8",
               "max-w-[1280px] lg:mx-auto lg:grid-cols-12",
               "font-body",
@@ -203,7 +243,7 @@ export default function LandingPage() {
             </picture>
             <div
               className={clx(
-                "max-auto gap-4.5 col-span-full flex max-w-[640px] flex-col md:order-1",
+                "max-auto col-span-full flex max-w-[640px] flex-col gap-4.5 md:order-1",
                 "md:max-lg:col-span-3 md:max-lg:col-start-1",
                 "lg:col-span-3 lg:col-start-2",
               )}

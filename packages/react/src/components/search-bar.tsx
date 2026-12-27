@@ -513,7 +513,7 @@ export const SearchBarInput: ForwardRefExoticComponent<
       <Command.Input
         ref={ref}
         className={clx(
-          "text-txt-black-900 placeholder:text-txt-black-500 flex-1 bg-transparent focus:outline-hidden",
+          "text-txt-black-900 placeholder:text-txt-black-500 min-w-0 flex-1 bg-transparent focus:outline-hidden",
           className,
         )}
         {...props}

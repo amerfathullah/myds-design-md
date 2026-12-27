@@ -659,6 +659,16 @@ You can customize the value display by using the `SelectValue` component. It all
       type: "JSXElementConstructor<any>",
       default: "ChevronDownFillIcon",
     },
+    className: {
+      description:
+        "Classes for the value the trigger shows: the placeholder, the picked item's text or what `children` renders. For example, `truncate` shortens a long value in a trigger with a limited width. The label, the counter and the icon don't take them. It does nothing on a `multiple` select without `children`, which shows only its counter.",
+      type: "string",
+    },
+    style: {
+      description:
+        "Inline styles for the same value as `className`, with the same exception.",
+      type: "CSSProperties",
+    },
   }}
 />
 

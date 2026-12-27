@@ -659,6 +659,16 @@ Anda boleh menyesuaikan paparan nilai dengan menggunakan komponen `SelectValue`.
       type: "JSXElementConstructor<any>",
       default: "ChevronDownFillIcon",
     },
+    className: {
+      description:
+        "Kelas untuk nilai yang dipaparkan oleh pencetus: pemegang tempat, teks item yang dipilih atau apa yang dipaparkan oleh `children`. Contohnya, `truncate` memendekkan nilai yang panjang dalam pencetus yang lebarnya terhad. Label, pembilang dan ikon tidak menerimanya. Ia tidak memberi kesan pada pilihan `multiple` tanpa `children`, yang hanya memaparkan pembilangnya.",
+      type: "string",
+    },
+    style: {
+      description:
+        "Gaya sebaris untuk nilai yang sama seperti `className`, dengan pengecualian yang sama.",
+      type: "CSSProperties",
+    },
   }}
 />
 

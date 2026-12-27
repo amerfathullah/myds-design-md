@@ -200,10 +200,7 @@ export default function CommunityForm({
                   id="interest"
                   className={`w-full justify-between ${errors.interest ? "border-danger-600" : ""}`}
                 >
-                  <SelectValue
-                    placeholder={selectPlaceholder}
-                    className="bg-danger-50"
-                  />
+                  <SelectValue placeholder={selectPlaceholder} />
                 </SelectTrigger>
                 <SelectContent >
                   <SelectGroup>

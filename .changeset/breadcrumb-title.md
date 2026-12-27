@@ -12,4 +12,4 @@ BreadcrumbLink and BreadcrumbPage now render a `title` you pass, whatever their 
 
 The props types don't change. A workaround that put `title` on the child of an `asChild` BreadcrumbLink, rather than on BreadcrumbLink, can stay.
 
-The docs (EN/MS) say that only a plain-text crumb shows its full text on hover, that any other crumb should be given its full text in `title`, and that an icon-only crumb is named with `aria-label`, not `title`.
+The docs (EN/MS) say that only a plain-text crumb shows its full text on hover, that any other crumb should be given its full text in `title`, and that an icon-only BreadcrumbLink is named with `aria-label`, not `title`.

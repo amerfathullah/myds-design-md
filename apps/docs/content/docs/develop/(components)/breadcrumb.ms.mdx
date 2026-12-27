@@ -165,6 +165,8 @@ Gunakan prop `variant` untuk menukar gaya breadcrumb!
 
 `BreadcrumbLink` digunakan untuk halaman induk, manakala `BreadcrumbPage` digunakan untuk halaman semasa. Halaman semasa biasanya tidak boleh diklik.
 
+`BreadcrumbPage` memaparkan teks biasa dengan `aria-current="page"`, yang menandakannya sebagai halaman semasa untuk pembaca skrin. Ia bukan pautan, dan Tab melangkauinya. Jika halaman semasa mesti menjadi pautan, gunakan `BreadcrumbLink` dengan `aria-current="page"`, contohnya `<BreadcrumbLink href="/laman-anda" aria-current="page">`. Warnanya sama dengan pautan halaman induk.
+
 <Tabs items={["Pratonton", "Kod"]}>
   <Tab value="Pratonton">
     <div className="not-prose space-y-2">
@@ -206,7 +208,7 @@ Gunakan prop `variant` untuk menukar gaya breadcrumb!
 
 Serpihan yang terlalu panjang akan dipendekkan dengan elipsis. Had lebar maksimum ialah `200px`. Pengguna boleh melayang di atas serpihan teks biasa untuk melihat teks penuh.
 
-Serpihan dengan `children` yang bukan teks biasa, seperti ikon, `<span>`, komponen terjemahan atau `asChild` yang membalut pautan router, tidak memaparkan teks penuhnya apabila tetikus dilayangkan di atasnya: berikan teks penuhnya dalam `title`. Namakan serpihan ikon sahaja dengan `aria-label`, bukan `title`, contohnya `aria-label="Laman Utama"`.
+Serpihan dengan `children` yang bukan teks biasa, seperti ikon, `<span>`, komponen terjemahan atau `asChild` yang membalut pautan router, tidak memaparkan teks penuhnya apabila tetikus dilayangkan di atasnya: berikan teks penuhnya dalam `title`. Namakan `BreadcrumbLink` yang mengandungi ikon sahaja dengan `aria-label`, bukan `title`, contohnya `aria-label="Laman Utama"`. `BreadcrumbPage` ialah teks biasa, dan ARIA tidak membenarkan `aria-label` padanya: letakkan teks yang tersembunyi secara visual di sebelah ikonnya, contohnya `<span className="sr-only">Laman Anda</span>`.
 
 <Tabs items={["Pratonton", "Kod"]}>
   <Tab value="Pratonton">

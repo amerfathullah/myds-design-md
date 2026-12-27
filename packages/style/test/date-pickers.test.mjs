@@ -281,15 +281,16 @@ async function treeDialogs(page) {
 const openCount = (page) =>
   page.evaluate(() => document.querySelectorAll('[role="dialog"]').length);
 
-// A trigger's look, as `default-outline` gives it at rest, enabled or
-// disabled, with the colour of its "From:" / "To:" prefix on DateRangePicker.
-// `pointer` is the cursor index.css gives every enabled button.
+// A trigger's look at rest, enabled or disabled: `default-outline`'s, but for
+// the `bg-black-500` border of an enabled one (#582), with the colour of its
+// "From:" / "To:" prefix on DateRangePicker. `pointer` is the cursor index.css
+// gives every enabled button.
 const { light } = colours;
 const looks = {
   enabled: {
     colour: light["txt-black-700"],
     background: light["bg-white"],
-    border: light["otl-gray-200"],
+    border: light["bg-black-500"],
     cursor: "pointer",
     prefix: light["txt-black-500"],
   },

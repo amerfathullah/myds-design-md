@@ -1,13 +1,16 @@
 // Input and TextArea show one of four looks on their editable field, the
 // <input> or <textarea>. A valid field has its resting border, transparent on
-// Input and `otl-gray-200` on TextArea, and focus turns it `otl-primary-300`
-// with a 3px `fr-primary` ring. An invalid field has an `otl-danger-300`
-// border, which focus keeps, adding a 3px `fr-danger` ring. Neither shows any
-// other shadow. The look follows the field's `aria-invalid`, which the
-// `invalid` prop sets and an `aria-invalid` prop overrides, so it matches
-// what assistive technology announces. On Input only the editable field turns
-// red: the wrapper keeps its `otl-gray-200` border, and the addons and icons
-// keep their colours.
+// Input and `bg-black-500` on TextArea, and focus turns it `otl-primary-300`
+// with a 3px `fr-primary` ring. An invalid TextArea has a `bg-danger-600`
+// border, which focus keeps, adding a 3px `fr-danger` ring. An invalid Input's
+// field draws that border as a 1px shadow, over its wrapper's border, until
+// focus gives it the border and the ring. Neither shows any other shadow. A
+// disabled field's border is fainter: `otl-gray-200`, on Input its wrapper's,
+// or `otl-danger-300` when invalid. The look follows the field's
+// `aria-invalid`, which the `invalid` prop sets and an `aria-invalid` prop
+// overrides, so it matches what assistive technology announces. On Input only
+// the editable field turns red: the wrapper keeps its `bg-black-500` border,
+// `otl-gray-200` when disabled, and the addons and icons keep their colours.
 //
 // Input also pads its field 40px on the side of each InputIcon after it, and
 // keeps its size's own padding elsewhere. The padding follows the side mark
@@ -47,13 +50,16 @@ function renderIcon(size, position, { marked = true } = {}) {
   return `<svg class="${classes}"${mark} viewBox="0 0 20 20"><path d="M2 10h16" stroke="currentColor"/></svg>`;
 }
 
-// Each look's border and 3px ring on the editable field. `resting` is the
-// field's own resting border.
+// Each look's border and 3px ring on the editable field. `resting`, `invalid`
+// and `disabled` are the field's own borders at rest, and `line` its 1px
+// shadow.
 const looks = {
   valid: { border: "resting" },
   "valid, focused": { border: "otl-primary-300", ring: "fr-primary" },
-  invalid: { border: "otl-danger-300" },
-  "invalid, focused": { border: "otl-danger-300", ring: "fr-danger" },
+  "valid, disabled": { border: "disabled" },
+  invalid: { border: "invalid", line: "line" },
+  "invalid, focused": { border: "bg-danger-600", ring: "fr-danger" },
+  "invalid, disabled": { border: "otl-danger-300" },
 };
 
 // The colour an addon's text and an icon inherit, which they never change
@@ -63,7 +69,12 @@ const fields = [
   {
     name: "Input",
     file: "input.tsx",
-    resting: "transparent",
+    own: {
+      resting: "transparent",
+      invalid: "transparent",
+      disabled: "transparent",
+      line: "bg-danger-600",
+    },
     // Plain, and with a prepend and an append InputAddon and a left and a
     // right InputIcon
     shapes: [
@@ -89,11 +100,12 @@ const fields = [
         append: addon("Copy"),
       });
     },
-    // What every look keeps around the <input>: the wrapper's `otl-gray-200`
-    // border and no shadow, each addon's divider against the field, and the
-    // addons' and icons' inherited colour
-    around({ decorated }, colour) {
-      const [none, grey] = [colour("transparent"), colour("otl-gray-200")];
+    // What every look keeps around the <input>: the wrapper's border, fainter
+    // when disabled, and no shadow, each addon's divider against the field,
+    // and the addons' and icons' inherited colour
+    around({ props, decorated }, colour) {
+      const none = colour("transparent");
+      const grey = colour(props.disabled ? "otl-gray-200" : "bg-black-500");
       // Border colours run top, right, bottom, left
       return {
         wrapper: { border: grey, shadow: "none" },
@@ -110,7 +122,11 @@ const fields = [
   {
     name: "TextArea",
     file: "textarea.tsx",
-    resting: "otl-gray-200",
+    own: {
+      resting: "bg-black-500",
+      invalid: "bg-danger-600",
+      disabled: "otl-gray-200",
+    },
     shapes: [{ name: "plain" }],
     render({ id, props }, size) {
       return `<textarea id="${id}" class="${cvaClasses(this.file, "text_area_cva", { size })}"${stateAttributes(props)}></textarea>`;
@@ -170,12 +186,15 @@ function readLooks(ids) {
 
 // The look `name` gives a sample, in `theme`
 function want(field, sample, theme, name) {
-  const colour = (token) =>
-    colours[theme][token === "resting" ? field.resting : token];
-  const { border, ring } = looks[name];
+  const colour = (token) => colours[theme][field.own[token] ?? token];
+  const { border, ring, line } = looks[name];
   return {
     border: colour(border),
-    shadow: ring ? `${colour(ring)} 0px 0px 0px 3px` : "none",
+    shadow: ring
+      ? `${colour(ring)} 0px 0px 0px 3px`
+      : line in field.own
+        ? `${colour(line)} 0px 0px 0px 1px`
+        : "none",
     background: colour(sample.props.disabled ? "bg-washed" : "bg-white"),
     ...field.around?.(sample, colour),
   };
@@ -238,13 +257,18 @@ test("each Input and TextArea state has its border and ring, in both themes", as
         for (const sample of samples) {
           const { id, key, props, look } = sample;
           actual[`${key} (${theme})`] = read[id].atRest;
-          expected[`${key} (${theme})`] = want(field, sample, theme, look);
+          expected[`${key} (${theme})`] = want(
+            field,
+            sample,
+            theme,
+            props.disabled ? `${look}, disabled` : look,
+          );
           actual[`${key} (${theme}), focused`] = read[id].focused;
           expected[`${key} (${theme}), focused`] = want(
             field,
             sample,
             theme,
-            props.disabled ? look : `${look}, focused`,
+            `${look}, ${props.disabled ? "disabled" : "focused"}`,
           );
         }
     }

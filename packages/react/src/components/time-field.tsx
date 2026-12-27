@@ -4,21 +4,23 @@ import { cva, VariantProps } from "class-variance-authority";
 
 const timefield_container_cva = cva(
   [
-    "flex items-center gap-2 border border-otl-gray-200 rounded-md bg-bg-white text-txt-black-900 shadow-button font-body font-normal",
+    // The border is 3:1 or more against the page, so the field can be seen
+    // (#582)
+    "flex items-center gap-2 border border-bg-black-500 rounded-md bg-bg-white text-txt-black-900 shadow-button font-body font-normal",
     "focus-within:border-otl-primary-300 focus-within:ring-3 focus-within:ring-fr-primary",
     // The input's aria-invalid, which the invalid prop sets, picks the error
     // styling, so it matches what assistive technology announces. has-
     // outranks focus-within:, so a focused invalid field keeps its danger
     // border and rings fr-danger. It keys on this field's own input, so a
     // group ancestor the consumer adds can't give it another field's look
-    "has-[input[aria-invalid=true]]:border-otl-danger-300 has-[input[aria-invalid=true]]:ring-fr-danger",
+    "has-[input[aria-invalid=true]]:border-bg-danger-600 has-[input[aria-invalid=true]]:ring-fr-danger",
     // The input's :disabled picks the disabled styling, so a disabled
-    // fieldset, which disables the input without the disabled prop, gives
-    // the frame and icon the look the prop does. has- outranks the base and
-    // a background passed in className. The icon's colour is set from here,
-    // on this field's own svg, so that no group ancestor the consumer adds
-    // can dim it
-    "has-[input:disabled]:bg-bg-washed has-[input:disabled]:text-txt-black-500 has-[input:disabled]:cursor-not-allowed",
+    // fieldset, which disables the input without the disabled prop, gives the
+    // frame and icon the look the prop does. The border is as faint as it was
+    // before #582. has- outranks the base and a background passed in
+    // className. The icon's colour is set from here, on this field's own svg,
+    // so that no group ancestor the consumer adds can dim it
+    "has-[input:disabled]:bg-bg-washed has-[input:disabled]:text-txt-black-500 has-[input:disabled]:cursor-not-allowed has-[input:disabled]:border-otl-gray-200 has-[input[aria-invalid=true]:disabled]:border-otl-danger-300",
     "[&:has(input:disabled)>svg]:text-txt-black-500",
   ],
   {

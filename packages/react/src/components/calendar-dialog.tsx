@@ -68,4 +68,11 @@ const CalendarDialogBody: FC<CalendarDialogBodyProps> = ({
 };
 CalendarDialogBody.displayName = "CalendarDialogBody";
 
-export { CalendarDialogBody };
+/**
+ * The border of a date picker's triggers. They're fields that open a calendar,
+ * so it's a field's, 3:1 or more against the page, not a `default-outline`
+ * Button's (#582).
+ */
+const pickerTriggerBorder = "border-bg-black-500 hover:border-bg-black-700";
+
+export { CalendarDialogBody, pickerTriggerBorder };

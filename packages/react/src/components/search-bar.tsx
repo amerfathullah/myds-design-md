@@ -399,7 +399,11 @@ SearchBar.displayName = "SearchBar";
 
 const search_bar_input_container_cva = cva(
   [
-    "flex items-center bg-bg-white border border-otl-gray-200 hover:border-otl-gray-300 shadow-button",
+    // The border is 3:1 or more against the page, so the bar can be seen
+    // (#582)
+    "flex items-center bg-bg-white border border-bg-black-500 hover:border-bg-black-700 shadow-button",
+    // Fainter while its input is disabled
+    "has-[input:disabled]:border-otl-gray-200 has-[input:disabled]:hover:border-otl-gray-300",
     "has-[input:focus]:ring-3 has-[input:focus]:ring-fr-primary has-[input:focus]:border-otl-primary-300",
   ],
   {

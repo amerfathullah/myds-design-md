@@ -20,7 +20,8 @@ interface BaseInputOTPProps {
 }
 
 interface InputOTPProps
-  extends BaseInputOTPProps,
+  extends
+    BaseInputOTPProps,
     Omit<ComponentProps<"input">, keyof BaseInputOTPProps> {}
 
 const InputOTP = React.forwardRef<
@@ -82,8 +83,10 @@ const slot_cva = cva(
     // input, not another control's or InputOTP's among the children or in a
     // wrapper the consumer names group/input-otp. An InputOTP placed among
     // another's children still takes the outer one's look
-    "border-otl-gray-200 group-has-[>div>input[data-input-otp][aria-invalid=true]]/input-otp:border-otl-danger-300",
-    "group-has-[>div>input[data-input-otp]:disabled]/input-otp:bg-bg-washed group-has-[>div>input[data-input-otp]:disabled]/input-otp:text-txt-black-500",
+    // The border is 3:1 or more against the page, as an empty slot has nothing
+    // else to show it (#582)
+    "border-bg-black-500 group-has-[>div>input[data-input-otp][aria-invalid=true]]/input-otp:border-bg-danger-600",
+    "group-has-[>div>input[data-input-otp]:disabled]/input-otp:bg-bg-washed group-has-[>div>input[data-input-otp]:disabled]/input-otp:text-txt-black-500 group-has-[>div>input[data-input-otp]:disabled]/input-otp:border-otl-gray-200 group-has-[>div>input[data-input-otp][aria-invalid=true]:disabled]/input-otp:border-otl-danger-300",
   ],
   {
     variants: {

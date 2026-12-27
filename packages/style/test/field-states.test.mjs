@@ -1,11 +1,12 @@
-// DateField and TimeField show one of four looks. A valid field has an
-// `otl-gray-200` border, and focus turns it `otl-primary-300` with a 3px
-// `fr-primary` ring. An invalid field has an `otl-danger-300` border, which
+// DateField and TimeField show one of four looks. A valid field has a
+// `bg-black-500` border, and focus turns it `otl-primary-300` with a 3px
+// `fr-primary` ring. An invalid field has a `bg-danger-600` border, which
 // focus keeps, adding a 3px `fr-danger` ring. The look follows the <input>'s
 // `aria-invalid`, which the `invalid` prop sets and an `aria-invalid` prop
 // overrides, so it matches what assistive technology announces.
 //
-// A disabled field also has a `bg-washed` frame in `txt-black-500` with a
+// A disabled field's border is fainter, `otl-gray-200`, or `otl-danger-300`
+// when invalid. It also has a `bg-washed` frame in `txt-black-500` with a
 // `not-allowed` cursor, a `txt-black-500` icon, and a `bg-washed` input in
 // `txt-black-500` with a `not-allowed` cursor. That look follows the
 // <input>'s `:disabled`, so a disabled `<fieldset>` gives it as the
@@ -43,10 +44,12 @@ const fields = [
 
 // Each look's border and 3px ring
 const looks = {
-  valid: { border: "otl-gray-200" },
+  valid: { border: "bg-black-500" },
   "valid, focused": { border: "otl-primary-300", ring: "fr-primary" },
-  invalid: { border: "otl-danger-300" },
-  "invalid, focused": { border: "otl-danger-300", ring: "fr-danger" },
+  "valid, disabled": { border: "otl-gray-200" },
+  invalid: { border: "bg-danger-600" },
+  "invalid, focused": { border: "bg-danger-600", ring: "fr-danger" },
+  "invalid, disabled": { border: "otl-danger-300" },
 };
 
 // The markup DateField or TimeField renders for `props`: a wrapper with the
@@ -142,10 +145,12 @@ test("each DateField and TimeField state has its border and ring, in both themes
       for (const { cases } of samples)
         for (const { id, key, props, look } of cases) {
           actual[`${key} (${theme})`] = read[id].atRest;
-          expected[`${key} (${theme})`] = want(look);
+          expected[`${key} (${theme})`] = want(
+            props.disabled ? `${look}, disabled` : look,
+          );
           actual[`${key} (${theme}), focused`] = read[id].focused;
           expected[`${key} (${theme}), focused`] = want(
-            props.disabled ? look : `${look}, focused`,
+            `${look}, ${props.disabled ? "disabled" : "focused"}`,
           );
         }
     }
@@ -341,7 +346,11 @@ test("a DateField or TimeField whose input is disabled, by `disabled` or a disab
         actual[`${key} (${theme})`] = read[id];
         expected[`${key} (${theme})`] = {
           disabled,
-          border: colour(props.invalid ? "otl-danger-300" : "otl-gray-200"),
+          border: colour(
+            looks[
+              `${props.invalid ? "invalid" : "valid"}${disabled ? ", disabled" : ""}`
+            ].border,
+          ),
           frame: resolve(frame),
           icon: colour(icon),
           input: resolve(input),

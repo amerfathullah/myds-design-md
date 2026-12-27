@@ -1,13 +1,14 @@
-// InputOTP's slots show its own state, and only its own. A slot has an
-// `otl-gray-200` border, a `bg-white` fill and `txt-black-900` text. It has
-// an `otl-danger-300` border exactly when its own InputOTP's <input> has
+// InputOTP's slots show its own state, and only its own. A slot has a
+// `bg-black-500` border, a `bg-white` fill and `txt-black-900` text. It has a
+// `bg-danger-600` border exactly when its own InputOTP's <input> has
 // `aria-invalid="true"`, which the `invalid` prop sets and an `aria-invalid`
-// prop overrides. It has a `bg-washed` fill and `txt-black-500` text exactly
+// prop overrides. It has a `bg-washed` fill, `txt-black-500` text and a
+// fainter border, `otl-gray-200`, or `otl-danger-300` when invalid, exactly
 // when that <input> is `:disabled`, by the `disabled` prop or a disabled
 // `<fieldset>`, with or without `className="group"`. While the input has
 // focus, the active slot has an `otl-primary-300` border and a 3px
-// `fr-primary` ring, or keeps its `otl-danger-300` border and rings
-// `fr-danger` when invalid.
+// `fr-primary` ring, or keeps its `bg-danger-600` border and rings `fr-danger`
+// when invalid.
 //
 // No other control switches either look on: not an invalid or disabled
 // control beside the InputOTP inside an element marked `group`, or
@@ -212,11 +213,15 @@ function expectedOtp(otp, theme, focused) {
     input: { invalid, disabled, focused: focused && !disabled },
     slots: [0, 1, 2].map((index) => ({
       border: colour(
-        invalid
-          ? "otl-danger-300"
-          : isActive(index)
-            ? "otl-primary-300"
-            : "otl-gray-200",
+        disabled
+          ? invalid
+            ? "otl-danger-300"
+            : "otl-gray-200"
+          : invalid
+            ? "bg-danger-600"
+            : isActive(index)
+              ? "otl-primary-300"
+              : "bg-black-500",
       ),
       background: colour(disabled ? "bg-washed" : "bg-white"),
       colour: colour(disabled ? "txt-black-500" : "txt-black-900"),

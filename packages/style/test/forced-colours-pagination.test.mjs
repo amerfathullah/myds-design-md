@@ -1,7 +1,8 @@
 // Pagination's current page shows in light, dark and forced colours, with a
-// light and a dark Canvas (#375). Its mark in normal colours is a fill, which
-// forced colours paint as Canvas, so there only the current page's button has
-// a box. Each reading compares a page's button with the same button while
+// light and a dark Canvas (#375). Only its button has a box: a border around
+// its fill in normal colours (#580), and the border alone under forced
+// colours, which paint the fill as Canvas and would box every page's button.
+// Each reading compares a page's button with the same button while
 // another page is current, without focus or the pointer.
 //
 // The page is forced-colours-pagination.page.jsx: the AutoPagination itself,
@@ -213,20 +214,23 @@ test("the current page looks different from the other pages, in light, dark and 
     Object.fromEntries(Object.keys(readings).map((name) => [name, numbers])),
   ));
 
-test("only the current page and a hovered one are boxed, and only under forced colours", () => {
-  const expected = {
+test("only the current page is boxed, and under forced colours a hovered one too", () => {
+  const boxes = {
     "page 1": [1],
     "page 2": [2],
     "page 3": [3],
     "page 4": [4],
     "page 5": [5],
-    "page 2, page 4 hovered": [2, 4],
   };
-  const none = Object.fromEntries(Object.keys(expected).map((s) => [s, []]));
-  for (const [name, { boxes }] of Object.entries(readings))
+  for (const [name, reading] of Object.entries(readings))
     assert.deepEqual(
-      boxes,
-      forced(name.slice(name.indexOf(": ") + 2)) ? expected : none,
+      reading.boxes,
+      {
+        ...boxes,
+        "page 2, page 4 hovered": forced(name.slice(name.indexOf(": ") + 2))
+          ? [2, 4]
+          : [2],
+      },
       name,
     );
 });

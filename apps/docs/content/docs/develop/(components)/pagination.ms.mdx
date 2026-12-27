@@ -120,7 +120,7 @@ import {
 
 Setiap subkomponen mempunyai nama dalam bahasa Inggeris untuk pembaca skrin, dan `aria-label` menggantikannya: pada `Pagination` bagi elemen `nav` ("pagination"), pada `PaginationPrevious` dan `PaginationNext` ("previous page" dan "next page"), dan pada `PaginationNumber` ("page 3" bagi butang halaman 3). `PaginationEllipsis` menyebut "More pages"; hantar `children` untuk menggantikannya, contohnya `<PaginationEllipsis>Lebih banyak halaman</PaginationEllipsis>`.
 
-`PaginationNumber` yang `number`nya sama dengan `page` pada `Pagination` mempunyai `aria-current="page"`, jadi pembaca skrin menyebutnya sebagai halaman semasa; yang lain tidak mempunyai `aria-current`. `aria-current` yang anda hantar kepada `PaginationNumber` menggantikannya, dan `aria-current={undefined}` membuangnya. Warna latar halaman semasa kekal dalam kedua-dua keadaan.
+`PaginationNumber` yang `number`nya sama dengan `page` pada `Pagination` mempunyai `aria-current="page"`, jadi pembaca skrin menyebutnya sebagai halaman semasa; yang lain tidak mempunyai `aria-current`. `aria-current` yang anda hantar kepada `PaginationNumber` menggantikannya, dan `aria-current={undefined}` membuangnya. Sempadan dan warna latar halaman semasa kekal dalam kedua-dua keadaan.
 
 `children` menamakan `PaginationPrevious` dan `PaginationNext` menggantikan nama lalai, jadi `<PaginationPrevious>Sebelumnya</PaginationPrevious>` dinamakan "Sebelumnya". `children` tanpa teks, seperti ikon sahaja, memerlukan `aria-label`. Dengan `asChild`, `PaginationPrevious` dan `PaginationNext` tidak menambah nama: namakan elemen anda sendiri, contohnya dengan `aria-label`.
 

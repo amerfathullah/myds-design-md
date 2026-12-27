@@ -1,7 +1,8 @@
 // The page control-border.test.mjs renders in Chromium: a Checkbox, a Radio
-// and a Switch of each size and state, checked and unchecked, and one of each
-// with a border colour of the consumer's, and DataTables with a radio column. The test bundles this file with esbuild.
-// `data-control` names the box each control is in.
+// and a Switch of each size and state, checked and unchecked, one of each with
+// a border colour of the consumer's, and DataTables with a radio column. The
+// test bundles this file with esbuild. `data-control` names the box each
+// control is in.
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 
@@ -15,8 +16,8 @@ const sizes = ["small", "medium", "large"];
 // `fieldset` a disabled <fieldset> around a control without the prop
 const states = ["enabled", "disabled", "disabled button", "fieldset"];
 
-// Each control by its name, at `size`, with `disabled` and `className` on the
-// part that draws the border
+// Each control by its name, with `className` on the part that draws the
+// border
 const controls = {
   checkbox: ({ checked, ...props }) => (
     <Checkbox checked={checked} aria-label="Setuju" {...props} />
@@ -51,26 +52,27 @@ function Control({ name, kind, ...props }) {
 }
 
 // A DataTable whose row radio is checked by a click, as DataTable takes no
-// selection to start with, and then disabled by locking its row
-function RowRadio({ checked, disabled }) {
-  const [locked, setLocked] = useState(false);
+// selection to start with, and then disabled, by locking its row or by a
+// disabled <fieldset> around the table
+function RowRadio({ checked, state }) {
+  const [ready, setReady] = useState(false);
   const box = useRef(null);
   useEffect(() => {
     if (checked) box.current.querySelector("tbody input").click();
-    setLocked(disabled);
-  }, [checked, disabled]);
+    setReady(true);
+  }, [checked]);
   return (
-    <div ref={box}>
+    <fieldset ref={box} disabled={ready && state === "fieldset"}>
       <DataTable
         data={people}
         columns={columns}
         selection={{
           id_by: "id",
           mode: "radio",
-          enableRowSelection: !locked,
+          enableRowSelection: !(ready && state === "disabled"),
         }}
       />
-    </div>
+    </fieldset>
   );
 }
 
@@ -121,16 +123,13 @@ function Page() {
           className="border-danger-600"
         />
       ))}
-      {["enabled", "disabled"].flatMap((state) =>
+      {["enabled", "disabled", "fieldset"].flatMap((state) =>
         ["unchecked", "checked"].map((value) => (
           <div
             key={`${state} ${value}`}
             data-control={`row radio, ${state}, ${value}`}
           >
-            <RowRadio
-              checked={value === "checked"}
-              disabled={state === "disabled"}
-            />
+            <RowRadio checked={value === "checked"} state={state} />
           </div>
         )),
       )}

@@ -37,8 +37,10 @@ const themes = ["light", "dark"];
 const sizes = ["small", "medium", "large"];
 
 let browser;
-// What readBorders reads in each theme, under each stylesheet
+// What readBorders reads, and the page's colour, in each theme, under each
+// stylesheet
 const borders = {};
+const pages = {};
 before(async () => {
   const bundle = await build({
     entryPoints: [pageSource],
@@ -64,9 +66,9 @@ before(async () => {
       await page.setContent(
         `<!doctype html><html><head><style>${await stylesheet()}</style><style>*,::before,::after{transition:none!important}</style></head><body class="bg-bg-white"><div id="root"></div><script>${script}</script></body></html>`,
       );
-      // The page has checked and locked the last row radio
+      // The page has checked the last row radio and then disabled it
       await page.waitForSelector(
-        '[data-control="row radio, disabled, checked"] tbody input:checked:disabled',
+        '[data-control="row radio, fieldset, checked"] tbody input:checked:disabled',
       );
       for (const theme of themes) {
         await page.evaluate(
@@ -74,6 +76,9 @@ before(async () => {
           theme === "dark",
         );
         borders[`${entry}: ${theme}`] = await readBorders(page);
+        pages[`${entry}: ${theme}`] = await page.evaluate(
+          () => getComputedStyle(document.body).backgroundColor,
+        );
       }
       assert.deepEqual(errors, []);
       await page.close();
@@ -135,16 +140,22 @@ const inEachTheme = (names, expected) =>
     ),
   );
 
-// `bg-black-500` and `bg-black-700`, and the page, `bg-white`, by theme
+// `bg-black-500` and `bg-black-700`, by theme
 const colours = {
   light: {
     rest: [107, 107, 116],
     hovered: [63, 63, 70],
-    page: [255, 255, 255],
   },
-  dark: { rest: [107, 107, 116], hovered: [212, 212, 216], page: [24, 24, 27] },
+  dark: { rest: [107, 107, 116], hovered: [212, 212, 216] },
 };
 const solid = (rgb) => `1px solid rgb(${rgb.join(", ")})`;
+
+// The [r, g, b] in a computed border or background
+const rgbOf = (value) =>
+  value
+    .match(/rgb\((\d+), (\d+), (\d+)\)/)
+    .slice(1)
+    .map(Number);
 
 // WCAG 2.x relative luminance of an [r, g, b]
 function luminance(rgb) {
@@ -174,10 +185,15 @@ test("an enabled, unchecked control has a 1px border at 3:1 or more against the 
       hovered: solid(colours[theme].hovered),
     })),
   );
-  for (const { rest, hovered, page } of Object.values(colours)) {
-    assert.ok(contrast(rest, page) >= 3);
-    assert.ok(contrast(hovered, page) >= 3);
-  }
+  for (const [where, readings] of Object.entries(borders))
+    for (const name of names)
+      for (const state of ["rest", "hovered"]) {
+        const ratio = contrast(
+          rgbOf(readings[name][state]),
+          rgbOf(pages[where]),
+        );
+        assert.ok(ratio >= 3, `${name}, ${state} (${where}): ${ratio}:1`);
+      }
 });
 
 // main's borders (83fd750), before #520, measured in this harness: `none`
@@ -207,7 +223,7 @@ const matching = (pattern) =>
 
 test("a checked or indeterminate control's border is as on main, at rest and hovered, enabled and disabled, in both themes", () => {
   const names = matching(/, (checked|indeterminate)$/);
-  assert.equal(names.length, 41);
+  assert.equal(names.length, 42);
   assert.deepEqual(
     read(names),
     inEachTheme(names, (_, name) => checkedBorder(name)),
@@ -216,7 +232,7 @@ test("a checked or indeterminate control's border is as on main, at rest and hov
 
 test("a disabled, unchecked control's border is as faint as on main, at rest and hovered, by the prop and in a disabled fieldset, in both themes", () => {
   const names = matching(/, (disabled|disabled button|fieldset), unchecked$/);
-  assert.equal(names.length, 22);
+  assert.equal(names.length, 23);
   assert.deepEqual(
     read(names),
     inEachTheme(names, (theme, name) =>

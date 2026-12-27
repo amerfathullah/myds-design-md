@@ -1234,7 +1234,7 @@ Five scales, plus `white` and `black`. `gray` is Tailwind 3's _zinc_ with its ow
 
 ### Outline (`otl-*`)
 
-- `otl-gray-200` is the default border and divider for inputs, cards, dialogs, select content, tables and the page frame. In select content it draws all three lines: the panel's border, a SelectSeparator and SelectFooter's top line. `otl-gray-300` is its hover. It is only 1.27:1 against the page in light and 1.19:1 in dark, so an unchecked checkbox, radio or switch, which has nothing else to show it, takes a stronger border (see Known Gaps).
+- `otl-gray-200` is the default border and divider for inputs, cards, dialogs, select content, tables and the page frame. In select content it draws all three lines: the panel's border, a SelectSeparator and SelectFooter's top line. `otl-gray-300` is its hover. It is only 1.27:1 against the page in light and 1.19:1 in dark, so an unchecked checkbox or radio, which has nothing else to show it, and a switch that's off, whose track is as faint, take a stronger border (see Known Gaps).
 - `otl-divider` is the faintest divider, for lines on the page. No component draws with it. In dark it is the colour of `bg-dialog` and `bg-washed`, so a line in it doesn't show on those surfaces.
 - `otl-primary-300` is the focused or expanded border, and `otl-primary-200` the primary-outline button border. `otl-danger-300` is the invalid border, and `otl-danger-200` the danger-outline button border.
 - `otl-*-disabled` are the matching colour @ 40%. `otl-warning-300` resolves to the **danger** scale; see Known Gaps.

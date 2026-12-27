@@ -3,13 +3,13 @@
 "@amerfathullah/myds-style": patch
 ---
 
-Radio, Switch and DataTable's radio column now show under forced colours, as in Windows High Contrast. Their marks were all backgrounds, which forced colours paint as Canvas: a checked radio and a selected row's radio drew nothing, and a Switch drew nothing whether on or off. Transparent borders now draw them, which only forced colours paint:
+Radio, Switch and DataTable's radio column now show under forced colours, as in Windows High Contrast. Their marks were all backgrounds, which forced colours paint as Canvas: a checked radio and a selected row's radio drew nothing, and a Switch drew nothing whether on or off. Borders now draw them, which forced colours paint in the text colour:
 
 - **Radio and DataTable's radio column.** Checked, a ring and a dot.
 - **Switch.** Off, an outlined track with a filled thumb on the left. On, a filled track with a Canvas thumb on the right.
 - **Disabled controls** are drawn in GrayText. A disabled checked radio stays faded to 30%.
 
-Normal colours look the same as before.
+This changes nothing in normal colours, where these borders are transparent. The border that a Switch that's off shows there is a separate change in this release.
 
 **If you style RadioButton or ToggleThumb through `className`:**
 

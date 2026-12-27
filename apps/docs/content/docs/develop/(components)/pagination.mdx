@@ -120,7 +120,7 @@ import {
 
 Each part has an English name for screen readers, and an `aria-label` replaces it: on `Pagination` for the landmark ("pagination"), on `PaginationPrevious` and `PaginationNext` ("previous page" and "next page"), and on `PaginationNumber` ("page 3" on page 3's button). `PaginationEllipsis` announces "More pages"; pass children to replace it, for example `<PaginationEllipsis>Lebih banyak halaman</PaginationEllipsis>`.
 
-The `PaginationNumber` whose `number` is the `Pagination`'s `page` carries `aria-current="page"`, so screen readers announce it as the current page; the others carry no `aria-current`. An `aria-current` you pass `PaginationNumber` replaces it, and `aria-current={undefined}` removes it. The current page keeps its fill either way.
+The `PaginationNumber` whose `number` is the `Pagination`'s `page` carries `aria-current="page"`, so screen readers announce it as the current page; the others carry no `aria-current`. An `aria-current` you pass `PaginationNumber` replaces it, and `aria-current={undefined}` removes it. The current page keeps its border and fill either way.
 
 Children name `PaginationPrevious` and `PaginationNext` in place of the default, so `<PaginationPrevious>Sebelumnya</PaginationPrevious>` is named "Sebelumnya". Children with no text, such as an icon alone, need an `aria-label`. With `asChild`, `PaginationPrevious` and `PaginationNext` add no name: name your own element, for example with an `aria-label`.
 

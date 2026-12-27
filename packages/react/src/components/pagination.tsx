@@ -332,19 +332,20 @@ const PaginationNumber: ForwardRefExoticComponent<
       variant={"default-ghost"}
       size={"medium"}
       className={clx(
-        // Forced colours paint the fill as Canvas, and Button's transparent
-        // border in the text colour, on every page. Paint that border Canvas
-        // on the other pages, so only the current one is boxed (#375).
+        // The current page's fill is under 3:1, so a border marks it (#580).
+        // It colours Button's transparent border, which forced colours paint
+        // in the text colour on every page. Paint that border Canvas on the
+        // other pages, so only the current one is boxed there too (#375).
         isActive
-          ? "bg-bg-washed-active"
+          ? "border-bg-black-700 bg-bg-washed-active text-txt-black-900"
           : "forced-colors:not-hover:border-[Canvas]",
         "h-10 w-10 items-center justify-center",
         className,
       )}
       aria-label={pageLabelOf(number)}
-      // Screen readers announce which page is current, which the fill shows
-      // only by sight. An author's `aria-current` replaces it; the fill still
-      // follows the current page.
+      // Screen readers announce which page is current, which the border, the
+      // fill and the number's colour show only by sight. An author's
+      // `aria-current` replaces it; those still follow the current page.
       aria-current={isActive ? "page" : undefined}
       {...props}
       onClick={composeEventHandlers(onClick, handleClickPage)}

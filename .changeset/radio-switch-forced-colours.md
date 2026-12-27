@@ -14,7 +14,7 @@ Normal colours look the same as before.
 **If you style RadioButton or ToggleThumb through `className`:**
 
 - **A width class on RadioButton, such as `w-8`, no longer resizes its dot.** The dot is 6.4px at small and 8px at medium and large, two-fifths of the radio's own size.
-- **ToggleThumb's track now has a border.** A border colour, such as `border-danger-600`, outlines the track while the switch is off and fills it while it's on, so use a `bg-*` class to recolour it instead. `border-0` takes away the outline that forced colours paint while it's off.
+- **ToggleThumb's track now has a border.** A border colour, such as `border-danger-600`, recolours the outline an enabled switch has while it's off, and nothing while it's on, so use a `bg-*` class to recolour the track. `border-0` takes away that outline, and the one that forced colours paint while it's off.
 - **A checked RadioButton now keeps its border, transparent.** `border-0` takes away the ring that forced colours paint, checked or not.
 
 `full.css` in `@amerfathullah/myds-style` gains `before:border-[5px]`, `before:border-[7px]`, `before:border-[9px]`, `before:border-transparent`, `before:left-[4px]`, `before:top-[4px]`, `border-4`, `border-[3.2px]`, `checked:before:border-[3px]`, `data-[state=checked]:before:border-0`, `data-[state=checked]:border-8`, `data-[state=checked]:border-10`, `data-[state=checked]:border-12`, `data-[state=checked]:border-transparent`, `has-[:checked]:border-transparent`, `has-[:disabled]:text-[color:GrayText]`, `peer-disabled:text-[color:GrayText]` and `size-[6.4px]`, and loses `before:left-[5px]`, `before:top-[5px]`, `has-[:checked]:border-none` and `w-2/5`.

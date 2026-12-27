@@ -1,6 +1,7 @@
 import * as React from "react";
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { clx } from "../utils";
+import { useLayerClass } from "../utils/layer";
 import { useBothRefs } from "../utils/set-ref";
 import { takeEscapeOnReact18 } from "../utils/take-escape";
 import { composeEventHandlers } from "../utils/compose-event-handlers";
@@ -538,7 +539,7 @@ SelectLabel.displayName = "SelectLabel";
 
 const select_content_cva = cva(
   [
-    "bg-bg-dialog relative z-50 py-1 max-h-64 min-w-[8rem] overflow-hidden ",
+    "bg-bg-dialog relative py-1 max-h-64 min-w-[8rem] overflow-hidden ",
     "rounded-md border border-otl-gray-200 shadow-context-menu",
     "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
   ],
@@ -581,6 +582,7 @@ const SelectContent: React.ForwardRefExoticComponent<
       _trigger: trigger,
     } = React.useContext(SelectContext);
     const { contentRef, returnFocus } = usePointerClose(trigger);
+    const layerClass = useLayerClass();
     const listRef = useBothRefs(
       useBothRefs(ref, contentRef),
       takeEscapeOnReact18,
@@ -595,7 +597,12 @@ const SelectContent: React.ForwardRefExoticComponent<
       <SelectPrimitive.Portal>
         <SelectPrimitive.Content
           ref={listRef}
-          className={select_content_cva({ position, size, className })}
+          className={select_content_cva({
+            position,
+            size,
+            // An author's `z-*` replaces the layer's
+            className: clx(layerClass, className),
+          })}
           position={position}
           {...props}
           // As on SelectTrigger, out of the spread

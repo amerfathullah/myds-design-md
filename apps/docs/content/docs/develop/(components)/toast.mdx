@@ -236,6 +236,12 @@ toast({
 
 `duration` takes any time in milliseconds. `AutoToast` takes it too, for every toast, and a toast's own `duration`, passed to `toast()`, wins. In a toaster you assemble yourself, pass each event's `duration` to its `ToastRoot`, as the [Advanced Usage](#advanced-usage) toaster does. Otherwise a `duration` passed to `toast()` has no effect.
 
+### With a dialog open
+
+A toast shows above an open dialog, and closing it with its close button leaves the dialog open. On a short screen it can cover the dialog's buttons until it closes, so show an error about the dialog's own fields inside the dialog instead, such as in a [Callout](/docs/develop/callout).
+
+With the keyboard, Escape closes the newest toast first, then the dialog. F8 doesn't move focus to the toasts while a dialog is open.
+
 ### Screen readers
 
 The icon and the colour show the Variant, but neither reaches screen readers. So the title's words must say the Variant, in your site's language. Either word the title so it says it, as "Your draft wasn't saved" does, or start it with the Variant's name: Information (`info`), Success (`success`), Warning (`warning`) or Error (`error`). For example `title: "Success: Data saved"`, or `title: "Berjaya: Data disimpan"` on a Malay page. A `message` toast has no Variant to say.

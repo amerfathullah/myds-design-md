@@ -99,7 +99,10 @@ type ToastViewportProps = React.ComponentPropsWithoutRef<
 const toast_viewport_cva = cva([
   "[--toast-viewport-bottom:var(--cookie-banner-cover,0px)] lg:[--toast-viewport-bottom:0px]",
   "fixed flex max-h-[calc(100dvh-var(--toast-viewport-bottom))] w-full overflow-hidden flex-col-reverse gap-1",
-  "p-4.5 md:p-6 bottom-[var(--toast-viewport-bottom)] right-0 sm:top-auto sm:flex-col md:max-w-sm z-[99]",
+  "p-4.5 md:p-6 bottom-[var(--toast-viewport-bottom)] right-0 sm:top-auto sm:flex-col md:max-w-sm",
+  // Above every other layer, an open dialog too (ADR-0021). Under its overlay,
+  // a press on a toast closed the dialog (#571).
+  "z-[1100]",
   // When the toasts don't all fit, the oldest are cut off and the newest, the
   // last, stays whole
   "justify-end *:shrink-0",

@@ -14,5 +14,5 @@ An error toast closes after 5000ms, like a toast of every other Variant, and `to
 - The order, highest first: a toast's own `duration` (in `toast()` or on a hand-composed ToastRoot), then AutoToast's or ToastProvider's, then 5000ms. A `duration` of 0 counts as none, as it does for Radix.
 - A toaster composed by hand passes each event's `duration` to its ToastRoot. The docs' Advanced Usage toaster does.
 - Radix pauses every toast's timer while the pointer or the focus is on any toast, and while the window isn't focused. Whether that pause alone meets SC 2.2.1 isn't settled here, and the docs don't rely on it.
-- A toast that stays while a modal dialog is open can't be closed with the mouse: it sits under the overlay (#571).
+- A toast that stays while a dialog is open sits above it (ADR-0021), and can cover the dialog's buttons on a short screen until it's closed.
 - Nothing merges or limits repeated toasts, so the docs say not to keep every error open.

@@ -1,3 +1,8 @@
+"use client";
+
+// The directive keeps Tooltip importable from a Server Component, now that it
+// reads the library's own context (`useLayerClass`). Before, only Radix's
+// parts needed the client, and they carry a directive of their own.
 import {
   ComponentProps,
   ComponentPropsWithoutRef,
@@ -14,6 +19,7 @@ import {
   TooltipArrow as Arrow,
 } from "@radix-ui/react-tooltip";
 import { clx } from "../utils";
+import { useLayerClass } from "../utils/layer";
 import { cva } from "class-variance-authority";
 
 const Tooltip: FunctionComponent<ComponentProps<typeof Root>> = (props) => {
@@ -59,7 +65,7 @@ interface TooltipContentProps
     ComponentPropsWithoutRef<typeof Portal> {}
 
 const tooltip_content_cva = cva([
-  "bg-bg-black-900 border-bg-black-900 shadow-context-menu text-txt-white z-50 min-w-[50px] max-w-[250px] rounded-sm border px-3 py-2 text-xs ",
+  "bg-bg-black-900 border-bg-black-900 shadow-context-menu text-txt-white min-w-[50px] max-w-[250px] rounded-sm border px-3 py-2 text-xs ",
   "animate-in fade-in duration-200 origin-tooltip-origin",
   "data-[side=top]:-mb-1 data-[side=top]:-translate-y-1",
   "data-[side=bottom]:-mt-1 data-[side=bottom]:translate-y-1",
@@ -73,18 +79,21 @@ const TooltipContent: ForwardRefExoticComponent<TooltipContentProps> =
       // eslint-disable-next-line  @typescript-eslint/no-unused-vars
       { className, asChild, children, container, forceMount, ...props },
       ref,
-    ) => (
-      <Portal container={container} forceMount={forceMount}>
-        <Content
-          ref={ref}
-          className={clx(tooltip_content_cva(), className)}
-          {...props}
-        >
-          {children}
-          <TooltipArrow />
-        </Content>
-      </Portal>
-    ),
+    ) => {
+      const layerClass = useLayerClass();
+      return (
+        <Portal container={container} forceMount={forceMount}>
+          <Content
+            ref={ref}
+            className={clx(tooltip_content_cva(), layerClass, className)}
+            {...props}
+          >
+            {children}
+            <TooltipArrow />
+          </Content>
+        </Portal>
+      );
+    },
   );
 
 TooltipContent.displayName = Content.displayName;

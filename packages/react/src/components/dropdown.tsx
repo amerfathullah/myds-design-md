@@ -15,9 +15,11 @@ import {
 import * as DropdownPrimitive from "@radix-ui/react-dropdown-menu";
 import { cva, VariantProps } from "class-variance-authority";
 import { Slot } from "@radix-ui/react-slot";
+import { clx } from "../utils";
 import { composeEventHandlers } from "../utils/compose-event-handlers";
 import { keepDisabledTriggerShut } from "../utils/disabled-trigger";
 import { dropClosingTap, usePointerClose } from "../utils/pointer-close";
+import { useLayerClass } from "../utils/layer";
 import { sharedContext } from "../utils/registry";
 import { useBothRefs } from "../utils/set-ref";
 import { takeEscapeOnReact18 } from "../utils/take-escape";
@@ -129,7 +131,7 @@ DropdownTrigger.displayName = "DropdownTrigger";
 // DropdownSubContent.displayName = DropdownPrimitive.SubContent.displayName;
 
 const dropdown_content_cva = cva([
-  "bg-bg-dialog border-otl-gray-200 shadow-context-menu z-50 min-w-[10rem] overflow-hidden rounded-md border p-[5px]",
+  "bg-bg-dialog border-otl-gray-200 shadow-context-menu min-w-[10rem] overflow-hidden rounded-md border p-[5px]",
   "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
 ]);
 
@@ -153,6 +155,7 @@ const DropdownContent = forwardRef<
     const { contentRef, leaveFocus, returnFocus } = usePointerClose(
       context?.trigger,
     );
+    const layerClass = useLayerClass();
     const menuRef = useBothRefs(
       useBothRefs(ref, contentRef),
       takeEscapeOnReact18,
@@ -164,7 +167,10 @@ const DropdownContent = forwardRef<
           sideOffset={sideOffset}
           side={side}
           align={align}
-          className={dropdown_content_cva({ className })}
+          // An author's `z-*` replaces the layer's
+          className={dropdown_content_cva({
+            className: clx(layerClass, className),
+          })}
           {...props}
           // As Radix's own handler, which runs after: a non-modal menu, or a
           // right-click, leaves focus where the press outside puts it. One

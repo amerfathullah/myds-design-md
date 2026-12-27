@@ -236,6 +236,12 @@ toast({
 
 `duration` menerima sebarang tempoh dalam milisaat. `AutoToast` juga menerimanya, untuk setiap toast, dan `duration` toast itu sendiri, yang dihantar kepada `toast()`, diutamakan. Dalam toaster yang anda susun sendiri, hantar `duration` setiap peristiwa kepada `ToastRoot`nya, seperti toaster dalam [Penggunaan Lanjutan](#advanced-usage). Jika tidak, `duration` yang dihantar kepada `toast()` tidak memberi kesan.
 
+### Semasa dialog terbuka [#with-a-dialog-open]
+
+Toast dipaparkan di atas dialog yang terbuka, dan menutupnya dengan butang tutupnya tidak menutup dialog itu. Pada skrin yang pendek, toast boleh melindungi butang dialog sehingga ia ditutup, jadi paparkan ralat tentang medan dialog di dalam dialog itu sendiri, contohnya dalam [Callout](/docs/develop/callout).
+
+Dengan papan kekunci, Escape menutup toast terbaharu dahulu, kemudian dialog. F8 tidak mengalihkan fokus ke toast semasa dialog terbuka.
+
 ### Pembaca skrin [#screen-readers]
 
 Ikon dan warna menunjukkan varian, tetapi kedua-duanya tidak sampai kepada pembaca skrin. Oleh itu, perkataan dalam tajuk mesti menyebut varian, dalam bahasa laman anda. Sama ada tulis tajuk supaya perkataannya menyebut varian, seperti "Draf anda tidak disimpan", atau mulakan tajuk dengan nama varian: Maklumat (`info`), Berjaya (`success`), Amaran (`warning`) atau Ralat (`error`). Contohnya `title: "Berjaya: Data disimpan"`. Toast `message` tidak mempunyai varian untuk disebut.

@@ -19,6 +19,7 @@ export default function CommunityPage({
 
   return (
     <>
+      <main id="nd-page" tabIndex={-1} className="scroll-mt-14">
       <CommunityAnnounceBar
         infoTitle={t("community.infoTitle")}
         myGovOnlyInfo={t("community.myGovOnlyInfo")}
@@ -75,6 +76,7 @@ export default function CommunityPage({
         </AlertDialog>
       )}
 
+      </main>
       <Footer
         ministry={t("common.names.kd")}
         descriptionWithNewlines={t("Footer.address")}

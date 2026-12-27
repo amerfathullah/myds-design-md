@@ -27,6 +27,7 @@ export default {
     },
     contribute: "Bantu tambah baik",
     beta: "Beta",
+    skipToContent: "Langkau ke kandungan utama",
     close: "Tutup",
     notifications: "Pemberitahuan",
     notification: "Pemberitahuan",

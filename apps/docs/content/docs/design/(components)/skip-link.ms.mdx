@@ -32,7 +32,7 @@ Jika elemen `<header>` ada, pautan langkau tetap diletakkan dahulu (selepas bann
 ```
 
 1. Komponen pautan langkau yang menghubungkan ke ID bahagian kandungan utama.
-2. Bahagian kandungan utama yang dituju oleh pautan langkau. Berikan `tabindex="-1"` kepadanya supaya pautan langkau boleh mengalihkan fokus ke situ tanpa menambah hentian Tab. Jangan tambahkan `tabindex="0"` pada kandungan yang tidak interaktif.
+2. Bahagian kandungan utama yang dituju oleh pautan langkau. Berikan `tabindex="-1"` kepadanya supaya pautan langkau boleh mengalihkan fokus ke situ tanpa menambah hentian Tab. Jangan tambahkan `tabindex="0"` pada kandungan yang tidak interaktif. Dengan helaian gaya MYDS, `<main>` yang mempunyai `tabindex="-1"` tidak memaparkan gelang fokus apabila pautan langkau mengalihkan fokus ke situ, kerana halaman sudah pun beralih ke bahagian itu.
 
 Contoh ini hanya menunjukkan kedudukan pautan langkau. Untuk komponennya, lihat halaman [Skiplink](/docs/develop/skiplink) dalam dokumentasi pembangunan.
 

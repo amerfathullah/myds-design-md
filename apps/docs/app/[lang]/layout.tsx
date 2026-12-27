@@ -5,7 +5,7 @@ import en from "@/locales/en";
 import ms from "@/locales/ms";
 import { getRosetta } from "@/locales/_server";
 import type { Metadata } from "next";
-import { AutoToast } from "@/components/myds";
+import { AutoToast, Skiplink } from "@/components/myds";
 import { ThemeBridge } from "@/components/theme-bridge";
 import { i18nUI } from "@/app/[lang]/layout.config";
 
@@ -47,6 +47,8 @@ export default async function RootLayout({
       {/* Every live ThemeSwitch reads and sets the site theme */}
       <ThemeBridge>
         <RosettaProvider locales={{ en, ms }}>
+          {/* Each page's content has the id Fumadocs gives a docs page's */}
+          <Skiplink href="#nd-page">{t("common.skipToContent")}</Skiplink>
           <AutoToast
             closeLabel={t("common.close")}
             viewportLabel={`${t("common.notifications")} ({hotkey})`}

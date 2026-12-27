@@ -2,6 +2,7 @@ import "@/app/global.css";
 import { RootProvider } from "fumadocs-ui/provider/next";
 import { clx } from "@amerfathullah/myds-react/utils";
 import Masthead from "@/components/Masthead";
+import { Skiplink } from "@/components/myds";
 
 import type { Metadata } from "next";
 
@@ -30,6 +31,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         />
       </head>
       <body>
+        {/* Each page's content has the id Fumadocs gives a docs page's */}
+        <Skiplink href="#nd-page">Langkau ke kandungan utama</Skiplink>
         <Masthead />
         <RootProvider>{children}</RootProvider>
       </body>

@@ -412,4 +412,13 @@
       outline-offset: 2px;
     }
   }
+
+  /*
+   * No outline around the whole `<main>` when a skip link moves focus to it:
+   * the page has already moved there, and it isn't a control (#424). An
+   * outline utility on the `<main>` wins.
+   */
+  main[tabindex="-1"]:focus {
+    outline-style: none;
+  }
 }

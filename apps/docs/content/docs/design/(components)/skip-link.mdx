@@ -32,7 +32,7 @@ If `<header>` is present, skip links still come first (after the cookie banner, 
 ```
 
 1. The skip link component, which links to the main content section's ID.
-2. The main content section the skip link points to. Give it `tabindex="-1"`, so the skip link can move focus to it without adding a Tab stop. Don't add `tabindex="0"` to content that isn't interactive.
+2. The main content section the skip link points to. Give it `tabindex="-1"`, so the skip link can move focus to it without adding a Tab stop. Don't add `tabindex="0"` to content that isn't interactive. With MYDS's stylesheet, a `<main>` with `tabindex="-1"` shows no focus ring when the skip link moves focus to it, because the page has already moved there.
 
 The example shows placement only. For the component, see the develop docs' [Skiplink](/docs/develop/skiplink) page.
 

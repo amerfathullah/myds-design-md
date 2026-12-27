@@ -27,6 +27,7 @@ export default {
     },
     contribute: "Contribute",
     beta: "Beta",
+    skipToContent: "Skip to main content",
     close: "Close",
     notifications: "Notifications",
     notification: "Notification",

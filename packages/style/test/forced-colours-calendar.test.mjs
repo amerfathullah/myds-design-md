@@ -1,8 +1,9 @@
 // The calendar's marks show in light, dark and forced colours, with a light and
 // a dark Canvas (#355): the picked day, a range, today, the filled month and
-// year, and the open view's caption toggle. In normal colours they are fills
-// and text colours, which forced colours replace. Each reading compares a cell
-// with the same cell without its mark, without focus or the pointer.
+// year, and the open view's caption toggle. In normal colours all but today's
+// underline (#522) are fills and text colours, which forced colours replace.
+// Each mark's reading compares a cell with the same cell without its mark,
+// without focus or the pointer.
 //
 // The page is forced-colours-calendar.page.jsx: the Calendar DatePicker and
 // DateRangePicker render, bundled with esbuild, on the stylesheet the Tailwind
@@ -60,7 +61,7 @@ const forced = (mode) => modes[mode].forcedColors === "active";
 let browser;
 let decoder;
 let script;
-// What readMarks, readBoxes and readSelected read in each mode
+// What each read* function reads in each mode
 let readings;
 const css = {};
 before(async () => {
@@ -83,6 +84,8 @@ before(async () => {
     marks: await readMarks(page),
     boxes: await readBoxes(page),
     selected: await readSelected(page),
+    underlines: await readUnderlines(page),
+    disabled: await readDisabled(page),
   }));
 });
 after(() => browser?.close());
@@ -91,33 +94,40 @@ after(() => browser?.close());
 const html = (css) =>
   `<!doctype html><html><head><style>${css}</style><style>*,::before,::after{transition:none!important;animation:none!important}</style></head><body class="bg-bg-white"><div id="root"></div><script>${script}</script></body></html>`;
 
-// Runs `read` on a fresh page for each stylesheet and mode, and collects what
-// it returns under the stylesheet's and the mode's names
+// Runs `read` on a fresh page for each stylesheet and mode, a stylesheet's modes
+// at once, and collects what it returns under the stylesheet's and the mode's
+// names
 async function inEachMode(read) {
   const readings = {};
   for (const entry of Object.keys(stylesheets)) {
-    for (const [mode, { dark, forcedColors, colorScheme }] of Object.entries(
-      modes,
-    )) {
-      const context = await browser.newContext({ forcedColors, colorScheme });
-      try {
-        const page = await context.newPage();
-        const errors = [];
-        page.on("pageerror", (error) => errors.push(error.message));
-        await page.setContent(html(css[entry]));
-        await page.waitForSelector("td button");
-        await page.evaluate(
-          (dark) => document.documentElement.classList.toggle("dark", dark),
-          dark,
-        );
-        readings[`${entry}: ${mode}`] = await read(page);
-        assert.deepEqual(errors, []);
-      } finally {
-        await context.close();
-      }
-    }
+    const inModes = await Promise.all(
+      Object.entries(modes).map(async ([mode, options]) => [
+        `${entry}: ${mode}`,
+        await inMode(css[entry], options, read),
+      ]),
+    );
+    Object.assign(readings, Object.fromEntries(inModes));
   }
   return readings;
+}
+async function inMode(css, { dark, forcedColors, colorScheme }, read) {
+  const context = await browser.newContext({ forcedColors, colorScheme });
+  try {
+    const page = await context.newPage();
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.setContent(html(css));
+    await page.waitForSelector("td button");
+    await page.evaluate(
+      (dark) => document.documentElement.classList.toggle("dark", dark),
+      dark,
+    );
+    const reading = await read(page);
+    assert.deepEqual(errors, []);
+    return reading;
+  } finally {
+    await context.close();
+  }
 }
 
 // Whether some pixel of `clip` is 16 or more levels from the same pixel of the
@@ -191,9 +201,11 @@ const markedDays = [
   ["today disabled", "11-19", "disabled"],
   ["today picked", "11-19", "19 picked"],
   ["a range over today", "11-19", "a range over 19"],
+  ["today of two picked", "11-19", "19 of two picked"],
+  ["a range from today", "11-19", "a range from 19"],
+  ["a range to today", "11-19", "a range to 19"],
+  ["today outside the month", "12-02", "plain"],
 ];
-// In normal colours today has no mark of its own once picked (#522)
-const forcedOnly = ["today picked 11-19", "a range over today 11-19"];
 
 // Whether each marked cell differs from the same cell without its mark, by
 // the mark's name
@@ -306,12 +318,119 @@ async function readSelected(page) {
   return selected;
 }
 
+// WCAG 2.x relative luminance of an [r, g, b]
+function luminance(rgb) {
+  const [r, g, b] = rgb.map((channel) => {
+    const value = channel / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+// WCAG 2.x contrast ratio between two colours
+function contrast(a, b) {
+  const [lighter, darker] = [luminance(a), luminance(b)].sort((p, q) => q - p);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+// The pixels of `clip` that differ between two screenshots: how many rows they
+// span, and the commonest one's colour in each, `line` in the first and
+// `behind` in the second
+const changed = (shot, clip, other) =>
+  decoder.evaluate(
+    async ([clip, ...shots]) => {
+      const [a, b] = await Promise.all(
+        shots.map(async (png) => {
+          const image = new Image();
+          image.src = `data:image/png;base64,${png}`;
+          await image.decode();
+          const canvas = new OffscreenCanvas(image.width, image.height);
+          const context = canvas.getContext("2d");
+          context.drawImage(image, 0, 0);
+          return context.getImageData(clip.x, clip.y, clip.width, clip.height)
+            .data;
+        }),
+      );
+      const rows = new Set();
+      const counts = {};
+      for (let i = 0; i < a.length; i += 4) {
+        const pair = [a, b].map((data) => [...data.slice(i, i + 3)]);
+        if (`${pair[0]}` === `${pair[1]}`) continue;
+        rows.add(Math.floor(i / 4 / clip.width));
+        const key = JSON.stringify(pair);
+        counts[key] = (counts[key] ?? 0) + 1;
+      }
+      const [commonest] = Object.entries(counts).sort((p, q) => q[1] - p[1]);
+      const [line, behind] = commonest ? JSON.parse(commonest[0]) : [];
+      return { rows: rows.size, line, behind };
+    },
+    [clip, ...[shot, other].map((s) => s.toString("base64"))],
+  );
+
+// Today's underline on an enabled day in the month shown, at rest and hovered:
+// what `changed` reads once the number has none, and the number's `text` colour
+async function readUnderlines(page) {
+  const underlines = {};
+  for (const name of [
+    "today",
+    "today picked",
+    "today of two picked",
+    "a range from today",
+    "a range over today",
+    "a range to today",
+  ]) {
+    for (const hovered of [false, true]) {
+      await page.evaluate((name) => window.show(name), name);
+      const button = day(page, "11-19").locator("button");
+      if (hovered) await button.hover();
+      const shot = await page.screenshot();
+      const text = await button.evaluate((element) =>
+        getComputedStyle(element).color.match(/\d+/g).map(Number),
+      );
+      await button.evaluate((element) => {
+        element.style.textDecoration = "none";
+      });
+      underlines[`${name}${hovered ? ", hovered" : ""}`] = {
+        ...(await changed(shot, await boxOf(button), await page.screenshot())),
+        text,
+      };
+      await page.mouse.move(0, 0);
+    }
+  }
+  return underlines;
+}
+
+// The text colour of a disabled day, of a disabled today, and of a today that
+// has focus as it's disabled, which keeps it as `aria-disabled`
+async function readDisabled(page) {
+  const colour = (date) =>
+    day(page, date)
+      .locator("button")
+      .evaluate((element) => getComputedStyle(element).color);
+  await page.evaluate(() => window.show("today disabled"));
+  const disabled = {
+    "a day": await colour("11-12"),
+    today: await colour("11-19"),
+  };
+  await page.evaluate(() => window.show("today"));
+  const button = day(page, "11-19").locator("button");
+  await button.focus();
+  await page.evaluate(() => window.update("today disabled"));
+  assert.deepEqual(
+    await button.evaluate((element) => [
+      element === document.activeElement,
+      element.disabled,
+      element.ariaDisabled,
+    ]),
+    [true, false, "true"],
+  );
+  disabled["today, focused"] = await colour("11-19");
+  return disabled;
+}
+
 test("every mark in the calendar shows, in light, dark and forced colours", () => {
   const missing = Object.entries(readings).flatMap(([name, { marks }]) => {
-    assert.equal(Object.keys(marks).length, 21);
-    const mode = name.slice(name.indexOf(": ") + 2);
+    assert.equal(Object.keys(marks).length, 25);
     return Object.keys(marks)
-      .filter((mark) => forced(mode) || !forcedOnly.includes(mark))
       .filter((mark) => !marks[mark])
       .map((mark) => `${name}: ${mark}`);
   });
@@ -336,13 +455,38 @@ test("under forced colours, only picked and hovered days are boxed, and a range'
   }
 });
 
-test("only forced colours draw the underlines, even with all the page's text selected", () => {
+test("today is underlined in every mode, and the open caption toggle under forced colours only, even with all the page's text selected", () => {
   for (const [name, { selected }] of Object.entries(readings)) {
-    const drawn = forced(name.slice(name.indexOf(": ") + 2));
     assert.deepEqual(
       selected,
-      { today: drawn, "the open month toggle": drawn },
+      {
+        today: true,
+        "the open month toggle": forced(name.slice(name.indexOf(": ") + 2)),
+      },
       name,
     );
+  }
+});
+
+test("today's underline is 2px, in the number's colour, at 3:1 or more against what's behind it, at rest and hovered", () => {
+  for (const [name, { underlines }] of Object.entries(readings)) {
+    assert.equal(Object.keys(underlines).length, 12);
+    for (const [day, { rows, line, behind, text }] of Object.entries(
+      underlines,
+    )) {
+      assert.equal(rows, 2, `${name}: ${day}`);
+      assert.deepEqual(line, text, `${name}: ${day}`);
+      const ratio = contrast(line, behind);
+      assert.ok(ratio >= 3, `${name}: ${day} is ${ratio}:1`);
+    }
+  }
+});
+
+test("a disabled today has a disabled day's text colour, focused or not", () => {
+  for (const [name, { disabled }] of Object.entries(readings)) {
+    // Forced colours replace it with their own
+    if (forced(name.slice(name.indexOf(": ") + 2))) continue;
+    const { "a day": colour, ...today } = disabled;
+    assert.deepEqual(today, { today: colour, "today, focused": colour }, name);
   }
 });

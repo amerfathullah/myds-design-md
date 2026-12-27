@@ -234,7 +234,9 @@ const components: DayPickerProps["components"] = {
         className={clx(
           "px-1.5 py-1 text-base font-semibold",
           view === monthOrYear
-            ? // Underlined under forced colours, as today is
+            ? // Forced colours replace its fill and text colour, so they
+              // underline it. Not a transparent underline in every mode:
+              // Chromium paints one while a text selection spans it.
               "text-txt-primary bg-bg-primary-50 forced-colors:underline forced-colors:decoration-2 forced-colors:underline-offset-4"
             : "border-none",
         )}
@@ -660,7 +662,8 @@ const Calendar: FC<CalendarProps> = ({
             // The selected day and a range's ends are filled, so their ring is
             // 2px, outside a 2px fr-gap band that separates it from the fill
             "[.selected:not(.in-range)_&]:focus-visible:ring-2 [.selected:not(.in-range)_&]:focus-visible:ring-offset-2 [.selected:not(.in-range)_&]:focus-visible:ring-offset-fr-gap",
-            "[.today:not(.selected)_&]:text-txt-primary",
+            // Not on a disabled day, whose text colour this would outrank
+            "[.today:not(.selected)_&]:not-disabled:not-aria-disabled:text-txt-primary",
             // Forced colours paint every fill as Canvas, and Button's
             // transparent border in the text colour, on every day. Paint that
             // border Canvas on days not picked, so only picked days are boxed,
@@ -669,9 +672,9 @@ const Calendar: FC<CalendarProps> = ({
             // is already drawn, hence `forced-colors:` (#355).
             "forced-colors:[td:not(.selected)>&]:not-hover:border-[Canvas]",
             "forced-colors:[.in-range_&]:rounded-none forced-colors:[.in-range_&]:not-hover:border-x-[Canvas]",
-            // Forced colours underline today. Not a transparent underline in
-            // every mode: Chromium paints one while a text selection spans it.
-            "forced-colors:[.today_&]:underline forced-colors:[.today_&]:decoration-2 forced-colors:[.today_&]:underline-offset-4",
+            // Underlined whether or not it's picked, so today shows without
+            // relying on its text colour (#522)
+            "[.today_&]:underline [.today_&]:decoration-2 [.today_&]:underline-offset-4",
           ),
           selected: clx(
             "selected",

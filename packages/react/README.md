@@ -21,7 +21,7 @@ yarn add @amerfathullah/myds-react
 pnpm add @amerfathullah/myds-react
 ```
 
-This package requires [@amerfathullah/myds-style](#) to provide styling. For more info on how to configure the styling, we recommend to check out the docs provided below:
+This package requires [@amerfathullah/myds-style](https://www.npmjs.com/package/@amerfathullah/myds-style) to provide styling. Upgrade both packages together: version 2.1.0 needs `@amerfathullah/myds-style` 2.1.0 or newer. For more info on how to configure the styling, we recommend to check out the docs provided below:
 
 - [Style Configuration](https://design.digital.gov.my/en/docs/develop/install#b-import-via-css)
 

@@ -10,6 +10,6 @@ The calendar in DatePicker and DateRangePicker now shows its marks under forced 
 - **The month and year views** box the filled month or year, and underline the one that's open in the caption.
 - **Every other day, month and year** no longer has a box, except while hovered.
 
-In normal colours, these marks look the same as before.
+In normal colours, every mark but today's looks the same as before. Today is underlined there too, as its own entry says.
 
 `full.css` in `@amerfathullah/myds-style` gains `forced-colors:[td:not(.selected)>&]:not-hover:border-[Canvas]`, `forced-colors:[.in-range_&]:not-hover:border-x-[Canvas]`, `forced-colors:[.in-range_&]:rounded-none`, `forced-colors:data-[selected=false]:not-hover:border-[Canvas]`, `forced-colors:underline`, `forced-colors:decoration-2` and `forced-colors:underline-offset-4`, and loses none.

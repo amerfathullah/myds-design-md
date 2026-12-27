@@ -13,14 +13,14 @@ const november = (day) => new Date(2026, 10, day);
 const december = (day) => new Date(2026, 11, day);
 const range = (from, to) => ({ mode: "range", selected: { from, to } });
 const single = (selected) => ({ mode: "single", selected });
-const two = (...selected) => ({ mode: "multiple", selected });
+const multiple = (...selected) => ({ mode: "multiple", selected });
 const today = { today: november(19) };
 const disabled = { disabled: [november(12), november(19)] };
 
 const cases = {
   plain: single(),
   "a day": single(november(12)),
-  "two days": two(november(12), november(13)),
+  "two days": multiple(november(12), november(13)),
   "a range": range(november(10), november(13)),
   "a one-day range": range(november(12), november(12)),
   "a range with only a start": range(november(12)),
@@ -34,8 +34,8 @@ const cases = {
   "today picked": { ...single(november(19)), ...today },
   "a range over 19": range(november(17), november(20)),
   "a range over today": { ...range(november(17), november(20)), ...today },
-  "19 of two picked": two(november(18), november(19)),
-  "today of two picked": { ...two(november(18), november(19)), ...today },
+  "19 of two picked": multiple(november(18), november(19)),
+  "today of two picked": { ...multiple(november(18), november(19)), ...today },
   "a range from 19": range(november(19), november(21)),
   "a range from today": { ...range(november(19), november(21)), ...today },
   "a range to 19": range(november(17), november(19)),

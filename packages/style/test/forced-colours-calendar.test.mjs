@@ -3,7 +3,8 @@
 // year, and the open view's caption toggle. In normal colours all but today's
 // underline (#522) are fills and text colours, which forced colours replace.
 // Each mark's reading compares a cell with the same cell without its mark,
-// without focus or the pointer.
+// without focus or the pointer. A disabled today's text colour, in normal
+// colours, is read here too.
 //
 // The page is forced-colours-calendar.page.jsx: the Calendar DatePicker and
 // DateRangePicker render, bundled with esbuild, on the stylesheet the Tailwind
@@ -80,6 +81,18 @@ before(async () => {
     css[entry] = await stylesheet();
   browser = await chromium.launch();
   decoder = await browser.newPage();
+  // The pixels of `clip` in a screenshot, as RGBA channels
+  await decoder.evaluate(() => {
+    window.pixels = async (png, { x, y, width, height }) => {
+      const image = new Image();
+      image.src = `data:image/png;base64,${png}`;
+      await image.decode();
+      const canvas = new OffscreenCanvas(image.width, image.height);
+      const context = canvas.getContext("2d");
+      context.drawImage(image, 0, 0);
+      return context.getImageData(x, y, width, height).data;
+    };
+  });
   readings = await inEachMode(async (page) => ({
     marks: await readMarks(page),
     boxes: await readBoxes(page),
@@ -136,27 +149,12 @@ async function inMode(css, { dark, forcedColors, colorScheme }, read) {
 // is 19 levels from the page in light.
 const differs = (shot, clip, other) =>
   decoder.evaluate(
-    async ([clip, ...shots]) => {
-      const [a, b] = await Promise.all(
-        shots.map(async (png) => {
-          const image = new Image();
-          image.src = `data:image/png;base64,${png}`;
-          await image.decode();
-          const canvas = new OffscreenCanvas(image.width, image.height);
-          const context = canvas.getContext("2d");
-          context.drawImage(image, 0, 0);
-          const read = (x, y, width, height) =>
-            context.getImageData(x, y, width, height).data;
-          return {
-            corner: read(0, 0, 1, 1),
-            data: read(clip.x, clip.y, clip.width, clip.height),
-          };
-        }),
-      );
-      return a.data.some(
-        (channel, i) =>
-          Math.abs(channel - (b ? b.data[i] : a.corner[i % 4])) >= 16,
-      );
+    async ([clip, shot, other]) => {
+      const a = await window.pixels(shot, clip);
+      const b = other
+        ? await window.pixels(other, clip)
+        : await window.pixels(shot, { x: 0, y: 0, width: 1, height: 1 });
+      return a.some((channel, i) => Math.abs(channel - b[i % b.length]) >= 16);
     },
     [clip, ...[shot, other].filter(Boolean).map((s) => s.toString("base64"))],
   );
@@ -339,16 +337,7 @@ const changed = (shot, clip, other) =>
   decoder.evaluate(
     async ([clip, ...shots]) => {
       const [a, b] = await Promise.all(
-        shots.map(async (png) => {
-          const image = new Image();
-          image.src = `data:image/png;base64,${png}`;
-          await image.decode();
-          const canvas = new OffscreenCanvas(image.width, image.height);
-          const context = canvas.getContext("2d");
-          context.drawImage(image, 0, 0);
-          return context.getImageData(clip.x, clip.y, clip.width, clip.height)
-            .data;
-        }),
+        shots.map((shot) => window.pixels(shot, clip)),
       );
       const rows = new Set();
       const counts = {};

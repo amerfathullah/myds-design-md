@@ -1,10 +1,12 @@
 // The page masthead-region.test.mjs renders in Chromium: the page frame,
 // SkipLink, Masthead, Navbar, a `<main>` and Footer, in English or, with
-// `?lang=ms`, in Malay. The Masthead follows the documented recipe: it's
-// `role="region"`, and its `aria-labelledby` points at its MastheadTitle's
-// `id`. Its texts are the develop docs' example, on the English or the Malay
-// page. `window.masthead` is the element Masthead's ref gets. `data-test`
-// names what the test reads. The test bundles this file with esbuild.
+// `?lang=ms`, in Malay. The Masthead and its title take no props, so the title
+// names the region by default. With `?markup=recipe` they follow the recipe
+// documented for server markup: the Masthead is `role="region"`, and its
+// `aria-labelledby` points at its MastheadTitle's `id`. The texts are the
+// develop docs' example, on the English or the Malay page. `window.masthead`
+// is the element Masthead's ref gets. `data-test` names what the test reads.
+// The test bundles this file with esbuild.
 import { useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 
@@ -97,8 +99,11 @@ const texts = {
   },
 };
 
+const params = new URLSearchParams(location.search);
+const recipe = params.get("markup") === "recipe";
+
 function Page() {
-  const t = texts[new URLSearchParams(location.search).get("lang") ?? "en"];
+  const t = texts[params.get("lang") ?? "en"];
   const masthead = useRef(null);
   useEffect(() => {
     window.masthead = masthead.current;
@@ -109,9 +114,18 @@ function Page() {
       <Skiplink href="#main">
         <span>{t.skip}</span>
       </Skiplink>
-      <Masthead ref={masthead} role="region" aria-labelledby="masthead-title">
+      <Masthead
+        ref={masthead}
+        {...(recipe && {
+          role: "region",
+          "aria-labelledby": "masthead-title",
+        })}
+      >
         <MastheadHeader>
-          <MastheadTitle id="masthead-title" data-test="title">
+          <MastheadTitle
+            {...(recipe && { id: "masthead-title" })}
+            data-test="title"
+          >
             {t.title}
           </MastheadTitle>
           <MastheadTrigger data-test="trigger">{t.trigger}</MastheadTrigger>

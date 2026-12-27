@@ -136,6 +136,7 @@ export default function Toaster() {
           key={index}
           variant={event.variant || "message"}
           type={event.type}
+          duration={event.duration}
         >
           <ToastIcon />
           <div className="space-y-1">
@@ -213,6 +214,28 @@ const { toast } = useToast();
   </Tab>
 </Tabs>
 
+### Duration
+
+Every toast closes after 5 seconds, an `error` too. Someone who reads slowly, zooms in or uses a screen reader can miss it. So don't let a toast be the only place an error shows: show it where it stays as well, such as beside the field or in a [Callout](/docs/develop/callout).
+
+When the toast is the only place, keep it open with `duration: Infinity`. It then has no countdown bar, and stays until the user closes it. Toasts kept open pile up, and can cover the page on a small screen, so don't do this for every error.
+
+```tsx copy title="Keeping one toast open"
+import { useToast } from "@amerfathullah/myds-react/hooks";
+
+//... inside your component
+const { toast } = useToast();
+
+toast({
+  variant: "error",
+  title: "Error: Your draft wasn't saved",
+  description: "Check your connection and save it again.",
+  duration: Infinity,
+});
+```
+
+`duration` takes any time in milliseconds. `AutoToast` takes it too, for every toast, and a toast's own `duration`, passed to `toast()`, wins. In a toaster you assemble yourself, pass each event's `duration` to its `ToastRoot`, as the [Advanced Usage](#advanced-usage) toaster does. Otherwise a `duration` passed to `toast()` has no effect.
+
 ### Screen readers
 
 The icon and the colour show the Variant, but neither reaches screen readers. So the title's words must say the Variant, in your site's language. Either word the title so it says it, as "Your draft wasn't saved" does, or start it with the Variant's name: Information (`info`), Success (`success`), Warning (`warning`) or Error (`error`). For example `title: "Success: Data saved"`, or `title: "Berjaya: Data disimpan"` on a Malay page. A `message` toast has no Variant to say.
@@ -253,7 +276,7 @@ Avoid showing two `error` toasts at once: each can interrupt the other.
 ## Props
 
 ### AutoToast
-`AutoToast` passes any props other than `closeLabel`, `viewportLabel`, `announceLabel` and `id` to each toast's `ToastRoot`. Its `type` applies only to a toast that doesn't set its own.
+`AutoToast` passes any props other than `closeLabel`, `viewportLabel`, `announceLabel` and `id` to each toast's `ToastRoot`. Its `type` and `duration` apply only to a toast that doesn't set its own.
 <TypeTable
   type={{
     closeLabel: {
@@ -280,6 +303,12 @@ Avoid showing two `error` toasts at once: each can interrupt the other.
       type: "enum",
       typeDescription: "foreground | background",
       default: "foreground for error, background for the rest",
+    },
+    duration: {
+      description:
+        "Time (ms) before each toast closes. A toast's own duration, passed to toast(), wins.",
+      type: "number",
+      default: "5000",
     },
     id: {
       description:

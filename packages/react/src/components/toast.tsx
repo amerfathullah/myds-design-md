@@ -28,6 +28,15 @@ export type ToastEvent = {
    * `"background"`. It wins over a `type` passed to AutoToast.
    */
   type?: "foreground" | "background" | undefined;
+  /**
+   * Time (ms) before the toast closes. `Infinity` keeps it open until it's
+   * closed, with no countdown bar, for an error that shows nowhere else. 0 is
+   * the same as leaving it out.
+   *
+   * It wins over a `duration` passed to AutoToast. Without either, every
+   * toast closes after 5000ms, an `error` too.
+   */
+  duration?: number | undefined;
 };
 
 /*========================================================================================================================*/
@@ -444,6 +453,12 @@ interface AutoToastProps extends React.ComponentPropsWithoutRef<
    */
   type?: "foreground" | "background" | undefined;
   /**
+   * Time (ms) before each toast closes. A toast's own `duration`, passed to
+   * `toast()`, wins.
+   * @default 5000
+   */
+  duration?: number | undefined;
+  /**
    * The id of the list that holds the toasts, which is there before the first
    * toast. No toast gets it, so it stays unique.
    */
@@ -463,6 +478,7 @@ const AutoToast: FunctionComponent<AutoToastProps> = ({
   viewportLabel = "Notifications ({hotkey})",
   announceLabel = "Notification",
   type,
+  duration,
   id,
   onOpenChange,
   ...props
@@ -488,10 +504,12 @@ const AutoToast: FunctionComponent<AutoToastProps> = ({
           key={key}
           variant={toast.variant || "message"}
           // AutoToast's other props apply to every toast, over what it sets
-          // for each. `type` is the one where a toast's own value wins: it
-          // sets how urgently that toast is announced. With neither,
-          // ToastRoot picks it by Variant (ADR-0014).
+          // for each. A toast's own value wins for two: `type`, how urgently
+          // it's announced, and `duration`, how long it stays. With neither,
+          // ToastRoot picks `type` by Variant (ADR-0014), and closes a toast
+          // of any Variant after 5000ms (ADR-0020). 0 is no `duration`.
           type={toast.type ?? type}
+          duration={toast.duration || duration}
           {...props}
           onOpenChange={(open) => {
             if (open) closed.current.delete(key);

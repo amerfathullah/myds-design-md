@@ -163,6 +163,7 @@ const DemoToast = (props: any) => {
  *           key={index}
  *           variant={event.variant || "message"}
  *           type={event.type}
+ *           duration={event.duration}
  *         >
  *           <ToastIcon />
  *           <div className="space-y-1">

@@ -24,9 +24,9 @@ import {
 <Tabs items={["Pratonton", "Kod"]} className="not-prose">
   <Tab value="Pratonton">
     <div className="h-[250px] w-full">
-      <Masthead role="region" aria-labelledby="masthead-title">
+      <Masthead>
         <MastheadHeader>
-          <MastheadTitle id="masthead-title">Portal Rasmi Kerajaan Malaysia</MastheadTitle>
+          <MastheadTitle>Portal Rasmi Kerajaan Malaysia</MastheadTitle>
           <MastheadTrigger>Kenal pasti begini</MastheadTrigger>
         </MastheadHeader>
         <MastheadContent>
@@ -58,11 +58,9 @@ import {
 } from "@amerfathullah/myds-react/masthead";
 import { PutrajayaIcon, Lock2Icon, LockFillIcon } from "@amerfathullah/myds-react/icon";
 
-<Masthead role="region" aria-labelledby="masthead-title">
+<Masthead>
   <MastheadHeader>
-    <MastheadTitle id="masthead-title">
-      Portal Rasmi Kerajaan Malaysia
-    </MastheadTitle>
+    <MastheadTitle>Portal Rasmi Kerajaan Malaysia</MastheadTitle>
     <MastheadTrigger>Ketahui Lebih Lanjut</MastheadTrigger>
   </MastheadHeader>
   <MastheadContent>
@@ -124,9 +122,14 @@ export default () => (
 
 Teks yang anda hantar sebagai `children` `MastheadTrigger` menamakannya untuk pembaca skrin dan input suara, pada setiap lebar skrin. Di bawah `sm:`, pencetus hanya memaparkan ikon anak panah, dan teks itu disembunyikan secara visual tetapi masih menamakannya. Tanpa `children`, pencetus dinamakan "Toggle masthead"; hantar `aria-label` untuk menamakannya dalam bahasa laman anda, contohnya `<MastheadTrigger aria-label="Kenal pasti begini" />`. `aria-label` juga menggantikan teks `children` sebagai nama. Jika anda menghantar kedua-duanya, pastikan `aria-label` mengandungi teks yang kelihatan, supaya pengguna yang mengawal laman dengan suara boleh menyebut apa yang mereka lihat. `children` tanpa teks, seperti ikon sahaja, memerlukan `aria-label`.
 
-Masthead bukan landmark dengan sendirinya: ia memaparkan `<div id="masthead">` biasa, sebelum `<header>` `Navbar`. Jadi tajuk dan penerangannya berada di luar semua landmark. Pengguna pembaca skrin yang bergerak mengikut landmark melangkauinya, dan semakan axe ke atas seluruh halaman melaporkannya di bawah peraturan `region`. Jadikan Masthead kawasan halaman yang dinamakan oleh tajuknya: hantar `role="region"` kepada `Masthead`, berikan `id` kepada `MastheadTitle`, dan halakan `aria-labelledby` `Masthead` kepada id itu, seperti contoh di bahagian atas halaman ini.
+Masthead ialah kawasan halaman yang dinamakan oleh `MastheadTitle`nya. Pembaca skrin menyebut kawasan bernama "Portal Rasmi Kerajaan Malaysia", iaitu teks tajuk itu sendiri, jadi nama itu mengikut bahasa halaman anda tanpa apa-apa untuk diterjemahkan. Pengguna pembaca skrin yang bergerak mengikut landmark sampai kepada tajuk dan penerangannya, dan semakan axe ke atas seluruh halaman mendapati kedua-duanya berada dalam landmark.
 
-```tsx copy title="Kawasan halaman"
+- **Sentiasa sertakan `MastheadTitle`.** Tanpa tajuk, dan tanpa `aria-label` atau `aria-labelledby` anda sendiri, Masthead ialah `<div id="masthead">` biasa tanpa peranan, di luar semua landmark. Jangan hantar `role="region"` sahaja sebagai ganti tajuk: kawasan tanpa nama lulus peraturan `region` axe, tetapi pelayar tidak mendedahkannya sebagai landmark.
+- **Untuk menukar namanya,** hantar `aria-label` kepada `Masthead`, contohnya `aria-label="Laman web rasmi kerajaan"`. Ia menggantikan tajuk sebagai nama. Jika anda menghantar kedua-dua `aria-label` dan `aria-labelledby`, `aria-labelledby` diutamakan.
+- **Untuk mematikannya,** hantar `role="none"`, contohnya apabila anda membalut Masthead dengan `<section>` bernama anda sendiri. Tajuk menamakan Masthead hanya apabila peranannya `region`.
+- **Pada halaman yang dipaparkan oleh pelayan,** tajuk menamakan kawasan itu selepas halaman dihidrasi, iaitu selepas React mengambil alih HTML pelayan dalam pelayar. Sebelum itu, dan tanpa JavaScript, Masthead ialah `<div>` biasa. Supaya kawasan itu ada dalam HTML pelayan juga, hantar sendiri peranan dan id tajuk. Id itu mesti unik pada halaman.
+
+```tsx copy title="Kawasan dalam HTML pelayan"
 <Masthead role="region" aria-labelledby="masthead-title">
   <MastheadHeader>
     <MastheadTitle id="masthead-title">
@@ -137,11 +140,6 @@ Masthead bukan landmark dengan sendirinya: ia memaparkan `<div id="masthead">` b
   <MastheadContent>{/* MastheadSection */}</MastheadContent>
 </Masthead>
 ```
-
-Pembaca skrin kemudian menyebut kawasan bernama "Portal Rasmi Kerajaan Malaysia", iaitu teks tajuk itu sendiri, jadi nama itu mengikut bahasa halaman anda tanpa rentetan baharu untuk diterjemahkan. Id itu mesti unik pada halaman. Untuk nama yang lain, hantar `role="region"` bersama `aria-label` sebagai ganti, contohnya `aria-label="Laman web rasmi kerajaan"`. Jika anda menghantar kedua-duanya, `aria-labelledby` diutamakan.
-
-- **Sentiasa namakan kawasan itu.** `role="region"` tanpa nama lulus peraturan `region` axe, tetapi pelayar tidak mendedahkannya sebagai landmark, jadi Masthead masih berada di luar semua landmark.
-- **Jangan namakan Masthead tanpa `role="region"`.** Ia `<div>` biasa, dan ARIA tidak membenarkan anda memberikan `aria-label` atau `aria-labelledby` kepadanya.
 
 ## Props
 
@@ -158,17 +156,18 @@ Setiap bahagian meneruskan `ref`nya kepada elemen yang dipaparkannya. Ref `Masth
     },
     role: {
       description:
-        "Hantar `region` untuk menjadikan Masthead kawasan halaman, supaya tajuk dan penerangannya berada dalam landmark. Namakan kawasan itu dengan `aria-labelledby` atau `aria-label`: pelayar tidak mendedahkan kawasan tanpa nama sebagai landmark. Tanpa prop ini, Masthead ialah `<div>` biasa tanpa peranan.",
+        "Peranan Masthead. Secara lalai ia `region` selagi Masthead mempunyai nama, daripada `MastheadTitle`nya, `aria-label` atau `aria-labelledby`, dan tiada peranan jika sebaliknya. Peranan yang anda hantar diutamakan: `none` mematikannya. Dengan peranan selain `region`, tajuk tidak menamakan Masthead.",
       type: "string",
+      default: "region",
     },
     "aria-labelledby": {
       description:
-        "Id `MastheadTitle`, yang teksnya menamakan kawasan itu. Gunakannya hanya dengan peranan `region`; ARIA tidak membenarkannya tanpa peranan. Id itu mesti unik pada halaman. Ia diutamakan berbanding `aria-label`.",
+        "Id elemen yang menamakan kawasan itu. Secara lalai ia menunjuk kepada `MastheadTitle`, selepas halaman dihidrasi. Hantarnya supaya kawasan itu ada dalam HTML pelayan juga. Ia diutamakan berbanding `aria-label`.",
       type: "string",
     },
     "aria-label": {
       description:
-        "Nama boleh capai kawasan itu, sebagai ganti teks tajuk. Pembaca skrin menyebutnya; ia tidak dipaparkan. Gunakannya hanya dengan peranan `region`; ARIA tidak membenarkannya tanpa peranan. `aria-labelledby` diutamakan berbanding prop ini.",
+        "Nama boleh capai kawasan itu, sebagai ganti teks tajuk. Pembaca skrin menyebutnya; ia tidak dipaparkan. `aria-labelledby` diutamakan berbanding prop ini.",
       type: "string",
     },
   }}
@@ -196,7 +195,7 @@ Setiap bahagian meneruskan `ref`nya kepada elemen yang dipaparkannya. Ref `Masth
     },
     id: {
       description:
-        "Id yang ditunjuk oleh `aria-labelledby` `Masthead`, supaya teks tajuk menamakan kawasan Masthead. Id itu mesti unik pada halaman.",
+        "Id tajuk, yang ditunjuk oleh `aria-labelledby` `Masthead`, supaya teks tajuk menamakan kawasan itu. Secara lalai tajuk membuat id unik sendiri. Id yang anda hantar mesti unik pada halaman.",
       type: "string",
     },
   }}

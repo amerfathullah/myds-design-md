@@ -24,9 +24,9 @@ import {
 <Tabs items={["Preview", "Code"]} className="not-prose">
   <Tab value="Preview">
     <div className="h-[250px] w-full">
-      <Masthead role="region" aria-labelledby="masthead-title">
+      <Masthead>
         <MastheadHeader>
-          <MastheadTitle id="masthead-title">Official Malaysian Government Website</MastheadTitle>
+          <MastheadTitle>Official Malaysian Government Website</MastheadTitle>
           <MastheadTrigger>Here's how you know</MastheadTrigger>
         </MastheadHeader>
         <MastheadContent>
@@ -58,11 +58,9 @@ import {
 } from "@amerfathullah/myds-react/masthead";
 import { PutrajayaIcon, Lock2Icon, LockFillIcon } from "@amerfathullah/myds-react/icon";
 
-<Masthead role="region" aria-labelledby="masthead-title">
+<Masthead>
   <MastheadHeader>
-    <MastheadTitle id="masthead-title">
-      Official Malaysian Government Website
-    </MastheadTitle>
+    <MastheadTitle>Official Malaysian Government Website</MastheadTitle>
     <MastheadTrigger>Here's how you know</MastheadTrigger>
   </MastheadHeader>
   <MastheadContent>
@@ -124,9 +122,14 @@ export default () => (
 
 The text you pass as `MastheadTrigger`'s children names it for screen readers and speech input, at every width. Below `sm:` the trigger shows only its chevron, and the text is visually hidden but still names it. With no children, the trigger is named "Toggle masthead"; pass an `aria-label` to name it in your site's language, for example `<MastheadTrigger aria-label="Kenal pasti begini" />`. An `aria-label` also replaces the children's text as the name. If you pass both, make the `aria-label` contain the visible text, so people who control the page by voice can say what they see. Children with no text, such as an icon alone, need an `aria-label`.
 
-The Masthead isn't a landmark on its own: it renders a plain `<div id="masthead">`, before the `Navbar`'s `<header>`. So its title and explainer sit outside every landmark. Screen reader users who move by landmark skip them, and an axe check of the whole page reports them under its `region` rule. Make the Masthead a page region named by its title: pass `role="region"` to `Masthead`, give `MastheadTitle` an `id`, and point `Masthead`'s `aria-labelledby` at it, as the example at the top of this page does.
+The Masthead is a page region named by its `MastheadTitle`. Screen readers announce a region named "Official Malaysian Government Website", the title's own text, so the name follows your page's language with nothing to translate. Screen reader users who move by landmark reach the title and explainer, and an axe check of the whole page finds them inside a landmark.
 
-```tsx copy title="Page region"
+- **Always include a `MastheadTitle`.** With no title, and no `aria-label` or `aria-labelledby` of your own, the Masthead is a plain `<div id="masthead">` with no role, outside every landmark. Don't pass `role="region"` alone in place of a title: a region with no name passes axe's `region` rule, but browsers don't expose it as a landmark.
+- **To rename it,** pass an `aria-label` to `Masthead`, e.g. `aria-label="Official government website"`. It replaces the title as the name. If you pass both `aria-label` and `aria-labelledby`, `aria-labelledby` wins.
+- **To opt out,** pass `role="none"`, for example when you wrap the Masthead in a named `<section>` of your own. The title names the Masthead only while its role is `region`.
+- **On a server-rendered page,** the title names the region once the page has hydrated. Until then, and without JavaScript, the Masthead is a plain `<div>`. To have the region in the server's HTML too, pass the role and the title's id yourself. The id must be unique on the page.
+
+```tsx copy title="Region in server-rendered HTML"
 <Masthead role="region" aria-labelledby="masthead-title">
   <MastheadHeader>
     <MastheadTitle id="masthead-title">
@@ -137,11 +140,6 @@ The Masthead isn't a landmark on its own: it renders a plain `<div id="masthead"
   <MastheadContent>{/* MastheadSection */}</MastheadContent>
 </Masthead>
 ```
-
-Screen readers then announce a region named "Official Malaysian Government Website", the title's own text, so the name follows your page's language with no new string to translate. The id must be unique on the page. For a different name, pass `role="region"` with an `aria-label` instead, e.g. `aria-label="Official government website"`. If you pass both, `aria-labelledby` wins.
-
-- **Always name the region.** A `role="region"` with no name passes axe's `region` rule, but browsers don't expose it as a landmark, so the Masthead is still outside every landmark.
-- **Don't name the Masthead without `role="region"`.** It's a plain `<div>`, and ARIA doesn't let you give one an `aria-label` or `aria-labelledby`.
 
 ## Props
 
@@ -158,17 +156,18 @@ Each part forwards its `ref` to the element it renders. `Masthead`'s ref is its 
     },
     role: {
       description:
-        "Pass `region` to make the Masthead a page region, so its title and explainer sit in a landmark. Name the region with `aria-labelledby` or `aria-label`: browsers don't expose a region with no name as a landmark. Without it, the Masthead is a plain `<div>` with no role.",
+        "The Masthead's role. By default it's `region` while the Masthead has a name, from its `MastheadTitle`, an `aria-label` or an `aria-labelledby`, and no role otherwise. A role you pass wins: `none` opts out. With a role other than `region`, the title doesn't name the Masthead.",
       type: "string",
+      default: "region",
     },
     "aria-labelledby": {
       description:
-        "The `id` of the `MastheadTitle`, whose text names the region. Use it only with the `region` role; ARIA doesn't allow it without one. The id must be unique on the page. It wins over `aria-label`.",
+        "The `id` of the element that names the region. By default it points at the `MastheadTitle`, once the page has hydrated. Pass it to have the region in server-rendered HTML too. It wins over `aria-label`.",
       type: "string",
     },
     "aria-label": {
       description:
-        "Accessible name of the region, in place of the title's text. Screen readers announce it; it is not shown. Use it only with the `region` role; ARIA doesn't allow it without one. `aria-labelledby` wins over it.",
+        "Accessible name of the region, in place of the title's text. Screen readers announce it; it is not shown. `aria-labelledby` wins over it.",
       type: "string",
     },
   }}
@@ -196,7 +195,7 @@ Each part forwards its `ref` to the element it renders. `Masthead`'s ref is its 
     },
     id: {
       description:
-        "The id that `Masthead`'s `aria-labelledby` points at, so the title's text names the Masthead's region. It must be unique on the page.",
+        "The title's id, which `Masthead`'s `aria-labelledby` points at, so the title's text names the region. By default the title makes a unique one. An id you pass must be unique on the page.",
       type: "string",
     },
   }}

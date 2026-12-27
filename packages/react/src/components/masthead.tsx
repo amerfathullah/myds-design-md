@@ -1,9 +1,16 @@
 import {
   ComponentProps,
+  Dispatch,
   forwardRef,
   ForwardRefExoticComponent,
   ReactNode,
   MouseEvent,
+  SetStateAction,
+  useContext,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useState,
 } from "react";
 import {
   Collapsible,
@@ -13,14 +20,46 @@ import {
 import { ChevronDownIcon } from "../icons/chevron-down";
 import { MalaysiaFlag } from "../national-marks/malaysia-flag";
 import { clx } from "../utils";
+import { sharedContext } from "../utils/registry";
 import { Slot } from "@radix-ui/react-slot";
 
+// Takes the id the MastheadTitle renders with, which names the Masthead. Null
+// outside a Masthead, where a MastheadTitle names nothing.
+const MastheadContext = sharedContext<Dispatch<
+  SetStateAction<string | undefined>
+> | null>("MastheadContext", null);
+
+// Runs before the browser paints, as a layout effect. On the server it's an
+// effect, which never runs there, so React 18 doesn't warn.
+const useBeforePaint =
+  typeof window === "undefined" ? useEffect : useLayoutEffect;
+
 /**
- * Its ref is the `<div id="masthead">`, which gets the props, not the
- * collapsible around it.
+ * A page region named by its MastheadTitle, once the page has hydrated. Its
+ * ref is the `<div id="masthead">`, which gets the props, not the collapsible
+ * around it.
  */
 const Masthead: ForwardRefExoticComponent<ComponentProps<"div">> = forwardRef(
-  ({ children, className, ...props }, ref) => {
+  (
+    {
+      children,
+      className,
+      role,
+      "aria-label": ariaLabel,
+      "aria-labelledby": ariaLabelledBy,
+      ...props
+    },
+    ref,
+  ) => {
+    const [titleId, setTitleId] = useState<string | undefined>();
+    // An author's name wins over the title, and an author's role other than
+    // `region` takes no name from it. Worked out here, not put before the
+    // props, where a wrapper's `undefined` would erase it.
+    const takesTitle = !ariaLabel && (role ?? "region") === "region";
+    const labelledBy = ariaLabelledBy ?? (takesTitle ? titleId : undefined);
+    // Only a name makes it a region: a browser exposes no landmark without one
+    const defaultRole = ariaLabel || labelledBy ? "region" : undefined;
+
     // useEffect(() => {
     //   const handleKeyDown = (event: KeyboardEvent) => {
     //     const details = document.getElementById(
@@ -48,19 +87,24 @@ const Masthead: ForwardRefExoticComponent<ComponentProps<"div">> = forwardRef(
     // }, []);
 
     return (
-      <Collapsible>
-        <div
-          ref={ref}
-          id="masthead"
-          className={clx("bg-bg-washed print:hidden", className)}
-          data-nosnippet
-          {...props}
-        >
-          <div className="mx-auto grid w-full max-w-screen-xl transition-[grid-template-rows] duration-500 print:hidden">
-            {children}
+      <MastheadContext.Provider value={setTitleId}>
+        <Collapsible>
+          <div
+            ref={ref}
+            id="masthead"
+            role={role ?? defaultRole}
+            aria-label={ariaLabel}
+            aria-labelledby={labelledBy}
+            className={clx("bg-bg-washed print:hidden", className)}
+            data-nosnippet
+            {...props}
+          >
+            <div className="mx-auto grid w-full max-w-screen-xl transition-[grid-template-rows] duration-500 print:hidden">
+              {children}
+            </div>
           </div>
-        </div>
-      </Collapsible>
+        </Collapsible>
+      </MastheadContext.Provider>
     );
   },
 );
@@ -91,11 +135,23 @@ const MastheadHeader: ForwardRefExoticComponent<ComponentProps<"div">> =
 
 MastheadHeader.displayName = "MastheadHeader";
 
+/** Its id names the Masthead: the author's `id`, or one of its own. */
 const MastheadTitle: ForwardRefExoticComponent<ComponentProps<"p">> =
-  forwardRef(({ className, ...props }, ref) => {
+  forwardRef(({ className, id, ...props }, ref) => {
+    const setTitleId = useContext(MastheadContext);
+    const generatedId = useId();
+    const titleId = id ?? generatedId;
+    useBeforePaint(() => {
+      if (!setTitleId) return;
+      setTitleId(titleId);
+      return () =>
+        setTitleId((current) => (current === titleId ? undefined : current));
+    }, [setTitleId, titleId]);
+
     return (
       <p
         ref={ref}
+        id={titleId}
         className={clx(
           "text-txt-black-700 text-body-sm truncate sm:max-w-full sm:flex-grow-0",
           className,

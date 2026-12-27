@@ -54,6 +54,7 @@ const sharedNames = [
   "DropdownContext",
   "InDialogContext",
   "InputContext",
+  "MastheadContext",
   "NavbarContext",
   "NavbarMenuDropdownContext",
   "PaginationContext",
@@ -435,12 +436,12 @@ describe.each(conditions)(
     });
 
     // A place made a context twice when two bundled copies of its module ran
-    test("makes 24 React contexts, each in a different place in src", async () => {
+    test("makes 25 React contexts, each in a different place in src", async () => {
       const { contexts } = await census();
       expect({
         made: contexts.length,
         again: contexts.filter((place, i) => contexts.indexOf(place) !== i),
-      }).toEqual({ made: 24, again: [] });
+      }).toEqual({ made: 25, again: [] });
     });
 
     test("makes one toast emitter", async () => {
@@ -568,9 +569,10 @@ describe.each(
 
 // The exported entries that throw under React's react-server build, and the
 // name of the error each throws through each condition, as measured on main
-// before the registry, which keeps it. Only `./data-table` changed since, when
-// the CommonJS build took in TanStack Table (#435). Every other entry loads, as a new
-// component does until it imports something that needs the full React, such
+// before the registry, which keeps it. Two changed since: `./data-table`, when
+// the CommonJS build took in TanStack Table (#435), and `./masthead`, when it
+// took hooks to be named by its title (#419). Every other entry loads, as a
+// new component does until it imports something that needs the full React, such
 // as a Radix primitive. List an entry here only once someone has decided that
 // it may throw.
 const reactServerThrows: Record<string, Record<Condition, string>> = {
@@ -583,7 +585,7 @@ const reactServerThrows: Record<string, Record<Condition, string>> = {
   "./search-bar": { require: "TypeError", import: "SyntaxError" },
   "./tooltip": { require: "TypeError", import: "SyntaxError" },
   "./input-otp": { require: "TypeError", import: "TypeError" },
-  "./masthead": { require: "TypeError", import: "TypeError" },
+  "./masthead": { require: "TypeError", import: "SyntaxError" },
   "./skiplink": { require: "TypeError", import: "SyntaxError" },
   "./select": { require: "TypeError", import: "SyntaxError" },
   "./pagination": { require: "TypeError", import: "SyntaxError" },

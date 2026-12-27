@@ -1,13 +1,12 @@
-// The Masthead as a page region, in the page frame, in Chromium (#218). The
-// Masthead isn't a landmark on its own: it renders a plain `<div>`. Given
-// `role="region"` and `aria-labelledby` pointing at its MastheadTitle's `id`,
-// the element Masthead's ref gets is a region named by the title's own text,
-// in English and in Malay, and the title sits in that landmark. axe-core
+// The Masthead as a page region, in the page frame, in Chromium (#218, #419).
+// By default, and with the recipe documented for server markup
+// (`role="region"` and `aria-labelledby` pointing at its MastheadTitle's
+// `id`), the element Masthead's ref gets is a region named by the title's own
+// text, in English and in Malay, and the title sits in that landmark. axe-core
 // (4.14.1, the lockfile's version), run over the whole document, then flags no
 // `region` node ("All page content should be contained by landmarks") inside
 // the Masthead. This holds with the Masthead closed and open, at 375px and at
-// 1280px. The recipe relies on Masthead passing `role` and `aria-labelledby`
-// through to that element, which this test guards.
+// 1280px.
 //
 // The page is masthead-region.page.jsx: the React components themselves,
 // bundled with esbuild, on the stylesheet the Tailwind import compiles for
@@ -72,9 +71,10 @@ after(() => browser?.close());
 const still =
   "*,::before,::after{transition:none!important;animation:none!important}";
 
-// Opens the page `width` pixels wide in `lang`, and runs `use` on it once
-// React has rendered it. Nothing logs an error or a warning.
-async function withPage(width, lang, use) {
+// Opens the page `width` pixels wide in `lang`, with the Masthead's `markup`,
+// and runs `use` on it once React has rendered it. Nothing logs an error or a
+// warning.
+async function withPage(width, lang, markup, use) {
   const context = await browser.newContext({
     viewport: { width, height: 800 },
   });
@@ -92,7 +92,7 @@ async function withPage(width, lang, use) {
         body: `<!doctype html><html lang="${lang}"><head><title>Masthead</title><style>${css}</style><style>${still}</style></head><body class="bg-bg-white"><div id="root"></div><script>${script}</script></body></html>`,
       }),
     );
-    await page.goto(`${pageUrl}?${new URLSearchParams({ lang })}`);
+    await page.goto(`${pageUrl}?${new URLSearchParams({ lang, markup })}`);
     await page.waitForFunction(() => window.ready.length === 1);
     const result = await use(page);
     assert.deepEqual(errors, []);
@@ -186,27 +186,34 @@ async function read(page, t, where) {
   return { ...(await tree(page)), regionNodesInMasthead: inMasthead };
 }
 
-for (const lang of ["en", "ms"]) {
-  for (const width of [375, 1280]) {
-    test(`in ${lang === "en" ? "English" : "Malay"} at ${width}px, closed and open, the Masthead is a region named by its title, which sits in it, and axe flags no region node inside it`, (t) =>
-      withPage(width, lang, async (page) => {
-        const closed = await read(page, t, "closed");
-        await page.click("[data-test=trigger]");
-        await page.waitForSelector('[data-test=trigger][aria-expanded="true"]');
-        const open = await read(page, t, "open");
-        const expected = {
-          masthead: { role: "region", name: titles[lang] },
-          titleLandmark: {
-            role: "region",
-            name: titles[lang],
-            isMasthead: true,
-          },
-          regionNodesInMasthead: [],
-        };
-        assert.deepEqual(
-          { closed, open },
-          { closed: expected, open: expected },
-        );
-      }));
+for (const [markup, by] of [
+  ["default", "by default"],
+  ["recipe", "with the recipe"],
+]) {
+  for (const lang of ["en", "ms"]) {
+    for (const width of [375, 1280]) {
+      test(`${by}, in ${lang === "en" ? "English" : "Malay"} at ${width}px, closed and open, the Masthead is a region named by its title, which sits in it, and axe flags no region node inside it`, (t) =>
+        withPage(width, lang, markup, async (page) => {
+          const closed = await read(page, t, "closed");
+          await page.click("[data-test=trigger]");
+          await page.waitForSelector(
+            '[data-test=trigger][aria-expanded="true"]',
+          );
+          const open = await read(page, t, "open");
+          const expected = {
+            masthead: { role: "region", name: titles[lang] },
+            titleLandmark: {
+              role: "region",
+              name: titles[lang],
+              isMasthead: true,
+            },
+            regionNodesInMasthead: [],
+          };
+          assert.deepEqual(
+            { closed, open },
+            { closed: expected, open: expected },
+          );
+        }));
+    }
   }
 }

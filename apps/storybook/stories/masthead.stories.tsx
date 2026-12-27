@@ -30,6 +30,11 @@ import { createStory } from "../utils";
  *
  * ### Accessibility
  * - Tab reaches the trigger, and Enter or Space toggles the panel
+ * - A page region named by its `MastheadTitle`, so always include one. An
+ *   `aria-label` on `Masthead` renames it, and `role="none"` opts out
+ * - On a server-rendered page, the title names the region once the page has
+ *   hydrated. To have it in the server's HTML too, pass `role="region"` and
+ *   `aria-labelledby` to `Masthead`, pointing at an `id` on `MastheadTitle`
  * - Screen reader friendly content structure
  * - High contrast text and icons
  *
@@ -55,11 +60,9 @@ import { createStory } from "../utils";
  * } from "@amerfathullah/myds-react/masthead";
  *
  * const OfficialMasthead = () => (
- *   <Masthead role="region" aria-labelledby="masthead-title">
+ *   <Masthead>
  *     <MastheadHeader>
- *       <MastheadTitle id="masthead-title">
- *         Official Malaysian Government Website
- *       </MastheadTitle>
+ *       <MastheadTitle>Official Malaysian Government Website</MastheadTitle>
  *       <MastheadTrigger>Here's how you know</MastheadTrigger>
  *     </MastheadHeader>
  *     <MastheadContent>

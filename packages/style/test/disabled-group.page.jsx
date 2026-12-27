@@ -19,6 +19,7 @@ import { useEffect, useState } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 
+import { withoutServerWarning } from "../../react/scripts/react-18-server-warning.mjs";
 import {
   Radio,
   RadioButton,
@@ -165,7 +166,7 @@ function Page() {
 
 const root = document.getElementById("root");
 if (params.has("ssr")) {
-  root.innerHTML = renderToString(<Page />);
+  root.innerHTML = withoutServerWarning(() => renderToString(<Page />));
   window.hydrate = () =>
     void hydrateRoot(root, <Page />, {
       onRecoverableError: (error) => console.error(String(error)),

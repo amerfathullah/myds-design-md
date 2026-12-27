@@ -16,11 +16,11 @@
 //
 // With a controlled input, keys pressed straight after typing, with no
 // pause, as Playwright sends them, act on the query typed. React 18.3 used
-// to undo them (#205). React 19 never did, so on the components' React 19
-// these checks pass with or without #205's fix; run them on React 18.3 by
-// hand until CI has a React 18 runtime (#402). In search-bar-names.page.jsx's composition, typing
-// "tu" then ArrowDown highlights the first result, and two ArrowDowns the
-// second. In the docs' controlled example, "siti" then ArrowDown highlights
+// to undo them (#205). React 19 never did, so there these checks pass with or
+// without #205's fix. Only a run on React 18 (`pnpm react-18`, and the ci
+// workflow's `react-18` job) can catch that. In search-bar-names.page.jsx's
+// composition, typing "tu" then ArrowDown highlights the first result, and
+// two ArrowDowns the second. In the docs' controlled example, "siti" then ArrowDown highlights
 // the first, and "iza" then two ArrowDowns the second: "iz" and "iza" match
 // the same two people. Moving to a result, then typing so it stays shown,
 // all back to back, leaves nothing highlighted and Enter chooses nothing,

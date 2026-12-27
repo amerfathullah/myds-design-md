@@ -1,10 +1,11 @@
 name: "ci"
 
-# Every push to a branch runs the job. Pull requests into main trigger this too,
-# but the job runs only for the Version Packages PR (#237). Its commits come from
-# the `publish` workflow's GITHUB_TOKEN, which starts no push run, so this is its
-# only CI, and GitHub holds it until a maintainer approves it. On every other PR
-# the job is skipped, since the branch's push run covers it.
+# Every push to a branch runs both jobs: `ci`, on React 19, and `react-18`.
+# Pull requests into main trigger this too, but the jobs run only for the
+# Version Packages PR (#237). Its commits come from the `publish` workflow's
+# GITHUB_TOKEN, which starts no push run, so this is its only CI, and GitHub
+# holds it until a maintainer approves it. On every other PR the jobs are
+# skipped, since the branch's push run covers it.
 
 on:
   push:
@@ -71,4 +72,47 @@ jobs:
         run: pnpm --filter @amerfathullah/myds-style exec playwright install --with-deps --only-shell chromium
 
       - name: Test @amerfathullah/myds-style
+        run: pnpm --filter @amerfathullah/myds-style test
+
+  # The react package supports React 18 too (#402). This job runs the tests of
+  # both packages on it, beside the job above, which runs them on React 19.
+  # `pnpm react-18` puts the checkout on the lockfile's React 18, and fails if
+  # any other React is left.
+  react-18:
+    if: >-
+      github.event_name == 'push' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+      github.head_ref == 'changeset-release/main')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6.1.1
+        with:
+          run_install: false
+
+      - name: Install Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Put the checkout on React 18
+        run: pnpm react-18
+
+      - name: Build @amerfathullah/myds-react
+        run: pnpm build --filter=@amerfathullah/myds-react
+
+      - name: Test @amerfathullah/myds-react on React 18
+        run: pnpm --filter @amerfathullah/myds-react test
+
+      - name: Install Chromium for the @amerfathullah/myds-style tests
+        run: pnpm --filter @amerfathullah/myds-style exec playwright install --with-deps --only-shell chromium
+
+      - name: Test @amerfathullah/myds-style on React 18
         run: pnpm --filter @amerfathullah/myds-style test

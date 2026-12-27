@@ -13,6 +13,7 @@
 import { execFile } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { version as reactVersion } from "react";
 import ts from "typescript";
 import { describe, expect, test } from "vitest";
 
@@ -620,7 +621,8 @@ function reactServerChange(
   return `${does}, but is listed to throw ${listed}. If that's right, change it in reactServerThrows.`;
 }
 
-describe.each(conditions)(
+// React 18.3's react-server build throws as it loads, whatever loads it
+describe.skipIf(reactVersion.startsWith("18.")).each(conditions)(
   "every exported entry, loaded through `%s` under React's react-server build",
   { timeout },
   (condition) => {

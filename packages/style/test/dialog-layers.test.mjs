@@ -243,11 +243,19 @@ const state = (page) =>
 
 const toast = (page) => page.locator("ol > li");
 
-// Fills in the dialog's field and fires a toast from the dialog
+// Fills in the dialog's field and fires a toast from the dialog. A toast is
+// kept out of what closes the dialog only once its effects have run, some
+// milliseconds after it shows, so this waits for two frames.
 async function fireToast(page) {
   await page.getByLabel("Nama").fill("Ali");
   await button(page, "Simpan").click();
   await toast(page).waitFor();
+  await page.evaluate(
+    () =>
+      new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      ),
+  );
 }
 
 // Presses the middle of `target`, whatever is on top there, as a user would

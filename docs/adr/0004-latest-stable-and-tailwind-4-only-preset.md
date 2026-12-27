@@ -19,4 +19,4 @@ Two things limit "latest stable":
 - Consumers must be on Tailwind 4 to use the new major of `@govtechmy/myds-style` or `@govtechmy/myds-react`. Utility names (`bg-bg-white`, `text-txt-black-900`, …) don't change, and the migration guide in the changesets covers the setup change.
 - There is no v1 maintenance line. v1 stays installable from npm, but fixes land on the new major only.
 - DESIGN.md describes the Tailwind 4 form of the preset. Its token values and class rule are unchanged.
-- The React library's types are checked against both React 18 and React 19 (#46), so the wide peer range stays honest.
+- The React library's types are checked against both React 18 and React 19 (#46), so the wide peer range stays honest. Since #402, CI also runs both packages' tests on React 18.3.1, the last React 18 release, beside the run on React 19. React 18.0 to 18.2 are allowed but not tested.

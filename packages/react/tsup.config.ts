@@ -1,6 +1,19 @@
-import { defineConfig } from "tsup";
+import { defineConfig, type Options } from "tsup";
 
 import { registryDefine } from "./registry-define.mjs";
+
+// Runs after `noExternal`, which holds for both formats
+const tanstackStaysExternalInEsm: NonNullable<
+  Options["esbuildPlugins"]
+>[number] = {
+  name: "tanstack-stays-external-in-esm",
+  setup(build) {
+    if (build.initialOptions.format === "esm")
+      build.onResolve({ filter: /^@tanstack\/react-table$/ }, () => ({
+        external: true,
+      }));
+  },
+};
 
 export default defineConfig((options) => ({
   ...options,
@@ -37,6 +50,13 @@ export default defineConfig((options) => ({
   dts: { compilerOptions: { stableTypeOrdering: true } },
   sourcemap: true,
   external: ["react"],
+  // TanStack Table ships ES modules only, which Jest in its default mode and
+  // Node before 20.19 and 22.12 can't `require()`. So the CommonJS build
+  // carries it (#435), and the ESM build imports it as before.
+  // `bundled-packages.dist.test.ts` fails if a package built in here has no
+  // licence in THIRD-PARTY-LICENSES.md.
+  noExternal: ["@tanstack/react-table"],
+  esbuildPlugins: [tanstackStaysExternalInEsm],
   // Minified, but for whitespace and comments: `minify: true` strips the
   // `@__PURE__` marks on the calls that make each icon. An app's bundler
   // needs them to drop the icons it doesn't use, from the icon entry and from

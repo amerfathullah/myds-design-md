@@ -300,6 +300,7 @@ export default {
     searchname: "Cari mengikut nama",
     press: "Tekan",
     tosearch: "untuk mencari",
+    shortcut: "Guna kekunci / untuk mencari",
     clear: "Kosongkan",
     search: "Cari",
   },

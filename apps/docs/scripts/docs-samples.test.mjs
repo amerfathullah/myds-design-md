@@ -4,11 +4,12 @@
 // It doesn't check types or imports: some samples show only a part, whose
 // imports are elsewhere on the page.
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import { test } from "node:test";
 
 import ts from "typescript";
 
-import { samples } from "./docs-pages.mjs";
+import { contentDir, pages, samples } from "./docs-pages.mjs";
 
 const parse = (code) =>
   ts.createSourceFile(
@@ -66,4 +67,27 @@ test("no code sample shows a comment as text", () => {
       .map((comment) => `${file}:${line}: ${comment.trim()}`);
   });
   assert.deepEqual(shown, []);
+});
+
+// With no language, a sample shows in one colour (#461). The template pages
+// also show trees of parts, which have none.
+test("each code block on a component's page names its language", () => {
+  const plain = pages.flatMap(({ file }) => {
+    if (!file.startsWith("develop/(components)/")) return [];
+    let fence = "";
+    return fs
+      .readFileSync(`${contentDir}${file}`, "utf8")
+      .split("\n")
+      .flatMap((line, index) => {
+        const [, ticks, info] = /^[ \t]*(`{3,})[ \t]*(.*)$/.exec(line) ?? [];
+        if (!ticks) return [];
+        if (fence) {
+          if (ticks.length >= fence.length && !info) fence = "";
+          return [];
+        }
+        fence = ticks;
+        return info ? [] : [`${file}:${index + 1}`];
+      });
+  });
+  assert.deepEqual(plain, []);
 });

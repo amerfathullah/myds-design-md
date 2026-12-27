@@ -1,5 +1,5 @@
-// The icon page's tabs, search, count and copy buttons (#341, #349), as a
-// reader and a screen reader get them, in English and Malay
+// The icon page's tabs, search, its "/" key, count and copy buttons (#341,
+// #349, #406), as a reader and a screen reader get them, in English and Malay
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
@@ -19,6 +19,8 @@ const text = {
     many: (count: number) => `${count} icons`,
     one: "1 icon",
     none: "No icons match.",
+    search: "Search by name",
+    shortcut: "Use the / key to search",
   },
   ms: {
     tabs: "Set ikon",
@@ -28,6 +30,8 @@ const text = {
     many: (count: number) => `${count} ikon`,
     one: "1 ikon",
     none: "Tiada ikon yang sepadan.",
+    search: "Cari mengikut nama",
+    shortcut: "Guna kekunci / untuk mencari",
   },
 };
 
@@ -176,5 +180,30 @@ describe.each(["en", "ms"] as const)("the icon page in %s", (lang) => {
     // The same element all along, so its changes are announced
     expect(count.isConnected).toBe(true);
     expect(count.closest("[role=tabpanel]")).toBe(null);
+  });
+
+  test("/ focuses the search, but not from another field, nor once it's off", async () => {
+    const slash = () =>
+      act(async () => {
+        document.activeElement!.dispatchEvent(
+          new KeyboardEvent("keydown", { key: "/", bubbles: true }),
+        );
+      });
+    const other = document.body.appendChild(document.createElement("textarea"));
+    other.focus();
+    await slash();
+    expect(document.activeElement).toBe(other);
+    other.blur();
+    await slash();
+    expect(label(document.activeElement!)).toBe(words.search);
+
+    const [box] = all("[role=checkbox]");
+    expect(box.closest("label")?.textContent).toBe(words.shortcut);
+    await click(box);
+    (document.activeElement as HTMLElement).blur();
+    await slash();
+    expect(document.activeElement).toBe(document.body);
+    // The choice outlives the page, so the next test starts with it on
+    await click(box);
   });
 });

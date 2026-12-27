@@ -15,7 +15,7 @@ export default async function IconHomepage({
   return (
     <SearchProvider>
       <div className="container">
-        <div className="relative">
+        <div className="relative mb-6">
           <IconsHeroDesktopLight className="img-light hidden h-[300px] w-full min-[640px]:block" />
           <IconsHeroDesktopDark className="img-dark hidden h-[300px] w-full min-[640px]:block" />
           <IconsHeroMobileLight className="img-light h-[300px] w-full max-[380px]:h-[250px] min-[639px]:hidden" />
@@ -25,7 +25,9 @@ export default async function IconHomepage({
               {t("icons.title")}{" "}
               <span className="text-txt-primary">{t("icons.title2")}</span>
             </h1>
-            <div className="px-4.5 w-full max-w-[600px] py-8">
+            {/* The checkbox under the bar fills the 32px below it, so the title
+                stays clear of the drawing */}
+            <div className="px-4.5 w-full max-w-[600px] pt-8">
               <SearchBarIcons />
             </div>
           </div>

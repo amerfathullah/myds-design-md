@@ -12,7 +12,7 @@ import {
   SearchBarResultsGroup,
   SearchBarHint,
 } from "@amerfathullah/myds-react/search-bar";
-import { ComponentProps, useEffect, useRef, useState } from "react";
+import { ComponentProps, useRef, useState } from "react";
 import {
   ChevronRightIcon,
   MoneyIcon,
@@ -21,6 +21,12 @@ import {
   UserIcon,
 } from "@amerfathullah/myds-react/icon";
 import { Pill } from "@amerfathullah/myds-react/pill";
+import { clx } from "@amerfathullah/myds-react/utils";
+import {
+  SearchShortcutCheckbox,
+  useSearchShortcut,
+} from "./components/search-shortcut";
+import { useOnScreen } from "./components/use-on-screen";
 
 /**
  * ### Overview
@@ -29,7 +35,6 @@ import { Pill } from "@amerfathullah/myds-react/pill";
  * ### Usage
  * ```tsx
  * import { useState } from "react";
- * import { Pill } from "@amerfathullah/myds-react/pill";
  * import {
  *   SearchBar,
  *   SearchBarInput,
@@ -39,7 +44,6 @@ import { Pill } from "@amerfathullah/myds-react/pill";
  *   SearchBarResults,
  *   SearchBarResultsList,
  *   SearchBarResultsItem,
- *   SearchBarHint,
  * } from "@amerfathullah/myds-react/search-bar";
  *
  * function NameSearch() {
@@ -53,9 +57,6 @@ import { Pill } from "@amerfathullah/myds-react/pill";
  *           value={query}
  *           onValueChange={setQuery}
  *         />
- *         <SearchBarHint>
- *           Press <Pill size="small">/</Pill> to search
- *         </SearchBarHint>
  *         <SearchBarClearButton />
  *         <SearchBarSearchButton />
  *       </SearchBarInputContainer>
@@ -79,6 +80,11 @@ import { Pill } from "@amerfathullah/myds-react/pill";
  *   );
  * }
  * ```
+ *
+ * ### Hint
+ * `SearchBarHint` shows text beside the input, such as a key to press. It adds
+ * no shortcut. The SearchBar page of the docs has the code these stories use
+ * for the "/" key, and for turning it off.
  */
 const meta = {
   title: "@amerfathullah/myds-react/SearchBar",
@@ -106,98 +112,83 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-function useFocusOnKeyPress<T extends HTMLElement>(
-  key: string,
-  isFocused: boolean,
-) {
-  const ref = useRef<T>(null);
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (!isFocused && e.key === key) {
-        ref.current?.focus();
-        e.preventDefault();
-      }
-    };
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isFocused, ref]);
-
-  return ref;
-}
-
 const DemoBasicSearchBar = (props: ComponentProps<typeof SearchBar>) => {
   const [hasFocus, setHasFocus] = useState(false);
   const [query, setQuery] = useState("");
   const hasQuery = query.length > 0;
-  const inputRef = useFocusOnKeyPress<HTMLInputElement>("/", hasFocus);
+  const inputRef = useRef<HTMLInputElement>(null);
+  // The Docs page shows every story, so "/" goes to the first bar on screen
+  const onScreen = useOnScreen(inputRef);
+  const shortcut = useSearchShortcut(inputRef, onScreen);
 
   const results = notableMalaysians.filter((person) =>
     person.name.toLowerCase().includes(query.toLocaleLowerCase()),
   );
 
   return (
-    <SearchBar
-      {...props}
-      onBlur={(e) => {
-        const blurredByChild = e.currentTarget.contains(e.relatedTarget);
-        if (blurredByChild) return;
-        setHasFocus(false);
-      }}
-    >
-      <SearchBarInputContainer>
-        <SearchBarInput
-          ref={inputRef}
-          aria-label="Search by name"
-          placeholder="Search by name"
-          value={query}
-          onValueChange={setQuery}
-          onFocus={() => setHasFocus(true)}
-        />
-        {query ? (
-          <SearchBarClearButton onClick={() => setQuery("")} />
-        ) : (
-          !hasFocus &&
-          props.size === "large" && (
-            <SearchBarHint className="hidden lg:flex">
-              Press <Pill size="small">/</Pill> to search
-            </SearchBarHint>
-          )
-        )}
-        <SearchBarSearchButton aria-label="Search" />
-      </SearchBarInputContainer>
-      <SearchBarResults open={!!query && hasFocus}>
-        {hasQuery && !results.length && (
-          <p className="text-txt-black-900 text-center">No results found</p>
-        )}
-        {hasQuery && results.length > 0 && (
-          <SearchBarResultsList className="max-h-[400px] overflow-y-scroll">
-            {results.map((item) => (
-              <SearchBarResultsItem
-                key={item.name}
-                value={item.name}
-                onSelect={() => {
-                  alert(`${item.name} - ${item.note}`);
-                }}
-              >
-                <span className="bg-primary-50 text-txt-primary rounded-full p-px">
-                  <UserIcon className="size-4" />
-                </span>
-                <p className="line-clamp-1 flex-1">
-                  {item.name}{" "}
-                  <span className="text-txt-black-500 text-xs">
-                    {item.note}
+    <div className={clx("flex flex-col gap-3", props.className)}>
+      <SearchBar
+        {...props}
+        onBlur={(e) => {
+          const blurredByChild = e.currentTarget.contains(e.relatedTarget);
+          if (blurredByChild) return;
+          setHasFocus(false);
+        }}
+      >
+        <SearchBarInputContainer>
+          <SearchBarInput
+            ref={inputRef}
+            aria-label="Search by name"
+            placeholder="Search by name"
+            value={query}
+            onValueChange={setQuery}
+            onFocus={() => setHasFocus(true)}
+          />
+          {query ? (
+            <SearchBarClearButton onClick={() => setQuery("")} />
+          ) : (
+            shortcut &&
+            !hasFocus &&
+            props.size === "large" && (
+              <SearchBarHint className="hidden lg:flex">
+                Press <Pill size="small">/</Pill> to search
+              </SearchBarHint>
+            )
+          )}
+          <SearchBarSearchButton aria-label="Search" />
+        </SearchBarInputContainer>
+        <SearchBarResults open={!!query && hasFocus}>
+          {hasQuery && !results.length && (
+            <p className="text-txt-black-900 text-center">No results found</p>
+          )}
+          {hasQuery && results.length > 0 && (
+            <SearchBarResultsList className="max-h-[400px] overflow-y-scroll">
+              {results.map((item) => (
+                <SearchBarResultsItem
+                  key={item.name}
+                  value={item.name}
+                  onSelect={() => {
+                    alert(`${item.name} - ${item.note}`);
+                  }}
+                >
+                  <span className="bg-primary-50 text-txt-primary rounded-full p-px">
+                    <UserIcon className="size-4" />
                   </span>
-                </p>
-                <ChevronRightIcon />
-              </SearchBarResultsItem>
-            ))}
-          </SearchBarResultsList>
-        )}
-      </SearchBarResults>
-    </SearchBar>
+                  <p className="line-clamp-1 flex-1">
+                    {item.name}{" "}
+                    <span className="text-txt-black-500 text-xs">
+                      {item.note}
+                    </span>
+                  </p>
+                  <ChevronRightIcon />
+                </SearchBarResultsItem>
+              ))}
+            </SearchBarResultsList>
+          )}
+        </SearchBarResults>
+      </SearchBar>
+      <SearchShortcutCheckbox>Use the / key to search</SearchShortcutCheckbox>
+    </div>
   );
 };
 
@@ -205,7 +196,10 @@ const DemoGroupedSearchBar = (props: ComponentProps<typeof SearchBar>) => {
   const [hasFocus, setHasFocus] = useState(false);
   const [query, setQuery] = useState("");
   const hasQuery = query.length > 0;
-  const inputRef = useFocusOnKeyPress<HTMLInputElement>("/", hasFocus);
+  const inputRef = useRef<HTMLInputElement>(null);
+  // The Docs page shows every story, so "/" goes to the first bar on screen
+  const onScreen = useOnScreen(inputRef);
+  const shortcut = useSearchShortcut(inputRef, onScreen);
 
   const results = notableMalaysians.filter((person) =>
     person.name.toLowerCase().includes(query.toLocaleLowerCase()),
@@ -222,68 +216,72 @@ const DemoGroupedSearchBar = (props: ComponentProps<typeof SearchBar>) => {
   }
 
   return (
-    <SearchBar {...props}>
-      <SearchBarInputContainer>
-        <SearchBarInput
-          ref={inputRef}
-          aria-label="Search by name"
-          placeholder="Search by name"
-          value={query}
-          onValueChange={setQuery}
-          onFocus={() => setHasFocus(true)}
-        />
-        {query ? (
-          <SearchBarClearButton onClick={() => setQuery("")} />
-        ) : (
-          !hasFocus &&
-          props.size === "large" && (
-            <SearchBarHint className="hidden lg:flex">
-              Press <Pill size="small">/</Pill> to search
-            </SearchBarHint>
-          )
-        )}
-        <SearchBarSearchButton aria-label="Search" />
-      </SearchBarInputContainer>
-      <SearchBarResults open={!!query && hasFocus}>
-        {hasQuery && !results.length && (
-          <p className="text-txt-black-900 text-center">No results found</p>
-        )}
-        {hasQuery && results.length > 0 && (
-          <SearchBarResultsList className="max-h-[400px] overflow-y-scroll">
-            {Object.entries(groupedResults).map(([group, items]) => (
-              <SearchBarResultsGroup key={group} heading={group}>
-                {items.map((item) => (
-                  <SearchBarResultsItem
-                    key={item.name}
-                    value={item.name}
-                    onSelect={() => {
-                      alert(`${item.name} - ${item.note}`);
-                    }}
-                  >
-                    <span className="bg-primary-50 text-txt-primary rounded-full p-px">
-                      {group === "Arts" ? (
-                        <StarIcon className="size-4" />
-                      ) : group === "Sports" ? (
-                        <TrophyIcon className="size-4" />
-                      ) : (
-                        <MoneyIcon className="size-4" />
-                      )}
-                    </span>
-                    <p className="line-clamp-1 flex-1">
-                      {item.name}{" "}
-                      <span className="text-txt-black-500 text-xs">
-                        {item.note}
+    <div className={clx("flex flex-col gap-3", props.className)}>
+      <SearchBar {...props}>
+        <SearchBarInputContainer>
+          <SearchBarInput
+            ref={inputRef}
+            aria-label="Search by name"
+            placeholder="Search by name"
+            value={query}
+            onValueChange={setQuery}
+            onFocus={() => setHasFocus(true)}
+          />
+          {query ? (
+            <SearchBarClearButton onClick={() => setQuery("")} />
+          ) : (
+            shortcut &&
+            !hasFocus &&
+            props.size === "large" && (
+              <SearchBarHint className="hidden lg:flex">
+                Press <Pill size="small">/</Pill> to search
+              </SearchBarHint>
+            )
+          )}
+          <SearchBarSearchButton aria-label="Search" />
+        </SearchBarInputContainer>
+        <SearchBarResults open={!!query && hasFocus}>
+          {hasQuery && !results.length && (
+            <p className="text-txt-black-900 text-center">No results found</p>
+          )}
+          {hasQuery && results.length > 0 && (
+            <SearchBarResultsList className="max-h-[400px] overflow-y-scroll">
+              {Object.entries(groupedResults).map(([group, items]) => (
+                <SearchBarResultsGroup key={group} heading={group}>
+                  {items.map((item) => (
+                    <SearchBarResultsItem
+                      key={item.name}
+                      value={item.name}
+                      onSelect={() => {
+                        alert(`${item.name} - ${item.note}`);
+                      }}
+                    >
+                      <span className="bg-primary-50 text-txt-primary rounded-full p-px">
+                        {group === "Arts" ? (
+                          <StarIcon className="size-4" />
+                        ) : group === "Sports" ? (
+                          <TrophyIcon className="size-4" />
+                        ) : (
+                          <MoneyIcon className="size-4" />
+                        )}
                       </span>
-                    </p>
-                    <ChevronRightIcon />
-                  </SearchBarResultsItem>
-                ))}
-              </SearchBarResultsGroup>
-            ))}
-          </SearchBarResultsList>
-        )}
-      </SearchBarResults>
-    </SearchBar>
+                      <p className="line-clamp-1 flex-1">
+                        {item.name}{" "}
+                        <span className="text-txt-black-500 text-xs">
+                          {item.note}
+                        </span>
+                      </p>
+                      <ChevronRightIcon />
+                    </SearchBarResultsItem>
+                  ))}
+                </SearchBarResultsGroup>
+              ))}
+            </SearchBarResultsList>
+          )}
+        </SearchBarResults>
+      </SearchBar>
+      <SearchShortcutCheckbox>Use the / key to search</SearchShortcutCheckbox>
+    </div>
   );
 };
 

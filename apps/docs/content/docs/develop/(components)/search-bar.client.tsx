@@ -13,6 +13,11 @@ import {
   SearchBarHint,
   Pill,
 } from "@/components/myds";
+import {
+  SearchShortcutCheckbox,
+  useSearchShortcut,
+} from "@/components/search-shortcut";
+import { useOnScreen } from "@/components/use-on-screen";
 import { useRef, useState } from "react";
 
 import {
@@ -248,8 +253,29 @@ const notableMalaysians = [
   },
 ];
 
-export const SearchBarControlledStateExample = () => {
+// The words of the hint and its checkbox, in the page's language
+const text = {
+  eng: {
+    press: "Press",
+    toSearch: "to search",
+    useKey: "Use the / key to search",
+  },
+  bm: {
+    press: "Tekan",
+    toSearch: "untuk mencari",
+    useKey: "Guna kekunci / untuk mencari",
+  },
+};
+type ExampleProps = { lang?: keyof typeof text };
+
+// The page shows several bars with a hint, so "/" goes to the first on screen
+export const SearchBarControlledStateExample = ({
+  lang = "eng",
+}: ExampleProps) => {
+  const words = text[lang];
   const inputRef = useRef<HTMLInputElement>(null);
+  const onScreen = useOnScreen(inputRef);
+  const shortcut = useSearchShortcut(inputRef, onScreen);
   const [hasFocus, setHasFocus] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const [query, setQuery] = useState("");
@@ -261,69 +287,100 @@ export const SearchBarControlledStateExample = () => {
   );
 
   return (
-    <SearchBar
-      size="large"
-      onFocus={() => setHasFocus(true)}
-      onBlur={(e) => {
-        const blurredByChild = e.currentTarget.contains(e.relatedTarget);
-        if (blurredByChild) return;
-        setHasFocus(false);
-        setDismissed(false);
-      }}
-      onKeyDown={(e) => {
-        if (e.key !== "Escape" || !open) return;
-        setDismissed(true);
-        inputRef.current?.focus();
-      }}
-    >
-      <SearchBarInputContainer>
-        <SearchBarInput
-          aria-label="Search by name"
-          placeholder="Search by name"
-          ref={inputRef}
-          value={query}
-          onValueChange={(value) => {
-            setQuery(value);
-            setDismissed(false);
-          }}
-        />
-        {query && <SearchBarClearButton onClick={() => setQuery("")} />}
-        {!hasFocus && !hasQuery && (
-          <SearchBarHint className="hidden lg:flex">
-            Press <Pill size="small">/</Pill> to search
-          </SearchBarHint>
-        )}
-        <SearchBarSearchButton />
-      </SearchBarInputContainer>
-      <SearchBarResults open={open}>
-        {hasQuery && !results.length && (
-          <p className="text-txt-black-900 text-center">No results found</p>
-        )}
-        {hasQuery && results.length > 0 && (
-          <SearchBarResultsList className="max-h-[400px] overflow-y-scroll">
-            {results.map((item) => (
-              <SearchBarResultsItem key={item.name} value={item.name}>
-                <span className="bg-primary-50 text-txt-primary rounded-full p-px">
-                  <UserIcon className="size-4" />
-                </span>
-                <p className="line-clamp-1 flex-1">
-                  {item.name}{" "}
-                  <span className="text-txt-black-500 text-xs">
-                    {item.note}
+    <div className="flex flex-col gap-3">
+      <SearchBar
+        size="large"
+        onFocus={() => setHasFocus(true)}
+        onBlur={(e) => {
+          const blurredByChild = e.currentTarget.contains(e.relatedTarget);
+          if (blurredByChild) return;
+          setHasFocus(false);
+          setDismissed(false);
+        }}
+        onKeyDown={(e) => {
+          if (e.key !== "Escape" || !open) return;
+          setDismissed(true);
+          inputRef.current?.focus();
+        }}
+      >
+        <SearchBarInputContainer>
+          <SearchBarInput
+            aria-label="Search by name"
+            placeholder="Search by name"
+            ref={inputRef}
+            value={query}
+            onValueChange={(value) => {
+              setQuery(value);
+              setDismissed(false);
+            }}
+          />
+          {query && <SearchBarClearButton onClick={() => setQuery("")} />}
+          {shortcut && !hasFocus && !hasQuery && (
+            <SearchBarHint className="hidden lg:flex">
+              {words.press} <Pill size="small">/</Pill> {words.toSearch}
+            </SearchBarHint>
+          )}
+          <SearchBarSearchButton />
+        </SearchBarInputContainer>
+        <SearchBarResults open={open}>
+          {hasQuery && !results.length && (
+            <p className="text-txt-black-900 text-center">No results found</p>
+          )}
+          {hasQuery && results.length > 0 && (
+            <SearchBarResultsList className="max-h-[400px] overflow-y-scroll">
+              {results.map((item) => (
+                <SearchBarResultsItem key={item.name} value={item.name}>
+                  <span className="bg-primary-50 text-txt-primary rounded-full p-px">
+                    <UserIcon className="size-4" />
                   </span>
-                </p>
-                <ChevronRightIcon />
-              </SearchBarResultsItem>
-            ))}
-          </SearchBarResultsList>
-        )}
-      </SearchBarResults>
-      <p role="status" className="sr-only">
-        {open && !results.length && "No results found"}
-      </p>
-    </SearchBar>
+                  <p className="line-clamp-1 flex-1">
+                    {item.name}{" "}
+                    <span className="text-txt-black-500 text-xs">
+                      {item.note}
+                    </span>
+                  </p>
+                  <ChevronRightIcon />
+                </SearchBarResultsItem>
+              ))}
+            </SearchBarResultsList>
+          )}
+        </SearchBarResults>
+        <p role="status" className="sr-only">
+          {open && !results.length && "No results found"}
+        </p>
+      </SearchBar>
+      <SearchShortcutCheckbox>{words.useKey}</SearchShortcutCheckbox>
+    </div>
   );
 };
+
+export function SearchBarHintExample({ lang = "eng" }: ExampleProps) {
+  const words = text[lang];
+  const inputRef = useRef<HTMLInputElement>(null);
+  const onScreen = useOnScreen(inputRef);
+  const shortcut = useSearchShortcut(inputRef, onScreen);
+
+  return (
+    <div className="flex flex-col gap-3">
+      <SearchBar size="large">
+        <SearchBarInputContainer>
+          <SearchBarInput
+            aria-label="Search by name"
+            placeholder="Search by name"
+            ref={inputRef}
+          />
+          {shortcut && (
+            <SearchBarHint className="hidden lg:flex">
+              {words.press} <Pill size="small">/</Pill> {words.toSearch}
+            </SearchBarHint>
+          )}
+          <SearchBarSearchButton />
+        </SearchBarInputContainer>
+      </SearchBar>
+      <SearchShortcutCheckbox>{words.useKey}</SearchShortcutCheckbox>
+    </div>
+  );
+}
 
 export function SearchBarResultsExample() {
   const results = notableMalaysians.slice(0, 5);

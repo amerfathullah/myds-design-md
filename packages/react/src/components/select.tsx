@@ -313,45 +313,31 @@ const SelectValue: React.ForwardRefExoticComponent<SelectValueProps> =
           label
         );
 
-      const value = (
+      // A `multiple` select with no `children` shows its counter instead of a
+      // value
+      const showsCounter = isMultiple(rootProps) && !children;
+      const valuePart = (
         <SelectPrimitive.Value ref={ref} {...props}>
           {children && children(rootProps._value)}
         </SelectPrimitive.Value>
       );
-      // Radix drops a `className` and `style` on its part, so a span takes
-      // them. It goes around the part: with a child of its own, Radix's part
-      // leaves out the picked item's text. A `multiple` select with no
-      // `children` shows only its counter, so there's nothing to style.
-      const hasValue = !isMultiple(rootProps) || Boolean(children);
-      const valueNode =
-        hasValue && (className || style) ? (
-          <span className={className} style={style}>
-            {value}
-          </span>
-        ) : (
-          value
-        );
-
-      if (!isMultiple(rootProps))
-        return (
-          <>
-            {labelNode}
-            {valueNode}
-            <SelectPrimitive.Icon asChild>
-              <Icon className={select_icon_cva({ size: rootProps.size })} />
-            </SelectPrimitive.Icon>
-          </>
-        );
 
       return (
         <>
           {labelNode}
-          {valueNode}
-
-          {!children && (
+          {/* Radix drops a `className` and `style` on its part, so a span takes
+              them. It goes around the part: with a child of its own, Radix's
+              part leaves out the picked item's text. */}
+          {(className || style) && !showsCounter ? (
+            <span className={className} style={style}>
+              {valuePart}
+            </span>
+          ) : (
+            valuePart
+          )}
+          {showsCounter && (
             <SelectCounter>{rootProps._value?.length}</SelectCounter>
           )}
-
           <SelectPrimitive.Icon asChild>
             <Icon className={select_icon_cva({ size: rootProps.size })} />
           </SelectPrimitive.Icon>

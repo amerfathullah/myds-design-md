@@ -124,6 +124,7 @@ describe("a `className` and `style` on SelectValue", () => {
     expect(spans.map((span) => span.textContent)).toEqual(
       props.multiple ? ["Fruit", "", "0"] : ["Fruit", "Pick one"],
     );
+    expect(spans.map((span) => span.style.maxWidth).join("")).toBe("");
     expect(trigger().querySelector(".truncate")).toBeNull();
   });
 

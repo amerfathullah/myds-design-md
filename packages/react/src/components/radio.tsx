@@ -257,7 +257,12 @@ const RadioButton = React.forwardRef<
     <RadioGroupPrimitive.Item
       ref={ref}
       className={clx(
-        "shadow-button hover:border-otl-gray-300 border-otl-gray-200 aspect-square rounded-full border",
+        // 3:1 or more against the page, as an unchecked radio has nothing else
+        // to show it (#520)
+        "shadow-button hover:border-bg-black-700 border-bg-black-500 aspect-square rounded-full border",
+        // Disabled, it's fainter. Only while unchecked: hovered, this outranks
+        // the checked border below
+        "disabled:data-[state=unchecked]:border-otl-gray-200 disabled:data-[state=unchecked]:hover:border-otl-gray-300",
         "focus-visible:ring-fr-primary focus:outline-hidden focus-visible:ring-3",
         "disabled:bg-bg-washed disabled:cursor-not-allowed",
         // Checked, it keeps its border, transparent. Forced colours paint the

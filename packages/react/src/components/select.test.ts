@@ -1651,11 +1651,11 @@ describe("in an open `multiple` Select, nothing inside an option is focusable or
   });
 });
 
-// The classes each item's Checkbox had before it was only drawn, then the
-// one it gains: a pointer passes through it to the option, so it no longer
-// shows its own hover colour, cursor or focus ring
+// The classes of a small Checkbox, then the one each item's Checkbox gains: a
+// pointer passes through it to the option, so it doesn't show its own hover
+// colour, cursor or focus ring
 const ITEM_CHECKBOX_CLASSES =
-  "focus-visible:outline-hidden flex items-center justify-center border border-otl-gray-200 hover:border-otl-gray-300 shadow-button bg-bg-white data-[state=checked]:bg-primary-600 data-[state=checked]:border-none data-[state=checked]:hover:border-primary-700 data-[state=checked]:hover:bg-primary-700 data-[state=indeterminate]:bg-primary-600 data-[state=indeterminate]:border-none data-[state=indeterminate]:hover:border-primary-700 data-[state=indeterminate]:hover:bg-primary-700 focus-visible:ring-[3px] focus-visible:ring-fr-primary data-[state=checked]:focus-visible:ring-2 data-[state=checked]:focus-visible:ring-offset-2 data-[state=checked]:focus-visible:ring-offset-fr-gap data-[state=indeterminate]:focus-visible:ring-2 data-[state=indeterminate]:focus-visible:ring-offset-2 data-[state=indeterminate]:focus-visible:ring-offset-fr-gap disabled:opacity-30 disabled:cursor-not-allowed disabled:bg-bg-washed data-[state=checked]:disabled:bg-primary-600 size-4 rounded-xs pointer-events-none";
+  "focus-visible:outline-hidden flex items-center justify-center border border-bg-black-500 hover:border-bg-black-700 shadow-button bg-bg-white disabled:border-otl-gray-200 disabled:hover:border-otl-gray-300 data-[state=checked]:bg-primary-600 data-[state=checked]:border-none data-[state=checked]:hover:border-primary-700 data-[state=checked]:hover:bg-primary-700 data-[state=indeterminate]:bg-primary-600 data-[state=indeterminate]:border-none data-[state=indeterminate]:hover:border-primary-700 data-[state=indeterminate]:hover:bg-primary-700 focus-visible:ring-[3px] focus-visible:ring-fr-primary data-[state=checked]:focus-visible:ring-2 data-[state=checked]:focus-visible:ring-offset-2 data-[state=checked]:focus-visible:ring-offset-fr-gap data-[state=indeterminate]:focus-visible:ring-2 data-[state=indeterminate]:focus-visible:ring-offset-2 data-[state=indeterminate]:focus-visible:ring-offset-fr-gap disabled:opacity-30 disabled:cursor-not-allowed disabled:bg-bg-washed data-[state=checked]:disabled:bg-primary-600 size-4 rounded-xs pointer-events-none";
 
 // The Checkbox in the open list's item labelled `label`
 const itemCheckbox = (label: string) =>

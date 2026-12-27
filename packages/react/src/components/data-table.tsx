@@ -814,7 +814,10 @@ const RadioColumn = <TData extends Record<string, any>>() => {
       return (
         <div
           className={clx(
-            "shadow-button hover:border-otl-gray-300 border-otl-gray-200 flex aspect-square size-4 items-center justify-center rounded-full border",
+            // As Radio's border, unchecked: 3:1 or more against the page, and
+            // fainter when disabled (#520)
+            "shadow-button hover:border-bg-black-700 border-bg-black-500 flex aspect-square size-4 items-center justify-center rounded-full border",
+            "has-[:disabled:not(:checked)]:border-otl-gray-200 has-[:disabled:not(:checked)]:hover:border-otl-gray-300",
             // The wrapper can't match :focus-visible itself, so it rings while
             // its input does
             "has-[:focus-visible]:ring-fr-primary has-[:focus-visible]:ring-3",

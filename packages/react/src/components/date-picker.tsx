@@ -4,11 +4,12 @@ import { enGB, ms } from "react-day-picker/locale";
 import { format } from "date-fns";
 import { useControllableState } from "../hooks";
 import { useTriggerNames } from "../hooks/use-trigger-names";
+import { clx } from "../utils";
 import { disablesWholePicker } from "../utils/disables-whole-picker";
 import { CalendarIcon } from "../icons/calendar";
 import { Button, button_cva, ButtonIcon } from "./button";
 import { Calendar, focusDay } from "./calendar";
-import { CalendarDialogBody } from "./calendar-dialog";
+import { CalendarDialogBody, pickerTriggerBorder } from "./calendar-dialog";
 import { Dialog, DialogTrigger } from "./dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
 import { VariantProps } from "class-variance-authority";
@@ -156,7 +157,7 @@ const DatePicker: FC<DatePickerProps> = ({
           <Button
             variant="default-outline"
             size={size}
-            className="flex lg:hidden"
+            className={clx("flex lg:hidden", pickerTriggerBorder)}
             disabled={pickerDisabled}
             aria-labelledby={labelledBy(dialogTextId)}
             aria-describedby={ariaDescribedBy}
@@ -195,7 +196,7 @@ const DatePicker: FC<DatePickerProps> = ({
           <Button
             variant="default-outline"
             size={size}
-            className="hidden lg:flex"
+            className={clx("hidden lg:flex", pickerTriggerBorder)}
             disabled={pickerDisabled}
             aria-labelledby={labelledBy(popoverTextId)}
             aria-describedby={ariaDescribedBy}

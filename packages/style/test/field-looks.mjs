@@ -2,8 +2,8 @@
 // attributes they give the field's native element, and the computed colours
 // and shadow the looks of the fields, their labels and the search bar use
 
-// The props a consumer passes, and the look they give at rest. A disabled
-// field can't take focus, so it keeps that look.
+// The props a consumer passes, and the look they give at rest, `valid` or
+// `invalid`. A disabled field can't take focus, and its border is fainter.
 export const cases = [
   { name: "invalid omitted", props: {}, look: "valid" },
   { name: "invalid={null}", props: { invalid: null }, look: "valid" },
@@ -63,6 +63,9 @@ export const colours = {
     "bg-white": "rgb(255, 255, 255)",
     "bg-washed": "rgb(244, 244, 245)",
     "bg-white-disabled": "rgba(244, 244, 245, 0.4)",
+    "bg-black-500": "rgb(107, 107, 116)",
+    "bg-black-700": "rgb(63, 63, 70)",
+    "bg-danger-600": "rgb(220, 38, 38)",
     "otl-gray-200": "rgb(228, 228, 231)",
     "otl-gray-300": "rgb(212, 212, 216)",
     "otl-primary-300": "rgb(150, 183, 255)",
@@ -80,6 +83,9 @@ export const colours = {
     "bg-white": "rgb(24, 24, 27)",
     "bg-washed": "rgb(29, 29, 33)",
     "bg-white-disabled": "rgba(39, 39, 42, 0.4)",
+    "bg-black-500": "rgb(107, 107, 116)",
+    "bg-black-700": "rgb(212, 212, 216)",
+    "bg-danger-600": "rgb(248, 113, 113)",
     "otl-gray-200": "rgb(39, 39, 42)",
     "otl-gray-300": "rgb(63, 63, 70)",
     "otl-primary-300": "rgb(29, 78, 216)",

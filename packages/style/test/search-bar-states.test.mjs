@@ -1,9 +1,10 @@
-// SearchBar's input container shows one of three looks. At rest it has an
-// `otl-gray-200` border. Hovered, the border turns `otl-gray-300`. Focused,
-// when the <input> inside it has focus, the border turns `otl-primary-300`
-// with a 3px `fr-primary` ring, and focus wins over hover. Every look
-// keeps the `bg-white` fill, the `shadow-button` shadow, and the radius,
-// padding and text of its size.
+// An enabled SearchBar's input container shows one of three looks. At rest it
+// has a `bg-black-500` border. Hovered, the border turns `bg-black-700`.
+// Focused, when the <input> inside it has focus, the border turns
+// `otl-primary-300` with a 3px `fr-primary` ring, and focus wins over hover.
+// Every look keeps the `bg-white` fill, the `shadow-button` shadow, and the
+// radius, padding and text of its size. A disabled one's border is
+// field-border.test.mjs's.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
@@ -16,8 +17,8 @@ const file = "search-bar.tsx";
 
 // Each look's border, and 3px ring
 const looks = {
-  rest: { border: "otl-gray-200" },
-  hovered: { border: "otl-gray-300" },
+  rest: { border: "bg-black-500" },
+  hovered: { border: "bg-black-700" },
   focused: { border: "otl-primary-300", ring: "fr-primary" },
   "focused and hovered": {
     border: "otl-primary-300",

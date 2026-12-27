@@ -11,10 +11,11 @@ import { enGB, ms } from "react-day-picker/locale";
 import { format, isSameDay } from "date-fns";
 import { useControllableState } from "../hooks";
 import { useTriggerNames } from "../hooks/use-trigger-names";
+import { clx } from "../utils";
 import { disablesWholePicker } from "../utils/disables-whole-picker";
 import { Button, button_cva } from "./button";
 import { Calendar, focusDay } from "./calendar";
-import { CalendarDialogBody } from "./calendar-dialog";
+import { CalendarDialogBody, pickerTriggerBorder } from "./calendar-dialog";
 import { Dialog, DialogTrigger } from "./dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
 import { VariantProps } from "class-variance-authority";
@@ -108,6 +109,8 @@ export type DateRangePickerProps = {
 // The triggers DateRangePicker renders: a dialog's and a popover's for each
 // end of the range
 type Trigger = "dialog-from" | "dialog-to" | "popover-from" | "popover-to";
+
+const triggerClassName = clx("whitespace-nowrap", pickerTriggerBorder);
 
 // The classes of each trigger's "From:" / "To:" prefix. It dims with the
 // trigger it sits in, which a `disabled` that holds `true`, alone or in an
@@ -277,7 +280,7 @@ const DateRangePicker: FC<DateRangePickerProps> = ({
             <Button
               variant="default-outline"
               size={size}
-              className="whitespace-nowrap"
+              className={triggerClassName}
               disabled={pickerDisabled}
               aria-labelledby={labelledBy("dialog-from")}
               aria-describedby={ariaDescribedBy}
@@ -327,7 +330,7 @@ const DateRangePicker: FC<DateRangePickerProps> = ({
             <Button
               variant="default-outline"
               size={size}
-              className="whitespace-nowrap"
+              className={triggerClassName}
               disabled={pickerDisabled}
               aria-labelledby={labelledBy("dialog-to")}
               aria-describedby={ariaDescribedBy}
@@ -380,7 +383,7 @@ const DateRangePicker: FC<DateRangePickerProps> = ({
             <Button
               variant="default-outline"
               size={size}
-              className="whitespace-nowrap"
+              className={triggerClassName}
               disabled={pickerDisabled}
               aria-labelledby={labelledBy("popover-from")}
               aria-describedby={ariaDescribedBy}
@@ -430,7 +433,7 @@ const DateRangePicker: FC<DateRangePickerProps> = ({
             <Button
               variant="default-outline"
               size={size}
-              className="whitespace-nowrap"
+              className={triggerClassName}
               disabled={pickerDisabled}
               aria-labelledby={labelledBy("popover-to")}
               aria-describedby={ariaDescribedBy}

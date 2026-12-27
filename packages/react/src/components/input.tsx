@@ -22,7 +22,8 @@ const InputContext = sharedContext<InputContextProps>("InputContext", {
 });
 
 interface InputProps
-  extends Omit<ComponentProps<"input">, "size">,
+  extends
+    Omit<ComponentProps<"input">, "size">,
     VariantProps<typeof input_cva> {
   prepend?: ReactNode;
   append?: ReactNode;
@@ -37,11 +38,17 @@ const input_cva = cva(
     "placeholder:text-txt-black-500 text-txt-black-700 transition-colors w-full",
     "focus:ring-3 focus:ring-fr-primary focus:border-otl-primary-300",
     // The input's aria-invalid, which the invalid prop sets, picks the error
-    // styling, so it matches what assistive technology announces. Tailwind
-    // writes aria- after focus:, so a focused invalid input keeps its danger
-    // border and rings fr-danger. Only the input turns red, not the wrapper
-    // or the addons, as the guideline keeps fixed text unhighlighted
-    "aria-invalid:border-otl-danger-300 aria-invalid:ring-fr-danger",
+    // styling, so it matches what assistive technology announces. Only
+    // the input turns red, not the addons, as the guideline keeps fixed text
+    // unhighlighted. At rest its red line is a 1px shadow, which covers the
+    // wrapper's border and meets dividers of its colour, so no grey shows
+    // around the red (#582). A 7px radius gives the line the wrapper's 8px one.
+    // Focused, the ring covers them, and the input's own border is red.
+    // Disabled, that border is fainter, inside the wrapper's
+    "aria-invalid:enabled:not-focus:shadow-[0_0_0_1px_var(--color-bg-danger-600)]",
+    "not-forced-colors:aria-invalid:enabled:not-focus:data-[has-prepend=false]:rounded-l-[7px] not-forced-colors:aria-invalid:enabled:not-focus:data-[has-append=false]:rounded-r-[7px]",
+    "aria-invalid:focus:border-bg-danger-600",
+    "aria-invalid:disabled:border-otl-danger-300 aria-invalid:ring-fr-danger",
     "disabled:bg-bg-washed disabled:cursor-not-allowed disabled:text-txt-black-disabled",
     "data-[has-prepend=true]:rounded-l-none data-[has-append=true]:rounded-r-none",
     "data-[has-left-icon=true]:pl-10 data-[has-right-icon=true]:pr-10",
@@ -87,14 +94,18 @@ const Input: ForwardRefExoticComponent<InputProps> = forwardRef(
 
     return (
       <div
+        // The border is 3:1 or more against the page, as an empty field has
+        // nothing else to show it (#582). It's fainter while this Input's
+        // own <input> is disabled, which the `>`s pick, and not for a
+        // disabled control in an addon.
         // `isolate` keeps a focused InputAddon's lift inside the Input, so it
         // doesn't paint over a page's sticky header or a pinned column
         className={clx(
-          "border-otl-gray-200 relative isolate rounded-md border",
+          "border-bg-black-500 has-[>div>div>input[data-has-prepend]:disabled]:border-otl-gray-200 relative isolate rounded-md border",
           className,
         )}
       >
-        <div className="flex w-full flex-row">
+        <div className="flex w-full flex-row border-inherit">
           <InputContext.Provider value={{ size }}>
             {prepend}
             <div className="relative w-full">
@@ -125,7 +136,13 @@ const input_addon_cva = cva(
   [
     "flex items-center",
     "border border-transparent box-border",
-    "[&:not(:last-child)]:border-r-otl-gray-200 [&:not(:first-child)]:border-l-otl-gray-200",
+    // The dividers take the colour of the Input's border, which its row
+    // passes on
+    "[&:not(:last-child)]:border-r-inherit [&:not(:first-child)]:border-l-inherit",
+    // Beside an invalid field they're red, as its line is, since the lift
+    // below puts them over that line
+    "[&:has(+div>input[data-has-prepend][aria-invalid=true]:enabled)]:border-r-bg-danger-600",
+    "[div:has(>input[data-has-prepend][aria-invalid=true]:enabled)+&]:border-l-bg-danger-600",
     // Lifted while anything in it has focus, so the field, which is
     // positioned and comes after a prepended addon, doesn't paint over the
     // ring or forced-colours outline of a Button passed through `asChild`

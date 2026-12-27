@@ -400,8 +400,9 @@ const select_trigger_cva = cva(
     variants: {
       variant: {
         outline: [
-          "bg-bg-white border border-otl-gray-200 shadow-button",
-          "hover:bg-bg-white-hover hover:border-otl-gray-300",
+          // A field's border, 3:1 or more against the page (#582)
+          "bg-bg-white border border-bg-black-500 shadow-button",
+          "hover:bg-bg-white-hover hover:border-bg-black-700",
         ],
         ghost: [
           "bg-transparent border border-transparent",

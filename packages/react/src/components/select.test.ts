@@ -212,7 +212,7 @@ describe.each(kinds)("%s Select without `variant`", (_, multiple) => {
   test("gives the trigger the outline classes", async () => {
     const { trigger } = await rendered(select({ multiple }));
     expect(trigger).toEqual(
-      expect.arrayContaining(["bg-bg-white", "border-otl-gray-200"]),
+      expect.arrayContaining(["bg-bg-white", "border-bg-black-500"]),
     );
     expect(trigger).not.toContain("bg-transparent");
   });

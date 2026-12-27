@@ -22,7 +22,8 @@
 // string, element, consumer-wrapped or recoloured label. An enabled Select's
 // label keeps its resting colour at rest, under a disabled AccordionItem,
 // under any `group` with `data-disabled`, and in the first `<legend>` of a
-// disabled fieldset. Apart from that label, every trigger looks as it did,
+// disabled fieldset. Apart from that label, and an enabled Select's
+// border, which #582 made `bg-black-500`, every trigger looks as it did,
 // and Chromium's accessibility tree reports it as it did: disabled exactly
 // when the button is `:disabled`.
 //
@@ -478,11 +479,11 @@ const primary600 = "rgb(37, 99, 235)";
 const white = "rgb(255, 255, 255)";
 const preflightBorder = "rgb(228, 228, 231)";
 
-// How a trigger of `kind` looks in `theme`, enabled or `:disabled`, as on
-// main: the button's colours and cursor, its chevron's colour and a
-// `multiple` Select's counter. `pointer` is the cursor index.css gives every
-// enabled button. A plain DropdownTrigger is an unstyled button in the page's
-// text colour.
+// How a trigger of `kind` looks in `theme`, enabled or `:disabled`, as on main
+// but for an enabled Select's border (#582): the button's colours and cursor,
+// its chevron's colour and a `multiple` Select's counter. `pointer` is the
+// cursor index.css gives every enabled button. A plain DropdownTrigger is an
+// unstyled button in the page's text colour.
 function look(kind, theme, disabled) {
   const c = colours[theme];
   if (kind === "plain")
@@ -502,7 +503,7 @@ function look(kind, theme, disabled) {
     : {
         colour: c[kind === "asChild" ? "txt-black-700" : "txt-black-900"],
         background: c["bg-white"],
-        border: c["otl-gray-200"],
+        border: c[kind === "asChild" ? "otl-gray-200" : "bg-black-500"],
         cursor: "pointer",
       };
   if (kind === "asChild") return button;
@@ -517,7 +518,7 @@ function look(kind, theme, disabled) {
   };
 }
 
-test("apart from SelectLabel, each trigger looks as on main in both themes: disabled exactly when its button is", () =>
+test("apart from SelectLabel and an enabled Select's border, each trigger looks as on main in both themes: disabled exactly when its button is", () =>
   withPage({}, async (page) => {
     const actual = {};
     const want = {};

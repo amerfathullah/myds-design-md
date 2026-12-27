@@ -25,7 +25,7 @@ Figures are from Chromium, on this change and on a prototype of it.
 ## Consequences
 
 - When a long dialog's first control is in its footer, it's now in view at open, so it takes focus. Before, the dialog itself did. One that's behind the footer counts as out of view, and the dialog takes focus.
-- When the room changes, as when a part lets go or the window gets shorter, the dialog scrolls to a control that has focus, unless the user had scrolled away from it.
-- A stuck part takes DialogBody's `background-color`. A see-through one, or an image, lets the content show through, so its author has to give the parts a fill.
+- When something other than a scroll hides the control that has focus, or its ring, the dialog scrolls to it: a part lets go, the window gets shorter, the footer grows or content above the control does. One the user had scrolled away from stays where it is.
+- While it sticks, a part takes DialogBody's `background-color`, unless its author gives it one. In a dialog that fits, it has no fill, position or layer of its own, as before. A see-through one, or an image, lets the content show through, so its author has to give the parts a fill.
 - An author's `max-h-*` and `overflow-*` on DialogBody still win. With `overflow-visible` nothing sticks.
 - The date pickers' calendar dialog doesn't change: it has no DialogHeader or DialogFooter.

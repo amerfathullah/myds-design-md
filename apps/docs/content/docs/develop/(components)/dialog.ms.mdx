@@ -646,7 +646,7 @@ Anda boleh menambah tindakan khas pada dialog dengan menggunakan prop `action` p
 
 Dialog tidak pernah lebih tinggi daripada skrin, ditolak 18px di atas dan di bawahnya. Apabila kandungannya lebih tinggi, contohnya apabila pengguna mengezum ke 400%, dialog itu boleh diskrol, dan kawalan yang difokuskan dengan papan kekunci diskrol ke dalam paparan.
 
-Pengepala, pengaki dan butang tutup kekal dalam paparan sementara kandungan diskrol di antaranya, dan satu garisan menunjukkan tempat kandungan melalui bawahnya. Apabila baki ruang untuk kandungan kurang daripada 100px, contohnya pada telefon yang dipegang melintang atau pada zum 400%, pengaki diskrol bersama kandungan, dan jika itu tidak mencukupi, pengepala dan butang tutup juga.
+Pengepala, pengaki dan butang tutup kekal dalam paparan sementara kandungan diskrol di antaranya, dan satu garisan menunjukkan tempat kandungan melalui bawahnya. Apabila baki ruang untuk kandungan kurang daripada 100px, contohnya pada zum 400%, pengaki diskrol bersama kandungan, dan jika itu tidak mencukupi, pengepala dan butang tutup juga.
 
 Untuk ini, `DialogHeader` dan `DialogFooter` mesti berada secara terus di dalam `DialogBody`. Di dalam pembalut, seperti `<form>` yang mengelilingi kedua-duanya, ia diskrol bersama kandungan. Jadi letakkan borang di dalam `DialogContent`, dan berikan `id` borang itu kepada butang hantarnya:
 
@@ -671,7 +671,7 @@ Untuk ini, `DialogHeader` dan `DialogFooter` mesti berada secara terus di dalam 
 </DialogBody>
 ```
 
-Untuk membiarkan pengepala atau pengaki diskrol bersama kandungan, hantar `className="static"` kepadanya. Butang tutup mengikut pengepala. Pengepala dan pengaki mengambil warna latar `DialogBody`, untuk menutup kandungan yang melalui bawahnya. Jika anda memberi `DialogBody` latar yang lut sinar, atau imej, berikan kedua-duanya warna pejalnya sendiri.
+Untuk membiarkan pengepala atau pengaki diskrol bersama kandungan, hantar `className="static"` kepadanya. Butang tutup mengikut pengepala. Semasa kekal dalam paparan, pengepala dan pengaki mengambil warna latar `DialogBody`, untuk menutup kandungan yang melalui bawahnya. Jika anda memberi `DialogBody` latar yang lut sinar, atau imej, berikan kedua-duanya warna pejalnya sendiri.
 
 Dialog dibuka pada bahagian atasnya, jadi tajuknya dibaca dahulu. Apabila kawalan pertama tidak kelihatan di situ, atau berada di belakang pengaki, fokus semasa dibuka pergi kepada dialog itu sendiri. `autoFocus` di dalam dialog, atau `onOpenAutoFocus` yang memanggil `event.preventDefault()`, tetap menentukannya.
 

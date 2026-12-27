@@ -1,13 +1,38 @@
+import { leastRoom } from "./least-room";
+import { clx } from "./index";
+
 /**
  * Keeps a dialog's header, footer and close cross in view while its content
  * scrolls (#569, ADR-0025). Internal: the public `utils` entry doesn't
  * re-export any of this.
  */
 
-/** What DialogHeader, DialogFooter and DialogBody's close cross spread */
+type Part = "header" | "footer" | "close";
+
+/** What marks an element as `part` of the DialogBody it's straight inside */
 export const dialogPart = (part: Part) => ({ "data-dialog-part": part });
 
-type Part = "header" | "footer" | "close";
+// Whether an author's `className` leaves `utility` in force, so doesn't have
+// one of the same kind
+const keeps = (utility: string, className: string | undefined) =>
+  clx(utility, className).split(" ").includes(utility);
+
+/**
+ * What DialogHeader and DialogFooter spread to stick, and the classes they
+ * need while they do. An author's `static`, or another position, stops it.
+ * While it sticks, a part takes DialogBody's fill, to cover the content
+ * passing under it, unless its author gives it one.
+ */
+export const stickyPart = (
+  part: "header" | "footer",
+  className: string | undefined,
+) => ({
+  mark: keeps("sticky", className) ? dialogPart(part) : undefined,
+  classes: clx(
+    "data-sticks:sticky data-sticks:z-50",
+    keeps("bg-inherit", className) && "data-sticks:bg-inherit",
+  ),
+});
 
 const findPart = (dialog: Element, part: Part) =>
   Array.from(dialog.children).find(
@@ -15,36 +40,40 @@ const findPart = (dialog: Element, part: Part) =>
       child instanceof HTMLElement && child.dataset.dialogPart === part,
   );
 
-/** `dialog`'s `part`, while it sticks */
-export function stuckPart(dialog: Element, part: Part) {
+const stuckPart = (dialog: Element, part: Part) => {
   const found = findPart(dialog, part);
   return found?.hasAttribute("data-sticks") ? found : undefined;
-}
+};
 
 /**
- * Whether `control` is whole inside `dialog`, and not behind a stuck part. One
- * in a stuck part always is.
+ * Where what `dialog` shows of `control` starts and ends: at its own edges, or
+ * at those of its stuck header and footer. `undefined` for a control in a
+ * stuck part, which always shows.
  */
-function isClear(dialog: Element, control: Element) {
+export function shownRange(dialog: Element, control: Element) {
   const header = stuckPart(dialog, "header");
   const footer = stuckPart(dialog, "footer");
   const close = stuckPart(dialog, "close");
   if ([header, footer, close].some((part) => part?.contains(control)))
-    return true;
-  const outer = dialog.getBoundingClientRect();
-  const { top, bottom } = control.getBoundingClientRect();
-  return (
-    top >= (header?.getBoundingClientRect().bottom ?? outer.top) &&
-    bottom <= (footer?.getBoundingClientRect().top ?? outer.bottom)
-  );
+    return undefined;
+  const { top, bottom } = dialog.getBoundingClientRect();
+  return {
+    start: header?.getBoundingClientRect().bottom ?? top,
+    end: footer?.getBoundingClientRect().top ?? bottom,
+  };
 }
 
-/**
- * The least room, in pixels, that stuck parts leave the content. With less,
- * the footer scrolls with the content, and then the header. It's what pinned
- * columns leave the others (ADR-0022).
- */
-const leastRoom = 100;
+/** How much of a control shows: all of it and its 3px ring, all of it, or not */
+type Shown = "ring" | "control" | "part";
+
+function howShown(dialog: Element, control: Element): Shown {
+  const range = shownRange(dialog, control);
+  if (!range) return "ring";
+  const { top, bottom } = control.getBoundingClientRect();
+  const clears = (by: number) =>
+    top - by >= range.start && bottom + by <= range.end;
+  return clears(3) ? "ring" : clears(0) ? "control" : "part";
+}
 
 /** What `followParts` returns */
 export interface FollowedParts {
@@ -57,25 +86,17 @@ export interface FollowedParts {
 /**
  * Decides which of `dialog`'s parts stick, and marks each with `data-sticks`,
  * which their classes read. Only its own children count: a header or footer
- * inside a wrapper doesn't stick, and nor does one whose author replaced its
- * `sticky`, as with `static`.
+ * inside a wrapper doesn't stick.
  */
 export function followParts(dialog: HTMLElement): FollowedParts {
   const view = dialog.ownerDocument.defaultView ?? window;
-
-  // 0 for a part that isn't there or whose author stopped it sticking. Not
-  // from `getBoundingClientRect()`, which the opening animation shrinks.
-  const heightToStick = (part: HTMLElement | undefined) =>
-    part && view.getComputedStyle(part).position === "sticky"
-      ? part.offsetHeight
-      : 0;
 
   // Browsers stick a box inside the scroller's padding, so an author's padding
   // on the dialog would leave a gap past a stuck part: each part's inset takes
   // it off. In the column, the close cross keeps the distance from the dialog's
   // top and right that it has when it's `absolute`, and its margins cancel its
   // height, and the gap after it.
-  const place = (header?: HTMLElement, footer?: HTMLElement) => {
+  const setInsets = (header?: HTMLElement, footer?: HTMLElement) => {
     const style = view.getComputedStyle(dialog);
     const px = (value: string) => parseFloat(value) || 0;
     const top = px(style.paddingTop);
@@ -105,12 +126,13 @@ export function followParts(dialog: HTMLElement): FollowedParts {
       /auto|scroll/.test(overflowY) && dialog.scrollHeight > height;
     const header = findPart(dialog, "header");
     const footer = findPart(dialog, "footer");
-    const top = heightToStick(header);
-    const bottom = heightToStick(footer);
-    const headerSticks = scrolls && top > 0 && height - top >= leastRoom;
+    // Not from `getBoundingClientRect()`, which the opening animation shrinks
+    const top = header?.offsetHeight ?? 0;
+    const bottom = footer?.offsetHeight ?? 0;
+    const headerSticks = scrolls && !!header && height - top >= leastRoom;
     const footerSticks =
-      scrolls && bottom > 0 && height - top - bottom >= leastRoom;
-    if (scrolls) place(header, footer);
+      scrolls && !!footer && height - top - bottom >= leastRoom;
+    if (scrolls) setInsets(header, footer);
     header?.toggleAttribute("data-sticks", headerSticks);
     footer?.toggleAttribute("data-sticks", footerSticks);
     // Only in a column can `order` lift the cross to the top. In a layout of
@@ -128,18 +150,16 @@ export function followParts(dialog: HTMLElement): FollowedParts {
       "--dialog-footer-height",
       `${footerSticks ? bottom : 0}px`,
     );
-    divide();
-    keepFocusInView(
-      `${height} ${headerSticks && top} ${footerSticks && bottom}`,
-    );
+    markCovers();
+    keepFocusShown();
     follow();
   };
 
   // Marks a stuck part with `data-covers` while the content next to it passes
   // under its edge, for the line it then draws
-  const divide = () => {
+  const markCovers = () => {
     const children = Array.from(dialog.children);
-    const next = (from: Element, step: 1 | -1) => {
+    const neighbour = (from: Element, step: 1 | -1) => {
       let at = children.indexOf(from) + step;
       while (children[at]?.getClientRects().length === 0) at += step;
       return children[at]?.getBoundingClientRect();
@@ -148,7 +168,7 @@ export function followParts(dialog: HTMLElement): FollowedParts {
     const footer = findPart(dialog, "footer");
     if (header) {
       const { bottom } = header.getBoundingClientRect();
-      const top = next(header, 1)?.top ?? bottom;
+      const top = neighbour(header, 1)?.top ?? bottom;
       header.toggleAttribute(
         "data-covers",
         header.hasAttribute("data-sticks") && top < bottom - 0.5,
@@ -156,7 +176,7 @@ export function followParts(dialog: HTMLElement): FollowedParts {
     }
     if (footer) {
       const { top } = footer.getBoundingClientRect();
-      const bottom = next(footer, -1)?.bottom ?? top;
+      const bottom = neighbour(footer, -1)?.bottom ?? top;
       footer.toggleAttribute(
         "data-covers",
         footer.hasAttribute("data-sticks") && bottom > top + 0.5,
@@ -164,35 +184,36 @@ export function followParts(dialog: HTMLElement): FollowedParts {
     }
   };
 
-  // A control that has focus stays in view when the room for it changes, as
-  // when its part lets go or the window gets shorter, unless the user had
-  // scrolled away from it. At first, it's one with `autoFocus`, which the
+  // A control that has focus stays in view when something other than a scroll
+  // hides it, or its ring: its part lets go, the window gets shorter, the
+  // footer grows, or content above it does. One the user had scrolled away
+  // from doesn't come back. At first, it's one with `autoFocus`, which the
   // browser scrolled to before anything stuck.
-  let room = "";
-  let inView = true;
+  const grades: Shown[] = ["part", "control", "ring"];
+  let shown: Shown = "ring";
   const focused = () => {
     const { activeElement } = dialog.ownerDocument;
     return activeElement !== dialog && dialog.contains(activeElement)
       ? activeElement
       : null;
   };
-  const look = () => {
+  const noteShown = () => {
     const control = focused();
-    inView = !control || isClear(dialog, control);
+    shown = control ? howShown(dialog, control) : "ring";
   };
-  const keepFocusInView = (next: string) => {
-    const control = focused();
-    if (next !== room && inView && control && !isClear(dialog, control))
-      control.scrollIntoView({ block: "nearest" });
-    room = next;
-    look();
+  const keepFocusShown = () => {
+    const before = shown;
+    noteShown();
+    if (grades.indexOf(shown) >= grades.indexOf(before)) return;
+    focused()?.scrollIntoView({ block: "nearest" });
+    noteShown();
   };
   const onScroll = () => {
-    divide();
-    look();
+    markCovers();
+    noteShown();
   };
   dialog.addEventListener("scroll", onScroll, { passive: true });
-  dialog.addEventListener("focusin", look);
+  dialog.addEventListener("focusin", noteShown);
 
   // Follows the sizes of the dialog, which change with the window, and of its
   // children, which change with their content, also when nothing renders
@@ -211,7 +232,8 @@ export function followParts(dialog: HTMLElement): FollowedParts {
       }
     for (const element of next)
       if (!followed.has(element)) {
-        sizes?.observe(element);
+        // Their padding and borders count too
+        sizes?.observe(element, { box: "border-box" });
         followed.add(element);
       }
   };
@@ -228,7 +250,7 @@ export function followParts(dialog: HTMLElement): FollowedParts {
       sizes?.disconnect();
       children?.disconnect();
       dialog.removeEventListener("scroll", onScroll);
-      dialog.removeEventListener("focusin", look);
+      dialog.removeEventListener("focusin", noteShown);
     },
   };
 }

@@ -24,7 +24,18 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "../../react/src/components/dialog";
+import {
+  Dropdown,
+  DropdownContent,
+  DropdownItem,
+  DropdownTrigger,
+} from "../../react/src/components/dropdown";
 import { Input } from "../../react/src/components/input";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "../../react/src/components/popover";
 import {
   Select,
   SelectContent,
@@ -32,6 +43,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../../react/src/components/select";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "../../react/src/components/tooltip";
 
 /**
  * @typedef {object} Options
@@ -44,7 +60,8 @@ import {
  * @property {number} [text] How tall a text comes before the fields, in px
  * @property {number} [autoFocus] The field that has `autoFocus`
  * @property {boolean} [wrapped] A `<form>` holds all three parts
- * @property {boolean} [select] A Select comes before the fields
+ * @property {"select" | "dropdown" | "popover" | "tooltip"} [layer] What a
+ *   button before the fields opens, below it
  * @property {boolean} [alert] An AlertDialog instead
  */
 /** @type {Options} */
@@ -58,11 +75,54 @@ const {
   text = 0,
   autoFocus,
   wrapped = false,
-  select = false,
+  layer,
   alert = false,
 } = window.options;
 
 const Open = <Button variant="default-outline">Open</Button>;
+
+// Each opens below its button, and is tall enough to reach the footer
+const open = <Button variant="default-outline">Buka</Button>;
+const below = {
+  "data-test": "layer",
+  side: "bottom",
+  avoidCollisions: false,
+};
+const tall = <div style={{ height: 200 }}>Isi</div>;
+const layers = {
+  select: (
+    <Select>
+      <SelectTrigger aria-label="Buka">
+        <SelectValue placeholder="Pilih" />
+      </SelectTrigger>
+      <SelectContent {...below}>
+        {Array.from({ length: 8 }, (_, n) => (
+          <SelectItem key={n} value={`${n}`}>{`Negeri ${n}`}</SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  ),
+  dropdown: (
+    <Dropdown>
+      <DropdownTrigger asChild>{open}</DropdownTrigger>
+      <DropdownContent {...below}>
+        <DropdownItem>{tall}</DropdownItem>
+      </DropdownContent>
+    </Dropdown>
+  ),
+  popover: (
+    <Popover>
+      <PopoverTrigger asChild>{open}</PopoverTrigger>
+      <PopoverContent {...below}>{tall}</PopoverContent>
+    </Popover>
+  ),
+  tooltip: (
+    <Tooltip>
+      <TooltipTrigger>Buka</TooltipTrigger>
+      <TooltipContent {...below}>{tall}</TooltipContent>
+    </Tooltip>
+  ),
+};
 
 const Fields = () =>
   Array.from({ length: fields }, (_, n) => (
@@ -90,18 +150,7 @@ function LongDialog() {
         {text > 0 && (
           <DialogDescription style={{ height: text }}>Arahan</DialogDescription>
         )}
-        {select && (
-          <Select>
-            <SelectTrigger aria-label="Negeri">
-              <SelectValue placeholder="Pilih" />
-            </SelectTrigger>
-            <SelectContent>
-              {Array.from({ length: 12 }, (_, n) => (
-                <SelectItem key={n} value={`${n}`}>{`Negeri ${n}`}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        )}
+        {layer && layers[layer]}
         <Fields />
       </DialogContent>
       <DialogFooter

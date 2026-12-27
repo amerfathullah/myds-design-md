@@ -286,6 +286,8 @@ Default value is `en`. To switch to Bahasa Melayu, pass `ms`.
 
 `locale` doesn't name the dialog or popover each calendar opens in, either. Screen readers announce them as "Choose start date" for the From calendar and "Choose end date" for the To calendar, unless `fromCalendarLabel` and `toCalendarLabel` rename them. Set these in your site's language too, for example `fromCalendarLabel="Pilih tarikh mula"` and `toCalendarLabel="Pilih tarikh akhir"`. `fromLabel` and `toLabel` change only the buttons' prefixes, not these names.
 
+On small screens, each calendar opens in a dialog that ends with a button, which closes it without picking a date. The button shows "Close", or "Tutup" with `locale="ms"`. To change it, pass `closeLabel`, for example `closeLabel="Cancel"`.
+
 <Tabs items={["Preview", "Code"]}>
   <Tab value="Preview">
     <div className="not-prose flex justify-center gap-3">
@@ -394,6 +396,12 @@ Default value is `en`. To switch to Bahasa Melayu, pass `ms`.
         'Accessible name of the dialog or popover the To calendar opens in. Screen readers announce it; it is not shown. It doesn\'t follow `locale`, so set it in your site\'s language, e.g. `toCalendarLabel="Pilih tarikh akhir"`.',
       type: "string",
       default: "Choose end date",
+    },
+    closeLabel: {
+      description:
+        'Text of the button under the calendar that closes it without picking a date. It shows on small screens, where each calendar opens in a dialog. It is "Tutup" with `locale="ms"`.',
+      type: "string",
+      default: "Close",
     },
     fromLabel: {
       description:

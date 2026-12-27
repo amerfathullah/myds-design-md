@@ -163,6 +163,15 @@ const meta = {
       control: "inline-radio",
       options: ["asc", "desc"],
     },
+    closeLabel: {
+      table: {
+        defaultValue: {
+          summary: "Close",
+        },
+      },
+      description:
+        'Text of the button that closes each calendar without a pick, on small screens. "Tutup" with `locale="ms"`.',
+    },
     "aria-labelledby": {
       description:
         "The id of the `Label` whose text names the date range picker. Screen readers announce it, then each button's prefix and date.",

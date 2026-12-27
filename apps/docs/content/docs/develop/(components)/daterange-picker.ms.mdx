@@ -286,6 +286,8 @@ Nilai lalai adalah `en` untuk English. Untuk menukar kepada Bahasa Melayu, tetap
 
 `locale` juga tidak menamakan dialog atau popover yang memuatkan setiap kalendar. Pembaca skrin menyebutnya sebagai "Choose start date" bagi kalendar Dari dan "Choose end date" bagi kalendar Hingga, melainkan `fromCalendarLabel` dan `toCalendarLabel` menamakannya semula. Tetapkan kedua-duanya juga dalam bahasa laman anda, contohnya `fromCalendarLabel="Pilih tarikh mula"` dan `toCalendarLabel="Pilih tarikh akhir"`. `fromLabel` dan `toLabel` hanya menukar awalan pada butang, bukan nama ini.
 
+Pada skrin kecil, setiap kalendar dibuka dalam dialog yang berakhir dengan satu butang, yang menutupnya tanpa memilih tarikh. Butang itu memaparkan "Tutup" dengan `locale="ms"`, atau "Close" tanpanya. Untuk menukarnya, hantar `closeLabel`, contohnya `closeLabel="Batal"`.
+
 <Tabs items={["Pratonton", "Kod"]}>
   <Tab value="Pratonton">
     <div className="not-prose flex justify-center gap-3">
@@ -394,6 +396,12 @@ Nilai lalai adalah `en` untuk English. Untuk menukar kepada Bahasa Melayu, tetap
         'Nama boleh capai dialog atau popover yang memuatkan kalendar Hingga. Pembaca skrin menyebutnya; ia tidak dipaparkan. Ia tidak mengikut `locale`, jadi tetapkan dalam bahasa laman anda, contohnya `toCalendarLabel="Pilih tarikh akhir"`.',
       type: "string",
       default: "Choose end date",
+    },
+    closeLabel: {
+      description:
+        'Teks butang di bawah kalendar yang menutupnya tanpa memilih tarikh. Ia dipaparkan pada skrin kecil, apabila setiap kalendar dibuka dalam dialog. Teksnya "Tutup" dengan `locale="ms"`.',
+      type: "string",
+      default: "Close",
     },
     fromLabel: {
       description:

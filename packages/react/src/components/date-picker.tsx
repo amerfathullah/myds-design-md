@@ -8,7 +8,8 @@ import { disablesWholePicker } from "../utils/disables-whole-picker";
 import { CalendarIcon } from "../icons/calendar";
 import { Button, button_cva, ButtonIcon } from "./button";
 import { Calendar, focusDay } from "./calendar";
-import { Dialog, DialogBody, DialogContent, DialogTrigger } from "./dialog";
+import { CalendarDialogBody } from "./calendar-dialog";
+import { Dialog, DialogTrigger } from "./dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
 import { VariantProps } from "class-variance-authority";
 
@@ -48,6 +49,12 @@ type DatePickerProps = {
    * @default "Choose date"
    */
   calendarLabel?: string;
+  /**
+   * Text of the button under the calendar that closes it without a pick. It
+   * shows below `lg:`, where the calendar opens in a dialog.
+   * @default "Close", or "Tutup" with `locale="ms"`
+   */
+  closeLabel?: string;
   placeholder?: string;
   value?: Date;
   onValueChange?: (date: Date) => void;
@@ -89,6 +96,7 @@ const DatePicker: FC<DatePickerProps> = ({
   value,
   size,
   calendarLabel = "Choose date",
+  closeLabel,
   "aria-labelledby": ariaLabelledBy,
   "aria-label": ariaLabel,
   "aria-describedby": ariaDescribedBy,
@@ -131,6 +139,8 @@ const DatePicker: FC<DatePickerProps> = ({
   const pickerDisabled = disablesWholePicker(disabled);
 
   const _locale = locale === "en" ? enGB : ms;
+  // Shown, so it follows `locale`, as DateRangePicker's prefixes do
+  const closeText = closeLabel ?? (locale === "ms" ? "Tutup" : "Close");
   const formatDate = (date: Date) =>
     format(date, formatStr, {
       locale: _locale,
@@ -159,26 +169,24 @@ const DatePicker: FC<DatePickerProps> = ({
             </span>
           </Button>
         </DialogTrigger>
-        <DialogBody
-          hideClose
+        <CalendarDialogBody
+          closeLabel={closeText}
           className="sm:w-fit"
           aria-label={calendarLabel}
           onOpenAutoFocus={focusDay(date)}
         >
-          <DialogContent className="p-0">
-            <Calendar
-              disabled={disabled}
-              locale={_locale}
-              mode="single"
-              month={date}
-              onSelect={setDate}
-              required
-              selected={date}
-              {...props}
-              onDayClick={closeOnPick(setDialogOpen)}
-            />
-          </DialogContent>
-        </DialogBody>
+          <Calendar
+            disabled={disabled}
+            locale={_locale}
+            mode="single"
+            month={date}
+            onSelect={setDate}
+            required
+            selected={date}
+            {...props}
+            onDayClick={closeOnPick(setDialogOpen)}
+          />
+        </CalendarDialogBody>
       </Dialog>
 
       {/* Desktop */}

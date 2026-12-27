@@ -330,7 +330,9 @@ function contrast(a, b) {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
-// The pixels of `clip` that differ between two screenshots: the `rows` they're
+// The pixels of `clip` 16 or more levels apart in two screenshots, as `differs`
+// counts them, since Chromium 161 can redraw a hovered box's rounded corners one
+// level off when only the text changes. Reads the `rows` they're
 // on, from the clip's top, and their commonest `colours`, each as the first
 // screenshot's, the second's and how many pixels
 const changed = (shot, clip, other) =>
@@ -343,7 +345,8 @@ const changed = (shot, clip, other) =>
       const counts = {};
       for (let i = 0; i < a.length; i += 4) {
         const pair = [a, b].map((data) => [...data.slice(i, i + 3)]);
-        if (`${pair[0]}` === `${pair[1]}`) continue;
+        if (pair[0].every((channel, j) => Math.abs(channel - pair[1][j]) < 16))
+          continue;
         rows.add(Math.floor(i / 4 / clip.width));
         const key = JSON.stringify(pair);
         counts[key] = (counts[key] ?? 0) + 1;

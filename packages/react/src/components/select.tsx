@@ -278,76 +278,73 @@ interface SelectValueProps extends Omit<
   children?: (value: string | string[]) => React.ReactNode | React.ReactNode;
 }
 const SelectValue: React.ForwardRefExoticComponent<SelectValueProps> =
-  React.forwardRef(({ label, icon, children, className, ...props }, ref) => {
-    const rootProps = React.useContext(SelectContext);
-    const naming = rootProps._naming;
-    const Icon = icon || ChevronDownFillIcon;
+  React.forwardRef(
+    ({ label, icon, children, className, style, ...props }, ref) => {
+      const rootProps = React.useContext(SelectContext);
+      const naming = rootProps._naming;
+      const Icon = icon || ChevronDownFillIcon;
 
-    // Only a non-empty string label can name the select. An empty one still
-    // renders its SelectLabel, and an element renders as given, naming
-    // nothing.
-    const hasStringLabel = typeof label === "string" && label !== "";
-    const setHasLabel = naming?.setHasLabel;
-    useBeforePaint(() => {
-      if (!hasStringLabel || !setHasLabel) return;
-      setHasLabel(true);
-      return () => setHasLabel(false);
-    }, [hasStringLabel, setHasLabel]);
+      // Only a non-empty string label can name the select. An empty one still
+      // renders its SelectLabel, and an element renders as given, naming
+      // nothing.
+      const hasStringLabel = typeof label === "string" && label !== "";
+      const setHasLabel = naming?.setHasLabel;
+      useBeforePaint(() => {
+        if (!hasStringLabel || !setHasLabel) return;
+        setHasLabel(true);
+        return () => setHasLabel(false);
+      }, [hasStringLabel, setHasLabel]);
 
-    // While the label names the trigger, it's hidden from assistive
-    // technology, so the trigger's value is what follows it. The trigger's
-    // `aria-labelledby` still reads it.
-    const labelNode =
-      typeof label === "string" ? (
-        <SelectLabel
-          {...(hasStringLabel &&
-            naming && {
-              id: naming.labelId,
-              "aria-hidden": naming.labelNames || undefined,
-            })}
-        >
-          {label}
-        </SelectLabel>
-      ) : (
-        label
+      // While the label names the trigger, it's hidden from assistive
+      // technology, so the trigger's value is what follows it. The trigger's
+      // `aria-labelledby` still reads it.
+      const labelNode =
+        typeof label === "string" ? (
+          <SelectLabel
+            {...(hasStringLabel &&
+              naming && {
+                id: naming.labelId,
+                "aria-hidden": naming.labelNames || undefined,
+              })}
+          >
+            {label}
+          </SelectLabel>
+        ) : (
+          label
+        );
+
+      // A `multiple` select with no `children` shows its counter instead of a
+      // value
+      const showsCounter = isMultiple(rootProps) && !children;
+      const valuePart = (
+        <SelectPrimitive.Value ref={ref} {...props}>
+          {children && children(rootProps._value)}
+        </SelectPrimitive.Value>
       );
 
-    if (!isMultiple(rootProps))
       return (
         <>
           {labelNode}
-          <SelectPrimitive.Value
-            ref={ref}
-            {...props}
-            className={clx("text-inherit", className)}
-          >
-            {children && children(rootProps._value)}
-          </SelectPrimitive.Value>
+          {/* Radix drops a `className` and `style` on its part, so a span takes
+              them. It goes around the part: with a child of its own, Radix's
+              part leaves out the picked item's text. */}
+          {(className || style) && !showsCounter ? (
+            <span className={className} style={style}>
+              {valuePart}
+            </span>
+          ) : (
+            valuePart
+          )}
+          {showsCounter && (
+            <SelectCounter>{rootProps._value?.length}</SelectCounter>
+          )}
           <SelectPrimitive.Icon asChild>
             <Icon className={select_icon_cva({ size: rootProps.size })} />
           </SelectPrimitive.Icon>
         </>
       );
-
-    return (
-      <>
-        {labelNode}
-        <SelectPrimitive.Value
-          ref={ref}
-          {...props}
-          className={clx("text-inherit", className)}
-        >
-          {children && children(rootProps._value)}
-        </SelectPrimitive.Value>
-
-        {!children && <SelectCounter>{rootProps._value?.length}</SelectCounter>}
-
-        <SelectPrimitive.Icon asChild>
-          <Icon className={select_icon_cva({ size: rootProps.size })} />
-        </SelectPrimitive.Icon>
-      </>
-    );
-  });
+    },
+  );
 SelectValue.displayName = "SelectValue";
 
 /*========================================================================================================================*/

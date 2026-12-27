@@ -5,6 +5,7 @@ import {
   createRef,
   StrictMode,
   useState,
+  version as reactVersion,
   type ComponentProps,
   type ReactElement,
 } from "react";
@@ -2200,23 +2201,27 @@ describe("SelectTrigger's ref", () => {
     expect(calls[1]).toBeNull();
   });
 
-  test("runs the cleanup a callback ref returns on unmount, in place of a call with `null`", async () => {
-    const calls: (HTMLButtonElement | null)[] = [];
-    const cleanup = vi.fn();
-    await mount(
-      labelled("Fruit", {
-        trigger: {
-          ref: (node) => {
-            calls.push(node);
-            return cleanup;
+  // React 18 doesn't run a cleanup a callback ref returns
+  test.skipIf(reactVersion.startsWith("18."))(
+    "runs the cleanup a callback ref returns on unmount, in place of a call with `null`",
+    async () => {
+      const calls: (HTMLButtonElement | null)[] = [];
+      const cleanup = vi.fn();
+      await mount(
+        labelled("Fruit", {
+          trigger: {
+            ref: (node) => {
+              calls.push(node);
+              return cleanup;
+            },
           },
-        },
-      }),
-    );
-    expect(calls).toEqual([trigger()]);
+        }),
+      );
+      expect(calls).toEqual([trigger()]);
 
-    await unmounts.pop()!();
-    expect(cleanup).toHaveBeenCalledTimes(1);
-    expect(calls).toHaveLength(1);
-  });
+      await unmounts.pop()!();
+      expect(cleanup).toHaveBeenCalledTimes(1);
+      expect(calls).toHaveLength(1);
+    },
+  );
 });

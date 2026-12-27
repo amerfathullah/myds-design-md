@@ -201,7 +201,9 @@ async function treeNode(page, selector) {
   }
 }
 
-// Waits for two frames, so effects and focus moves have run
+// Waits for two frames, so effects and focus moves have run. A layer that has
+// just shown needs them before a press meant to close it: Radix listens for
+// that only once its effects have run, some milliseconds later.
 const frames = (page) =>
   page.evaluate(
     () =>
@@ -240,6 +242,7 @@ async function openDropdown(page) {
   }
   await page.keyboard.press("Enter");
   await page.waitForSelector(`${list} a[href="#Sub-C"]`);
+  await frames(page);
   return focused(page);
 }
 
@@ -1005,6 +1008,7 @@ for (const theme of themes) {
       });
       await page.click(toggle);
       await page.waitForSelector(list);
+      await frames(page);
       const { x, y } = await overlayPoint(page);
       await page.mouse.click(x, y);
       assert.deepEqual(await closed(page), {

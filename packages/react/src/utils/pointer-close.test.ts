@@ -11,6 +11,7 @@ import {
   type ReactNode,
   type Ref,
   useContext,
+  version as reactVersion,
 } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
@@ -206,16 +207,20 @@ describe.each(Object.entries(layers))("%s", (_, { layer, ours, radix }) => {
     expect(contents.at(-1)).toBeNull();
   });
 
-  test("runs the cleanup the consumer's ref returns, and no call with `null`", async () => {
-    const calls: string[] = [];
-    await pressAndClose(layer, () => {}, {
-      contentRef: (node) => {
-        calls.push(node ? "node" : "null");
-        return () => void calls.push("cleanup");
-      },
-    });
-    expect(calls).toEqual(["node", "cleanup"]);
-  });
+  // React 18 doesn't run a cleanup a callback ref returns
+  test.skipIf(reactVersion.startsWith("18."))(
+    "runs the cleanup the consumer's ref returns, and no call with `null`",
+    async () => {
+      const calls: string[] = [];
+      await pressAndClose(layer, () => {}, {
+        contentRef: (node) => {
+          calls.push(node ? "node" : "null");
+          return () => void calls.push("cleanup");
+        },
+      });
+      expect(calls).toEqual(["node", "cleanup"]);
+    },
+  );
 
   test("stops listening once it closes", async () => {
     const add = vi.spyOn(window, "addEventListener");

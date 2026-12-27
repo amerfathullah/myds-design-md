@@ -19,6 +19,7 @@ import { useEffect } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 
+import { withoutServerWarning } from "../../react/scripts/react-18-server-warning.mjs";
 import { Button } from "../../react/src/components/button";
 import {
   Dialog,
@@ -284,7 +285,7 @@ function Page() {
 
 const root = document.getElementById("root");
 if (new URLSearchParams(location.search).has("ssr")) {
-  root.innerHTML = renderToString(<Page />);
+  root.innerHTML = withoutServerWarning(() => renderToString(<Page />));
   window.hydrate = () =>
     hydrateRoot(root, <Page />, {
       onRecoverableError: (error) => console.error(String(error)),

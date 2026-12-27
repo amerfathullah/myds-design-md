@@ -4,11 +4,11 @@
 //
 // React 18 gives a plain function component no ref: an object ref stays
 // `null`, a callback ref is never called, and in development React warns
-// "Function components cannot be given refs". React 19, which these tests run
-// on, passes a ref as a prop, and each part spreads its props onto its
-// element, so a ref arrives either way. So each part is also checked to be a
-// forwardRef component, named in React's tools after its export, or after the
-// component that an export is another name for.
+// "Function components cannot be given refs". React 19 passes a ref as a
+// prop, and each part spreads its props onto its element, so there a ref
+// arrives either way. So that these fail on React 19 too, each part is also
+// checked to be a forwardRef component, named in React's tools after its
+// export, or after the component that an export is another name for.
 //
 // The test file that calls `describeForwardedRefs` checks that nothing is
 // logged, React's warnings included.

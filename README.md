@@ -76,6 +76,26 @@ pnpm --filter @govtechmy/myds-docs check-design-files    # fail if a design guid
 
 The token-parity, focus-ring-contrast, focused-segment, segment-clip, segment-scroll, field-states, input-states, label-states, search-bar-states, select-item-states, entry-rendering, focus-rings and focus-ring-fill tests render in Chromium through Playwright. If Playwright reports a missing browser, install the one that matches its version: `pnpm --filter @amerfathullah/myds-style exec playwright install chromium`.
 
+#### On React 18
+
+The packages' tests run on React 19. The React library supports React 18 too, so CI also runs them on React 18.3.1, in the ci workflow's `react-18` job. To do the same on your computer:
+
+```sh
+pnpm react-18                                            # put this checkout on React 18
+pnpm --filter @amerfathullah/myds-react build
+pnpm --filter @amerfathullah/myds-react test
+pnpm --filter @amerfathullah/myds-style test
+```
+
+`pnpm react-18` changes `pnpm-workspace.yaml` and `pnpm-lock.yaml`. Don't commit those changes. To go back to React 19:
+
+```sh
+git restore pnpm-workspace.yaml pnpm-lock.yaml
+pnpm install
+```
+
+A test of something React 18 doesn't do is skipped there, and says why.
+
 ### Frontend templates
 
 [`template/fe-template-a`](./template/fe-template-a), [`-b`](./template/fe-template-b) and [`-c`](./template/fe-template-c) are standalone React + Vite starters. They aren't part of the pnpm workspace and use npm, so run them from their own folder:

@@ -11,6 +11,7 @@ import {
   createRef,
   Fragment,
   useId,
+  version as reactVersion,
   type ComponentProps,
   type MouseEvent,
   type ReactElement,
@@ -556,38 +557,43 @@ describe("an author's props on SummaryListTerm and SummaryListAction", () => {
 
   // React renders an iterator's items, as on main, though it warns that
   // iterators as children are unsupported, since one can be read only once.
-  // So deciding whether the action is empty mustn't read it first.
-  test("an action given its buttons as an iterator, such as `map.values()`, renders them, in server markup too", async () => {
-    // A list whose action holds a fresh iterator over two buttons
-    const list = () =>
-      body([
-        createElement(
-          SummaryListAction,
-          null,
-          new Map([
-            ["edit", createElement("button", { key: "edit" }, "Edit")],
-            ["remove", createElement("button", { key: "remove" }, "Remove")],
-          ]).values(),
+  // So deciding whether the action is empty mustn't read it first. React 18's
+  // own development build reads it first, to check the items' keys, and then
+  // renders none, in a plain `<td>` too.
+  test.skipIf(reactVersion.startsWith("18."))(
+    "an action given its buttons as an iterator, such as `map.values()`, renders them, in server markup too",
+    async () => {
+      // A list whose action holds a fresh iterator over two buttons
+      const list = () =>
+        body([
+          createElement(
+            SummaryListAction,
+            null,
+            new Map([
+              ["edit", createElement("button", { key: "edit" }, "Edit")],
+              ["remove", createElement("button", { key: "remove" }, "Remove")],
+            ]).values(),
+          ),
+        ]);
+      const read = (within: ParentNode) =>
+        [...within.querySelectorAll("td button")].map(
+          (button) => button.textContent,
+        );
+      expect(read(serverRender(list()))).toEqual(["Edit", "Remove"]);
+      expect(read(await mount(list()))).toEqual(["Edit", "Remove"]);
+      // React's warning is all that's logged
+      const errors = vi
+        .mocked(console.error)
+        .mock.calls.map(([message]) => String(message));
+      expect(
+        errors.filter(
+          (message) =>
+            !message.startsWith("Using Iterators as children is unsupported"),
         ),
-      ]);
-    const read = (within: ParentNode) =>
-      [...within.querySelectorAll("td button")].map(
-        (button) => button.textContent,
-      );
-    expect(read(serverRender(list()))).toEqual(["Edit", "Remove"]);
-    expect(read(await mount(list()))).toEqual(["Edit", "Remove"]);
-    // React's warning is all that's logged
-    const errors = vi
-      .mocked(console.error)
-      .mock.calls.map(([message]) => String(message));
-    expect(
-      errors.filter(
-        (message) =>
-          !message.startsWith("Using Iterators as children is unsupported"),
-      ),
-    ).toEqual([]);
-    vi.mocked(console.error).mockClear();
-  });
+      ).toEqual([]);
+      vi.mocked(console.error).mockClear();
+    },
+  );
 });
 
 // SummaryListBody's `<table>` has no name of its own, and the header before it

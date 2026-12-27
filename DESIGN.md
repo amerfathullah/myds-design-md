@@ -1133,7 +1133,7 @@ This file describes MYDS **as built**: the Tailwind 4 preset in `packages/style`
 
 Install both with `npm install @amerfathullah/myds-react @amerfathullah/myds-style`, or only `@amerfathullah/myds-style` without React. From 2.0.0 they continue `@govtechmy/myds-*` 1.x under these names.
 
-- **Requirements.** The React library supports React 18 and 19. The CSS import needs Tailwind 4 (`tailwindcss` ^4, an optional peer dependency); `full.css` needs no Tailwind. Either way the styles need Safari 16.4, Chrome 111, Firefox 128 or newer, because `full.css` is built with Tailwind 4 too.
+- **Requirements.** The React library supports React 18 and 19, and its tests run on React 18.3 and 19. The CSS import needs Tailwind 4 (`tailwindcss` ^4, an optional peer dependency); `full.css` needs no Tailwind. Either way the styles need Safari 16.4, Chrome 111, Firefox 128 or newer, because `full.css` is built with Tailwind 4 too.
 - **With Tailwind 4**, import MYDS once, after Tailwind. The import loads no fonts, so load Inter and Poppins yourself. With the React library, also point `@source` at it: Tailwind doesn't scan `node_modules`, so without that line the components render unstyled. The templates' stylesheet does all three:
 
   ```css

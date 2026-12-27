@@ -2039,7 +2039,8 @@ describe("in an older copy's SearchBar (#205)", () => {
 // A server-rendered SearchBar with <Suspense> boundaries inside it. React
 // 18.3 client-renders a boundary that gets an update before it hydrates, as
 // when SearchBar's context value changes, and so drops its server DOM or
-// shows its fallback (#204). React 19 doesn't. Run these on React 18.3 too.
+// shows its fallback (#204). React 19 doesn't, so only a run on React 18
+// (`pnpm react-18`, and the ci workflow's `react-18` job) can catch that.
 describe("Suspense boundaries in a server-rendered SearchBar", () => {
   // Suspends in the browser until the test ends, so its boundary stays
   // server HTML. It renders its text on the server.

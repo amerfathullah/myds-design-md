@@ -40,6 +40,14 @@ const reacts = {
   18: { react: directory("react-18"), "react-dom": directory("react-dom-18") },
   19: {},
 };
+// On a checkout put on React 18 (`pnpm react-18`), the components' own is
+// React 18 too, so there's no React 19 to test
+const skipped = (major) =>
+  major === "19" &&
+  createRequire(import.meta.url)(
+    path.join(reactModules, "react/package.json"),
+  ).version.startsWith("18.") &&
+  "this checkout is on React 18";
 const pageUrl = "http://escape-top-layer.test/";
 
 let browser;
@@ -144,66 +152,74 @@ const pairs = [
 for (const major of Object.keys(reacts)) {
   for (const [top, under, event] of pairs)
     for (const busy of [false, true])
-      test(`React ${major}: an Escape ${busy ? "while the page is busy" : "straight"} after a ${top} opens over a ${under} closes the ${top} alone, and the next closes the ${under}`, () =>
-        withPage(major, { top, under }, async (page) => {
-          await page.click("[data-test=under]");
-          await page.waitForFunction(() => window.layers().under);
-          const trigger =
-            top === "date-picker"
-              ? page.getByRole("button", { name: "Date" })
-              : page.locator("[data-test=top]");
-          // Past the timers Radix moves focus on as the layer below opens
-          await wait(page, 50);
-          await trigger.focus();
+      test(
+        `React ${major}: an Escape ${busy ? "while the page is busy" : "straight"} after a ${top} opens over a ${under} closes the ${top} alone, and the next closes the ${under}`,
+        { skip: skipped(major) },
+        () =>
+          withPage(major, { top, under }, async (page) => {
+            await page.click("[data-test=under]");
+            await page.waitForFunction(() => window.layers().under);
+            const trigger =
+              top === "date-picker"
+                ? page.getByRole("button", { name: "Date" })
+                : page.locator("[data-test=top]");
+            // Past the timers Radix moves focus on as the layer below opens
+            await wait(page, 50);
+            await trigger.focus();
 
-          // What the page opened, as it opened it
-          await page.evaluate(() => {
-            window.opened = false;
-            new MutationObserver(() => {
-              window.opened ||= window.layers().top;
-            }).observe(document, {
-              subtree: true,
-              childList: true,
-              attributes: true,
+            // What the page opened, as it opened it
+            await page.evaluate(() => {
+              window.opened = false;
+              new MutationObserver(() => {
+                window.opened ||= window.layers().top;
+              }).observe(document, {
+                subtree: true,
+                childList: true,
+                attributes: true,
+              });
             });
-          });
-          if (busy) await page.evaluate((e) => window.busyAfter(e), event);
-          await enterThenEscape(page, busy ? 50 : 0);
-          await wait(page, 100);
-          assert.equal(await page.evaluate(() => window.opened), true);
-          assert.deepEqual(await page.evaluate(() => window.layers()), {
-            under: true,
-            top: false,
-          });
+            if (busy) await page.evaluate((e) => window.busyAfter(e), event);
+            await enterThenEscape(page, busy ? 50 : 0);
+            await wait(page, 100);
+            assert.equal(await page.evaluate(() => window.opened), true);
+            assert.deepEqual(await page.evaluate(() => window.layers()), {
+              under: true,
+              top: false,
+            });
 
-          await page.keyboard.press("Escape");
-          await wait(page, 100);
-          assert.deepEqual(await page.evaluate(() => window.layers()), {
-            under: false,
-            top: false,
-          });
-        }));
+            await page.keyboard.press("Escape");
+            await wait(page, 100);
+            assert.deepEqual(await page.evaluate(() => window.layers()), {
+              under: false,
+              top: false,
+            });
+          }),
+      );
 
   // As an app's own tests open one, with nothing waited for inside `act`
-  test(`React ${major}: a dialog opened over a dialog in a synchronous \`act\` logs no "not wrapped in act" warning`, () =>
-    withPage(
-      major,
-      { top: "dialog", under: "dialog", act: "" },
-      async (page) => {
-        for (const name of ["under", "top"]) {
-          await page.evaluate(
-            (name) =>
-              window.act(() =>
-                document.querySelector(`[data-test=${name}]`).click(),
-              ),
-            name,
-          );
-          await wait(page, 50);
-        }
-        assert.deepEqual(await page.evaluate(() => window.layers()), {
-          under: true,
-          top: true,
-        });
-      },
-    ));
+  test(
+    `React ${major}: a dialog opened over a dialog in a synchronous \`act\` logs no "not wrapped in act" warning`,
+    { skip: skipped(major) },
+    () =>
+      withPage(
+        major,
+        { top: "dialog", under: "dialog", act: "" },
+        async (page) => {
+          for (const name of ["under", "top"]) {
+            await page.evaluate(
+              (name) =>
+                window.act(() =>
+                  document.querySelector(`[data-test=${name}]`).click(),
+                ),
+              name,
+            );
+            await wait(page, 50);
+          }
+          assert.deepEqual(await page.evaluate(() => window.layers()), {
+            under: true,
+            top: true,
+          });
+        },
+      ),
+  );
 }

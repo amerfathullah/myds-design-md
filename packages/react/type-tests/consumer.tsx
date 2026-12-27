@@ -887,6 +887,19 @@ export const CalendarDialogLabels = () => (
   </>
 );
 
+// `closeLabel` is the text of the button that closes a date picker's calendar
+// below `lg:` (#485)
+export const CalendarCloseLabels = () => (
+  <>
+    <DatePicker closeLabel="Batal" />
+    <DateRangePicker closeLabel="Batal" />
+    {/* @ts-expect-error `closeLabel` is a string */}
+    <DatePicker closeLabel={1} />
+    {/* @ts-expect-error `closeLabel` is a string */}
+    <DateRangePicker closeLabel={1} />
+  </>
+);
+
 // The date pickers' triggers take their names from `aria-labelledby`, the id
 // of a Label, or from `aria-label`, and take `aria-describedby`. The pickers
 // take no `id`, so a Label's `htmlFor` can't name them (ADR-0011).

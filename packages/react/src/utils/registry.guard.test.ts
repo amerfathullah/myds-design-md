@@ -516,8 +516,9 @@ describe("the modules the build ships", () => {
       expect.arrayContaining([
         "components/button.tsx",
         // Not entries, but the date pickers build them in (#236), so a
-        // context made outside the registry in either is still found
+        // context made outside the registry in any is still found
         "components/calendar.tsx",
+        "components/calendar-dialog.tsx",
         "components/popover.tsx",
         "components/toast.tsx",
         "hooks/index.ts",

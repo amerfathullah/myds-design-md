@@ -215,10 +215,11 @@ describe("the build's entry points and `exports`", () => {
     expect(mismatches(entryPoints(), pkg.exports)).toEqual([]);
   });
 
-  // The pickers use Calendar and Popover, and no subpath loads them (#236)
-  test("leave out Calendar and Popover, which aren't public", () => {
+  // The pickers use these, and no subpath loads them (#236)
+  test("leave out Calendar, its dialog and Popover, which aren't public", () => {
     const entries = entryPoints();
     expect(entries).not.toContain("src/components/calendar.tsx");
+    expect(entries).not.toContain("src/components/calendar-dialog.tsx");
     expect(entries).not.toContain("src/components/popover.tsx");
   });
 });

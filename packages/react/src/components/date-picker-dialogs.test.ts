@@ -7,6 +7,10 @@
 // don't follow `locale`, and the pickers' own `aria-label`,
 // `aria-labelledby` and `aria-describedby` still name only the triggers
 // (`date-picker-triggers.test.ts`).
+//
+// Each dialog, but no popover, also ends with a button that closes it without
+// a pick (#485). Its text is "Close", or "Tutup" under `locale="ms"`, unless
+// `closeLabel` replaces it.
 import { act, createElement, Fragment, type ReactElement } from "react";
 import { createRoot } from "react-dom/client";
 import { computeAccessibleName } from "dom-accessibility-api";
@@ -36,13 +40,13 @@ async function mount(element: ReactElement) {
   return container;
 }
 
-// No `calendarLabel`, `fromCalendarLabel` or `toCalendarLabel` reaches the
-// DOM as an attribute. React warns about an unknown prop only the first time
+// No `calendarLabel`, `fromCalendarLabel`, `toCalendarLabel` or `closeLabel`
+// reaches the DOM as an attribute. React warns about an unknown prop only the first time
 // it meets its name, so the warning check would miss every leak after the
 // first.
 const strayCalendarLabels = () =>
   document.querySelectorAll(
-    "[calendarlabel], [fromcalendarlabel], [tocalendarlabel]",
+    "[calendarlabel], [fromcalendarlabel], [tocalendarlabel], [closelabel]",
   ).length;
 
 beforeEach(() => {
@@ -258,5 +262,70 @@ describe("DateRangePicker's dialogs and popovers", () => {
       dateRangePickerTriggers,
     );
     expect([names, labelled]).toEqual([rangeDefaults, rangeDefaults]);
+  });
+});
+
+// Each picker, with the numbers of its dialogs' triggers and its popovers'
+const pickers = [
+  {
+    name: "DatePicker",
+    render: (props: object) =>
+      createElement(DatePicker, { value: october30, ...props }),
+    dialogs: [0],
+    popovers: [1],
+  },
+  {
+    name: "DateRangePicker",
+    render: (props: object) =>
+      createElement(DateRangePicker, { value: range, ...props }),
+    dialogs: [0, 1],
+    popovers: [2, 3],
+  },
+];
+
+describe.each(pickers)("$name's close button", (picker) => {
+  // The last button of the dialog or popover each of `triggers` opens
+  const lastButtons = async (props: object, triggers: number[]) => {
+    const texts = [];
+    for (const trigger of triggers) {
+      const page = await mount(picker.render(props));
+      const buttons = (await open(page, trigger)).querySelectorAll("button");
+      texts.push(computeAccessibleName(buttons[buttons.length - 1]!));
+      expect(strayCalendarLabels()).toBe(0);
+      await unmounts.pop()!();
+    }
+    return texts;
+  };
+  const every = (text: string) => picker.dialogs.map(() => text);
+
+  test.each([
+    ["Close", {}],
+    ["Tutup", { locale: "ms" }],
+    ["Batal", { locale: "ms", closeLabel: "Batal" }],
+    ["Cancel", { closeLabel: "Cancel" }],
+  ])('comes last in each dialog, named "%s", with %o', async (text, props) => {
+    expect(await lastButtons(props, picker.dialogs)).toEqual(every(text));
+  });
+
+  test("isn't in the popovers, which end with the calendar's last day", async () => {
+    for (const text of await lastButtons({}, picker.popovers))
+      expect(text).toMatch(/\d{4}/);
+  });
+
+  test("closes the dialog, returns focus to its trigger and picks nothing", async () => {
+    const onValueChange = vi.fn();
+    for (const trigger of picker.dialogs) {
+      const page = await mount(picker.render({ onValueChange }));
+      const button = page.querySelectorAll("button")[trigger]!;
+      const shown = button.textContent;
+      const buttons = (await open(page, trigger)).querySelectorAll("button");
+      await act(async () => buttons[buttons.length - 1]!.click());
+      await act(async () => new Promise((resolve) => setTimeout(resolve)));
+      expect(document.querySelector('[role="dialog"]')).toBeNull();
+      expect(document.activeElement).toBe(button);
+      expect(button.textContent).toBe(shown);
+      await unmounts.pop()!();
+    }
+    expect(onValueChange).not.toHaveBeenCalled();
   });
 });

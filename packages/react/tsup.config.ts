@@ -13,6 +13,7 @@ export default defineConfig((options) => ({
     // Internal: only the date pickers use them, and no subpath loads them
     // (#236). Their code is built into the pickers and the chunks those import.
     "!src/components/calendar.tsx",
+    "!src/components/calendar-dialog.tsx",
     "!src/components/popover.tsx",
     "src/hooks/index.ts",
     "src/utils/index.ts",

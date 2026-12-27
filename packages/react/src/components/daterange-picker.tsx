@@ -14,7 +14,8 @@ import { useTriggerNames } from "../hooks/use-trigger-names";
 import { disablesWholePicker } from "../utils/disables-whole-picker";
 import { Button, button_cva } from "./button";
 import { Calendar, focusDay } from "./calendar";
-import { Dialog, DialogBody, DialogContent, DialogTrigger } from "./dialog";
+import { CalendarDialogBody } from "./calendar-dialog";
+import { Dialog, DialogTrigger } from "./dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
 import { VariantProps } from "class-variance-authority";
 
@@ -71,6 +72,12 @@ export type DateRangePickerProps = {
    */
   toCalendarLabel?: string;
   onValueChange?: (date: DateRange) => void;
+  /**
+   * Text of the button under the calendar that closes it without a pick. It
+   * shows below `lg:`, where the calendar opens in a dialog.
+   * @default "Close", or "Tutup" with `locale="ms"`
+   */
+  closeLabel?: string;
   placeholder?: string;
   value?: DateRange;
   size?: VariantProps<typeof button_cva>["size"];
@@ -129,6 +136,7 @@ const DateRangePicker: FC<DateRangePickerProps> = ({
   toLabel,
   fromCalendarLabel = "Choose start date",
   toCalendarLabel = "Choose end date",
+  closeLabel,
   "aria-labelledby": ariaLabelledBy,
   "aria-label": ariaLabel,
   "aria-describedby": ariaDescribedBy,
@@ -199,6 +207,8 @@ const DateRangePicker: FC<DateRangePickerProps> = ({
 
   const isMS = locale === "ms";
   const _locale = isMS ? ms : enGB;
+  // Shown, so it follows `locale`, as the prefixes do
+  const closeText = closeLabel ?? (isMS ? "Tutup" : "Close");
   const formatDate = (date: Date) =>
     format(date, formatStr, {
       locale: _locale,
@@ -282,35 +292,34 @@ const DateRangePicker: FC<DateRangePickerProps> = ({
               </span>
             </Button>
           </DialogTrigger>
-          <DialogBody
+          <CalendarDialogBody
             className="w-fit min-w-fit"
-            hideClose
+            closeLabel={closeText}
             aria-label={fromCalendarLabel}
             onOpenAutoFocus={focusDay(selectedDateRange?.from)}
+            contentClassName="w-[304px]"
           >
-            <DialogContent className="w-[304px] p-0">
-              <Calendar
-                disabled={
-                  selectedDateRange?.to
-                    ? disabled
-                      ? Array.isArray(disabled)
-                        ? [...disabled, dateAfter]
-                        : [disabled, dateAfter]
-                      : dateAfter
-                    : disabled
-                }
-                locale={_locale}
-                mode="range"
-                month={selectedDateRange?.from}
-                onSelect={pick("from")}
-                required
-                selected={selectedDateRange}
-                daterange="from"
-                {...props}
-                onDayClick={closeOnPick}
-              />
-            </DialogContent>
-          </DialogBody>
+            <Calendar
+              disabled={
+                selectedDateRange?.to
+                  ? disabled
+                    ? Array.isArray(disabled)
+                      ? [...disabled, dateAfter]
+                      : [disabled, dateAfter]
+                    : dateAfter
+                  : disabled
+              }
+              locale={_locale}
+              mode="range"
+              month={selectedDateRange?.from}
+              onSelect={pick("from")}
+              required
+              selected={selectedDateRange}
+              daterange="from"
+              {...props}
+              onDayClick={closeOnPick}
+            />
+          </CalendarDialogBody>
         </Dialog>
         -
         <Dialog {...openProps("dialog-to")}>
@@ -333,35 +342,34 @@ const DateRangePicker: FC<DateRangePickerProps> = ({
               </span>
             </Button>
           </DialogTrigger>
-          <DialogBody
+          <CalendarDialogBody
             className="w-fit min-w-fit"
-            hideClose
+            closeLabel={closeText}
             aria-label={toCalendarLabel}
             onOpenAutoFocus={focusDay(selectedDateRange?.to)}
+            contentClassName="w-[304px]"
           >
-            <DialogContent className="w-[304px] p-0">
-              <Calendar
-                disabled={
-                  selectedDateRange?.from
-                    ? disabled
-                      ? Array.isArray(disabled)
-                        ? [...disabled, dateBefore]
-                        : [disabled, dateBefore]
-                      : dateBefore
-                    : disabled
-                }
-                locale={_locale}
-                mode="range"
-                month={selectedDateRange?.to}
-                onSelect={pick("to")}
-                required
-                selected={selectedDateRange}
-                daterange="to"
-                {...props}
-                onDayClick={closeOnPick}
-              />
-            </DialogContent>
-          </DialogBody>
+            <Calendar
+              disabled={
+                selectedDateRange?.from
+                  ? disabled
+                    ? Array.isArray(disabled)
+                      ? [...disabled, dateBefore]
+                      : [disabled, dateBefore]
+                    : dateBefore
+                  : disabled
+              }
+              locale={_locale}
+              mode="range"
+              month={selectedDateRange?.to}
+              onSelect={pick("to")}
+              required
+              selected={selectedDateRange}
+              daterange="to"
+              {...props}
+              onDayClick={closeOnPick}
+            />
+          </CalendarDialogBody>
         </Dialog>
       </div>
 

@@ -20,6 +20,8 @@ description: Non-intrusive notification that appears temporarily on the screen t
 3. **Information**: Provides additional details to keep the user informed.
 4. **Error**: Notifies the user of an error that requires resolution before proceeding.
 
+An Error toast interrupts what a screen reader is reading. Every other type is announced at the next pause, such as the end of a sentence.
+
 ## Close icon state
 
 ![toast-close-icon.png](/design/toast-close-icon.png)
@@ -41,8 +43,8 @@ The Toast appears after a user performs an action, indicating whether the outcom
 
 ![toast-progress-bar.png](/design/toast-progress-bar.png)
 
-1. Upon successful scenario, toast is prompted with progress bar with 200ms ease in and out slide up animation. Loading bar starts and 100% width end at 0% within 3 seconds.
-2. The toast will automatically dismissed with 200ms ease in and out slide down animation after 3 seconds along with the progress bar.
+1. Upon successful scenario, toast is prompted with progress bar, sliding up with `easeoutback.medium` (400ms, see [Motion](/docs/design/motion#motion-tokens)). Loading bar starts and 100% width end at 0% within 3 seconds.
+2. The toast is automatically dismissed after 3 seconds, sliding down with `easeoutback.medium`, along with the progress bar.
 
 ## Demo
 

@@ -262,8 +262,10 @@ async function readEdges(
   selector = '[data-control^="input"][data-control*=" enabled, "]',
 ) {
   const { boxes, clip } = await page.evaluate((selector) => {
-    // `clip` is in the viewport, which focusing a control may have scrolled
-    scrollTo(0, 0);
+    // `clip` is in the viewport, which focusing a control may have scrolled.
+    // `instant`, as the stylesheets' smooth scrolling would still be under way
+    // when the boxes are measured.
+    scrollTo({ top: 0, behavior: "instant" });
     const inputs = [...document.querySelectorAll(selector)];
     const rects = inputs.map((box) => box.getBoundingClientRect());
     const clip = {

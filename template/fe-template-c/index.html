@@ -4,6 +4,19 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      (function k(t, e, n) {
+        let i = n.indexOf(e) === -1 ? n.concat([e]) : n, o = e;
+        try {
+          let r = window.localStorage.getItem(t);
+          r !== null && i.indexOf(r) !== -1 && (o = r);
+        } catch (r) {
+        }
+        let s = document.documentElement.classList;
+        for (let r = 0; r !== i.length; r++) s.remove(i[r]);
+        return s.add(o), o;
+      })("theme","light",["light","dark"])
+    </script>
     <title>Vite + React + TS</title>
   </head>
   <body class="font-body">

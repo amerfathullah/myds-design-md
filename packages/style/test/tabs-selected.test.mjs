@@ -213,8 +213,7 @@ test("a `line` TabsList's baseline is a 1px row 8px under the list, in light, da
 });
 
 // How many rows under a tab's label, inside its border, hold a line as wide
-// as its content box: drawn all along the box, and not 3px past either end. A
-// label can start between two pixels, and its line up to 2px to one side.
+// as its content box: drawn all along the box, and not 2px past either end
 async function underlineRows(page, tab) {
   const { x, y, width, height } = await tab.boundingBox();
   const { inline, block } = await tab.evaluate((element) => {
@@ -228,9 +227,9 @@ async function underlineRows(page, tab) {
   const left = Math.ceil(x + inline);
   const right = Math.floor(x + width - inline);
   const rows = await pixels(page, {
-    x: left - 3,
+    x: left - 2,
     y: y + height - 1 - block,
-    width: right - left + 6,
+    width: right - left + 4,
     height: block,
   });
   // The row right under the label is the tab's own surface
@@ -239,7 +238,7 @@ async function underlineRows(page, tab) {
     pixel.some((channel, i) => Math.abs(channel - surface[i]) >= 128);
   return rows.filter(
     (row) =>
-      row.slice(3, -3).every(drawn) && !drawn(row[0]) && !drawn(row.at(-1)),
+      row.slice(2, -2).every(drawn) && !drawn(row[0]) && !drawn(row.at(-1)),
   ).length;
 }
 

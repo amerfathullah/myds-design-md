@@ -61,7 +61,10 @@ before(async () => {
     "</script",
     "<\\/script",
   );
-  html = `<!doctype html><html><head><style>${css}</style></head><body class="bg-bg-white"><div id="root"></div><script>${script}</script></body></html>`;
+  // Where text wraps depends on its font, and the page loads no web fonts. The
+  // preset's own list ends in whichever is installed, so this names Arial, or
+  // Liberation Sans, which has Arial's widths and stands in for it on Linux.
+  html = `<!doctype html><html><head><style>${css}</style></head><body class="bg-bg-white" style="font-family: Arial"><div id="root"></div><script>${script}</script></body></html>`;
   browser = await chromium.launch();
 });
 after(() => browser?.close());

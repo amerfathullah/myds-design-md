@@ -76,9 +76,15 @@ export function fullCssSources() {
 /**
  * Compiles full.css's source, unminified
  * @param {string} [sources] `@source` directives to add, e.g. for classes a test page uses
+ * @param {{ webFonts?: boolean }} [options] `webFonts` keeps its import of Google Fonts. Without it, a page needs no network, and its text doesn't change width when the fonts arrive partway through a test.
  * @returns {Promise<string>} the compiled stylesheet
  */
-export function compileFull(sources = "") {
+export function compileFull(sources = "", { webFonts = false } = {}) {
   const source = fullSource();
-  return tailwind(`${fs.readFileSync(source, "utf8")}\n${sources}`, source);
+  const root = postcss.parse(fs.readFileSync(source, "utf8"));
+  if (!webFonts)
+    root.walkAtRules("import", (rule) => {
+      if (rule.params.startsWith("url(")) rule.remove();
+    });
+  return tailwind(`${root}\n${sources}`, source);
 }

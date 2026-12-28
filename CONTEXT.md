@@ -92,6 +92,10 @@ _Avoid_: Expand (a column); expanding is what a nested row does
 A thing both the design guideline and the component library define, with different values (e.g. small-button radius: 6px in the guideline, 8px as built).
 _Avoid_: Conflict, discrepancy, mismatch
 
+**Deliberate divergence**:
+A divergence the project has decided to keep, usually because the guideline's value fails an accessibility requirement (e.g. the opaque focus ring). Any other divergence is still open to being closed.
+_Avoid_: Exception, accepted gap, won't fix
+
 **Gap**:
 A thing only one of the design guideline and the component library defines (e.g. the guideline's h5 size, which the library never built).
 _Avoid_: Omission, missing feature

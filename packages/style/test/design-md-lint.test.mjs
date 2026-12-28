@@ -3,14 +3,15 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 
 import { lint } from "@google/design.md/linter";
 
-const designMd = fs.readFileSync(
-  new URL("../../../DESIGN.md", import.meta.url),
-  "utf8",
-);
-const report = lint(designMd);
+const filePath = fileURLToPath(new URL("../../../DESIGN.md", import.meta.url));
+const designMd = fs.readFileSync(filePath, "utf8");
+// With its path, as the CLI lints it: without one, the linter doesn't check
+// that the files DESIGN.md references exist
+const report = lint(designMd, { filePath });
 const linting = designMd.split(/^## Linting$/m)[1]?.split(/^## /m)[0] ?? "";
 
 test("DESIGN.md has a Linting section", () => {

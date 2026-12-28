@@ -100,6 +100,10 @@ _Avoid_: Omission, missing feature
 A place where the component library contradicts itself: a style it names but never generates, a stale name, or a token that resolves to the wrong scale.
 _Avoid_: Bug, dead code
 
+**Known Gaps**:
+The section of the design description that lists every divergence, gap and defect, each labelled with its kind. The name is plural and covers all three: one entry is called by its kind, so a defect is fixed, not "a known gap".
+_Avoid_: Gap (for an entry of another kind), known issue
+
 ### Code vs description
 
 **Drift**:

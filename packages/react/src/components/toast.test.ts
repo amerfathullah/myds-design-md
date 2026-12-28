@@ -408,14 +408,15 @@ describe.each([
 // AutoToast's toasts as they rendered on main (4812005), before ToastIcon
 // and ToastProgress were exported, recorded from its markup. Since
 // then, the bar's classes have changed, as it follows the toast's timer
-// (#359), and the close button's cross is hidden (#393). Each line is an
+// (#359), the close button's cross is hidden (#393), and the toast slides up
+// into place and back down, over 400ms (ADR-0026). Each line is an
 // element of a toast's root, in document order: its tag, its `aria-hidden`,
 // its inline animation duration and its class tokens, sorted, or "(no class)"
 // for an element with no class attribute. Each toast is titled "Disimpan",
 // with a description; `duration` is the countdown's.
 const mainMarkup = (duration: string) => {
   const root =
-    "li .bg-bg-dialog-active .border .border-bg-washed-active .data-[state=closed]:animate-out .data-[state=closed]:fade-out-80 .data-[state=closed]:slide-out-to-right-full .data-[state=open]:animate-in .data-[state=open]:slide-in-from-top-full .data-[state=open]:sm:slide-in-from-bottom-full .data-[swipe=cancel]:translate-x-0 .data-[swipe=end]:animate-out .data-[swipe=end]:translate-x-[var(--radix-toast-swipe-end-x)] .data-[swipe=move]:transition-none .data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] .flex .focus-visible:outline-hidden .focus-visible:ring-3 .focus-visible:ring-fr-primary .gap-2 .group .items-start .overflow-hidden .p-3 .pointer-events-auto .relative .rounded-md .shadow-card .transition-all .w-full .z-[99]";
+    "li .bg-bg-dialog-active .border .border-bg-washed-active .data-[state=closed]:animate-out .data-[state=closed]:fade-out-80 .data-[state=open]:animate-in .data-[state=open]:slide-in-from-bottom-full .data-[swipe=cancel]:translate-x-0 .data-[swipe=end]:animate-out .data-[swipe=end]:slide-out-to-right-full .data-[swipe=end]:translate-x-[var(--radix-toast-swipe-end-x)] .data-[swipe=move]:transition-none .data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] .duration-400 .ease-easeoutback .flex .focus-visible:outline-hidden .focus-visible:ring-3 .focus-visible:ring-fr-primary .gap-2 .group .items-start .not-data-[swipe=end]:data-[state=closed]:slide-out-to-bottom-full .overflow-hidden .p-3 .pointer-events-auto .relative .rounded-md .shadow-card .transition-all .w-full .z-[99]";
   const icon = (colour: string) => [
     'div aria-hidden="true" (no class)',
     `svg .shrink-0 .size-5 .${colour}`,

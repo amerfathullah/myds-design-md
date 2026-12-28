@@ -18,6 +18,10 @@ describe("clx resolves conflicting MYDS classes", () => {
   test("the later of two text sizes wins", () => {
     expect(clx("text-body-sm", "text-body-lg")).toBe("text-body-lg");
     expect(clx("text-heading-md", "text-sm")).toBe("text-sm");
+    expect(clx("text-body-6xl", "text-heading-4xs")).toBe("text-heading-4xs");
+    expect(clx("text-body-2xs text-txt-danger", "text-heading-3xs")).toBe(
+      "text-txt-danger text-heading-3xs",
+    );
   });
 
   test("the later of two semantic colour tokens wins", () => {
@@ -49,6 +53,8 @@ describe("clx resolves conflicting MYDS classes", () => {
       "animate-slide-down",
     );
     expect(clx("animate-caret-blink", "animate-none")).toBe("animate-none");
+    expect(clx("ease-easeoutback", "ease-in-out")).toBe("ease-in-out");
+    expect(clx("ease-linear", "ease-easeout")).toBe("ease-easeout");
   });
 
   test("font families, radii and spacing steps resolve", () => {

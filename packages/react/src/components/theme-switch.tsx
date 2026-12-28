@@ -74,7 +74,7 @@ const ThemeSwitch: FunctionComponent<ThemeSwitch> = ({
     return (
       <Button
         variant="default-ghost"
-        className="aspect-square flex-shrink-0 rounded-md"
+        className="aspect-square flex-shrink-0"
         // The next theme, or the first while the theme is unlisted. A switch
         // with nothing else to switch to does nothing.
         onClick={() => {

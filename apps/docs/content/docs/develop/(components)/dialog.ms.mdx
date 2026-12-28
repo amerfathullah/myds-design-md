@@ -361,6 +361,64 @@ Anda boleh melampirkan fungsi panggilan balik kepada prop `onDismiss`. Ia dijala
   </Tab>
 </Tabs>
 
+### Saiz
+
+Dialog selebar yang dibenarkan skrin, dengan 18px di setiap sisi, sehingga 512px. Untuk dialog yang mengandungi borang, tetapkan `size` kepada `large` pada `DialogBody`, yang membenarkannya melebar sehingga 800px.
+
+<Tabs items={["Pratonton", "Kod"]}>
+  <Tab value="Pratonton">
+    <div className="not-prose flex flex-col items-center">
+      <Dialog>
+        <DialogTrigger>
+          <Button variant="primary-fill">Buka Dialog Besar</Button>
+        </DialogTrigger>
+        <DialogBody size="large">
+          <DialogHeader border>
+            <DialogTitle>Butiran anda</DialogTitle>
+          </DialogHeader>
+          <DialogContent>
+            <DialogDescription>Letakkan borang di sini.</DialogDescription>
+          </DialogContent>
+          <DialogFooter border>
+            <DialogClose>
+              <Button variant="default-outline">Batal</Button>
+            </DialogClose>
+            <DialogClose>
+              <Button variant="primary-fill">Simpan</Button>
+            </DialogClose>
+          </DialogFooter>
+        </DialogBody>
+      </Dialog>
+    </div>
+
+  </Tab>
+  <Tab value="Kod">
+```tsx
+<Dialog>
+  <DialogTrigger>
+    <Button variant="primary-fill">Buka Dialog Besar</Button>
+  </DialogTrigger>
+  <DialogBody size="large">
+    <DialogHeader border>
+      <DialogTitle>Butiran anda</DialogTitle>
+    </DialogHeader>
+    <DialogContent>
+      <DialogDescription>Letakkan borang di sini.</DialogDescription>
+    </DialogContent>
+    <DialogFooter border>
+      <DialogClose>
+        <Button variant="default-outline">Batal</Button>
+      </DialogClose>
+      <DialogClose>
+        <Button variant="primary-fill">Simpan</Button>
+      </DialogClose>
+    </DialogFooter>
+  </DialogBody>
+</Dialog>
+```
+  </Tab>
+</Tabs>
+
 ### Sempadan
 
 Sempadan boleh ditambah pada `DialogHeader` dan `DialogFooter` dengan menetapkan prop `border` kepada `true`.
@@ -715,6 +773,12 @@ Sentiasa sertakan `DialogTitle`. `DialogBody` memaparkan dialog yang dinamakan o
         "Sama ada tekanan di luar dialog menutupnya. Escape, butang tutup dan setiap DialogClose tetap menutupnya.",
       type: "boolean",
       default: "true",
+    },
+    size: {
+      description:
+        "Selebar mana dialog boleh menjadi: 512px, atau 800px dengan `large`, untuk borang.",
+      type: '"default" | "large"',
+      default: '"default"',
     },
     hideClose: {
       description: "Sembunyikan butang tutup",

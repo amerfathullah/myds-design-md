@@ -116,7 +116,7 @@ import {
             <p className="text-txt-black-900 text-center">No results found</p>
           )}
           {hasQuery && results.length > 0 && (
-            <SearchBarResultsList className="max-h-[400px] overflow-y-scroll">
+            <SearchBarResultsList>
               {results.map((item) => (
                 <SearchBarResultsItem key={item.name} value={item.name}>
                   <span className="bg-primary-50 text-txt-primary rounded-full p-px">
@@ -508,7 +508,7 @@ You can show search results or suggestions with the `SearchBarResults`, `SearchB
         <SearchBarSearchButton />
       </SearchBarInputContainer>
       <SearchBarResults open>
-        <SearchBarResultsList className="max-h-[400px] overflow-y-scroll">
+        <SearchBarResultsList>
           {results.map((item) => (
             <SearchBarResultsItem key={item.name} value={item.name}>
               <span className="bg-primary-50 text-txt-primary rounded-full p-px">
@@ -562,7 +562,7 @@ You can also group results with the `SearchBarResultsGroup` component:
       <SearchBarSearchButton />
     </SearchBarInputContainer>
     <SearchBarResults open>
-      <SearchBarResultsList className="max-h-[400px] overflow-y-scroll">
+      <SearchBarResultsList>
         {Object.entries(groupedResults).map(([group, items]) => (
           <SearchBarResultsGroup key={group} heading={group}>
             {items.map((item) => (
@@ -688,7 +688,7 @@ The example also puts "No results found" in a `role="status"` element, which is 
             <p className="text-txt-black-900 text-center">No results found</p>
           )}
           {hasQuery && results.length > 0 && (
-            <SearchBarResultsList className="max-h-[400px] overflow-y-scroll">
+            <SearchBarResultsList>
               {results.map((item) => (
                 <SearchBarResultsItem key={item.name} value={item.name}>
                   <span className="bg-primary-50 text-txt-primary rounded-full p-px">
@@ -812,6 +812,8 @@ type={{
 ### SearchBarResultsList
 
 `SearchBarResultsList` is abstracted from cmdk's `Command.List`. Please refer to the API references in [this documentation](https://github.com/pacocoursey/cmdk#list-cmdk-list)
+
+The list grows to 400px high, then scrolls. To change that, pass a `max-h-*` class, for example `className="max-h-[240px]"`.
 
 Its accessible name is "Suggestions" by default. Pass an `aria-label` to replace it, for example `aria-label="Cadangan"`. cmdk's `label` also names it, but an `aria-label` wins when you pass both.
 

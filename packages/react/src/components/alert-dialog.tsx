@@ -82,8 +82,8 @@ const AlertDialogAction: ForwardRefExoticComponent<AlertDialogActionProps> =
   });
 
 const AlertDialogContent: ForwardRefExoticComponent<
-  ComponentProps<typeof DialogBody>
-> = forwardRef(({ children, ...props }, ref) => {
+  Omit<ComponentProps<typeof DialogBody>, "size">
+> = forwardRef(({ children, className, ...props }, ref) => {
   const { variant } = useContext(AlertDialogContext);
 
   const map = {
@@ -119,14 +119,32 @@ const AlertDialogContent: ForwardRefExoticComponent<
   // `{...props}`, so a `role` the author passes replaces it, e.g.
   // `role="dialog"` for a form.
   return (
-    <DialogBody ref={ref} role="alertdialog" {...props}>
+    <DialogBody
+      ref={ref}
+      role="alertdialog"
+      className={clx("sm:max-w-[400px]", className)}
+      {...props}
+    >
       <DialogContent className="py-6">
         {icon && (
           <DialogIcon variant={iconVariant} className="mb-4">
             {icon}
           </DialogIcon>
         )}
-        <div>{children}</div>
+        <div
+          className={
+            clx(
+              // With no icon above it, the first text is beside the close cross,
+              // so it wraps clear of the cross: 38px wide and tall, 16px from
+              // the corner, where the text is 24px in
+              !icon &&
+                !props.hideClose &&
+                "before:float-right before:h-8 before:w-10 before:content-['']",
+            ) || undefined
+          }
+        >
+          {children}
+        </div>
       </DialogContent>
     </DialogBody>
   );

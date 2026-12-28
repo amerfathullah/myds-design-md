@@ -55,9 +55,10 @@ export function tokenUtilities() {
 
   // Utilities the prose of DESIGN.md documents
   const prose = [
-    // Colours: primitives at an opacity, as the tags and overlays use them,
-    // and a class that DESIGN.md says the preset doesn't generate
-    ...["bg-gray-700/60", "bg-black"].map((utility) => ({
+    // Colours: a primitive at an opacity, which any app can write, the
+    // overlays' black, and a class that DESIGN.md says the preset doesn't
+    // generate
+    ...["bg-gray-700/60", "bg-[#00000080]", "bg-black"].map((utility) => ({
       utility,
       props: ["backgroundColor"],
     })),
@@ -74,10 +75,12 @@ export function tokenUtilities() {
     ].map((utility) => ({ utility, props: ["borderTopColor"] })),
     // Typography
     { utility: "text", props: ["fontSize", "lineHeight"] },
-    ...["font-body", "font-heading", "font-mono"].map((utility) => ({
-      utility,
-      props: ["fontFamily"],
-    })),
+    ...["font-sans", "font-body", "font-heading", "font-mono"].map(
+      (utility) => ({
+        utility,
+        props: ["fontFamily"],
+      }),
+    ),
     // Shapes
     { utility: "rounded", props: ["borderTopLeftRadius"] },
     { utility: "rounded-b-2xl", props: ["borderBottomLeftRadius"] },
@@ -94,6 +97,10 @@ export function tokenUtilities() {
     ...["duration-200", "duration-400", "duration-600"].map((utility) => ({
       utility,
       props: ["transitionDuration"],
+    })),
+    ...["ease-easeout", "ease-easeoutback"].map((utility) => ({
+      utility,
+      props: ["transitionTimingFunction"],
     })),
     // Input OTP's caret; tw-animate-css defines it
     { utility: "animate-caret-blink", props: animation },
@@ -124,6 +131,10 @@ export function tokenUtilities() {
     { utility: "animate-in slide-in-from-bottom-full", props: enter },
     { utility: "animate-out fade-out-0 zoom-out-95", props: exit },
     { utility: "animate-out fade-out-80 slide-out-to-right-full", props: exit },
+    {
+      utility: "animate-out fade-out-80 slide-out-to-bottom-full",
+      props: exit,
+    },
     {
       utility: "animate-out slide-out-to-left-1/2 slide-out-to-top-[48%]",
       props: exit,

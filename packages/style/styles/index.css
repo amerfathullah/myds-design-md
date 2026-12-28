@@ -217,6 +217,17 @@
   );
 }
 
+/*
+ * Inter is the page's font, as the guideline asks: Tailwind's preflight and
+ * `font-sans` read this. It's a default, so a `--font-sans` in an app's own
+ * `@theme` wins, whichever comes first.
+ */
+@theme default {
+  --font-sans:
+    Inter, ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
+    "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+}
+
 @theme {
   --font-body:
     Inter, ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
@@ -240,8 +251,22 @@
   --text-heading-xs--line-height: 2rem;
   --text-heading-2xs: 1.25rem;
   --text-heading-2xs--line-height: 1.75rem;
+  --text-heading-3xs: 1rem;
+  --text-heading-3xs--line-height: 1.5rem;
+  --text-heading-4xs: 0.875rem;
+  --text-heading-4xs--line-height: 1.25rem;
+  --text-body-6xl: 3.75rem;
+  --text-body-6xl--line-height: 4.5rem;
+  --text-body-5xl: 3rem;
+  --text-body-5xl--line-height: 3.75rem;
+  --text-body-4xl: 2.25rem;
+  --text-body-4xl--line-height: 2.75rem;
+  --text-body-3xl: 1.875rem;
+  --text-body-3xl--line-height: 2.375rem;
+  --text-body-2xl: 1.5rem;
+  --text-body-2xl--line-height: 2rem;
   --text-body-xl: 1.25rem;
-  --text-body-xl--line-height: 1.875rem;
+  --text-body-xl--line-height: 1.75rem;
   --text-body-lg: 1.125rem;
   --text-body-lg--line-height: 1.625rem;
   --text-body-md: 1rem;
@@ -250,6 +275,8 @@
   --text-body-sm--line-height: 1.25rem;
   --text-body-xs: 0.75rem;
   --text-body-xs--line-height: 1.125rem;
+  --text-body-2xs: 0.625rem;
+  --text-body-2xs--line-height: 0.75rem;
 
   /* Bare `rounded` */
   --radius: 8px;
@@ -267,13 +294,17 @@
   --shadow-context-menu:
     0px 2px 6px 0px rgba(0, 0, 0, 0.05), 0px 12px 50px 0px rgba(0, 0, 0, 0.1);
 
+  /* The guideline's easings that Tailwind has no utility for */
+  --ease-easeout: cubic-bezier(0, 0, 0.58, 1);
+  --ease-easeoutback: cubic-bezier(0.4, 1.4, 0.2, 1);
+
   --animate-expire: decrease-width 5s linear;
-  --animate-slide-up: slide-up 300ms ease-out;
-  --animate-slide-down: slide-down 300ms ease-out;
-  --animate-accordion-slide-down: accordion-slide-down 300ms ease-out;
-  --animate-accordion-slide-up: accordion-slide-up 300ms ease-out;
-  --animate-collapsible-slide-down: collapsible-slide-down 300ms ease-out;
-  --animate-collapsible-slide-up: collapsible-slide-up 300ms ease-out;
+  --animate-slide-up: slide-up 200ms ease-out;
+  --animate-slide-down: slide-down 200ms ease-out;
+  --animate-accordion-slide-down: accordion-slide-down 200ms ease-out;
+  --animate-accordion-slide-up: accordion-slide-up 200ms ease-out;
+  --animate-collapsible-slide-down: collapsible-slide-down 200ms ease-out;
+  --animate-collapsible-slide-up: collapsible-slide-up 200ms ease-out;
   --animate-shimmer: shimmer 1200ms linear infinite;
 
   @keyframes decrease-width {

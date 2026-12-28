@@ -24,7 +24,7 @@ import { markButton } from "../utils/button-mark";
  */
 const button_cva = cva(
   [
-    "group flex select-none items-center gap-1.5 rounded-md w-fit",
+    "group flex select-none items-center gap-1.5 w-fit",
     "font-body font-medium focus-visible:outline-hidden transition disabled:cursor-not-allowed",
     "text-center active:translate-y-[0.5px]",
     // Keyboard focus only, so a click or tap shows no ring (#265)
@@ -84,13 +84,13 @@ const button_cva = cva(
       },
 
       size: {
-        small: "py-1.5 px-2.5 text-body-sm",
-        medium: "py-2 px-3 text-body-md",
-        large: "py-2.5 px-4 text-body-lg",
+        small: "py-1.5 px-2.5 text-body-sm rounded-sm",
+        medium: "py-2 px-3 text-body-md rounded-md",
+        large: "py-2.5 px-4 text-body-lg rounded-md",
       },
 
       iconOnly: {
-        true: "aspect-square rounded-md",
+        true: "aspect-square",
         false: "",
       },
     },
@@ -120,8 +120,7 @@ const button_cva = cva(
 );
 
 export interface ButtonProps
-  extends ComponentProps<"button">,
-    VariantProps<typeof button_cva> {
+  extends ComponentProps<"button">, VariantProps<typeof button_cva> {
   asChild?: boolean;
   iconOnly?: boolean;
 }
@@ -251,7 +250,7 @@ const button_icon_cva = cva(
       size: {
         small: "h-4 w-4",
         medium: "h-5 w-5",
-        large: "h-5 w-5",
+        large: "h-6 w-6",
       },
     },
     defaultVariants: {

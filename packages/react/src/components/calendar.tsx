@@ -686,10 +686,10 @@ const Calendar: FC<CalendarProps> = ({
           outside: "text-txt-black-900 opacity-50",
           disabled: "",
           range_start:
-            "rounded-l-md bg-bg-primary-100 *:bg-primary-600 *:text-white hover:*:bg-primary-600 hover:*:text-white",
+            "rounded-l-sm bg-bg-primary-100 *:bg-primary-600 *:text-white hover:*:bg-primary-600 hover:*:text-white",
           range_middle: "in-range bg-bg-primary-100 hover:*:bg-bg-primary-200",
           range_end:
-            "rounded-r-md bg-bg-primary-100 *:bg-primary-600 *:text-white hover:*:bg-primary-600 hover:*:text-white",
+            "rounded-r-sm bg-bg-primary-100 *:bg-primary-600 *:text-white hover:*:bg-primary-600 hover:*:text-white",
           hidden: "invisible",
           ...classNames,
         }}

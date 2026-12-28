@@ -507,7 +507,7 @@ const NavbarMobileMenu: FunctionComponent<NavbarMobileMenuProps> = ({
             <div
               className={clx(
                 "absolute h-dvh w-[var(--radix-popper-anchor-width)]",
-                "bg-gray-700/60",
+                "bg-[#00000080]",
                 "data-[state=open]:animate-in data-[state=open]:fade-in-0",
                 "data-[state=closed]:animate-out data-[state=closed]:fade-out-0",
               )}

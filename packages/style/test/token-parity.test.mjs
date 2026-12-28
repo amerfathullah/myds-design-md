@@ -81,9 +81,51 @@ const systemMono = {
     'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
 };
 
+// The guideline's type sizes that v1 had no token for, or had at another
+// line height, as [font size, line height] in px
+const typeSizes = {
+  "heading-3xs": [16, 24],
+  "heading-4xs": [14, 20],
+  "body-6xl": [60, 72],
+  "body-5xl": [48, 60],
+  "body-4xl": [36, 44],
+  "body-3xl": [30, 38],
+  "body-2xl": [24, 32],
+  "body-xl": [20, 28],
+  "body-2xs": [10, 12],
+};
+
+// The guideline's easings, which v1 had no token for
+const easings = {
+  easeout: "cubic-bezier(0, 0, 0.58, 1)",
+  easeoutback: "cubic-bezier(0.4, 1.4, 0.2, 1)",
+};
+
+// The slides run at the guideline's short duration; v1's took 300ms
+const slides = [
+  "slide-up",
+  "slide-down",
+  "accordion-slide-down",
+  "accordion-slide-up",
+  "collapsible-slide-down",
+  "collapsible-slide-up",
+];
+
+// Inter is the page's font. v1 left Tailwind's own sans stack
+const inter = {
+  fontFamily:
+    'Inter, ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"',
+};
+
+const inBothThemes = (issue, values) => ({
+  issue,
+  light: values,
+  dark: values,
+});
+
 // Each utility that departs, as tokenUtilities() writes it, such as
 // `bg-fr-primary`, with its departure: a colour's is the same for every
-// property measured, and the others give each one's value
+// property measured, and the others give the value of each one that departs
 const departed = new Map([
   ...Object.entries(departures).flatMap(([token, departure]) =>
     ["bg", "text", "border"].map((utility) => [
@@ -96,6 +138,22 @@ const departed = new Map([
     { issue: "caret blink", light: caretBlink, dark: caretBlink },
   ],
   ["font-mono", { issue: "system mono", light: systemMono, dark: systemMono }],
+  ["font-sans", inBothThemes("ADR-0026", inter)],
+  ...Object.entries(typeSizes).map(([token, [fontSize, lineHeight]]) => [
+    `text-${token}`,
+    inBothThemes("ADR-0026", {
+      fontSize: `${fontSize}px`,
+      lineHeight: `${lineHeight}px`,
+    }),
+  ]),
+  ...slides.map((name) => [
+    `animate-${name}`,
+    inBothThemes("ADR-0026", { animationDuration: "0.2s" }),
+  ]),
+  ...Object.entries(easings).map(([token, transitionTimingFunction]) => [
+    `ease-${token}`,
+    inBothThemes("ADR-0026", { transitionTimingFunction }),
+  ]),
 ]);
 
 test("every token utility DESIGN.md documents resolves as it did in v1, or to its listed departure, in both themes", async () => {
@@ -123,9 +181,12 @@ test("every token utility DESIGN.md documents resolves as it did in v1, or to it
     const departure = departed.get(utility);
     for (const theme of ["light", "dark"]) {
       for (const [prop, v1Value] of Object.entries(v1[utility][theme])) {
-        const [source, expected] = departure
-          ? [departure.issue, departure[theme][prop] ?? departure[theme]]
-          : ["v1", v1Value];
+        const now = departure?.[theme];
+        const departedValue = typeof now === "object" ? now[prop] : now;
+        const [source, expected] =
+          departedValue === undefined
+            ? ["v1", v1Value]
+            : [departure.issue, departedValue];
         const actual = measured[utility][theme][prop];
         if (!sameValue(expected, actual)) {
           differences.push(
@@ -136,6 +197,26 @@ test("every token utility DESIGN.md documents resolves as it did in v1, or to it
     }
   }
   assert.deepEqual(differences, []);
+});
+
+test("a page's text is Inter, or the font an app's own `@theme` sets, before MYDS or after it", async () => {
+  const own = '@theme { --font-sans: "App Sans", sans-serif; }';
+  const [byDefault, after, before] = await Promise.all([
+    compile(""),
+    compile(own),
+    compile("", { before: own }),
+  ]);
+  const page = [{ utility: "", props: ["fontFamily"] }];
+  const fonts = await Promise.all(
+    [byDefault, after, before].map(
+      async (css) => (await measure(css, page))[""].light.fontFamily,
+    ),
+  );
+  assert.deepEqual(fonts, [
+    inter.fontFamily,
+    '"App Sans", sans-serif',
+    '"App Sans", sans-serif',
+  ]);
 });
 
 // The utilities among `utilities` that a rule's selector names exactly, so

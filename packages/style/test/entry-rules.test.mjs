@@ -206,7 +206,7 @@ const boxSizingPair = [
 
 test("full.css has the Tailwind import's rules, in order, and adds only the fonts and the box-sizing pair", async () => {
   const [full, imported] = await Promise.all([
-    compileFull(),
+    compileFull("", { webFonts: true }),
     compile(fullCssSources()),
   ]);
   const fullRules = rules(full);

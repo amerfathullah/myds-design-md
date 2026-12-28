@@ -23,12 +23,13 @@ async function tailwind(css, from) {
 
 /**
  * @param {string} sources `@source` directives; relative paths resolve from the package directory
- * @param {{ prefix?: string }} [options] `prefix` imports Tailwind with `prefix(<prefix>)`
+ * @param {{ prefix?: string, before?: string }} [options] `prefix` imports Tailwind with `prefix(<prefix>)`; `before` is CSS of the consumer's that comes before the main entry
  * @returns {Promise<string>} the compiled stylesheet
  */
-export function compile(sources, { prefix } = {}) {
+export function compile(sources, { prefix, before = "" } = {}) {
   return tailwind(
     `@import "tailwindcss" source(none)${prefix ? ` prefix(${prefix})` : ""};
+${before}
 @import "./${exports["."].style.replace(/^\.\//, "")}";
 ${sources}`,
     `${packageDir}consumer.css`,
@@ -75,9 +76,15 @@ export function fullCssSources() {
 /**
  * Compiles full.css's source, unminified
  * @param {string} [sources] `@source` directives to add, e.g. for classes a test page uses
+ * @param {{ webFonts?: boolean }} [options] `webFonts` keeps its import of Google Fonts. Without it, a page needs no network, and its text doesn't change width when the fonts arrive partway through a test.
  * @returns {Promise<string>} the compiled stylesheet
  */
-export function compileFull(sources = "") {
+export function compileFull(sources = "", { webFonts = false } = {}) {
   const source = fullSource();
-  return tailwind(`${fs.readFileSync(source, "utf8")}\n${sources}`, source);
+  const root = postcss.parse(fs.readFileSync(source, "utf8"));
+  if (!webFonts)
+    root.walkAtRules("import", (rule) => {
+      if (rule.params.startsWith("url(")) rule.remove();
+    });
+  return tailwind(`${root}\n${sources}`, source);
 }

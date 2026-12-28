@@ -513,8 +513,8 @@ test("with no banner, a toast is 18px from the window's edges below `md:`, and 2
     {
       640: { left: 18, right: 18, bottom: 18 },
       767: { left: 18, right: 18, bottom: 18 },
-      // 384px wide with its padding, in the bottom-right corner
-      768: { left: 408, right: 24, bottom: 24 },
+      // A short toast is 300px wide, in the bottom-right corner
+      768: { left: 444, right: 24, bottom: 24 },
     },
   );
 });

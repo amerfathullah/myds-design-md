@@ -510,13 +510,14 @@ test("with two DataTables on one page, no id repeats, and each id their names us
 // main's buttons (a0f9d3d), measured in this harness at 1280px with their
 // header hovered, the only way they showed: in each theme, the button's
 // size, fill, border, radius, padding, shadow and text colour, and its
-// icon's size and colour. The same in every header, sorted or not.
+// icon's size and colour. The same in every header, sorted or not. The radius
+// is a small Button's 6px, which was 8px then (ADR-0026).
 const mainLook = {
   light: {
     size: "26x18",
     background: "rgb(255, 255, 255)",
     border: "1px solid rgb(194, 213, 255)",
-    radius: "8px",
+    radius: "6px",
     padding: "0px 4px",
     shadow: shadowButton,
     colour: "rgb(37, 99, 235)",
@@ -526,7 +527,7 @@ const mainLook = {
     size: "26x18",
     background: "rgb(24, 24, 27)",
     border: "1px solid rgb(30, 64, 175)",
-    radius: "8px",
+    radius: "6px",
     padding: "0px 4px",
     shadow: shadowButton,
     colour: "rgb(99, 148, 255)",

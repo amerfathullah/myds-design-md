@@ -3899,6 +3899,76 @@
       "lineHeight": "28px"
     }
   },
+  "text-heading-3xs": {
+    "light": {
+      "fontSize": "16px",
+      "lineHeight": "24px"
+    },
+    "dark": {
+      "fontSize": "16px",
+      "lineHeight": "24px"
+    }
+  },
+  "text-heading-4xs": {
+    "light": {
+      "fontSize": "16px",
+      "lineHeight": "24px"
+    },
+    "dark": {
+      "fontSize": "16px",
+      "lineHeight": "24px"
+    }
+  },
+  "text-body-6xl": {
+    "light": {
+      "fontSize": "16px",
+      "lineHeight": "24px"
+    },
+    "dark": {
+      "fontSize": "16px",
+      "lineHeight": "24px"
+    }
+  },
+  "text-body-5xl": {
+    "light": {
+      "fontSize": "16px",
+      "lineHeight": "24px"
+    },
+    "dark": {
+      "fontSize": "16px",
+      "lineHeight": "24px"
+    }
+  },
+  "text-body-4xl": {
+    "light": {
+      "fontSize": "16px",
+      "lineHeight": "24px"
+    },
+    "dark": {
+      "fontSize": "16px",
+      "lineHeight": "24px"
+    }
+  },
+  "text-body-3xl": {
+    "light": {
+      "fontSize": "16px",
+      "lineHeight": "24px"
+    },
+    "dark": {
+      "fontSize": "16px",
+      "lineHeight": "24px"
+    }
+  },
+  "text-body-2xl": {
+    "light": {
+      "fontSize": "16px",
+      "lineHeight": "24px"
+    },
+    "dark": {
+      "fontSize": "16px",
+      "lineHeight": "24px"
+    }
+  },
   "text-body-xl": {
     "light": {
       "fontSize": "20px",
@@ -3947,6 +4017,16 @@
     "dark": {
       "fontSize": "12px",
       "lineHeight": "18px"
+    }
+  },
+  "text-body-2xs": {
+    "light": {
+      "fontSize": "16px",
+      "lineHeight": "24px"
+    },
+    "dark": {
+      "fontSize": "16px",
+      "lineHeight": "24px"
     }
   },
   "rounded-xs": {
@@ -4133,208 +4213,6 @@
       "paddingTop": "64px"
     }
   },
-  "bg-gray-700/60": {
-    "light": {
-      "backgroundColor": "rgba(63, 63, 70, 153)"
-    },
-    "dark": {
-      "backgroundColor": "rgba(63, 63, 70, 153)"
-    }
-  },
-  "bg-black": {
-    "light": {
-      "backgroundColor": "transparent"
-    },
-    "dark": {
-      "backgroundColor": "transparent"
-    }
-  },
-  "bg-transparent": {
-    "light": {
-      "backgroundColor": "transparent"
-    },
-    "dark": {
-      "backgroundColor": "transparent"
-    }
-  },
-  "text-white border-current": {
-    "light": {
-      "borderTopColor": "rgba(255, 255, 255, 255)"
-    },
-    "dark": {
-      "borderTopColor": "rgba(255, 255, 255, 255)"
-    }
-  },
-  "text-white bg-inherit": {
-    "light": {
-      "backgroundColor": "transparent"
-    },
-    "dark": {
-      "backgroundColor": "transparent"
-    }
-  },
-  "border-primary-600/20": {
-    "light": {
-      "borderTopColor": "rgba(35, 100, 235, 51)"
-    },
-    "dark": {
-      "borderTopColor": "rgba(35, 100, 235, 51)"
-    }
-  },
-  "border-gray-600/20": {
-    "light": {
-      "borderTopColor": "rgba(80, 80, 90, 51)"
-    },
-    "dark": {
-      "borderTopColor": "rgba(80, 80, 90, 51)"
-    }
-  },
-  "border-danger-600/20": {
-    "light": {
-      "borderTopColor": "rgba(220, 40, 40, 51)"
-    },
-    "dark": {
-      "borderTopColor": "rgba(220, 40, 40, 51)"
-    }
-  },
-  "border-success-700/20": {
-    "light": {
-      "borderTopColor": "rgba(20, 130, 60, 51)"
-    },
-    "dark": {
-      "borderTopColor": "rgba(20, 130, 60, 51)"
-    }
-  },
-  "border-warning-700/20": {
-    "light": {
-      "borderTopColor": "rgba(160, 100, 5, 51)"
-    },
-    "dark": {
-      "borderTopColor": "rgba(160, 100, 5, 51)"
-    }
-  },
-  "text": {
-    "light": {
-      "fontSize": "14px",
-      "lineHeight": "20px"
-    },
-    "dark": {
-      "fontSize": "14px",
-      "lineHeight": "20px"
-    }
-  },
-  "font-body": {
-    "light": {
-      "fontFamily": "Inter, ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\""
-    },
-    "dark": {
-      "fontFamily": "Inter, ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\""
-    }
-  },
-  "font-heading": {
-    "light": {
-      "fontFamily": "Poppins, ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\""
-    },
-    "dark": {
-      "fontFamily": "Poppins, ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\""
-    }
-  },
-  "font-mono": {
-    "light": {
-      "fontFamily": "\"Roboto Mono\", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace"
-    },
-    "dark": {
-      "fontFamily": "\"Roboto Mono\", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace"
-    }
-  },
-  "rounded": {
-    "light": {
-      "borderTopLeftRadius": "8px"
-    },
-    "dark": {
-      "borderTopLeftRadius": "8px"
-    }
-  },
-  "rounded-b-2xl": {
-    "light": {
-      "borderBottomLeftRadius": "16px"
-    },
-    "dark": {
-      "borderBottomLeftRadius": "16px"
-    }
-  },
-  "shadow-button": {
-    "light": {
-      "boxShadow": "rgba(0, 0, 0, 0.07) 0px 1px 3px 0px"
-    },
-    "dark": {
-      "boxShadow": "rgba(0, 0, 0, 0.07) 0px 1px 3px 0px"
-    }
-  },
-  "shadow-card": {
-    "light": {
-      "boxShadow": "rgba(0, 0, 0, 0.05) 0px 2px 6px 0px, rgba(0, 0, 0, 0.05) 0px 6px 24px 0px"
-    },
-    "dark": {
-      "boxShadow": "rgba(0, 0, 0, 0.05) 0px 2px 6px 0px, rgba(0, 0, 0, 0.05) 0px 6px 24px 0px"
-    }
-  },
-  "shadow-context-menu": {
-    "light": {
-      "boxShadow": "rgba(0, 0, 0, 0.05) 0px 2px 6px 0px, rgba(0, 0, 0, 0.1) 0px 12px 50px 0px"
-    },
-    "dark": {
-      "boxShadow": "rgba(0, 0, 0, 0.05) 0px 2px 6px 0px, rgba(0, 0, 0, 0.1) 0px 12px 50px 0px"
-    }
-  },
-  "shadow-sm": {
-    "light": {
-      "boxShadow": "none"
-    },
-    "dark": {
-      "boxShadow": "none"
-    }
-  },
-  "shadow": {
-    "light": {
-      "boxShadow": "none"
-    },
-    "dark": {
-      "boxShadow": "none"
-    }
-  },
-  "shadow-lg": {
-    "light": {
-      "boxShadow": "none"
-    },
-    "dark": {
-      "boxShadow": "none"
-    }
-  },
-  "duration-200": {
-    "light": {
-      "transitionDuration": "0.2s"
-    },
-    "dark": {
-      "transitionDuration": "0.2s"
-    }
-  },
-  "duration-400": {
-    "light": {
-      "transitionDuration": "0.4s"
-    },
-    "dark": {
-      "transitionDuration": "0.4s"
-    }
-  },
-  "duration-600": {
-    "light": {
-      "transitionDuration": "0.6s"
-    },
-    "dark": {
-      "transitionDuration": "0.6s"
-    }
-  },
   "animate-slide-up": {
     "light": {
       "animationName": "slide-up",
@@ -4463,6 +4341,240 @@
       "keyframes": "@keyframes decrease-width { 0% { width: 100%; } 100% { width: 0%; } }"
     }
   },
+  "bg-gray-700/60": {
+    "light": {
+      "backgroundColor": "rgba(63, 63, 70, 153)"
+    },
+    "dark": {
+      "backgroundColor": "rgba(63, 63, 70, 153)"
+    }
+  },
+  "bg-[#00000080]": {
+    "light": {
+      "backgroundColor": "rgba(0, 0, 0, 128)"
+    },
+    "dark": {
+      "backgroundColor": "rgba(0, 0, 0, 128)"
+    }
+  },
+  "bg-black": {
+    "light": {
+      "backgroundColor": "transparent"
+    },
+    "dark": {
+      "backgroundColor": "transparent"
+    }
+  },
+  "bg-transparent": {
+    "light": {
+      "backgroundColor": "transparent"
+    },
+    "dark": {
+      "backgroundColor": "transparent"
+    }
+  },
+  "text-white border-current": {
+    "light": {
+      "borderTopColor": "rgba(255, 255, 255, 255)"
+    },
+    "dark": {
+      "borderTopColor": "rgba(255, 255, 255, 255)"
+    }
+  },
+  "text-white bg-inherit": {
+    "light": {
+      "backgroundColor": "transparent"
+    },
+    "dark": {
+      "backgroundColor": "transparent"
+    }
+  },
+  "border-primary-600/20": {
+    "light": {
+      "borderTopColor": "rgba(35, 100, 235, 51)"
+    },
+    "dark": {
+      "borderTopColor": "rgba(35, 100, 235, 51)"
+    }
+  },
+  "border-gray-600/20": {
+    "light": {
+      "borderTopColor": "rgba(80, 80, 90, 51)"
+    },
+    "dark": {
+      "borderTopColor": "rgba(80, 80, 90, 51)"
+    }
+  },
+  "border-danger-600/20": {
+    "light": {
+      "borderTopColor": "rgba(220, 40, 40, 51)"
+    },
+    "dark": {
+      "borderTopColor": "rgba(220, 40, 40, 51)"
+    }
+  },
+  "border-success-700/20": {
+    "light": {
+      "borderTopColor": "rgba(20, 130, 60, 51)"
+    },
+    "dark": {
+      "borderTopColor": "rgba(20, 130, 60, 51)"
+    }
+  },
+  "border-warning-700/20": {
+    "light": {
+      "borderTopColor": "rgba(160, 100, 5, 51)"
+    },
+    "dark": {
+      "borderTopColor": "rgba(160, 100, 5, 51)"
+    }
+  },
+  "text": {
+    "light": {
+      "fontSize": "14px",
+      "lineHeight": "20px"
+    },
+    "dark": {
+      "fontSize": "14px",
+      "lineHeight": "20px"
+    }
+  },
+  "font-sans": {
+    "light": {
+      "fontFamily": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\""
+    },
+    "dark": {
+      "fontFamily": "ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\""
+    }
+  },
+  "font-body": {
+    "light": {
+      "fontFamily": "Inter, ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\""
+    },
+    "dark": {
+      "fontFamily": "Inter, ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\""
+    }
+  },
+  "font-heading": {
+    "light": {
+      "fontFamily": "Poppins, ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\""
+    },
+    "dark": {
+      "fontFamily": "Poppins, ui-sans-serif, system-ui, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\", \"Noto Color Emoji\""
+    }
+  },
+  "font-mono": {
+    "light": {
+      "fontFamily": "\"Roboto Mono\", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace"
+    },
+    "dark": {
+      "fontFamily": "\"Roboto Mono\", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace"
+    }
+  },
+  "rounded": {
+    "light": {
+      "borderTopLeftRadius": "8px"
+    },
+    "dark": {
+      "borderTopLeftRadius": "8px"
+    }
+  },
+  "rounded-b-2xl": {
+    "light": {
+      "borderBottomLeftRadius": "16px"
+    },
+    "dark": {
+      "borderBottomLeftRadius": "16px"
+    }
+  },
+  "shadow-button": {
+    "light": {
+      "boxShadow": "rgba(0, 0, 0, 0.07) 0px 1px 3px 0px"
+    },
+    "dark": {
+      "boxShadow": "rgba(0, 0, 0, 0.07) 0px 1px 3px 0px"
+    }
+  },
+  "shadow-card": {
+    "light": {
+      "boxShadow": "rgba(0, 0, 0, 0.05) 0px 2px 6px 0px, rgba(0, 0, 0, 0.05) 0px 6px 24px 0px"
+    },
+    "dark": {
+      "boxShadow": "rgba(0, 0, 0, 0.05) 0px 2px 6px 0px, rgba(0, 0, 0, 0.05) 0px 6px 24px 0px"
+    }
+  },
+  "shadow-context-menu": {
+    "light": {
+      "boxShadow": "rgba(0, 0, 0, 0.05) 0px 2px 6px 0px, rgba(0, 0, 0, 0.1) 0px 12px 50px 0px"
+    },
+    "dark": {
+      "boxShadow": "rgba(0, 0, 0, 0.05) 0px 2px 6px 0px, rgba(0, 0, 0, 0.1) 0px 12px 50px 0px"
+    }
+  },
+  "shadow-sm": {
+    "light": {
+      "boxShadow": "none"
+    },
+    "dark": {
+      "boxShadow": "none"
+    }
+  },
+  "shadow": {
+    "light": {
+      "boxShadow": "none"
+    },
+    "dark": {
+      "boxShadow": "none"
+    }
+  },
+  "shadow-lg": {
+    "light": {
+      "boxShadow": "none"
+    },
+    "dark": {
+      "boxShadow": "none"
+    }
+  },
+  "duration-200": {
+    "light": {
+      "transitionDuration": "0.2s"
+    },
+    "dark": {
+      "transitionDuration": "0.2s"
+    }
+  },
+  "duration-400": {
+    "light": {
+      "transitionDuration": "0.4s"
+    },
+    "dark": {
+      "transitionDuration": "0.4s"
+    }
+  },
+  "duration-600": {
+    "light": {
+      "transitionDuration": "0.6s"
+    },
+    "dark": {
+      "transitionDuration": "0.6s"
+    }
+  },
+  "ease-easeout": {
+    "light": {
+      "transitionTimingFunction": "ease"
+    },
+    "dark": {
+      "transitionTimingFunction": "ease"
+    }
+  },
+  "ease-easeoutback": {
+    "light": {
+      "transitionTimingFunction": "ease"
+    },
+    "dark": {
+      "transitionTimingFunction": "ease"
+    }
+  },
   "animate-caret-blink": {
     "light": {
       "animationName": "none",
@@ -4565,6 +4677,16 @@
     "dark": {
       "opacity": "0.8",
       "box": "200 100 100 100"
+    }
+  },
+  "animate-out fade-out-80 slide-out-to-bottom-full": {
+    "light": {
+      "opacity": "0.8",
+      "box": "100 200 100 100"
+    },
+    "dark": {
+      "opacity": "0.8",
+      "box": "100 200 100 100"
     }
   },
   "animate-out slide-out-to-left-1/2 slide-out-to-top-[48%]": {

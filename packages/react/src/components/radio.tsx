@@ -320,7 +320,7 @@ const RadioLabel: ForwardRefExoticComponent<ComponentProps<"label">> =
           "text-txt-black-700 font-medium",
           size === "small" && "text-body-sm",
           size === "medium" && "text-body-md",
-          size === "large" && "text-lg",
+          size === "large" && "text-body-lg",
           buttonDisabled && "text-txt-black-disabled",
           className,
         )}
@@ -420,7 +420,7 @@ const RadioHintText = forwardRef<HTMLElement, RadioHintTextProps>(
         data-radio-hint=""
         className={clx(
           "text-txt-black-500",
-          size === "small" && "text-xs",
+          size === "small" && "text-body-xs",
           size === "medium" && "text-body-sm",
           size === "large" && "text-body-md",
           buttonDisabled && "text-otl-gray-300",

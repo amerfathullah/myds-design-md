@@ -280,7 +280,10 @@ const pin_cva = cva(["bg-bg-white"], {
 });
 
 const th_cva = cva(
-  ["group transition data-[expanded=true]:border-otl-primary-300"],
+  [
+    "group transition",
+    "data-[expanded=true]:border-otl-primary-300 data-[sorted=true]:border-otl-primary-300",
+  ],
   {
     variants: {
       expandable: {
@@ -509,13 +512,11 @@ const DataTableHead: FunctionComponent<HeaderCell> = ({
   const [text, setText] = useState("");
   useBeforePaint(() => setText(renderedText(textRef.current)));
 
+  const direction =
+    !header.isPlaceholder && !controlsElsewhere && header.column.getIsSorted();
   // Only the primary sort column, the first in the sorting state, has
   // `aria-sort`, so a Shift+click multi-sort doesn't give it to the others
-  const sorted =
-    !header.isPlaceholder &&
-    !controlsElsewhere &&
-    header.column.getSortIndex() === 0 &&
-    header.column.getIsSorted();
+  const sorted = header.column.getSortIndex() === 0 && direction;
 
   return (
     <TableHead
@@ -527,6 +528,8 @@ const DataTableHead: FunctionComponent<HeaderCell> = ({
         sorted ? (sorted === "desc" ? "descending" : "ascending") : undefined
       }
       data-expanded={expandableColumns[header.id]}
+      // Every sorted column keeps its underline, not only the primary one
+      data-sorted={direction ? true : undefined}
       data-pinned={side}
       className={clx(
         th_cva({ expandable: widenable, sortable }),
@@ -561,7 +564,7 @@ const DataTableHead: FunctionComponent<HeaderCell> = ({
                 size="small"
                 variant={"primary-outline"}
                 onClick={() => toggleColumnWidth(header.id)}
-                className="rounded-md px-1 py-0"
+                className="px-1 py-0"
                 data-expanded={expandableColumns[header.id]}
                 aria-label={
                   widenLabel ?? (text ? `Widen ${text}` : "Widen column")
@@ -590,7 +593,7 @@ const DataTableHead: FunctionComponent<HeaderCell> = ({
                 size="small"
                 variant={"primary-outline"}
                 onClick={header.column.getToggleSortingHandler()}
-                className="rounded-md px-1 py-0"
+                className="px-1 py-0"
                 data-sorted={Boolean(header.column.getIsSorted())}
                 aria-label={
                   sortLabel ?? (text ? `Sort by ${text}` : "Sort column")

@@ -80,7 +80,7 @@ import { createStory } from "../utils";
 const meta: Meta = {
   title: "@amerfathullah/myds-react/Dialog",
   component: Dialog,
-  render: ({ dismissible, border, align, border_header }) => {
+  render: ({ dismissible, size, border, align, border_header }) => {
     return (
       <Dialog>
         <DialogTrigger>
@@ -88,7 +88,7 @@ const meta: Meta = {
             Padam data
           </Button>
         </DialogTrigger>
-        <DialogBody dismissible={dismissible}>
+        <DialogBody dismissible={dismissible} size={size}>
           <DialogHeader border={border_header}>
             <DialogTitle>Adakah anda pasti?</DialogTitle>
           </DialogHeader>
@@ -132,6 +132,7 @@ const meta: Meta = {
   args: {
     open: false,
     dismissible: true,
+    size: "default",
     border: false,
     border_header: true,
     align: "end",
@@ -174,6 +175,15 @@ const meta: Meta = {
       control: {
         type: "boolean",
       },
+      table: {
+        category: "DialogBody",
+      },
+    },
+    size: {
+      description:
+        "How wide the dialog can get: 512px, or 800px with `large`, for a form.",
+      options: ["default", "large"],
+      control: { type: "inline-radio" },
       table: {
         category: "DialogBody",
       },

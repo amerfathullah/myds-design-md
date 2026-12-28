@@ -351,7 +351,7 @@ const TableHead: ForwardRefExoticComponent<ComponentProps<"th">> = forwardRef(
     <th
       ref={ref}
       className={clx(
-        "text-txt-black-500 min-h-[30px] py-3 pr-3 text-left align-middle text-xs font-medium",
+        "text-txt-black-500 text-body-xs min-h-[30px] py-3 pr-3 text-left align-middle font-medium",
         "[&:has([role=checkbox])]:w-8 [&:has([role=checkbox])]:pl-1",
         "[&:has([role=radio])]:w-8 [&:has([role=radio])]:pl-1",
         className,

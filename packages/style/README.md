@@ -37,7 +37,7 @@ Import MYDS once, after Tailwind, in your stylesheet. Every MYDS token becomes a
 @source "../node_modules/@amerfathullah/myds-react/dist";
 ```
 
-The import doesn't load fonts. Load Inter and Poppins yourself, for example from Google Fonts.
+Inter is the page's default font, and `font-heading` sets a heading in Poppins. To use another default, set `--font-sans` in your own `@theme`. The import doesn't load fonts. Load Inter and Poppins yourself, for example from Google Fonts.
 
 For a Fumadocs site, add the MYDS colours for Fumadocs after its theme, and keep MYDS before it:
 

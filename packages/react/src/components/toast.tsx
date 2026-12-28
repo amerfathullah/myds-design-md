@@ -99,7 +99,10 @@ type ToastViewportProps = React.ComponentPropsWithoutRef<
 const toast_viewport_cva = cva([
   "[--toast-viewport-bottom:var(--cookie-banner-cover,0px)] lg:[--toast-viewport-bottom:0px]",
   "fixed flex max-h-[calc(100dvh-var(--toast-viewport-bottom))] w-full overflow-hidden flex-col-reverse gap-1",
-  "p-4.5 md:p-6 bottom-[var(--toast-viewport-bottom)] right-0 sm:top-auto sm:flex-col md:max-w-sm",
+  "p-4.5 md:p-6 bottom-[var(--toast-viewport-bottom)] right-0 sm:top-auto sm:flex-col",
+  // From `md:` up, the toasts are as wide as the widest needs, from 300px to
+  // 600px, inside the viewport's 24px padding
+  "md:w-fit md:min-w-[348px] md:max-w-[648px]",
   // Above every other layer, an open dialog too (ADR-0021). Under its overlay,
   // a press on a toast closed the dialog (#571).
   "z-[1100]",
@@ -148,8 +151,9 @@ const toast_cva = cva([
   "overflow-hidden rounded-md border shadow-card border-bg-washed-active transition-all data-[swipe=cancel]:translate-x-0 ",
   "data-[swipe=end]:translate-x-[var(--radix-toast-swipe-end-x)] data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)]",
   "data-[swipe=move]:transition-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[swipe=end]:animate-out",
-  "data-[state=closed]:fade-out-80 data-[state=closed]:slide-out-to-right-full",
-  "data-[state=open]:slide-in-from-top-full data-[state=open]:sm:slide-in-from-bottom-full",
+  "duration-400 ease-easeoutback data-[state=open]:slide-in-from-bottom-full data-[state=closed]:fade-out-80",
+  // It leaves downwards, or, swiped away, on to the right
+  "not-data-[swipe=end]:data-[state=closed]:slide-out-to-bottom-full data-[swipe=end]:slide-out-to-right-full",
 ]);
 
 const ToastRoot = React.forwardRef<

@@ -1,0 +1,46 @@
+name: "release tags"
+
+# Tags each public npm version of @amerfathullah/myds-react and
+# @amerfathullah/myds-style, and creates GitHub Releases for those after 2.1.0
+# (#593). A maintainer runs it by hand once they have approved a release on npm:
+# `publish` finishes before that, and a staged version can still be rejected, so
+# it can't tag. A run creates only what's missing, so a missed one is caught up
+# by the next. npm's registry and provenance are public, so it gets no npm token.
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: "Only list what a run would create"
+        type: boolean
+        default: false
+
+concurrency:
+  group: ${{ github.workflow }}
+
+permissions: {}
+
+jobs:
+  tag:
+    name: Create the missing tags and Releases
+    # A branch's copy of the script can only be tried as a dry run
+    if: github.ref == 'refs/heads/main' || inputs.dry-run
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # tags and Releases
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+
+      - name: Create the missing tags and Releases
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          DRY_RUN: ${{ inputs.dry-run && '--dry-run' || '' }}
+        run: node .github/scripts/release-tags.mjs $DRY_RUN

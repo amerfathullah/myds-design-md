@@ -154,6 +154,11 @@ This part is for maintainers. `@amerfathullah/myds-react` and `@amerfathullah/my
    - Approve or reject it before anything else merges to `main`. A push in between finds the version still unpublished on npm, so `publish` runs the publish path again for the same version.
    - Once a version is public, `npm view <package>@<version> dist.integrity` should match the integrity the run logged.
 
+5. Once every version of the release is public, run the [`release tags`](./.github/workflows/release-tags.yml) workflow by hand from the Actions tab, on `main`. It tags each public version that has no tag, such as `@amerfathullah/myds-react@2.1.0`, at the commit in its npm provenance, and creates a GitHub Release for each version after 2.1.0.
+   - It creates only what's missing and never moves a tag, so it's safe to run again, and a run you missed is caught up by the next one.
+   - Tick **Only list what a run would create** to see what it would do first.
+   - If a run fails, its log names each version it couldn't tag, and why. It still does the rest.
+
 To try the publish path without publishing, run `publish` by hand from the Actions tab, on a branch with pending changesets. It versions the packages first, then builds, packs and runs every release check, and in place of the publish runs `pnpm publish --dry-run` on each tarball. Without pending changesets it fails at `changeset version`.
 
 ## Questions?

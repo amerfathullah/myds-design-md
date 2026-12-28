@@ -65,7 +65,7 @@ export default App;
 
 13. Wrap the app in a `ThemeProvider` from `@amerfathullah/myds-react/hooks` in main.tsx
 
-    NavbarMyds's `ThemeSwitch` changes the theme only under a `ThemeProvider`, and one provider at the root of the app serves every switch.
+    NavbarMyds's `ThemeSwitch` changes the theme only under a `ThemeProvider`, and one provider at the root of the app serves every switch. It saves the choice, so the theme survives a reload.
 
 ```
 import { StrictMode } from "react";
@@ -81,6 +81,41 @@ createRoot(document.getElementById("root")!).render(
     </ThemeProvider>
   </StrictMode>
 );
+```
+
+14. Edit index.html to put the theme script in `<head>`, before any stylesheet or module script
+
+    `ThemeProvider` restores the saved theme only once React has mounted, so without the script a page saved as dark shows light first. The script sets the theme before the first paint.
+
+    It holds `ThemeProvider`'s default options. Regenerate it whenever you change them: run `node -e 'console.log(require("@amerfathullah/myds-react/utils").getThemeScript())'` in your app, passing `getThemeScript` the same options. See "Plain `index.html`" on the [ThemeSwitch page](../apps/docs/content/docs/develop/%28components%29/theme-switch.mdx).
+
+```
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      (function k(t, e, n) {
+        let i = n.indexOf(e) === -1 ? n.concat([e]) : n, o = e;
+        try {
+          let r = window.localStorage.getItem(t);
+          r !== null && i.indexOf(r) !== -1 && (o = r);
+        } catch (r) {
+        }
+        let s = document.documentElement.classList;
+        for (let r = 0; r !== i.length; r++) s.remove(i[r]);
+        return s.add(o), o;
+      })("theme","light",["light","dark"])
+    </script>
+    <title>Vite + React + TS</title>
+  </head>
+  <body class="font-body">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
 ```
 
 Part 2: i18n

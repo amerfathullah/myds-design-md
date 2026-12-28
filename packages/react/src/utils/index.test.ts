@@ -48,6 +48,7 @@ describe("clx resolves conflicting MYDS classes", () => {
     expect(clx("animate-slide-up", "animate-slide-down")).toBe(
       "animate-slide-down",
     );
+    expect(clx("animate-caret-blink", "animate-none")).toBe("animate-none");
   });
 
   test("font families, radii and spacing steps resolve", () => {

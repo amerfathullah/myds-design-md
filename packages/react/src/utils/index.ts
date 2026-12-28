@@ -29,6 +29,7 @@ const twMergeConfig = extendTailwindMerge({
         "collapsible-slide-down",
         "collapsible-slide-up",
         "shimmer",
+        "caret-blink",
       ],
     },
     classGroups: {

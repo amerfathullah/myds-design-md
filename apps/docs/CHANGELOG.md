@@ -1,5 +1,12 @@
 # @govtechmy/myds-docs
 
+## 1.0.6
+
+### Patch Changes
+
+- Updated dependencies [7bd11e5]
+  - @amerfathullah/myds-react@2.2.0
+
 ## 1.0.5
 
 ### Patch Changes

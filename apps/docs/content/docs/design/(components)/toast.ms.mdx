@@ -20,6 +20,8 @@ description: Notifikasi tidak mengganggu yang muncul sementara di skrin untuk me
 3. **Maklumat**: Memberikan maklumat tambahan untuk memastikan pengguna dimaklumkan.
 4. **Ralat**: Memaklumkan pengguna tentang ralat yang memerlukan penyelesaian sebelum meneruskan.
 
+Toast Ralat memotong bacaan pembaca skrin. Setiap jenis lain disebut pada jeda seterusnya, seperti di hujung ayat.
+
 ## Keadaan Ikon Tutup
 
 ![toast-close-icon.png](/design/toast-close-icon.png)
@@ -41,8 +43,8 @@ Toast muncul selepas pengguna melakukan tindakan, menunjukkan hasil sama ada ber
 
 ![toast-progress-bar.png](/design/toast-progress-bar.png)
 
-1. Dalam senario berjaya, toast dipaparkan bersama bar kemajuan dengan animasi gelongsor ke atas dan keluar selama 200ms. Bar kemajuan bermula dari lebar 100% dan berakhir pada 0% dalam tempoh 3 saat.
-2. Toast akan ditutup secara automatik dengan animasi gelongsor ke bawah selama 200ms selepas 3 saat bersama dengan bar kemajuan.
+1. Dalam senario berjaya, toast dipaparkan bersama bar kemajuan dengan animasi gelongsor ke atas `easeoutback.medium` (400ms, lihat [Pergerakan](/docs/design/motion#token-pergerakan)). Bar kemajuan bermula dari lebar 100% dan berakhir pada 0% dalam tempoh 3 saat.
+2. Toast akan ditutup secara automatik dengan animasi gelongsor ke bawah `easeoutback.medium` selepas 3 saat bersama dengan bar kemajuan.
 
 ## Demo
 

@@ -6,9 +6,9 @@ description: Organizes information into rows and columns for easy readability. I
 ![table-anatomy.png](/design/table-anatomy.png)
 
 1. **Header**: Title of the column, providing clear context for the data beneath.
-2. **Expand column button**: Always shown in a column that can expand, so keyboard and touch users can reach it too. Clicking it expands the column horizontally, revealing longer descriptions for better readability.
+2. **Expand column button**: Always shown in a column that can expand, so keyboard and touch users can reach it too. Clicking it expands the column horizontally, revealing longer descriptions for better readability. On screens narrower than 768px, the column wraps its text instead, so all of it shows without widening the table.
 3. **Tooltip**: Hover on this icon to show tooltips. Useful to explain the role of the table column.
-4. **Sort column button**: Always shown in a column that can be sorted, so keyboard and touch users can reach it too. Clicking it toggles between ascending and descending order for easy data sorting.
+4. **Sort column button**: Always shown in a column that can be sorted, so keyboard and touch users can reach it too. Clicking it moves between ascending order, descending order and unsorted for easy data sorting.
 5. **Cell for Text**: Left-aligned by default
 6. **Cell for Button**: Contains action buttons aligned left, allowing users to take specific actions for each row.
 7. **Cell for Status Pill**: Displays a colour-coded status indicator (pill) aligned left, providing a quick visual reference for the status of each row
@@ -40,7 +40,8 @@ When expanded, keep header underlined and show collapse button.
   </video>
 </figure>
 
-By default, first click sorts the column in descending order. Then, sort in
-ascending on next click.
+By default, the first click sorts a column of numbers in descending order, highest
+first, and a column of text in ascending order, from A to Z. The next click
+reverses the order, and a third click removes the sort.
 
 When sorted, keep header underlined and show sort button.

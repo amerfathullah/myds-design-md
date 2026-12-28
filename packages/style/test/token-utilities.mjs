@@ -99,7 +99,7 @@ export function tokenUtilities() {
       "animate-collapsible-slide-up",
       "animate-shimmer",
       "animate-expire",
-      // Input OTP asks for it, but the preset never defined it
+      // Input OTP's caret; tw-animate-css defines it
       "animate-caret-blink",
     ].map((utility) => ({ utility, props: animation })),
     { utility: "origin-tooltip-origin", props: ["transformOrigin"] },

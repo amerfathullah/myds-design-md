@@ -116,7 +116,7 @@ const DemoFooter = () => {
           <div className="text-txt-black-900 flex items-center gap-x-2.5">
             <FooterLogo
               logoTitle={
-                <p className="font-poppins text-body-md font-semibold whitespace-nowrap">
+                <p className="font-heading text-body-md font-semibold whitespace-nowrap">
                   Brand name
                 </p>
               }

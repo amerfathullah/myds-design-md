@@ -924,7 +924,7 @@ export const SiteInfoComponent = () => {
       <div className="text-txt-black-900 flex items-center gap-x-2.5">
         <FooterLogo
           logoTitle={
-            <p className="font-poppins text-body-md whitespace-nowrap font-semibold">
+            <p className="font-heading text-body-md whitespace-nowrap font-semibold">
               Kementerian Digital
             </p>
           }

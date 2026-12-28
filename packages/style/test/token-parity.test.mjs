@@ -22,8 +22,8 @@ function sameValue(expected, actual) {
 }
 
 // Colour tokens that deliberately no longer resolve as they did in v1, each
-// with the issue that changed it and its colour in each theme, as `measure`
-// reads it. The v1 fixture stays as captured: it records what v1 resolved
+// with the issue that changed it, or what did, and its colour in each theme,
+// as `measure` reads it. The v1 fixture stays as captured: it records what v1 resolved
 // to, and its capture script can only measure v1 again.
 const departures = {
   // Opaque, at 3:1 or more against the page (WCAG SC 1.4.11)
@@ -44,18 +44,40 @@ const departures = {
     light: "rgba(255, 255, 255, 255)",
     dark: "rgba(0, 0, 0, 255)",
   },
+  // The warning scale's, as the other `otl-*-300` tokens take their own; v1
+  // took it from the danger scale
+  "otl-warning-300": {
+    issue: "warning scale",
+    light: "rgba(253, 224, 71, 255)",
+    dark: "rgba(161, 98, 7, 255)",
+  },
 };
 
-// Each departure's colour utilities, as tokenUtilities() writes them, such
-// as `bg-fr-primary`, with the departure it takes its colour from
-const departed = new Map(
-  Object.entries(departures).flatMap(([token, departure]) =>
+// InputOTP's caret asks for tw-animate-css's animation, which v1 never had
+const caretBlink = {
+  animationName: "caret-blink",
+  animationDuration: "1.25s",
+  animationTimingFunction: "ease-out",
+  animationIterationCount: "infinite",
+  keyframes:
+    "@keyframes caret-blink { 0%, 70%, 100% { opacity: 1; } 20%, 50% { opacity: 0; } }",
+};
+
+// Each utility that departs, as tokenUtilities() writes it, such as
+// `bg-fr-primary`, with its departure: a colour's is the same for every
+// property measured, and the caret's gives each one's value
+const departed = new Map([
+  ...Object.entries(departures).flatMap(([token, departure]) =>
     ["bg", "text", "border"].map((utility) => [
       `${utility}-${token}`,
       departure,
     ]),
   ),
-);
+  [
+    "animate-caret-blink",
+    { issue: "caret blink", light: caretBlink, dark: caretBlink },
+  ],
+]);
 
 test("every token utility DESIGN.md documents resolves as it did in v1, or to its listed departure, in both themes", async () => {
   const v1 = JSON.parse(
@@ -83,7 +105,7 @@ test("every token utility DESIGN.md documents resolves as it did in v1, or to it
     for (const theme of ["light", "dark"]) {
       for (const [prop, v1Value] of Object.entries(v1[utility][theme])) {
         const [source, expected] = departure
-          ? [departure.issue, departure[theme]]
+          ? [departure.issue, departure[theme][prop] ?? departure[theme]]
           : ["v1", v1Value];
         const actual = measured[utility][theme][prop];
         if (!sameValue(expected, actual)) {

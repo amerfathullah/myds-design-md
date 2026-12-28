@@ -243,7 +243,7 @@ const DialogBody: ForwardRefExoticComponent<DialogBodyProps> = forwardRef(
             "fixed top-[50%] left-[50%] z-[1000] box-border translate-x-[-50%] translate-y-[-50%]",
             "w-full max-w-[calc(100dvw-36px)] min-w-[300px] sm:max-w-lg",
             "flex flex-col items-start",
-            "rounded-lg shadow-lg",
+            "shadow-card rounded-lg",
             "border-otl-gray-200 border",
             "bg-bg-white",
             // Taller than the screen, it scrolls (#567). The keyboard scrolls

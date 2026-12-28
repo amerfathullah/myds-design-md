@@ -152,7 +152,7 @@
   /* Outline - Warning */
   --otl-warning-disabled: var(--_warning-800) / 0.4;
   --otl-warning-200: var(--_warning-800);
-  --otl-warning-300: var(--_danger-700);
+  --otl-warning-300: var(--_warning-700);
   /* --otl-warning-700-20: var(--_warning-700) / 0.2; */
 
   /* Ring - Primary */

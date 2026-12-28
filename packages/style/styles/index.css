@@ -111,9 +111,11 @@
   --color-bg-contrast: rgb(var(--bg-contrast));
   --color-bg-dialog: rgb(var(--bg-dialog));
   --color-bg-dialog-active: rgb(var(--bg-dialog-active));
+  --color-bg-black-950: rgb(var(--bg-black-950));
   --color-bg-black-900: rgb(var(--bg-black-900));
   --color-bg-black-800: rgb(var(--bg-black-800));
   --color-bg-black-700: rgb(var(--bg-black-700));
+  --color-bg-black-600: rgb(var(--bg-black-600));
   --color-bg-black-500: rgb(var(--bg-black-500));
   --color-bg-black-400: rgb(var(--bg-black-400));
   --color-bg-black-300: rgb(var(--bg-black-300));
@@ -223,8 +225,8 @@
     Poppins, ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
     "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
   --font-mono:
-    "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
-    "Liberation Mono", "Courier New", monospace;
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
 
   --text-heading-xl: 3.75rem;
   --text-heading-xl--line-height: 4.5rem;

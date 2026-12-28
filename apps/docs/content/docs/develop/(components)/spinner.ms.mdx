@@ -191,6 +191,29 @@ import { Button } from "@amerfathullah/myds-react/button";
   </Tab>
 </Tabs>
 
+## Kebolehcapaian
+
+`Spinner` tidak mempunyai peranan (`role`) atau nama boleh capai, jadi jika dipaparkan bersendirian, ia tidak memaklumkan apa-apa kepada pengguna pembaca skrin. Cara memaklumkannya bergantung pada apa yang ada di sebelahnya:
+
+- **Di sebelah teks yang kelihatan,** seperti dalam butang pemuatan, teks itu sudah memaklumkannya. Biarkan `Spinner` tanpa nama, kerana pembaca skrin boleh membaca "Memuatkan" dua kali.
+- **Bersendirian,** berikan `role="status"` dan `aria-label` dalam bahasa laman anda.
+
+```tsx copy title="Menamakan spinner"
+import { Button } from "@amerfathullah/myds-react/button";
+import { Spinner } from "@amerfathullah/myds-react/spinner";
+
+<>
+  {/* Teks butang memaklumkannya */}
+  <Button>
+    Memuatkan
+    <Spinner color="white" />
+  </Button>
+
+  {/* Tiada teks di sebelahnya, jadi ia perlukan nama */}
+  <Spinner role="status" aria-label="Memuatkan" />
+</>;
+```
+
 ## Props
 
 `Spinner` meneruskan `ref`nya kepada `<div>` luarnya. Dengan `show={false}` ia tidak memaparkan apa-apa, jadi ref tidak mendapat sebarang elemen.

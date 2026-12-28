@@ -198,6 +198,29 @@ import { Button } from "@amerfathullah/myds-react/button";
   </Tab>
 </Tabs>
 
+## Accessibility
+
+`Spinner` has no role or accessible name, so on its own it tells a screen reader user nothing. How you announce it depends on what is beside it:
+
+- **Beside visible text,** as in a loading button, the text says it. Leave `Spinner` without a name, or a screen reader can read "Loading" twice.
+- **On its own,** pass `role="status"` and an `aria-label` in your site's language.
+
+```tsx copy title="Naming a spinner"
+import { Button } from "@amerfathullah/myds-react/button";
+import { Spinner } from "@amerfathullah/myds-react/spinner";
+
+<>
+  {/* The button's text says it */}
+  <Button>
+    Loading
+    <Spinner color="white" />
+  </Button>
+
+  {/* No text beside it, so it needs a name */}
+  <Spinner role="status" aria-label="Loading" />
+</>;
+```
+
 ## Props
 
 `Spinner` forwards its `ref` to its outer `<div>`. With `show={false}` it renders nothing, so the ref gets no element.

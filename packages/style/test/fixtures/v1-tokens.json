@@ -1607,6 +1607,30 @@
       "borderTopColor": "rgba(39, 39, 42, 255)"
     }
   },
+  "bg-bg-black-950": {
+    "light": {
+      "backgroundColor": "transparent"
+    },
+    "dark": {
+      "backgroundColor": "transparent"
+    }
+  },
+  "text-bg-black-950": {
+    "light": {
+      "color": "rgba(0, 0, 0, 255)"
+    },
+    "dark": {
+      "color": "rgba(0, 0, 0, 255)"
+    }
+  },
+  "border-bg-black-950": {
+    "light": {
+      "borderTopColor": "rgba(228, 228, 231, 255)"
+    },
+    "dark": {
+      "borderTopColor": "rgba(228, 228, 231, 255)"
+    }
+  },
   "bg-bg-black-900": {
     "light": {
       "backgroundColor": "rgba(24, 24, 27, 255)"
@@ -1677,6 +1701,30 @@
     },
     "dark": {
       "borderTopColor": "rgba(212, 212, 216, 255)"
+    }
+  },
+  "bg-bg-black-600": {
+    "light": {
+      "backgroundColor": "transparent"
+    },
+    "dark": {
+      "backgroundColor": "transparent"
+    }
+  },
+  "text-bg-black-600": {
+    "light": {
+      "color": "rgba(0, 0, 0, 255)"
+    },
+    "dark": {
+      "color": "rgba(0, 0, 0, 255)"
+    }
+  },
+  "border-bg-black-600": {
+    "light": {
+      "borderTopColor": "rgba(228, 228, 231, 255)"
+    },
+    "dark": {
+      "borderTopColor": "rgba(228, 228, 231, 255)"
     }
   },
   "bg-bg-black-500": {
@@ -4094,22 +4142,6 @@
     }
   },
   "bg-black": {
-    "light": {
-      "backgroundColor": "transparent"
-    },
-    "dark": {
-      "backgroundColor": "transparent"
-    }
-  },
-  "bg-bg-black-600": {
-    "light": {
-      "backgroundColor": "transparent"
-    },
-    "dark": {
-      "backgroundColor": "transparent"
-    }
-  },
-  "bg-bg-black-950": {
     "light": {
       "backgroundColor": "transparent"
     },

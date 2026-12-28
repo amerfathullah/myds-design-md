@@ -51,6 +51,18 @@ const departures = {
     light: "rgba(253, 224, 71, 255)",
     dark: "rgba(161, 98, 7, 255)",
   },
+  // The guideline's own values. v1 defined both tokens but generated no class
+  // for them, so its fixture records v1's fallbacks
+  "bg-black-600": {
+    issue: "unexposed token",
+    light: "rgba(82, 82, 91, 255)",
+    dark: "rgba(161, 161, 170, 255)",
+  },
+  "bg-black-950": {
+    issue: "unexposed token",
+    light: "rgba(9, 9, 11, 255)",
+    dark: "rgba(255, 255, 255, 255)",
+  },
 };
 
 // InputOTP's caret asks for tw-animate-css's animation, which v1 never had
@@ -63,9 +75,15 @@ const caretBlink = {
     "@keyframes caret-blink { 0%, 70%, 100% { opacity: 1; } 20%, 50% { opacity: 0; } }",
 };
 
+// v1 put Roboto Mono first, which neither it nor this preset ever loaded
+const systemMono = {
+  fontFamily:
+    'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
+};
+
 // Each utility that departs, as tokenUtilities() writes it, such as
 // `bg-fr-primary`, with its departure: a colour's is the same for every
-// property measured, and the caret's gives each one's value
+// property measured, and the others give each one's value
 const departed = new Map([
   ...Object.entries(departures).flatMap(([token, departure]) =>
     ["bg", "text", "border"].map((utility) => [
@@ -77,6 +95,7 @@ const departed = new Map([
     "animate-caret-blink",
     { issue: "caret blink", light: caretBlink, dark: caretBlink },
   ],
+  ["font-mono", { issue: "system mono", light: systemMono, dark: systemMono }],
 ]);
 
 test("every token utility DESIGN.md documents resolves as it did in v1, or to its listed departure, in both themes", async () => {
@@ -131,6 +150,27 @@ async function generated(utilities) {
     selectors.has(`.${utility.replace(/[^\w-]/g, "\\$&")}`),
   );
 }
+
+test("every semantic colour token the themes define generates a class", async () => {
+  const defined = ["light", "dark"].map((theme) => {
+    const tokens = new Set();
+    postcss
+      .parse(
+        fs.readFileSync(
+          new URL(`../styles/theme/${theme}.css`, import.meta.url),
+        ),
+      )
+      .walkDecls(/^--(bg|txt|otl|fr)-/, ({ prop }) => {
+        tokens.add(prop.slice(2));
+      });
+    return [...tokens].sort();
+  });
+  assert.ok(defined[0].length > 0);
+  assert.deepEqual(defined[0], defined[1]);
+
+  const utilities = defined[0].map((token) => `bg-${token}`);
+  assert.deepEqual(await generated(utilities), utilities);
+});
 
 test("Tailwind's default palette generates no CSS", async () => {
   const offPalette = [

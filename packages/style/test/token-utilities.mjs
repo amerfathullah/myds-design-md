@@ -52,10 +52,11 @@ export function tokenUtilities() {
   // Utilities the prose of DESIGN.md documents
   const prose = [
     // Colours: primitives at an opacity, as the tags and overlays use them,
-    // and classes that DESIGN.md says the preset doesn't generate
-    ...["bg-gray-700/60", "bg-black", "bg-bg-black-600", "bg-bg-black-950"].map(
-      (utility) => ({ utility, props: ["backgroundColor"] }),
-    ),
+    // and a class that DESIGN.md says the preset doesn't generate
+    ...["bg-gray-700/60", "bg-black"].map((utility) => ({
+      utility,
+      props: ["backgroundColor"],
+    })),
     // The keywords the preset keeps next to the MYDS colours
     { utility: "bg-transparent", props: ["backgroundColor"] },
     { utility: "text-white border-current", props: ["borderTopColor"] },

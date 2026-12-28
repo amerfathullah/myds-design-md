@@ -48,6 +48,10 @@ export function tokenUtilities() {
     utility: `p-${token}`,
     props: ["paddingTop"],
   }));
+  const motion = frontMatterKeys("motion").map((token) => ({
+    utility: `animate-${token}`,
+    props: animation,
+  }));
 
   // Utilities the prose of DESIGN.md documents
   const prose = [
@@ -91,18 +95,8 @@ export function tokenUtilities() {
       utility,
       props: ["transitionDuration"],
     })),
-    ...[
-      "animate-slide-up",
-      "animate-slide-down",
-      "animate-accordion-slide-down",
-      "animate-accordion-slide-up",
-      "animate-collapsible-slide-down",
-      "animate-collapsible-slide-up",
-      "animate-shimmer",
-      "animate-expire",
-      // Input OTP's caret; tw-animate-css defines it
-      "animate-caret-blink",
-    ].map((utility) => ({ utility, props: animation })),
+    // Input OTP's caret; tw-animate-css defines it
+    { utility: "animate-caret-blink", props: animation },
     { utility: "origin-tooltip-origin", props: ["transformOrigin"] },
     // Enter and exit animations, as dropdown, select, popover, dialog and
     // tooltip combine them
@@ -136,5 +130,12 @@ export function tokenUtilities() {
     },
   ];
 
-  return [...colors, ...typography, ...rounded, ...spacing, ...prose];
+  return [
+    ...colors,
+    ...typography,
+    ...rounded,
+    ...spacing,
+    ...motion,
+    ...prose,
+  ];
 }

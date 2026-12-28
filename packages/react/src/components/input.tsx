@@ -154,7 +154,7 @@ const input_addon_cva = cva(
       size: {
         small: "py-1.5 px-3 text-body-sm",
         medium: "py-2 px-3 text-body-md",
-        large: "py-2.5 px-3.5 text-body-md",
+        large: "py-2.5 px-3.5 text-body-lg",
       },
     },
   },

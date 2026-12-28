@@ -2,7 +2,7 @@ import { createElement, type ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
-import { Input } from "./input";
+import { Input, InputAddon } from "./input";
 import { TextArea } from "./textarea";
 
 type FieldProps = Pick<
@@ -80,3 +80,23 @@ describe.each([
       );
   });
 });
+
+// The addon's text sits beside the field's, so a smaller size there shows.
+// The size is a `text-body-*` class on each
+test.each(["small", "medium", "large"] as const)(
+  "an InputAddon's text is the %s field's size",
+  (size) => {
+    const html = renderToStaticMarkup(
+      createElement(Input, {
+        size,
+        prepend: createElement(InputAddon, { id: "addon" }, "RM"),
+      }),
+    );
+    const textSize = (tag: string) =>
+      html
+        .match(new RegExp(`<${tag}\\s[^>]*>`))?.[0]
+        .match(/text-body-\w+/)?.[0];
+    expect(textSize("input")).toBeDefined();
+    expect(textSize('div(?=[^>]*id="addon")')).toBe(textSize("input"));
+  },
+);

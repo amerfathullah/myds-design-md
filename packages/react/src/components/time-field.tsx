@@ -28,7 +28,7 @@ const timefield_container_cva = cva(
       size: {
         small: "px-[10px] py-[6px] text-sm",
         medium: "px-[12px] py-[8px] text-base",
-        large: "px-[14px] py-[10px] text-lg",
+        large: "px-[14px] py-[10px] text-body-lg",
       },
     },
     defaultVariants: {

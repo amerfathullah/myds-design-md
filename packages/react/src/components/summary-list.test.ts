@@ -40,13 +40,8 @@ declare global {
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 // The header's classes, as the design description gives them: `txt-black-900`,
-// Semibold `text-xl` with `leading-[30px]`
-const headerClasses = [
-  "text-txt-black-900",
-  "text-xl",
-  "font-semibold",
-  "leading-[30px]",
-];
+// Semibold `body-xl`
+const headerClasses = ["text-txt-black-900", "text-body-xl", "font-semibold"];
 
 // Every heading in `within`, in document order, as its tag, its classes
 // (sorted, since their order doesn't change how it looks) and its text
@@ -182,12 +177,7 @@ describe("an author's props on SummaryListHeader", () => {
       ),
     );
     expect(headings(fragment)).toEqual([
-      title("h2", [
-        "text-txt-black-700",
-        "text-xl",
-        "font-semibold",
-        "leading-[30px]",
-      ]),
+      title("h2", ["text-txt-black-700", "text-body-xl", "font-semibold"]),
     ]);
   });
 
@@ -307,7 +297,7 @@ describeForwardedRefs(
 // not with `summaryList`, so a change to the helper can't change what it covers.
 const mainMarkup = [
   '<div class="space-y-6" id="list">',
-  '<h2 class="text-txt-black-900 text-xl font-semibold leading-[30px]">Title</h2>',
+  '<h2 class="text-txt-black-900 text-body-xl font-semibold">Title</h2>',
   '<table class="w-full text-sm font-medium min-h-[40px] relative mt-2"><tbody>',
   '<tr class="border-otl-gray-200 border-b">',
   '<th scope="row" class="text-txt-black-500 min-w-[190px] py-3 pr-3 align-baseline"><div class="flex items-start">Application ID</div></th>',

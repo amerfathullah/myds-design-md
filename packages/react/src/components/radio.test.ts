@@ -585,7 +585,11 @@ test("server-rendered, then hydrated, logs nothing, and each hinted radio has it
 
 // The classes the hint rendered as a `<label>` before #173
 describe.each([
-  ["small", "text-txt-black-500 text-xs", "text-xs text-otl-gray-300"],
+  [
+    "small",
+    "text-txt-black-500 text-body-xs",
+    "text-body-xs text-otl-gray-300",
+  ],
   [
     "medium",
     "text-txt-black-500 text-body-sm",

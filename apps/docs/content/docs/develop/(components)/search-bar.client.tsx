@@ -327,7 +327,7 @@ export const SearchBarControlledStateExample = ({
             <p className="text-txt-black-900 text-center">No results found</p>
           )}
           {hasQuery && results.length > 0 && (
-            <SearchBarResultsList className="max-h-[400px] overflow-y-scroll">
+            <SearchBarResultsList>
               {results.map((item) => (
                 <SearchBarResultsItem key={item.name} value={item.name}>
                   <span className="bg-primary-50 text-txt-primary rounded-full p-px">
@@ -396,7 +396,7 @@ export function SearchBarResultsExample() {
       </SearchBarInputContainer>
       <SearchBarResults open>
         {results.length > 0 && (
-          <SearchBarResultsList className="max-h-[400px] overflow-y-scroll">
+          <SearchBarResultsList>
             {results.map((item) => (
               <SearchBarResultsItem key={item.name} value={item.name}>
                 <span className="bg-primary-50 text-txt-primary rounded-full p-px">
@@ -441,7 +441,7 @@ export function SearchBarGroupedResultsExample() {
         <SearchBarSearchButton />
       </SearchBarInputContainer>
       <SearchBarResults open>
-        <SearchBarResultsList className="max-h-[400px] overflow-y-scroll">
+        <SearchBarResultsList>
           {Object.entries(groupedResults).map(([group, items]) => (
             <SearchBarResultsGroup key={group} heading={group}>
               {items.map((item) => (

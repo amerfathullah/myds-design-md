@@ -119,13 +119,14 @@ section{padding:40px 0;border-top:1px solid var(--otl-gray-200)}
 .elev-context-menu{box-shadow:var(--shadow-context-menu)}
 
 /* Button: primary-fill, primary-outline, default-outline, primary-ghost, default-ghost, danger-fill */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:fit-content;padding:6px 10px;border:1px solid transparent;border-radius:8px;font-family:var(--font-body);font-size:14px;line-height:20px;font-weight:500;text-align:center;text-decoration:none;user-select:none;outline:none;transition:color .15s var(--ease),background-color .15s var(--ease),border-color .15s var(--ease),box-shadow .15s var(--ease),transform .15s var(--ease)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:fit-content;padding:6px 10px;border:1px solid transparent;border-radius:6px;font-family:var(--font-body);font-size:14px;line-height:20px;font-weight:500;text-align:center;text-decoration:none;user-select:none;outline:none;transition:color .15s var(--ease),background-color .15s var(--ease),border-color .15s var(--ease),box-shadow .15s var(--ease),transform .15s var(--ease)}
 .btn:active{transform:translateY(.5px)}
-.btn.medium{padding:8px 12px;font-size:16px;line-height:24px}
-.btn.large{padding:10px 16px;font-size:18px;line-height:26px}
+.btn.medium{padding:8px 12px;border-radius:8px;font-size:16px;line-height:24px}
+.btn.large{padding:10px 16px;border-radius:8px;font-size:18px;line-height:26px}
 .btn.icon{padding:8px}
 .btn svg{width:16px;height:16px;flex-shrink:0}
-.btn.medium svg,.btn.large svg,.btn svg.icon20{width:20px;height:20px}
+.btn.medium svg,.btn svg.icon20{width:20px;height:20px}
+.btn.large svg{width:24px;height:24px}
 .btn-primary{background:var(--primary-600);border-color:var(--primary-600);color:var(--white);box-shadow:var(--shadow-button)}
 .btn-primary:hover:not(:disabled){background:var(--primary-700)}
 .btn-danger{background:var(--danger-600);border-color:var(--danger-600);color:var(--white);box-shadow:var(--shadow-button)}
@@ -153,7 +154,7 @@ section{padding:40px 0;border-top:1px solid var(--otl-gray-200)}
 @media print{.skiplink{display:none}}
 
 /* Tag: medium size, default mode */
-.tag{display:inline-flex;flex-shrink:0;align-items:center;justify-content:center;gap:5px;height:28px;padding:4px 8px;border:1px solid;border-radius:8px;font-size:14px;line-height:20px;font-weight:500;white-space:nowrap}
+.tag{display:inline-flex;flex-shrink:0;align-items:center;justify-content:center;gap:5px;height:28px;padding:4px 8px;border:1px solid;border-radius:6px;font-size:14px;line-height:20px;font-weight:500;white-space:nowrap}
 .tag.pill{border-radius:9999px}
 .tag-default{background:var(--bg-washed);color:var(--txt-black-500);border-color:#52525B33}
 .tag-primary{background:var(--bg-primary-50);color:var(--txt-primary);border-color:#2563EB33}
@@ -290,19 +291,19 @@ section{padding:40px 0;border-top:1px solid var(--otl-gray-200)}
 .accordion-item:first-child{margin-top:0}
 .accordion-item:focus-within{position:relative;z-index:1}
 .accordion-item:has(>summary:focus-visible){box-shadow:0 0 0 3px var(--fr-primary)}
-.accordion summary{display:flex;align-items:center;justify-content:space-between;padding:16px 0;background:var(--bg-white);color:var(--txt-black-700);font-size:16px;line-height:16px;font-weight:500;list-style:none;cursor:pointer}
+.accordion summary{display:flex;align-items:center;justify-content:space-between;padding:16px 0;background:var(--bg-white);color:var(--txt-black-700);font-size:16px;line-height:24px;font-weight:500;list-style:none;cursor:pointer}
 .accordion summary::-webkit-details-marker{display:none}
 .accordion summary:hover{color:var(--txt-black-900);text-decoration:underline;text-underline-position:from-font}
 .accordion summary:focus-visible{outline:none;text-decoration:underline;text-underline-position:from-font}
 .accordion details[open]>summary{color:var(--txt-black-900)}
-.accordion summary svg{flex-shrink:0;width:20px;height:20px;color:var(--txt-black-500);transition:transform .3s ease-in-out}
+.accordion summary svg{flex-shrink:0;width:20px;height:20px;color:var(--txt-black-500);transition:transform .2s ease-in-out}
 .accordion details[open]>summary svg{transform:rotate(180deg)}
 .accordion-content{padding:0 36px 16px 0;color:var(--txt-black-700);font-size:14px;line-height:20px}
 
 /* Table with a checkbox selection column */
 .table-wrap{position:relative;width:100%;overflow:auto}
 .table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;line-height:20px}
-.table th{min-height:30px;padding:12px 12px 12px 0;border-bottom:2px solid var(--otl-gray-200);color:var(--txt-black-500);font-size:12px;line-height:16px;font-weight:500;text-align:left;vertical-align:middle;white-space:nowrap}
+.table th{min-height:30px;padding:12px 12px 12px 0;border-bottom:2px solid var(--otl-gray-200);color:var(--txt-black-500);font-size:12px;line-height:18px;font-weight:500;text-align:left;vertical-align:middle;white-space:nowrap}
 .table td{padding:6px 12px 6px 0;border-bottom:1px solid var(--otl-gray-200);color:var(--txt-black-900);font-size:14px;line-height:33.11px;vertical-align:middle;white-space:nowrap}
 .table .select-col{width:32px;padding-left:4px}
 .table .checkbox{display:block}
@@ -316,7 +317,7 @@ section{padding:40px 0;border-top:1px solid var(--otl-gray-200)}
 
 /* Dialog over its overlay */
 .dialog-demo{position:relative;display:grid;place-items:center;min-height:320px;margin-top:24px;padding:32px 18px;overflow:hidden;border-radius:12px;background:var(--bg-black-100)}
-.dialog-demo::before{content:"";position:absolute;inset:0;background:#3F3F4699}
+.dialog-demo::before{content:"";position:absolute;inset:0;background:#00000080}
 .dialog{position:relative;display:flex;flex-direction:column;align-items:flex-start;width:100%;min-width:300px;max-width:512px;border:1px solid var(--otl-gray-200);border-radius:12px;background:var(--bg-white);box-shadow:var(--shadow-card)}
 .dialog-header{display:flex;flex-direction:column;width:100%;margin-bottom:24px;padding:24px 24px 18px;border-bottom:1px solid var(--otl-gray-200)}
 .dialog-title{padding-right:40px;font-family:var(--font-body);font-size:18px;line-height:26px;font-weight:600;color:var(--txt-black-900)}
@@ -388,7 +389,7 @@ section{padding:40px 0;border-top:1px solid var(--otl-gray-200)}
 /* Copy toast: Toast tokens and geometry, message variant */
 .toast-viewport{position:fixed;right:0;bottom:0;z-index:99;display:flex;flex-direction:column;width:100%;padding:18px;pointer-events:none}
 @media (min-width:640px){.toast-viewport{padding:24px}}
-@media (min-width:768px){.toast-viewport{max-width:384px}}
+@media (min-width:768px){.toast-viewport{width:fit-content;min-width:348px;max-width:648px}}
 .toast{display:none;width:100%;padding:12px;border:1px solid var(--bg-washed-active);border-radius:8px;background:var(--bg-dialog-active);box-shadow:var(--shadow-card);color:var(--txt-black-700);font-size:14px;line-height:20px;font-weight:600}
 .toast.show{display:flex}
 
@@ -567,11 +568,19 @@ section{padding:40px 0;border-top:1px solid var(--otl-gray-200)}
 <div class="type-row"><div class="type-label"><b>heading-sm</b><br><code>30px / 38px</code></div><div class="type-sample heading" style="font-size:30px;line-height:38px">The quick brown fox jumps.</div></div>
 <div class="type-row"><div class="type-label"><b>heading-xs</b><br><code>24px / 32px</code></div><div class="type-sample heading" style="font-size:24px;line-height:32px">The quick brown fox jumps.</div></div>
 <div class="type-row"><div class="type-label"><b>heading-2xs</b><br><code>20px / 28px</code></div><div class="type-sample heading" style="font-size:20px;line-height:28px">The quick brown fox jumps.</div></div>
-<div class="type-row"><div class="type-label"><b>body-xl</b><br><code>20px / 30px</code></div><div class="type-sample body" style="font-size:20px;line-height:30px">The quick brown fox jumps.</div></div>
+<div class="type-row"><div class="type-label"><b>heading-3xs</b><br><code>16px / 24px</code></div><div class="type-sample heading" style="font-size:16px;line-height:24px">The quick brown fox jumps.</div></div>
+<div class="type-row"><div class="type-label"><b>heading-4xs</b><br><code>14px / 20px</code></div><div class="type-sample heading" style="font-size:14px;line-height:20px">The quick brown fox jumps.</div></div>
+<div class="type-row"><div class="type-label"><b>body-6xl</b><br><code>60px / 72px</code></div><div class="type-sample body" style="font-size:60px;line-height:72px">The quick brown fox jumps.</div></div>
+<div class="type-row"><div class="type-label"><b>body-5xl</b><br><code>48px / 60px</code></div><div class="type-sample body" style="font-size:48px;line-height:60px">The quick brown fox jumps.</div></div>
+<div class="type-row"><div class="type-label"><b>body-4xl</b><br><code>36px / 44px</code></div><div class="type-sample body" style="font-size:36px;line-height:44px">The quick brown fox jumps.</div></div>
+<div class="type-row"><div class="type-label"><b>body-3xl</b><br><code>30px / 38px</code></div><div class="type-sample body" style="font-size:30px;line-height:38px">The quick brown fox jumps.</div></div>
+<div class="type-row"><div class="type-label"><b>body-2xl</b><br><code>24px / 32px</code></div><div class="type-sample body" style="font-size:24px;line-height:32px">The quick brown fox jumps.</div></div>
+<div class="type-row"><div class="type-label"><b>body-xl</b><br><code>20px / 28px</code></div><div class="type-sample body" style="font-size:20px;line-height:28px">The quick brown fox jumps.</div></div>
 <div class="type-row"><div class="type-label"><b>body-lg</b><br><code>18px / 26px</code></div><div class="type-sample body" style="font-size:18px;line-height:26px">The quick brown fox jumps.</div></div>
 <div class="type-row"><div class="type-label"><b>body-md</b><br><code>16px / 24px</code></div><div class="type-sample body" style="font-size:16px;line-height:24px">The quick brown fox jumps.</div></div>
 <div class="type-row"><div class="type-label"><b>body-sm</b><br><code>14px / 20px</code></div><div class="type-sample body" style="font-size:14px;line-height:20px">The quick brown fox jumps.</div></div>
 <div class="type-row"><div class="type-label"><b>body-xs</b><br><code>12px / 18px</code></div><div class="type-sample body" style="font-size:12px;line-height:18px">The quick brown fox jumps.</div></div>
+<div class="type-row"><div class="type-label"><b>body-2xs</b><br><code>10px / 12px</code></div><div class="type-sample body" style="font-size:10px;line-height:12px">The quick brown fox jumps.</div></div>
 </div>
 <div class="grid-2">
 <div class="card"><h3>Spacing</h3><div class="scale">
@@ -679,7 +688,7 @@ section{padding:40px 0;border-top:1px solid var(--otl-gray-200)}
 <div class="field"><label class="label" for="t-invalid">Time, invalid</label><div class="datefield"><svg aria-hidden="true"><use href="#i-clock"/></svg><input type="time" id="t-invalid" value="23:45" step="60" aria-invalid="true"></div></div>
 <div class="field"><label class="label" for="t-invalid-focus">Time, invalid and focused</label><div class="datefield specimen-focus"><svg aria-hidden="true"><use href="#i-clock"/></svg><input type="time" id="t-invalid-focus" value="23:45" step="60" aria-invalid="true"></div></div>
 </div>
-<p class="note">The focused samples show <code>date-field-segment-active</code> and <code>time-field-segment-active</code>: primitive <code>primary-600</code> with <code>white</code> text, which Chromium also paints on whichever segment has focus. Firefox shows neither: the samples have no fill, and a focused segment shows the browser's own highlight, as in the library (a Defect). An invalid field, one whose input has <code>aria-invalid="true"</code>, has the <code>bg-danger-600</code> border at rest and adds the <code>fr-danger</code> ring only while focused.</p>
+<p class="note">The focused samples show <code>date-field-segment-active</code> and <code>time-field-segment-active</code>: primitive <code>primary-600</code> with <code>white</code> text, which Chromium also paints on whichever segment has focus. Firefox shows neither: the samples have no fill, and a focused segment shows the browser's own highlight, as in the library. An invalid field, one whose input has <code>aria-invalid="true"</code>, has the <code>bg-danger-600</code> border at rest and adds the <code>fr-danger</code> ring only while focused.</p>
 </div>
 </div>
 </section>

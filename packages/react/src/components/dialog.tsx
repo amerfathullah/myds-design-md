@@ -147,6 +147,12 @@ interface DialogBodyProps
     DialogBodyContextProps {
   hideClose?: boolean;
   /**
+   * How wide the dialog can get: `default` stops at 512px, and `large`, for a
+   * form, at 800px. Either leaves 18px on each side of a narrower screen.
+   * @default "default"
+   */
+  size?: "default" | "large";
+  /**
    * Accessible name of the close button DialogBody renders. Screen readers
    * announce it; it isn't shown. Set it in your site's language.
    * @default "Close"
@@ -188,6 +194,7 @@ const DialogBody: ForwardRefExoticComponent<DialogBodyProps> = forwardRef(
       className,
       children,
       hideClose = false,
+      size = "default",
       dismissible = true,
       onDismiss,
       closeLabel = "Close",
@@ -232,7 +239,7 @@ const DialogBody: ForwardRefExoticComponent<DialogBodyProps> = forwardRef(
           className={clx(
             "fixed inset-0 z-[900]",
             "h-full w-full",
-            "bg-gray-700/60",
+            "bg-[#00000080]",
             "data-[state=open]:animate-in data-[state=open]:fade-in-0",
             "data-[state=closed]:animate-out data-[state=closed]:fade-out-0",
           )}
@@ -241,7 +248,11 @@ const DialogBody: ForwardRefExoticComponent<DialogBodyProps> = forwardRef(
           ref={setContent}
           className={clx(
             "fixed top-[50%] left-[50%] z-[1000] box-border translate-x-[-50%] translate-y-[-50%]",
-            "w-full max-w-[calc(100dvw-36px)] min-w-[300px] sm:max-w-lg",
+            "w-full max-w-[calc(100dvw-36px)] min-w-[300px]",
+            // `large` is wider than the smallest screens `sm:` covers
+            size === "large"
+              ? "sm:max-w-[min(800px,calc(100dvw-36px))]"
+              : "sm:max-w-lg",
             "flex flex-col items-start",
             "shadow-card rounded-lg",
             "border-otl-gray-200 border",

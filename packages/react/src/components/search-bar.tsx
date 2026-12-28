@@ -704,13 +704,14 @@ SearchBarResults.displayName = "SearchBarResults";
  * Uses cmdk's Command.List API. Screen readers announce the list as
  * "Suggestions"; pass an `aria-label` to name it in your site's language.
  * While it's mounted, SearchBarInput's `aria-controls` names it, and the
- * input is expanded unless the SearchBarResults around it is closed.
+ * input is expanded unless the SearchBarResults around it is closed. Past
+ * 400px high it scrolls; a `max-h-*` in `className` changes that.
  * @see https://github.com/pacocoursey/cmdk#list-cmdk-list
  */
 export const SearchBarResultsList: ForwardRefExoticComponent<
   ComponentProps<typeof Command.List>
 > = forwardRef(
-  ({ children, "aria-label": ariaLabel, label, ...props }, ref) => {
+  ({ children, "aria-label": ariaLabel, label, className, ...props }, ref) => {
     const { parts } = useContext(SearchBarContext);
     const { open } = useContext(SearchBarResultsContext);
     const hiddenOption = useRef<HTMLDivElement>(null);
@@ -733,6 +734,7 @@ export const SearchBarResultsList: ForwardRefExoticComponent<
       <Command.List
         ref={ref}
         label={ariaLabel ?? label ?? "Suggestions"}
+        className={clx("max-h-[400px] overflow-y-auto", className)}
         {...props}
       >
         {/* The hidden `--` option, which holds cmdk's selection while nothing

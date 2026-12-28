@@ -124,7 +124,7 @@ for (const width of [390, 1280])
         { group, width },
       ));
 
-test("each chevron still turns in the time it did: Accordion's 300ms, the others' 150ms", () =>
+test("each chevron turns in its own time: Accordion's 200ms, as its content opens in (ADR-0026), the others' 150ms", () =>
   withPage(
     async (page, triggers) => {
       const durations = {};
@@ -139,8 +139,8 @@ test("each chevron still turns in the time it did: Accordion's 300ms, the others
         "dropdown open": "0.15s",
         "masthead closed": "0.15s",
         "masthead open": "0.15s",
-        "accordion closed": "0.3s",
-        "accordion open": "0.3s",
+        "accordion closed": "0.2s",
+        "accordion open": "0.2s",
       });
     },
     { group: false, width: 1280 },

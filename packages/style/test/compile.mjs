@@ -23,12 +23,13 @@ async function tailwind(css, from) {
 
 /**
  * @param {string} sources `@source` directives; relative paths resolve from the package directory
- * @param {{ prefix?: string }} [options] `prefix` imports Tailwind with `prefix(<prefix>)`
+ * @param {{ prefix?: string, before?: string }} [options] `prefix` imports Tailwind with `prefix(<prefix>)`; `before` is CSS of the consumer's that comes before the main entry
  * @returns {Promise<string>} the compiled stylesheet
  */
-export function compile(sources, { prefix } = {}) {
+export function compile(sources, { prefix, before = "" } = {}) {
   return tailwind(
     `@import "tailwindcss" source(none)${prefix ? ` prefix(${prefix})` : ""};
+${before}
 @import "./${exports["."].style.replace(/^\.\//, "")}";
 ${sources}`,
     `${packageDir}consumer.css`,

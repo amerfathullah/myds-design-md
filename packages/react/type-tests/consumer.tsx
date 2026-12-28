@@ -939,6 +939,18 @@ export const DatePickerNames = () => (
   </>
 );
 
+// DialogBody's `size` is `default` or `large`. An alert dialog has one width.
+export const DialogSizes = () => (
+  <>
+    <DialogBody size="large" />
+    <DialogBody size="default" />
+    {/* @ts-expect-error `size` is default or large */}
+    <DialogBody size="small" />
+    {/* @ts-expect-error an AlertDialogContent takes no `size` */}
+    <AlertDialogContent size="large" />
+  </>
+);
+
 // DialogBody, AlertDialogContent and Pill take `closeLabel` for the close
 // button they render, and AutoToast takes `viewportLabel` and `announceLabel`
 // for its region and the word before each announcement. SearchBarResultsList

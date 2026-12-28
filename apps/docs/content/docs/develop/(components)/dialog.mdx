@@ -371,6 +371,64 @@ You can attach a callback function to the `onDismiss` prop. It runs when the use
   </Tab>
 </Tabs>
 
+### Size
+
+A dialog is as wide as the screen allows, with 18px on each side, up to 512px. For a dialog that holds a form, set `size` to `large` at `DialogBody`, which takes it up to 800px.
+
+<Tabs items={["Preview", "Code"]}>
+  <Tab value="Preview">
+    <div className="not-prose flex flex-col items-center">
+      <Dialog>
+        <DialogTrigger>
+          <Button variant="primary-fill">Open Large Dialog</Button>
+        </DialogTrigger>
+        <DialogBody size="large">
+          <DialogHeader border>
+            <DialogTitle>Your details</DialogTitle>
+          </DialogHeader>
+          <DialogContent>
+            <DialogDescription>Place the form here.</DialogDescription>
+          </DialogContent>
+          <DialogFooter border>
+            <DialogClose>
+              <Button variant="default-outline">Cancel</Button>
+            </DialogClose>
+            <DialogClose>
+              <Button variant="primary-fill">Save</Button>
+            </DialogClose>
+          </DialogFooter>
+        </DialogBody>
+      </Dialog>
+    </div>
+
+  </Tab>
+  <Tab value="Code">
+```tsx
+<Dialog>
+  <DialogTrigger>
+    <Button variant="primary-fill">Open Large Dialog</Button>
+  </DialogTrigger>
+  <DialogBody size="large">
+    <DialogHeader border>
+      <DialogTitle>Your details</DialogTitle>
+    </DialogHeader>
+    <DialogContent>
+      <DialogDescription>Place the form here.</DialogDescription>
+    </DialogContent>
+    <DialogFooter border>
+      <DialogClose>
+        <Button variant="default-outline">Cancel</Button>
+      </DialogClose>
+      <DialogClose>
+        <Button variant="primary-fill">Save</Button>
+      </DialogClose>
+    </DialogFooter>
+  </DialogBody>
+</Dialog>
+```
+  </Tab>
+</Tabs>
+
 ### Border
 
 Border can be added to the `DialogHeader` and `DialogFooter` by setting the `border` prop to `true`.
@@ -725,6 +783,12 @@ Always include a `DialogTitle`. `DialogBody` renders a dialog named by its title
         "Whether a press outside the dialog closes it. Escape, the close button and every DialogClose close it either way.",
       type: "boolean",
       default: "true",
+    },
+    size: {
+      description:
+        "How wide the dialog can get: 512px, or 800px with `large`, for a form.",
+      type: '"default" | "large"',
+      default: '"default"',
     },
     hideClose: {
       description: "Hide the default dismiss button",

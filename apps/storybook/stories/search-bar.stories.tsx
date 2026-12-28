@@ -162,7 +162,7 @@ const DemoBasicSearchBar = (props: ComponentProps<typeof SearchBar>) => {
             <p className="text-txt-black-900 text-center">No results found</p>
           )}
           {hasQuery && results.length > 0 && (
-            <SearchBarResultsList className="max-h-[400px] overflow-y-scroll">
+            <SearchBarResultsList>
               {results.map((item) => (
                 <SearchBarResultsItem
                   key={item.name}
@@ -245,7 +245,7 @@ const DemoGroupedSearchBar = (props: ComponentProps<typeof SearchBar>) => {
             <p className="text-txt-black-900 text-center">No results found</p>
           )}
           {hasQuery && results.length > 0 && (
-            <SearchBarResultsList className="max-h-[400px] overflow-y-scroll">
+            <SearchBarResultsList>
               {Object.entries(groupedResults).map(([group, items]) => (
                 <SearchBarResultsGroup key={group} heading={group}>
                   {items.map((item) => (

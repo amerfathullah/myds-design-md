@@ -31,7 +31,7 @@ const tag_cva = cva(
       },
       mode: {
         pill: "rounded-full",
-        default: "rounded-md",
+        default: "rounded-sm",
       },
     },
     defaultVariants: {

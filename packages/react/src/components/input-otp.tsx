@@ -73,7 +73,7 @@ InputOTP.displayName = "InputOTP";
 
 const slot_cva = cva(
   [
-    "relative flex h-[68px] w-[50px] items-center justify-center rounded-md border bg-bg-white text-4xl font-medium text-txt-black-900 transition-all",
+    "relative flex h-[68px] w-[50px] items-center justify-center rounded-md border bg-bg-white text-heading-md font-medium text-txt-black-900 transition-all",
     // The slots take the error and disabled styling from InputOTP's own
     // input, which input-otp marks data-input-otp and wraps in a div in the
     // container: its aria-invalid, which the invalid prop sets, and its

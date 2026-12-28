@@ -331,10 +331,13 @@ async function readEdges(
       };
       return Object.fromEntries(
         boxes.map(({ name, size, ...box }) => {
-          const left = Math.ceil(box.left * pixelRatio);
-          const top = Math.ceil(box.top * pixelRatio);
-          const right = Math.floor(box.right * pixelRatio);
-          const bottom = Math.floor(box.bottom * pixelRatio);
+          // The whole CSS pixels in the box. An addon's text can put its
+          // edge between two, and Chromium draws the line from one of them,
+          // so the wrapper's own border can show in the part of a pixel left.
+          const left = Math.ceil(box.left) * pixelRatio;
+          const top = Math.ceil(box.top) * pixelRatio;
+          const right = Math.floor(box.right) * pixelRatio;
+          const bottom = Math.floor(box.bottom) * pixelRatio;
           const x = Math.round((left + right) / 2);
           const y = Math.round((top + bottom) / 2);
           // From 4px outside the line to 4px inside it

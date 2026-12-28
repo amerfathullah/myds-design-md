@@ -116,7 +116,7 @@ import {
             <p className="text-txt-black-900 text-center">No results found</p>
           )}
           {hasQuery && results.length > 0 && (
-            <SearchBarResultsList className="max-h-[400px] overflow-y-scroll">
+            <SearchBarResultsList>
               {results.map((item) => (
                 <SearchBarResultsItem key={item.name} value={item.name}>
                   <span className="bg-primary-50 text-txt-primary rounded-full p-px">
@@ -508,7 +508,7 @@ Anda boleh menunjukkan hasil carian atau cadangan dengan komponen `SearchBarResu
         <SearchBarSearchButton />
       </SearchBarInputContainer>
       <SearchBarResults open>
-        <SearchBarResultsList className="max-h-[400px] overflow-y-scroll">
+        <SearchBarResultsList>
           {results.map((item) => (
             <SearchBarResultsItem key={item.name} value={item.name}>
               <span className="bg-primary-50 text-txt-primary rounded-full p-px">
@@ -562,7 +562,7 @@ Anda juga boleh mengumpulkan hasil dengan komponen `SearchBarResultsGroup`:
       <SearchBarSearchButton />
     </SearchBarInputContainer>
     <SearchBarResults open>
-      <SearchBarResultsList className="max-h-[400px] overflow-y-scroll">
+      <SearchBarResultsList>
         {Object.entries(groupedResults).map(([group, items]) => (
           <SearchBarResultsGroup key={group} heading={group}>
             {items.map((item) => (
@@ -688,7 +688,7 @@ Contoh ini juga meletakkan "No results found" dalam elemen `role="status"`, yang
             <p className="text-txt-black-900 text-center">No results found</p>
           )}
           {hasQuery && results.length > 0 && (
-            <SearchBarResultsList className="max-h-[400px] overflow-y-scroll">
+            <SearchBarResultsList>
               {results.map((item) => (
                 <SearchBarResultsItem key={item.name} value={item.name}>
                   <span className="bg-primary-50 text-txt-primary rounded-full p-px">
@@ -812,6 +812,8 @@ type={{
 ### SearchBarResultsList
 
 `SearchBarResultsList` disarikan daripada `Command.List` cmdk. Sila rujuk rujukan API dalam [dokumentasi ini](https://github.com/pacocoursey/cmdk#list-cmdk-list)
+
+Senarai ini membesar sehingga setinggi 400px, kemudian boleh ditatal. Untuk mengubahnya, hantar kelas `max-h-*`, contohnya `className="max-h-[240px]"`.
 
 Nama boleh capainya ialah "Suggestions" secara lalai. Hantar `aria-label` untuk menggantikannya, contohnya `aria-label="Cadangan"`. Prop `label` cmdk juga menamakannya, tetapi `aria-label` diutamakan jika anda menghantar kedua-duanya.
 

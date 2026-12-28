@@ -52,7 +52,7 @@ const AccordionTrigger = React.forwardRef<
       // one (#432).
       {...(disabled && { disabled })}
       className={clx(
-        "text-txt-black-700 font-body bg-bg-white hover:text-txt-black-900 data-[state=open]:text-txt-black-900 group flex flex-1 cursor-pointer items-center justify-between py-4 text-base font-medium leading-none hover:underline",
+        "text-txt-black-700 font-body bg-bg-white hover:text-txt-black-900 data-[state=open]:text-txt-black-900 group text-body-md flex flex-1 cursor-pointer items-center justify-between py-4 font-medium hover:underline",
         "focus-visible:underline focus-visible:outline-hidden",
         // The disabled look follows the button's own `:disabled`, which
         // `disabled` on Accordion, AccordionItem or AccordionTrigger, or a
@@ -72,7 +72,7 @@ const AccordionTrigger = React.forwardRef<
           consumer's element of that group can set off. So it stays a direct
           child of the button. */}
       <ChevronDownIcon
-        className="text-txt-black-500 [:disabled>&]:text-txt-black-disabled transition-transform duration-300 ease-in-out [[data-state=open]>&]:rotate-180"
+        className="text-txt-black-500 [:disabled>&]:text-txt-black-disabled transition-transform duration-200 ease-in-out [[data-state=open]>&]:rotate-180"
         aria-hidden
       />
     </AccordionBase.Trigger>
@@ -86,14 +86,14 @@ const AccordionContent = React.forwardRef<
 >(({ children, className, ...props }, forwardedRef) => (
   <AccordionBase.Content
     className={clx(
-      "text-txt-black-700 font-body text-body-sm relative overflow-hidden font-normal transition-all duration-300",
+      "text-txt-black-700 font-body text-body-sm relative overflow-hidden font-normal transition-all duration-200",
       "data-[state=open]:animate-accordion-slide-down data-[state=closed]:animate-accordion-slide-up",
       "data-[state=closed]:opacity-0 data-[state=open]:opacity-100",
     )}
     {...props}
     ref={forwardedRef}
   >
-    <div className={clx("overflow-hidden pb-4 pr-9", className)}>
+    <div className={clx("overflow-hidden pr-9 pb-4", className)}>
       {children}
     </div>
   </AccordionBase.Content>

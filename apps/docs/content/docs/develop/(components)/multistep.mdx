@@ -1,0 +1,265 @@
+---
+title: Multistep
+description: The steps of a form or flow, and how far through them the person is.
+---
+
+import { Quicklinks } from "@/components/quicklinks";
+import { TypeTable } from "fumadocs-ui/components/type-table";
+import { Tab, Tabs } from "fumadocs-ui/components/tabs";
+import {
+  Multistep,
+  MultistepDescription,
+  MultistepItem,
+  MultistepTitle,
+} from "@amerfathullah/myds-react/multistep";
+
+<Tabs items={["Preview", "Code"]}>
+  <Tab value="Preview" className="not-prose">
+    <Multistep current={2} aria-label="Your application">
+      <MultistepItem>
+        <MultistepTitle href="#account">Account</MultistepTitle>
+        <MultistepDescription>Your email and password</MultistepDescription>
+      </MultistepItem>
+      <MultistepItem>
+        <MultistepTitle href="#details">Your details</MultistepTitle>
+        <MultistepDescription>As on your MyKad</MultistepDescription>
+      </MultistepItem>
+      <MultistepItem>
+        <MultistepTitle href="#documents">Documents</MultistepTitle>
+        <MultistepDescription>Optional</MultistepDescription>
+      </MultistepItem>
+      <MultistepItem>
+        <MultistepTitle href="#review">Review</MultistepTitle>
+      </MultistepItem>
+    </Multistep>
+  </Tab>
+  <Tab value="Code">
+
+```tsx
+import {
+  Multistep,
+  MultistepDescription,
+  MultistepItem,
+  MultistepTitle,
+} from "@amerfathullah/myds-react/multistep";
+
+<Multistep current={2} aria-label="Your application">
+  <MultistepItem>
+    <MultistepTitle href="#account">Account</MultistepTitle>
+    <MultistepDescription>Your email and password</MultistepDescription>
+  </MultistepItem>
+  <MultistepItem>
+    <MultistepTitle href="#details">Your details</MultistepTitle>
+    <MultistepDescription>As on your MyKad</MultistepDescription>
+  </MultistepItem>
+  <MultistepItem>
+    <MultistepTitle href="#documents">Documents</MultistepTitle>
+    <MultistepDescription>Optional</MultistepDescription>
+  </MultistepItem>
+  <MultistepItem>
+    <MultistepTitle href="#review">Review</MultistepTitle>
+  </MultistepItem>
+</Multistep>;
+```
+
+  </Tab>
+</Tabs>
+
+<Quicklinks
+  links={{
+    source:
+      "https://github.com/amerfathullah/myds-design-md/blob/main/packages/react/src/components/multistep.tsx",
+  }}
+/>
+
+## Usage
+
+```ts copy title="Import"
+import {
+  Multistep,
+  MultistepDescription,
+  MultistepItem,
+  MultistepTitle,
+} from "@amerfathullah/myds-react/multistep";
+```
+
+```tsx copy title="Anatomy"
+export default () => (
+  <Multistep current={1}>
+    <MultistepItem>
+      <MultistepTitle />
+      <MultistepDescription />
+    </MultistepItem>
+  </Multistep>
+);
+```
+
+Use it over a form or flow, sometimes called a stepper or wizard, that people go through in order. For parts they can do in any order, use a [Task list](/docs/develop/task-list).
+
+It only shows progress: your app keeps the current step, shows its fields and has the buttons that go on. Name the list with `aria-label`, or `aria-labelledby` pointing at a heading. The current step has `aria-current="step"`, and a screen reader hears "Completed" after each step before it. Once every step is done, take the person to a page that says so, such as one with a [Panel](/docs/develop/panel).
+
+Below 768px, it shows "Step 2 of 4" and the current step's title over a bar for each step. A screen reader still has every title.
+
+## Examples
+
+### Going back
+
+Give a title an `href` and it links back to its step once the person is past it. The current step and those after it stay plain text, so you can give every step its `href`. If your app keeps the step in state, put a `<button>` in the title with `asChild`:
+
+```tsx
+<Multistep current={current} aria-label="Your application">
+  <MultistepItem>
+    <MultistepTitle asChild>
+      <button type="button" onClick={() => setCurrent(1)}>
+        Account
+      </button>
+    </MultistepTitle>
+  </MultistepItem>
+  <MultistepItem>
+    <MultistepTitle>Your details</MultistepTitle>
+  </MultistepItem>
+</Multistep>
+```
+
+Put the step's name directly inside the `<button>` or link, because that's all that shows while the title is plain text.
+
+Once the person has gone back, the button they pressed is plain text again, so focus moves to the next control on the page. To put it elsewhere, such as on the step's heading, move it yourself after the step changes.
+
+### A step with an error
+
+Set `invalid` on a step that needs correcting. It takes a warning icon, and a screen reader hears "Error".
+
+<Tabs items={["Preview", "Code"]}>
+  <Tab value="Preview" className="not-prose">
+    <Multistep current={4} aria-label="Your application">
+      <MultistepItem>
+        <MultistepTitle href="#account">Account</MultistepTitle>
+      </MultistepItem>
+      <MultistepItem invalid>
+        <MultistepTitle href="#details">Your details</MultistepTitle>
+      </MultistepItem>
+      <MultistepItem>
+        <MultistepTitle href="#documents">Documents</MultistepTitle>
+      </MultistepItem>
+      <MultistepItem>
+        <MultistepTitle href="#review">Review</MultistepTitle>
+      </MultistepItem>
+    </Multistep>
+  </Tab>
+  <Tab value="Code">
+
+```tsx
+import {
+  Multistep,
+  MultistepItem,
+  MultistepTitle,
+} from "@amerfathullah/myds-react/multistep";
+
+<Multistep current={4} aria-label="Your application">
+  <MultistepItem>
+    <MultistepTitle href="#account">Account</MultistepTitle>
+  </MultistepItem>
+  <MultistepItem invalid>
+    <MultistepTitle href="#details">Your details</MultistepTitle>
+  </MultistepItem>
+  <MultistepItem>
+    <MultistepTitle href="#documents">Documents</MultistepTitle>
+  </MultistepItem>
+  <MultistepItem>
+    <MultistepTitle href="#review">Review</MultistepTitle>
+  </MultistepItem>
+</Multistep>;
+```
+
+  </Tab>
+</Tabs>
+
+### In another language
+
+Give its own texts in your page's language:
+
+```tsx
+<Multistep
+  current={2}
+  aria-label="Permohonan anda"
+  progressLabel="Langkah 2 daripada 4"
+  completedLabel="Selesai"
+  invalidLabel="Ralat"
+>
+  <MultistepItem>
+    <MultistepTitle>Akaun</MultistepTitle>
+  </MultistepItem>
+  …
+</Multistep>
+```
+
+## Props
+
+### Multistep
+
+It also accepts every `<ol>` prop.
+
+<TypeTable
+  type={{
+    current: {
+      description:
+        "The number of the step the person is on, from 1 to how many there are",
+      type: "number",
+      required: true,
+    },
+    progressLabel: {
+      description:
+        "How far the person is, shown over the current step's title below 768px",
+      type: "string",
+      default: '"Step 2 of 4"',
+    },
+    completedLabel: {
+      description: "What a screen reader hears of each completed step",
+      type: "string",
+      default: '"Completed"',
+    },
+    invalidLabel: {
+      description: "What a screen reader hears of each invalid step",
+      type: "string",
+      default: '"Error"',
+    },
+  }}
+/>
+
+### MultistepItem
+
+It also accepts every `<li>` prop.
+
+<TypeTable
+  type={{
+    invalid: {
+      description: "Whether something in the step needs correcting",
+      type: "boolean",
+      default: "false",
+    },
+  }}
+/>
+
+### MultistepTitle
+
+It also accepts every `<a>` prop.
+
+<TypeTable
+  type={{
+    href: {
+      description:
+        "The address of the step. It's a link only once the person is past the step.",
+      type: "string",
+    },
+    asChild: {
+      description:
+        "Renders its child, such as a router's link or a `<button>`, in place of the `<a>`. Put the step's name in the child.",
+      type: "boolean",
+      default: "false",
+    },
+  }}
+/>
+
+### MultistepDescription
+
+It accepts every `<p>` prop.

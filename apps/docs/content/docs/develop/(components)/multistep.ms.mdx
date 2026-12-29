@@ -1,0 +1,272 @@
+---
+title: Multistep
+description: Langkah-langkah dalam borang atau aliran, dan sejauh mana pengguna telah melaluinya.
+---
+
+import { Quicklinks } from "@/components/quicklinks";
+import { TypeTable } from "fumadocs-ui/components/type-table";
+import { Tab, Tabs } from "fumadocs-ui/components/tabs";
+import {
+  Multistep,
+  MultistepDescription,
+  MultistepItem,
+  MultistepTitle,
+} from "@amerfathullah/myds-react/multistep";
+
+<Tabs items={["Pratonton", "Kod"]}>
+  <Tab value="Pratonton" className="not-prose">
+    <Multistep
+      current={2}
+      aria-label="Permohonan anda"
+      progressLabel="Langkah 2 daripada 4"
+      completedLabel="Selesai"
+    >
+      <MultistepItem>
+        <MultistepTitle href="#account">Akaun</MultistepTitle>
+        <MultistepDescription>Emel dan kata laluan anda</MultistepDescription>
+      </MultistepItem>
+      <MultistepItem>
+        <MultistepTitle href="#details">Butiran anda</MultistepTitle>
+        <MultistepDescription>Seperti dalam MyKad</MultistepDescription>
+      </MultistepItem>
+      <MultistepItem>
+        <MultistepTitle href="#documents">Dokumen</MultistepTitle>
+        <MultistepDescription>Pilihan</MultistepDescription>
+      </MultistepItem>
+      <MultistepItem>
+        <MultistepTitle href="#review">Semak</MultistepTitle>
+      </MultistepItem>
+    </Multistep>
+  </Tab>
+  <Tab value="Kod">
+
+```tsx
+import {
+  Multistep,
+  MultistepDescription,
+  MultistepItem,
+  MultistepTitle,
+} from "@amerfathullah/myds-react/multistep";
+
+<Multistep
+  current={2}
+  aria-label="Permohonan anda"
+  progressLabel="Langkah 2 daripada 4"
+  completedLabel="Selesai"
+>
+  <MultistepItem>
+    <MultistepTitle href="#account">Akaun</MultistepTitle>
+    <MultistepDescription>Emel dan kata laluan anda</MultistepDescription>
+  </MultistepItem>
+  <MultistepItem>
+    <MultistepTitle href="#details">Butiran anda</MultistepTitle>
+    <MultistepDescription>Seperti dalam MyKad</MultistepDescription>
+  </MultistepItem>
+  <MultistepItem>
+    <MultistepTitle href="#documents">Dokumen</MultistepTitle>
+    <MultistepDescription>Pilihan</MultistepDescription>
+  </MultistepItem>
+  <MultistepItem>
+    <MultistepTitle href="#review">Semak</MultistepTitle>
+  </MultistepItem>
+</Multistep>;
+```
+
+  </Tab>
+</Tabs>
+
+<Quicklinks
+  links={{
+    source:
+      "https://github.com/amerfathullah/myds-design-md/blob/main/packages/react/src/components/multistep.tsx",
+  }}
+/>
+
+## Penggunaan
+
+```ts copy title="Import"
+import {
+  Multistep,
+  MultistepDescription,
+  MultistepItem,
+  MultistepTitle,
+} from "@amerfathullah/myds-react/multistep";
+```
+
+```tsx copy title="Anatomi"
+export default () => (
+  <Multistep current={1}>
+    <MultistepItem>
+      <MultistepTitle />
+      <MultistepDescription />
+    </MultistepItem>
+  </Multistep>
+);
+```
+
+Gunakannya di atas borang atau aliran yang dilalui pengguna mengikut turutan. Untuk bahagian yang boleh dilakukan dalam sebarang turutan, gunakan [Senarai tugasan](/docs/develop/task-list).
+
+Ia hanya menunjukkan kemajuan: aplikasi anda menyimpan langkah semasa, memaparkan medannya dan mempunyai butang untuk meneruskan. Namakan senarai dengan `aria-label`, atau `aria-labelledby` yang merujuk kepada tajuk. Langkah semasa mempunyai `aria-current="step"`, dan pembaca skrin menyebut `completedLabel` selepas setiap langkah sebelumnya. Setelah semua langkah selesai, bawa pengguna ke halaman yang menyatakannya, seperti halaman dengan [Panel](/docs/develop/panel).
+
+Di bawah 768px, ia memaparkan "Langkah 2 daripada 4" dan tajuk langkah semasa di atas satu bar bagi setiap langkah. Pembaca skrin masih mendapat setiap tajuk.
+
+Teks lalainya adalah dalam bahasa Inggeris, jadi berikan `progressLabel`, `completedLabel` dan `invalidLabel` dalam bahasa Melayu.
+
+## Contoh
+
+### Kembali ke langkah sebelumnya
+
+Berikan `href` pada tajuk dan ia menjadi pautan kembali ke langkahnya setelah pengguna melepasinya. Langkah semasa dan langkah selepasnya kekal sebagai teks biasa, jadi anda boleh memberikan `href` pada setiap langkah. Jika aplikasi anda menyimpan langkah dalam state, letakkan `<button>` dalam tajuk dengan `asChild`:
+
+```tsx
+<Multistep current={current} aria-label="Permohonan anda">
+  <MultistepItem>
+    <MultistepTitle asChild>
+      <button type="button" onClick={() => setCurrent(1)}>
+        Akaun
+      </button>
+    </MultistepTitle>
+  </MultistepItem>
+  <MultistepItem>
+    <MultistepTitle>Butiran anda</MultistepTitle>
+  </MultistepItem>
+</Multistep>
+```
+
+Letakkan nama langkah terus di dalam `<button>` atau pautan, kerana itu sahaja yang dipaparkan semasa tajuk ialah teks biasa.
+
+Setelah pengguna kembali, butang yang ditekan menjadi teks biasa semula, jadi fokus beralih ke kawalan seterusnya pada halaman. Untuk meletakkannya di tempat lain, seperti pada tajuk langkah, alihkannya sendiri selepas langkah berubah.
+
+### Langkah yang mempunyai ralat
+
+Tetapkan `invalid` pada langkah yang perlu dibetulkan. Ia memaparkan ikon amaran, dan pembaca skrin menyebut `invalidLabel`.
+
+<Tabs items={["Pratonton", "Kod"]}>
+  <Tab value="Pratonton" className="not-prose">
+    <Multistep
+      current={4}
+      aria-label="Permohonan anda"
+      progressLabel="Langkah 4 daripada 4"
+      completedLabel="Selesai"
+      invalidLabel="Ralat"
+    >
+      <MultistepItem>
+        <MultistepTitle href="#account">Akaun</MultistepTitle>
+      </MultistepItem>
+      <MultistepItem invalid>
+        <MultistepTitle href="#details">Butiran anda</MultistepTitle>
+      </MultistepItem>
+      <MultistepItem>
+        <MultistepTitle href="#documents">Dokumen</MultistepTitle>
+      </MultistepItem>
+      <MultistepItem>
+        <MultistepTitle href="#review">Semak</MultistepTitle>
+      </MultistepItem>
+    </Multistep>
+  </Tab>
+  <Tab value="Kod">
+
+```tsx
+import {
+  Multistep,
+  MultistepItem,
+  MultistepTitle,
+} from "@amerfathullah/myds-react/multistep";
+
+<Multistep
+  current={4}
+  aria-label="Permohonan anda"
+  progressLabel="Langkah 4 daripada 4"
+  completedLabel="Selesai"
+  invalidLabel="Ralat"
+>
+  <MultistepItem>
+    <MultistepTitle href="#account">Akaun</MultistepTitle>
+  </MultistepItem>
+  <MultistepItem invalid>
+    <MultistepTitle href="#details">Butiran anda</MultistepTitle>
+  </MultistepItem>
+  <MultistepItem>
+    <MultistepTitle href="#documents">Dokumen</MultistepTitle>
+  </MultistepItem>
+  <MultistepItem>
+    <MultistepTitle href="#review">Semak</MultistepTitle>
+  </MultistepItem>
+</Multistep>;
+```
+
+  </Tab>
+</Tabs>
+
+## Props
+
+### Multistep
+
+Ia juga menerima semua prop `<ol>`.
+
+<TypeTable
+  type={{
+    current: {
+      description:
+        "Nombor langkah semasa pengguna, dari 1 hingga jumlah langkah",
+      type: "number",
+      required: true,
+    },
+    progressLabel: {
+      description:
+        "Sejauh mana kemajuan pengguna, dipaparkan di atas tajuk langkah semasa di bawah 768px",
+      type: "string",
+      default: '"Step 2 of 4"',
+    },
+    completedLabel: {
+      description:
+        "Apa yang disebut pembaca skrin bagi setiap langkah yang selesai",
+      type: "string",
+      default: '"Completed"',
+    },
+    invalidLabel: {
+      description:
+        "Apa yang disebut pembaca skrin bagi setiap langkah yang tidak sah",
+      type: "string",
+      default: '"Error"',
+    },
+  }}
+/>
+
+### MultistepItem
+
+Ia juga menerima semua prop `<li>`.
+
+<TypeTable
+  type={{
+    invalid: {
+      description: "Sama ada sesuatu dalam langkah itu perlu dibetulkan",
+      type: "boolean",
+      default: "false",
+    },
+  }}
+/>
+
+### MultistepTitle
+
+Ia juga menerima semua prop `<a>`.
+
+<TypeTable
+  type={{
+    href: {
+      description:
+        "Alamat langkah. Ia menjadi pautan hanya setelah pengguna melepasi langkah itu.",
+      type: "string",
+    },
+    asChild: {
+      description:
+        "Memaparkan child, seperti pautan penghala atau `<button>`, menggantikan `<a>`. Letakkan nama langkah dalam child itu.",
+      type: "boolean",
+      default: "false",
+    },
+  }}
+/>
+
+### MultistepDescription
+
+Ia menerima semua prop `<p>`.

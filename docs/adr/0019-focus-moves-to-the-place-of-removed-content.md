@@ -21,6 +21,7 @@ Focus moves without scrolling (`focus({ preventScroll: true })`), whatever input
   - **Focus that is already elsewhere stays,** as after a press on a control outside a `modal={false}` dialog, or an `onCloseAutoFocus` that moved it.
 - **Pill** (#498): `onDismiss` belongs to the author, who removes the pill. When the pill goes after a press on its remove button, at once or later, and the button still has focus, focus moves to the pill's place by the rule above.
 - **DataTable's "Clear selection"** (#498) hides itself. Its `transition` delays that, so it moves focus to the next control as it's pressed, and doesn't wait for the browser to drop focus.
+- **Multistep** (#18): a press on the link or button back to a step makes that step the current one, and its title plain text. Once it has changed, if it still had focus, focus moves to its place by the rule above.
 
 ### Exceptions
 

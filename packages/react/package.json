@@ -233,6 +233,10 @@
       "import": "./dist/components/wysiwyg-editor.mjs",
       "require": "./dist/components/wysiwyg-editor.js"
     },
+    "./multistep": {
+      "import": "./dist/components/multistep.mjs",
+      "require": "./dist/components/multistep.js"
+    },
     "./progress-bar": {
       "import": "./dist/components/progress-bar.mjs",
       "require": "./dist/components/progress-bar.js"

@@ -52,6 +52,7 @@
     "(components)/label",
     "(components)/link",
     "(components)/masthead",
+    "(components)/multistep",
     "(components)/navbar",
     "(components)/pagination",
     "(components)/panel",

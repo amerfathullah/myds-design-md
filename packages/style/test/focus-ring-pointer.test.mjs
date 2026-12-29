@@ -60,8 +60,7 @@ const tab = (value) => `[data-test=tab-${value}]`;
  * - `ring`: the element that draws the ring and the forced-colours outline,
  *   if not the focused one
  * - `look`: the ring keyboard focus draws: by default 3px of `fr-primary`;
- *   `filled`, a 2px ring outside a 2px `fr-gap` band; `inset`, 3px inside;
- *   `tab`, 2px
+ *   `filled`, a 2px ring outside a 2px `fr-gap` band; `inset`, 3px inside
  * - `from` and `keys`: where Tab stops, and the keys that then move keyboard
  *   focus to the control, if Tab doesn't reach it
  */
@@ -116,7 +115,6 @@ const controls = [
     focus: tab("two"),
     from: tab("one"),
     keys: ["ArrowRight"],
-    look: "tab",
   },
   { name: "SelectTrigger", focus: "[data-test=select-trigger]" },
 ];
@@ -268,8 +266,6 @@ function ringOf({ look }, theme) {
       return [`${gap} 0px 0px 0px 2px`, `${primary} 0px 0px 0px 4px`];
     case "inset":
       return [`${primary} 0px 0px 0px 3px inset`];
-    case "tab":
-      return [`${primary} 0px 0px 0px 2px`];
     default:
       return [`${primary} 0px 0px 0px 3px`];
   }
@@ -472,7 +468,7 @@ test("after a mouse click on a TabsTrigger, ArrowRight draws the ring on the nex
       expected[theme] = {
         focused: true,
         focusVisible: true,
-        ring: ringOf({ look: "tab" }, theme),
+        ring: ringOf(control("TabsTrigger"), theme),
       };
     });
   assertEntries(actual, expected);

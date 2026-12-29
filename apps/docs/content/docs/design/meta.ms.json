@@ -53,6 +53,7 @@
     "(components)/time-field",
     "(components)/toggle",
     "(components)/text-input",
+    "(components)/theme-switch",
     "(components)/toast",
     "(components)/tooltip"
   ],

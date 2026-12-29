@@ -1,5 +1,6 @@
 // The icon page's tabs, search, its "/" key, count and copy buttons (#341,
-// #349, #406), as a reader and a screen reader get them, in English and Malay
+// #349, #406, #617), as a reader and a screen reader get them, in English and
+// Malay
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
@@ -81,6 +82,7 @@ afterEach(async () => {
   document.body.replaceChildren();
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe.each(["en", "ms"] as const)("the icon page in %s", (lang) => {
@@ -112,6 +114,16 @@ describe.each(["en", "ms"] as const)("the icon page in %s", (lang) => {
         true,
       );
     }
+  });
+
+  // happy-dom has no layout, so this can't see the tab or its ring cut off
+  test("a tab that gets focus is scrolled into view, and the page no more than it must be", async () => {
+    const scrollIntoView = vi.spyOn(Element.prototype, "scrollIntoView");
+    const tabs = all("[role=tab]");
+    for (const tab of tabs) await act(async () => tab.focus());
+    expect(scrollIntoView.mock.contexts).toEqual(tabs);
+    for (const [options] of scrollIntoView.mock.calls)
+      expect(options).toMatchObject({ block: "nearest", inline: "nearest" });
   });
 
   test("each copy button is named after its icon", () => {

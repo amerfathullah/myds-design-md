@@ -1,0 +1,124 @@
+---
+title: Multistep
+description: Menunjukkan langkah-langkah dalam borang atau aliran yang dilalui pengguna mengikut turutan, dan sejauh mana mereka telah melaluinya.
+---
+
+import {
+  Multistep,
+  MultistepDescription,
+  MultistepItem,
+  MultistepTitle,
+} from "@amerfathullah/myds-react/multistep";
+
+## Anatomi
+
+<div className="not-prose">
+  <Multistep
+    current={2}
+    aria-label="Anatomi"
+    progressLabel="Langkah 2 daripada 4"
+    completedLabel="Selesai"
+  >
+    <MultistepItem>
+      <MultistepTitle>Akaun</MultistepTitle>
+      <MultistepDescription>Emel dan kata laluan anda</MultistepDescription>
+    </MultistepItem>
+    <MultistepItem>
+      <MultistepTitle>Butiran anda</MultistepTitle>
+      <MultistepDescription>Seperti dalam MyKad</MultistepDescription>
+    </MultistepItem>
+    <MultistepItem>
+      <MultistepTitle>Dokumen</MultistepTitle>
+      <MultistepDescription>Pilihan</MultistepDescription>
+    </MultistepItem>
+    <MultistepItem>
+      <MultistepTitle>Semak</MultistepTitle>
+    </MultistepItem>
+  </Multistep>
+</div>
+
+1. **Penanda**: Bulatan dengan nombor langkah, atau tanda rait setelah langkah itu selesai.
+2. **Garisan**: Laluan ke langkah seterusnya. Ia terisi setelah langkah itu selesai.
+3. **Tajuk**: Nama langkah, dalam satu atau dua patah perkataan.
+4. **Penerangan** (pilihan): Apa yang diminta dalam langkah itu, atau bahawa ia tidak wajib.
+
+Multistep hanya menunjukkan kemajuan. Medan bagi setiap langkah, dan butang untuk meneruskan, ialah sebahagian daripada halaman anda sendiri.
+
+## Keadaan
+
+<div className="not-prose">
+  <Multistep
+    current={3}
+    aria-label="Keadaan"
+    progressLabel="Langkah 3 daripada 4"
+    completedLabel="Selesai"
+    invalidLabel="Ralat"
+  >
+    <MultistepItem>
+      <MultistepTitle>Akaun</MultistepTitle>
+      <MultistepDescription>Emel dan kata laluan anda</MultistepDescription>
+    </MultistepItem>
+    <MultistepItem invalid>
+      <MultistepTitle>Butiran anda</MultistepTitle>
+      <MultistepDescription>Seperti dalam MyKad</MultistepDescription>
+    </MultistepItem>
+    <MultistepItem>
+      <MultistepTitle>Dokumen</MultistepTitle>
+      <MultistepDescription>Pilihan</MultistepDescription>
+    </MultistepItem>
+    <MultistepItem>
+      <MultistepTitle>Semak</MultistepTitle>
+    </MultistepItem>
+  </Multistep>
+</div>
+
+1. **Selesai**: Langkah sebelum langkah semasa. Penandanya terisi, dengan tanda rait.
+2. **Ralat**: Langkah yang mempunyai perkara yang perlu dibetulkan. Ikon amaran menggantikan nombor, dan tajuknya menjadi merah. Mana-mana langkah boleh mempunyai ralat, dan langkah ini juga telah selesai.
+3. **Semasa**: Langkah yang sedang dilalui pengguna. Penandanya mempunyai sempadan biru.
+4. **Belum bermula**: Langkah selepas langkah semasa.
+
+## Kembali ke langkah sebelumnya
+
+Pengguna boleh kembali ke langkah yang telah selesai melalui tajuknya, atau dengan menekan mana-mana bahagian langkah itu. Tajuknya bergaris bawah apabila dituding. Mereka tidak boleh pergi ke hadapan dengan cara ini: langkah semasa dan langkah selepasnya ialah teks biasa, supaya setiap langkah disemak sebelum langkah seterusnya dibuka.
+
+## Paparan responsif
+
+1. **Desktop & Tablet**: Langkah-langkah berada dalam satu baris, dalam lajur yang sama lebar, dengan jarak 8px.
+2. **Mudah alih**: Baris itu menjadi "Langkah 2 daripada 4" serta tajuk dan penerangan langkah semasa, di atas satu bar 4px bagi setiap langkah, dengan jarak 4px. Bar terisi sehingga langkah semasa, dan menekan bar langkah yang telah selesai membawa pengguna kembali ke langkah itu. Langkah yang mempunyai ralat memaparkan ikon amaran sebelum barnya.
+
+## Bilangan langkah
+
+Gunakan sesedikit langkah yang mungkin, dan tidak lebih daripada sembilan. Pada skrin 320px, sembilan langkah masih memberikan bar setiap langkah kawasan tekan yang lebarnya sekurang-kurangnya 24px.
+
+## Warna
+
+| Bahagian                       | Token           |
+| ------------------------------ | --------------- |
+| Penanda, garisan, bar selesai  | `primary-600`   |
+| Sempadan penanda, bar semasa   | `primary-600`   |
+| Nombor penanda semasa          | `txt-primary`   |
+| Sempadan penanda belum bermula | `otl-gray-300`  |
+| Garisan, bar belum bermula     | `otl-gray-200`  |
+| Penanda dengan ralat           | `danger-600`    |
+| Tajuk, semasa                  | `txt-black-900` |
+| Tajuk, selesai                 | `txt-black-700` |
+| Tajuk, belum bermula           | `txt-black-500` |
+| Tajuk dengan ralat             | `txt-danger`    |
+| Penerangan                     | `txt-black-500` |
+
+`primary-600` dan `danger-600` ialah warna primitif, jadi penanda yang terisi kelihatan sama dalam kedua-dua tema, seperti [Kotak semak](/docs/design/checkbox) yang ditanda.
+
+## Lakukan
+
+- Letakkannya di bahagian atas borang, di atas tajuk langkah semasa.
+- Namakan tujuan langkah-langkah itu, seperti "Permohonan anda", supaya pembaca skrin dapat menyebutnya.
+- Nyatakan dalam halaman apa yang perlu dibetulkan. Penanda hanya menunjukkan langkah yang mempunyai ralat.
+- Simpan apa yang telah diisi oleh pengguna apabila mereka kembali.
+- Bawa pengguna ke halaman yang menyatakannya setelah semua langkah selesai, seperti halaman dengan [Panel](/docs/design/panel).
+
+## Jangan
+
+- Jangan gunakannya untuk tugasan yang boleh dilakukan dalam sebarang turutan. Gunakan [Senarai tugasan](/docs/design/task-list).
+- Jangan gunakannya untuk menunjukkan sejauh mana muat naik telah berjalan. Gunakan [Bar kemajuan](/docs/design/progress-bar).
+- Jangan gunakannya untuk beralih antara paparan dalam halaman. Gunakan [Tab](/docs/design/tabs).
+- Jangan gunakannya untuk borang yang muat dalam satu halaman.

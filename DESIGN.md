@@ -1948,7 +1948,6 @@ Each entry opens with its kind. A **Divergence** is something the guideline and 
 
 ### Components
 
-- **Gap:** the guideline has no page for these library components: Input OTP, ThemeSwitch, Spinner, Link, Masthead, Navbar and Footer. Its other pages mention some of them, but none gives their design.
 - **Divergence (deliberate):** the guideline's Search bar States focus the field when "/" is pressed. SearchBarInput does that only when you pass `shortcut="/"`, because WCAG 2.1.4 requires a way to turn a single-key shortcut off, and that control belongs to the site.
 - **Divergence (deliberate):** the guideline's Password input images put a warning icon in the eye's place while the field is invalid. PasswordInput does so only while it is also empty, because the button that shows the password is most useful to someone correcting one.
 - **Divergence (deliberate):** the guideline's File preview images draw a disabled preview's name and size at about 40%. FilePreview draws them `txt-black-500`, 4.80:1 on its `bg-washed` fill in light, because it's a list of files to read, not a disabled control, so WCAG AA asks 4.5:1 of it.

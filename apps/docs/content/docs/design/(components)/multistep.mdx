@@ -1,0 +1,113 @@
+---
+title: Multistep
+description: Shows the steps of a form or flow that people go through in order, and how far through them they are.
+---
+
+import {
+  Multistep,
+  MultistepDescription,
+  MultistepItem,
+  MultistepTitle,
+} from "@amerfathullah/myds-react/multistep";
+
+## Anatomy
+
+<div className="not-prose">
+  <Multistep current={2} aria-label="Anatomy">
+    <MultistepItem>
+      <MultistepTitle>Account</MultistepTitle>
+      <MultistepDescription>Your email and password</MultistepDescription>
+    </MultistepItem>
+    <MultistepItem>
+      <MultistepTitle>Your details</MultistepTitle>
+      <MultistepDescription>As on your MyKad</MultistepDescription>
+    </MultistepItem>
+    <MultistepItem>
+      <MultistepTitle>Documents</MultistepTitle>
+      <MultistepDescription>Optional</MultistepDescription>
+    </MultistepItem>
+    <MultistepItem>
+      <MultistepTitle>Review</MultistepTitle>
+    </MultistepItem>
+  </Multistep>
+</div>
+
+1. **Marker**: A circle with the step's number, or a tick once the step is completed.
+2. **Line**: The way to the next step. It is filled once the step is completed.
+3. **Title**: The step's name, in a word or two.
+4. **Description** (optional): What the step asks for, or that it is optional.
+
+A Multistep only shows progress. The step's fields, and the buttons that go on, are the page's own.
+
+## State
+
+<div className="not-prose">
+  <Multistep current={3} aria-label="State">
+    <MultistepItem>
+      <MultistepTitle>Account</MultistepTitle>
+      <MultistepDescription>Your email and password</MultistepDescription>
+    </MultistepItem>
+    <MultistepItem invalid>
+      <MultistepTitle>Your details</MultistepTitle>
+      <MultistepDescription>As on your MyKad</MultistepDescription>
+    </MultistepItem>
+    <MultistepItem>
+      <MultistepTitle>Documents</MultistepTitle>
+      <MultistepDescription>Optional</MultistepDescription>
+    </MultistepItem>
+    <MultistepItem>
+      <MultistepTitle>Review</MultistepTitle>
+    </MultistepItem>
+  </Multistep>
+</div>
+
+1. **Completed**: A step before the current one. Its marker is filled, with a tick.
+2. **Error**: A step where something needs correcting. A warning icon takes the number's place, and the title turns red. Any step can have an error, and this one is also completed.
+3. **Current**: The step the person is on. Its marker has a blue border.
+4. **Not started**: A step after the current one.
+
+## Going back
+
+People can go back to a completed step by its title, or a press anywhere on the step. On hover, its title is underlined. They can't go forward this way: the current step and those after it are plain text, so each step is checked before the next one opens.
+
+## Responsive view
+
+1. **Desktop & Tablet**: The steps are in one row, in columns of the same width, 8px apart.
+2. **Mobile**: The row becomes "Step 2 of 4" and the current step's title and description, over a 4px bar for each step, 4px apart. The bars are filled up to the current step, and pressing a completed step's bar goes back to it. A step with an error has a warning icon before its bar.
+
+## Number of steps
+
+Use as few steps as you can, and no more than nine. On a 320px screen, nine still leave each step's bar a press area at least 24px wide.
+
+## Colour
+
+| Part                         | Token           |
+| ---------------------------- | --------------- |
+| Completed marker, line, bar  | `primary-600`   |
+| Current marker's border, bar | `primary-600`   |
+| Current marker's number      | `txt-primary`   |
+| Not started marker's border  | `otl-gray-300`  |
+| Not started line, bar        | `otl-gray-200`  |
+| Marker with an error         | `danger-600`    |
+| Title, current               | `txt-black-900` |
+| Title, completed             | `txt-black-700` |
+| Title, not started           | `txt-black-500` |
+| Title with an error          | `txt-danger`    |
+| Description                  | `txt-black-500` |
+
+`primary-600` and `danger-600` are primitive colours, so the filled markers look the same in both themes, as a checked [Checkbox](/docs/design/checkbox) does.
+
+## Do
+
+- Put it at the top of the form, over the current step's heading.
+- Name what the steps are for, such as "Your application", so that a screen reader can say it.
+- Say in the page what needs correcting. The marker only says which step it is in.
+- Keep what people have filled in when they go back.
+- Take people to a page that says so once every step is done, such as one with a [Panel](/docs/design/panel).
+
+## Don't
+
+- Don't use one for tasks people can do in any order. Use a [Task list](/docs/design/task-list).
+- Don't use one to show how much of an upload is done. Use a [Progress bar](/docs/design/progress-bar).
+- Don't use one to switch between views of a page. Use [Tabs](/docs/design/tabs).
+- Don't use one for a form that fits on one page.

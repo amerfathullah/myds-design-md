@@ -28,6 +28,7 @@
     "(components)/details",
     "(components)/file-upload",
     "(components)/inset-text",
+    "(components)/multistep",
     "(components)/pagination",
     "(components)/panel",
     "(components)/password-input",

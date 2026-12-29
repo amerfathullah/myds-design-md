@@ -1,0 +1,64 @@
+---
+title: National marks
+description: The Malaysia flag and the Jata Negara tell people that the Government runs a site. This page says which sites may show them, and where.
+---
+
+A national mark is a mark of the Malaysian state: the flag (Jalur Gemilang) or the Jata Negara, also called the Jata Persekutuan. An agency's own logo isn't one.
+
+## Who may show one
+
+Only an official service, which is a digital service run by a Malaysian government agency. On any other site, a national mark misleads people into trusting it as the Government's.
+
+This is also a matter of law. The [Emblems and Names (Prevention of Improper Use) Act 1963](https://lom.agc.gov.my) (Act 414) bars using a specified emblem or name for a business or profession without the Minister's written permission. If you aren't sure that your service qualifies, ask your agency's legal adviser first.
+
+## Jata Negara
+
+[Pekeliling Pendigitalan Perkhidmatan Awam Bilangan 1 Tahun 2025](https://www.pnm.gov.my/pnm/resources/pdf%20file/dasar/PPPA2025lamanweb.pdf), on managing public sector sites, sets these rules:
+
+| Agency                                        | What it shows on its home page                            |
+| --------------------------------------------- | --------------------------------------------------------- |
+| Federal public service                        | The Jata Negara only                                      |
+| Any other                                     | Its state's emblem (Jata Negeri) or its own official logo |
+| One with an approved or gazetted special logo | That logo, as the Government's circulars allow            |
+
+For who must show the Jata Negara and who is exempt, that circular refers to Surat Pekeliling Am Bilangan 1 Tahun 2022.
+
+The rest of this page is design advice, not a rule from a circular. Where a circular says otherwise, follow it.
+
+### Placement
+
+Show it once in the page's header, beside the agency's name, and once in its footer.
+
+- **Header:** the logo slot of the Navbar.
+- **Footer:** the logo slot of the Footer, beside the ministry's or agency's name.
+
+### Do
+
+- Use the artwork your agency was given, in its own colours and proportions.
+- Write the agency's name in text beside it. A person who can't see the emblem then still knows whose site it is.
+- Leave the image's text alternative empty when the agency's name is beside it, as the name already says it. On its own, name it "Jata Negara".
+
+### Don't
+
+- Don't redraw, recolour, stretch, crop or animate it.
+- Don't use it as an icon, a bullet, a button, a background or a loading indicator.
+- Don't use it to decorate content, or to show that something is approved.
+- Don't place it where its lines get lost, such as on a photo.
+
+## Malaysia flag
+
+The flag is in the Masthead, the bar at the top of an official service that says it's a government site. That is the only place a service needs it. Don't add it anywhere else as an icon, such as beside a language or a phone number.
+
+## In code
+
+`@amerfathullah/myds-react` doesn't supply national marks for you to place. The Masthead shows the flag itself. An official service supplies its own Jata Negara image, as it supplies an agency logo:
+
+```tsx
+import { NavbarLogo } from "@amerfathullah/myds-react/navbar";
+
+<NavbarLogo src="/jata-negara.svg" alt="">
+  Jabatan Digital Negara
+</NavbarLogo>;
+```
+
+`MalaysiaFlagIcon` and `JataNegaraIcon` are deprecated, and leave the package in its next major version.

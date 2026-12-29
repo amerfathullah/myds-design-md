@@ -155,6 +155,12 @@ import {
   PanelDetail,
   PanelTitle,
 } from "@amerfathullah/myds-react/panel";
+import {
+  Multistep,
+  MultistepDescription,
+  MultistepItem,
+  MultistepTitle,
+} from "@amerfathullah/myds-react/multistep";
 import { PasswordInput } from "@amerfathullah/myds-react/password-input";
 import {
   TaskList,
@@ -1759,6 +1765,37 @@ export const RadioButtonProps = () => {
       {/* @ts-expect-error it renders its own button */}
       <RadioButton value="telefon" asChild aria-label="Telefon" />
     </Radio>
+  );
+};
+
+// A step's title takes an anchor's props, or a button through `asChild`
+export const Steps = () => {
+  const list = useRef<HTMLOListElement>(null);
+  const title = useRef<HTMLAnchorElement>(null);
+  return (
+    <>
+      <Multistep
+        ref={list}
+        current={2}
+        progressLabel="Langkah 2 daripada 2"
+        completedLabel="Selesai"
+        invalidLabel="Ralat"
+      >
+        <MultistepItem invalid>
+          <MultistepTitle ref={title} href="/akaun">
+            Akaun
+          </MultistepTitle>
+          <MultistepDescription>Emel anda</MultistepDescription>
+        </MultistepItem>
+        <MultistepItem>
+          <MultistepTitle asChild>
+            <button type="button">Semak</button>
+          </MultistepTitle>
+        </MultistepItem>
+      </Multistep>
+      {/* @ts-expect-error it needs to know the current step */}
+      <Multistep />
+    </>
   );
 };
 

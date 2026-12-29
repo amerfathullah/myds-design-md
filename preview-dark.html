@@ -290,6 +290,20 @@ section{padding:40px 0;border-top:1px solid var(--otl-gray-200)}
 .tasks a:focus-visible::after{box-shadow:0 0 0 3px var(--fr-primary)}
 .tasks p{margin-top:2px;color:var(--txt-black-700);font-size:14px;line-height:20px}
 .tasks .status{color:var(--txt-black-500);font-size:14px;line-height:20px}
+.steps{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin:0;padding:0;list-style:none;font-size:14px;line-height:20px;font-weight:500}
+.steps li{position:relative;display:flex;flex-direction:column-reverse;min-width:0;color:var(--txt-black-500)}
+.steps .track{display:flex;align-items:center;gap:4px;height:24px}
+.steps .marker{display:none;flex-shrink:0}
+.steps .marker svg{width:16px;height:16px}
+.steps .bar{flex:1;min-width:0;border-top:4px solid var(--otl-gray-200);border-radius:9999px}
+.steps .done .bar,.steps [aria-current] .bar{border-color:var(--primary-600)}
+.steps .invalid .marker{display:flex;color:var(--txt-danger)}
+.steps .invalid .bar{border-color:var(--danger-600)}
+.steps [aria-current]{color:var(--txt-black-900)}
+.steps [aria-current] .text{width:calc(var(--steps)*(100% + 4px) - 4px);margin-left:calc((1 - var(--step))*(100% + 4px));padding-bottom:4px;font-size:16px;line-height:24px}
+.steps .progress{color:var(--txt-black-500);font-size:14px;line-height:20px;font-weight:400}
+@media (max-width:767px){.steps li:not([aria-current]) .text{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}}
+@media (min-width:768px){.steps{gap:8px}.steps li{flex-direction:column;gap:8px}.steps .track{gap:8px;height:32px}.steps .marker{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border:2px solid var(--otl-gray-300);border-radius:9999px}.steps .bar{border-top-width:2px;border-radius:0}.steps li:last-child .bar{display:none}.steps .done{color:var(--txt-black-700)}.steps .done .marker{background:var(--primary-600);border-color:var(--primary-600);color:var(--white)}.steps .done.invalid{color:var(--txt-danger)}.steps .done.invalid .marker{background:var(--danger-600);border-color:var(--danger-600);color:var(--white)}.steps .done.invalid .bar{border-color:var(--primary-600)}.steps [aria-current] .marker{border-color:var(--primary-600);color:var(--txt-primary)}.steps [aria-current] .bar{border-color:var(--otl-gray-200)}.steps [aria-current] .text{width:auto;margin:0;padding:0;font-size:14px;line-height:20px}.steps .progress{display:none}}
 .backlink{display:inline-flex;align-items:center;gap:6px;border-radius:4px;color:var(--txt-primary);font-size:14px;line-height:20px;font-weight:500;text-decoration:none;outline:none}
 .backlink:hover{text-decoration:underline}
 .backlink:focus-visible{box-shadow:0 0 0 3px var(--fr-primary)}
@@ -444,6 +458,7 @@ section{padding:40px 0;border-top:1px solid var(--otl-gray-200)}
 <symbol id="i-document" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.500 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.500L13.500 3zM13.500 3v5.500H19M8.500 13h7M8.500 16.500h5"/></symbol>
 <symbol id="i-arrow-back" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16.500 10h-13M8.500 5l-5 5 5 5"/></symbol>
 <symbol id="i-info" viewBox="0 0 20 20" fill="none"><path d="M10 10V13M10 7.05V7M17.25 10C17.25 14.0041 14.0041 17.25 10 17.25C5.99594 17.25 2.75 14.0041 2.75 10C2.75 5.99594 5.99594 2.75 10 2.75C14.0041 2.75 17.25 5.99594 17.25 10Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-check" viewBox="0 0 20 20" fill="none"><path d="M4 11.4608L6.71103 14.5373C7.36204 15.276 8.53625 15.1978 9.08347 14.3792L16 4.0322" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-check-circle" viewBox="0 0 20 20" fill="none"><path d="M7 11.2143L8.12645 12.5116C8.55869 13.0095 9.34594 12.9601 9.71261 12.4122L13 7.5M17.25 10C17.25 14.0041 14.0041 17.25 10 17.25C5.99594 17.25 2.75 14.0041 2.75 10C2.75 5.99594 5.99594 2.75 10 2.75C14.0041 2.75 17.25 5.99594 17.25 10Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-warning-circle" viewBox="0 0 20 20" fill="none"><path d="M10 7V10M10 12.95V13M2.75 10C2.75 5.99594 5.99594 2.75 10 2.75C14.0041 2.75 17.25 5.99594 17.25 10C17.25 14.0041 14.0041 17.25 10 17.25C5.99594 17.25 2.75 14.0041 2.75 10Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-warning" viewBox="0 0 20 20" fill="none"><path d="M10 8V11M10 13.95V14M2.95221 14.3536L8.21521 3.85659C8.95311 2.38482 11.0539 2.38521 11.7913 3.85724L17.0495 14.3543C17.7156 15.6841 16.7487 17.25 15.2613 17.25H4.74008C3.25235 17.25 2.28541 15.6835 2.95221 14.3536Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -782,7 +797,7 @@ section{padding:40px 0;border-top:1px solid var(--otl-gray-200)}
 </section>
 
 <section aria-labelledby="h-nav">
-<div class="section-head"><div><h2 id="h-nav">Navigation</h2><p>Enclosed and line tabs, pagination and accordion, then Backlink, Task list, Details and Inset text.</p></div></div>
+<div class="section-head"><div><h2 id="h-nav">Navigation</h2><p>Enclosed and line tabs, pagination and accordion, then Backlink, Task list, Details, Inset text and Multistep.</p></div></div>
 <div class="grid-2">
 <div class="card">
 <h3>Tabs and pagination</h3>
@@ -822,6 +837,16 @@ section{padding:40px 0;border-top:1px solid var(--otl-gray-200)}
 <details class="details" open><summary><svg aria-hidden="true"><use href="#i-chevron-down-fill"/></svg>What is a MyKad number?</summary><div class="inset">The 12 digits on the front of your identity card.</div></details>
 <p class="inset" style="margin-top:16px">It may take up to 1 month to receive the result of your application.</p>
 </div>
+</div>
+<div class="card" style="margin-top:24px">
+<h3>Multistep</h3>
+<ol class="steps" aria-label="Multistep sample">
+<li class="done"><div class="track" aria-hidden="true"><span class="marker"><svg><use href="#i-check"/></svg></span><span class="bar"></span></div><div class="text">Account<span class="sr-only">Completed</span></div></li>
+<li class="done invalid"><div class="track" aria-hidden="true"><span class="marker"><svg><use href="#i-warning"/></svg></span><span class="bar"></span></div><div class="text">Your details<span class="sr-only">Error</span></div></li>
+<li aria-current="step"><div class="track" aria-hidden="true"><span class="marker">3</span><span class="bar"></span></div><div class="text" style="--step:3;--steps:4"><p class="progress">Step 3 of 4</p>Documents</div></li>
+<li><div class="track" aria-hidden="true"><span class="marker">4</span><span class="bar"></span></div><div class="text">Review</div></li>
+</ol>
+<p class="note">Below 768px, only the current step's title shows, over a bar for each step.</p>
 </div>
 </section>
 

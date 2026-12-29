@@ -56,6 +56,8 @@ const sharedNames = [
   "InDialogContext",
   "InputContext",
   "MastheadContext",
+  "MultistepContext",
+  "MultistepItemContext",
   "NavbarContext",
   "NavbarMenuDropdownContext",
   "PaginationContext",
@@ -421,12 +423,12 @@ describe.each(conditions)(
     });
 
     // A place made a context twice when two bundled copies of its module ran
-    test("makes 27 React contexts, each in a different place in src", async () => {
+    test("makes 29 React contexts, each in a different place in src", async () => {
       const { contexts } = await census();
       expect({
         made: contexts.length,
         again: contexts.filter((place, i) => contexts.indexOf(place) !== i),
-      }).toEqual({ made: 27, again: [] });
+      }).toEqual({ made: 29, again: [] });
     });
 
     test("makes one toast emitter", async () => {
@@ -595,6 +597,7 @@ const reactServerThrows: Record<string, Partial<Record<Condition, string>>> = {
   "./password-input": { require: "TypeError", import: "SyntaxError" },
   "./task-list": { require: "TypeError", import: "SyntaxError" },
   "./wysiwyg-editor": { require: "TypeError", import: "SyntaxError" },
+  "./multistep": { require: "TypeError", import: "SyntaxError" },
   "./character-count": { import: "SyntaxError" },
 };
 

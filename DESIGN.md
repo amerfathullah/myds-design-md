@@ -1115,6 +1115,39 @@ components:
   task-list-status:
     textColor: "{colors.txt-black-500}"
     typography: "{typography.body-sm}"
+  multistep-marker:
+    textColor: "{colors.txt-black-500}"
+    borderColor: "{colors.otl-gray-300}"
+    typography: "{typography.body-sm}"
+    fontWeight: 500
+    size: 32px
+    rounded: "{rounded.full}"
+  multistep-marker-active:
+    textColor: "{colors.txt-primary}"
+    borderColor: "{colors.primary-600}"
+  multistep-marker-completed:
+    backgroundColor: "{colors.primary-600}"
+    textColor: "{colors.white}"
+  multistep-marker-invalid:
+    backgroundColor: "{colors.danger-600}"
+    textColor: "{colors.white}"
+  multistep-bar:
+    borderColor: "{colors.otl-gray-200}"
+  multistep-bar-completed:
+    borderColor: "{colors.primary-600}"
+  multistep-title:
+    textColor: "{colors.txt-black-500}"
+    typography: "{typography.body-sm}"
+    fontWeight: 500
+  multistep-title-active:
+    textColor: "{colors.txt-black-900}"
+  multistep-title-completed:
+    textColor: "{colors.txt-black-700}"
+  multistep-title-invalid:
+    textColor: "{colors.txt-danger}"
+  multistep-description:
+    textColor: "{colors.txt-black-500}"
+    typography: "{typography.body-sm}"
   accordion:
     backgroundColor: "{colors.bg-white}"
     borderColor: "{colors.otl-gray-200}"
@@ -1737,7 +1770,7 @@ Motion in MYDS is short and functional: the guideline says it should guide, not 
 
 ## Components
 
-Front-matter keys follow the code: `<component>-<variant>` in the library's own variant names, with `-<state>` for a state that has its own colour token. States use the suffixes `-hover`, `-disabled`, `-checked`, `-active` (selected or current) and `-invalid`. A sub-part with different colours from its parent gets `<component>-<part>`. Sizes are a separate axis: a variant entry carries the default size's geometry, and `<component>-size-<small|medium|large>` entries carry only the geometry that changes.
+Front-matter keys follow the code: `<component>-<variant>` in the library's own variant names, with `-<state>` for a state that has its own colour token. States use the suffixes `-hover`, `-disabled`, `-checked`, `-active` (selected or current), `-completed` and `-invalid`. A sub-part with different colours from its parent gets `<component>-<part>`. Sizes are a separate axis: a variant entry carries the default size's geometry, and `<component>-size-<small|medium|large>` entries carry only the geometry that changes.
 
 Rules that hold across every component:
 
@@ -1791,6 +1824,7 @@ Rules that hold across every component:
 - **Breadcrumb** (`breadcrumb-*`). Medium `body-sm`. Links are `txt-black-500`, underlined and `txt-black-900` on hover. The current page is `txt-black-900` plain text marked `aria-current="page"`, not a link (ADR-0024). Each item is capped at 200px, and separators are 24px chevrons in `bg-black-400`, an off-label pairing. `fill` (the guideline's "with wrapper") puts the trail on `bg-washed` with 4×12px padding. Its `<nav>` landmark is named "breadcrumb"; an `aria-label` on Breadcrumb replaces the name, e.g. `aria-label="Laluan halaman"`.
 - **Pagination** (`pagination-*`). Page numbers are 40px `default-ghost` buttons, previous and next are `default-outline` buttons, and the current page fills `bg-washed-active` with a `txt-black-900` number. That fill is under 3:1, so the current page also has a 1px `bg-black-700` border (an off-label pairing), in the place of the transparent one every page button has: 10.44:1 against the page in light and 11.99:1 in dark (see Known Gaps). Hovered, the current page takes the same `bg-white-hover` fill as any other, and keeps its border and number colour, which set it apart. Under forced colours, which paint that fill as Canvas, the border alone marks the current page: every other page number has a Canvas border there, so it shows a box only while hovered. The ellipsis is a 16px `txt-black-700` icon. Previous is disabled on the first page and next on the last, or when there are no pages; disabled, they lose their shadow. One that has focus as it reaches its end keeps focus: until focus moves on, it's `aria-disabled` instead of `disabled`, with the same look, and does nothing (ADR-0019). An `onClick` on `PaginationPrevious`, `PaginationNext` or `PaginationNumber` runs before the page change, and calling `preventDefault()` in it keeps the page. A `className` on a part merges with its own classes, and replaces only those it conflicts with: on `PaginationNumber`, `rounded-full` keeps the 40px box and the current page's border and fill, but any `bg-*` replaces the fill, a border colour the border's, and a text colour the number's. `type` is `default` (the default), `simple` or `full`, the guideline's Types 1–3. A list that doesn't fit on one row, as page numbers don't on a phone, wraps onto the next, each row centred; `simple` and `full` wrap below `sm:` only. `flex-nowrap` on `PaginationContent` keeps a list built from the parts on one row. `PaginationLabel` is `txt-black-700` text. It shows "Page {page} of {totalPages}" only when `type` is `full`, and nothing for `default` or `simple`; `content` replaces it whatever the `type`, e.g. `content="Halaman 2 daripada 20"`. The `<nav>` landmark is named "pagination". Icon-only previous and next buttons are named "previous page" and "next page", and page buttons "page 3" and so on. The chevrons are hidden from assistive technology (`aria-hidden`). The current page's button, in AutoPagination's `default` type too, carries `aria-current="page"`, so screen readers announce it as current, which the border, the fill and the number's colour show only by sight; the other page buttons carry no `aria-current`. An `aria-current` on `PaginationNumber` replaces it, and `aria-current={undefined}` removes it, but the border, the fill and the number's colour still follow the current page. An `aria-label` on `Pagination`, `PaginationPrevious`, `PaginationNext` or `PaginationNumber` replaces its name, e.g. `aria-label="Penomboran"`. Children name `PaginationPrevious` and `PaginationNext` instead, so children with no text need an `aria-label`. With `asChild` they keep the page change and the disabled state on the first and last page: native `disabled` on a `<button>` child, or a MYDS `Button` that isn't itself `asChild`, and `aria-disabled="true"` with the click prevented on any other child, such as a link. The child's own `onClick` runs first. They add no name or classes: name and style your own element. The ellipsis announces visually hidden "More pages", and its children replace it; only its icon is `aria-hidden`. AutoPagination's `previousLabel`, `nextLabel`, `pageLabel` and `ellipsisLabel` rename the controls it renders, e.g. ``pageLabel={(n) => `Halaman ${n}`}``. With `type="simple"` or `type="full"`, previous and next show "Previous" and "Next", which name them; `previousLabel` and `nextLabel` replace that text, e.g. `previousLabel="Sebelumnya"`.
 - **Tabs** (`tabs-*`). Variants `line` (default), `pill` and `enclosed`; sizes `small` (default) and `medium`; the list is `full` or `fit` width. Triggers are Medium `txt-black-500`, turning `txt-black-900` on hover and when active. `line` marks the active tab with a 2px primitive `primary-600` bar over a 1px `otl-gray-200` baseline. `pill` fills the active tab `bg-washed-active` with a full radius. `enclosed` sits in a `bg-washed` list, and the active tab is `bg-dialog-active` with an `otl-gray-200` border. Those fills are under 3:1, so `pill` and `enclosed` also draw a 2px `txt-primary` line under the active tab's label, inside the tab and as wide as its content (`tabs-pill-indicator`, `tabs-enclosed-indicator`; an off-label pairing): 4.70:1 on the `pill` fill and 5.17:1 on the `enclosed` one in light, and 5.11:1 on both in dark (see Known Gaps). Under forced colours, which paint backgrounds as Canvas, the bar and the fills don't show, but that line does, in the text colour. `line` draws it too, as a transparent bottom border, which only forced colours paint. The baseline is a bottom border, which they keep. The triggers' focus ring is 3px, on keyboard focus only. A press focuses a trigger without `:focus-visible`, so it shows no ring, and neither does a key that leaves focus there, such as Space; the arrow keys ring the trigger they move to. A select's or dropdown's trigger works the same way after a click or tap closes its list: a key that leaves focus there, such as Shift or a letter that picks a select's option, shows no ring, though Shift does after a click on any other Button. Tab away and back shows it. The panel (`TabsContent`) is a tab stop and shows the 3px ring on keyboard focus. The list (`TabsList`) has no default name: name it after what its tabs switch between, with `aria-label` or `aria-labelledby`, e.g. `aria-label="Bentuk penulisan"`. Tab enters the list on the selected tab; the other tabs aren't tab stops. The Left and Right arrow keys move between tabs and select them, wrapping at both ends, and Home and End go to the first and last tab. With `activationMode="manual"` on Tabs, these keys only move focus, and Enter or Space selects. While every trigger is disabled, by props or by a disabled `<fieldset>`, Tab skips the list and still stops on the panel. Tab icons are 16/20px.
+- **Multistep** (`multistep-*`). The steps of a form or flow, in an `<ol>`, and how far through them the person is: `current` is the step they're on, from 1. It only shows progress, so the app keeps the step, shows its fields and has the buttons that go on (ADR-0029). For parts people can do in any order, use a Task list. From `md:` up, the steps are equal columns, 8px apart: a 32px circle with the step's number, a 2px line to the next step, then a Medium `body-sm` title and an optional `body-sm` `txt-black-500` description. A completed step's circle is filled primitive `primary-600` with a white tick, and its line is `primary-600`. The current one has a 2px `primary-600` border, and `aria-current="step"`. Below `md:`, only the current step's text shows, its title in `body-md`, under "Step 2 of 4" in `body-sm` and over a 4px bar for each step, 4px apart, `primary-600` up to the current one. `invalid` on MultistepItem marks a step that needs correcting: a warning icon for its number, `danger-600` for `primary-600`, and a `txt-danger` title. Below `md:` the icon sits before the step's bar. A title with an `href`, or a link or button through `asChild`, goes back to its step once the person is past it, and is plain text until then. It takes a press anywhere on the step, which below `md:` is the 24px around its bar. Going back turns it into text, so focus moves to the next control (ADR-0019). A screen reader has every title at every width, and hears "Completed" or "Error" after it. Name the list with `aria-label`, and set `progressLabel`, `completedLabel` and `invalidLabel` in the site's language, e.g. `progressLabel="Langkah 2 daripada 4"`.
 
 ### Data display
 
@@ -1891,6 +1925,7 @@ Each entry opens with its kind. A **Divergence** is something the guideline and 
 
 ### Components
 
+- **Gap:** the guideline has no page for Multistep. The library's layout and states were settled in #18.
 - **Divergence (deliberate):** the guideline's Search bar States focus the field when "/" is pressed. SearchBarInput does that only when you pass `shortcut="/"`, because WCAG 2.1.4 requires a way to turn a single-key shortcut off, and that control belongs to the site.
 - **Divergence (deliberate):** the guideline's Password input images put a warning icon in the eye's place while the field is invalid. PasswordInput does so only while it is also empty, because the button that shows the password is most useful to someone correcting one.
 - **Divergence (deliberate):** the guideline's File preview images draw a disabled preview's name and size at about 40%. FilePreview draws them `txt-black-500`, 4.80:1 on its `bg-washed` fill in light, because it's a list of files to read, not a disabled control, so WCAG AA asks 4.5:1 of it.

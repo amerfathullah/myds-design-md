@@ -556,13 +556,13 @@ describe("the modules the build ships", () => {
     expect(found.violations.require).toEqual([]);
   });
 
-  test("make 27 contexts and 1 emitter through the registry", () => {
+  test("make 29 contexts and 1 emitter through the registry", () => {
     const count = (kind: Made["kind"]) =>
       found.made.filter((made) => made.kind === kind).length;
     expect(
       { contexts: count("context"), emitters: count("emitter") },
       "every context and the toast emitter, made through the registry (#119)",
-    ).toEqual({ contexts: 27, emitters: 1 });
+    ).toEqual({ contexts: 29, emitters: 1 });
   });
 
   // A change here is a change to what every copy of the major shares
@@ -651,6 +651,25 @@ describe("the modules the build ships", () => {
         "MastheadContext": {
           "default": "null",
           "file": "components/masthead.tsx",
+          "kind": "context",
+        },
+        "MultistepContext": {
+          "default": {
+            "completedLabel": "'Completed'",
+            "count": "1",
+            "current": "1",
+            "invalidLabel": "'Error'",
+            "progressLabel": "'Step 1 of 1'",
+            "step": "1",
+          },
+          "file": "components/multistep.tsx",
+          "kind": "context",
+        },
+        "MultistepItemContext": {
+          "default": {
+            "invalid": "false",
+          },
+          "file": "components/multistep.tsx",
           "kind": "context",
         },
         "NavbarContext": {

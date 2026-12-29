@@ -1,0 +1,115 @@
+---
+title: Input OTP
+description: Medan untuk kod sekali guna, yang dihantar ke telefon atau e-mel pengguna, untuk membuktikan identiti mereka.
+---
+
+import { InputOTP, InputOTPSlot, Label } from "@/components/myds";
+
+## Anatomi
+
+<div className="not-prose">
+  <div className="flex flex-col gap-2">
+    <Label htmlFor="anatomi-otp">Kod sekali guna</Label>
+    <InputOTP id="anatomi-otp" maxLength={4}>
+      <InputOTPSlot index={0} />
+      <InputOTPSlot index={1} />
+      <InputOTPSlot index={2} />
+      <InputOTPSlot index={3} />
+    </InputOTP>
+  </div>
+</div>
+
+1. **Label**: Menyatakan kod yang perlu dimasukkan.
+2. **Slot**: Satu kotak bagi setiap aksara kod, supaya pengguna tahu panjangnya. Lebarnya 50px dan tingginya 68px.
+
+Ia kelihatan seperti beberapa kotak tetapi sebenarnya satu medan: pengguna boleh menampal seluruh kod, dan pembaca skrin membaca satu input.
+
+## Keadaan
+
+<div className="not-prose flex flex-wrap gap-8">
+  <div className="flex flex-col gap-2">
+    <Label htmlFor="keadaan-asal">Asal</Label>
+    <InputOTP id="keadaan-asal" maxLength={4}>
+      <InputOTPSlot index={0} />
+      <InputOTPSlot index={1} />
+      <InputOTPSlot index={2} />
+      <InputOTPSlot index={3} />
+    </InputOTP>
+  </div>
+  <div className="flex flex-col gap-2">
+    <Label htmlFor="keadaan-berisi">Berisi</Label>
+    <InputOTP id="keadaan-berisi" maxLength={4} defaultValue="1234">
+      <InputOTPSlot index={0} />
+      <InputOTPSlot index={1} />
+      <InputOTPSlot index={2} />
+      <InputOTPSlot index={3} />
+    </InputOTP>
+  </div>
+  <div className="flex flex-col gap-2">
+    <Label htmlFor="keadaan-ralat">Ralat</Label>
+    <InputOTP
+      id="keadaan-ralat"
+      maxLength={4}
+      defaultValue="1234"
+      invalid
+      aria-describedby="keadaan-ralat-teks"
+    >
+      <InputOTPSlot index={0} />
+      <InputOTPSlot index={1} />
+      <InputOTPSlot index={2} />
+      <InputOTPSlot index={3} />
+    </InputOTP>
+    <div id="keadaan-ralat-teks" className="text-body-sm text-txt-danger">
+      {"Kod ini salah. Semak dan cuba lagi."}
+    </div>
+  </div>
+  <div className="flex flex-col gap-2">
+    <Label htmlFor="keadaan-dilumpuhkan">Dilumpuhkan</Label>
+    <InputOTP id="keadaan-dilumpuhkan" maxLength={4} defaultValue="12" disabled>
+      <InputOTPSlot index={0} />
+      <InputOTPSlot index={1} />
+      <InputOTPSlot index={2} />
+      <InputOTPSlot index={3} />
+    </InputOTP>
+  </div>
+</div>
+
+1. **Asal**: Setiap slot mempunyai sempadan yang menunjukkan tempat menaip.
+2. **Aktif**: Slot yang menerima aksara seterusnya mempunyai gelang 3px, dan kursor yang berkelip semasa ia kosong. Ia beralih ke slot seterusnya dengan sendiri.
+3. **Berisi**: Setiap aksara berada di tengah slotnya, dalam `heading-md` Medium.
+4. **Ralat**: Sempadan setiap slot menjadi merah, begitu juga gelangnya. Mesej di bawah medan menyatakan masalahnya.
+5. **Dilumpuhkan**: Slot mempunyai latar kelabu dan sempadan yang pudar.
+
+## Paparan responsif
+
+Slot berada dalam satu baris, dengan jarak 6px, pada setiap saiz. Pada skrin yang sempit, slot menjadi lebih sempit supaya baris itu muat.
+
+## Warna
+
+| Bahagian              | Token             |
+| --------------------- | ----------------- |
+| Slot                  | `bg-white`        |
+| Sempadan              | `bg-black-500`    |
+| Sempadan, aktif       | `otl-primary-300` |
+| Gelang, aktif         | `fr-primary`      |
+| Aksara                | `txt-black-900`   |
+| Sempadan, ralat       | `bg-danger-600`   |
+| Gelang, ralat         | `fr-danger`       |
+| Slot, dilumpuhkan     | `bg-washed`       |
+| Sempadan, dilumpuhkan | `otl-gray-200`    |
+| Aksara, dilumpuhkan   | `txt-black-500`   |
+
+## Lakukan
+
+- Nyatakan ke mana kod dihantar, dengan sebahagian besar alamat atau nombornya disembunyikan, seperti "nombor telefon yang berakhir dengan 4567".
+- Paparkan bilangan slot yang sama dengan bilangan aksara kod.
+- Sediakan cara untuk meminta kod baharu, dan nyatakan bila kod lama tamat tempoh.
+- Nyatakan masalahnya apabila kod tidak berfungsi: sama ada kod itu salah atau telah tamat tempoh.
+- Benarkan telefon mengisi kod daripada mesej, dan benarkan pengguna menampalnya.
+
+## Jangan
+
+- Jangan gunakannya untuk kata laluan. Gunakan [Input kata laluan](/docs/design/password-input).
+- Jangan gunakannya untuk tarikh atau masa. Gunakan [Input tarikh](/docs/design/date-field) atau [Medan masa](/docs/design/time-field).
+- Jangan gunakannya untuk nombor yang diketahui oleh pengguna, seperti nombor MyKad. Gunakan [Input teks](/docs/design/text-input).
+- Jangan sembunyikan aksaranya. Pengguna perlu menyemaknya dengan mesej.

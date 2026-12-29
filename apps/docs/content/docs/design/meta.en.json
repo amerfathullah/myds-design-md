@@ -28,6 +28,7 @@
     "(components)/details",
     "(components)/file-upload",
     "(components)/footer",
+    "(components)/input-otp",
     "(components)/inset-text",
     "(components)/masthead",
     "(components)/multistep",

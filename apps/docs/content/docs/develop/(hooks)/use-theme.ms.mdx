@@ -51,10 +51,8 @@ import { TypeTable } from "fumadocs-ui/components/type-table";
   icon={<InfoIcon className="size-5" />}
 >
   Pastikan aplikasi anda dibalut dengan `ThemeProvider` sebelum menggunakan
-  `useTheme` untuk menggunakan API yang disediakan. Di luar penyedia,
-  ThemeSwitch dan `useTheme().setTheme` tidak mengubah apa-apa, dan klik atau
-  panggilan `setTheme` yang pertama pada sesuatu halaman mencatatkan amaran
-  dalam konsol.
+  `useTheme` untuk menggunakan API yang disediakan. Di luar `ThemeProvider` atau
+  `ThemeContext.Provider`, ThemeSwitch dan `useTheme` melontarkan ralat.
 </Callout>
 
 ## Contoh
@@ -156,11 +154,14 @@ export default function Layout({ children }: { children: ReactNode }) {
     theme: {
       description: "Tema aktif semasa",
       type: "string",
-      default: "light",
     },
     setTheme: {
       description: "Kaedah untuk menukar tema",
       type: "(theme: string) => void",
+    },
+    defaultTheme: {
+      description: "`defaultTheme` penyedia",
+      type: "string",
     },
   }}
 />

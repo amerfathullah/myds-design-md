@@ -51,9 +51,8 @@ import { TypeTable } from "fumadocs-ui/components/type-table";
   icon={<InfoIcon className="size-5" />}
 >
   Make sure your application is wrapped with `ThemeProvider` before using
-  `useTheme` to utilise the API provided. Outside a provider, ThemeSwitch and
-  `useTheme().setTheme` change nothing, and the first click or `setTheme` call
-  on a page logs a warning to the console.
+  `useTheme` to utilise the API provided. Outside a `ThemeProvider` or a
+  `ThemeContext.Provider`, ThemeSwitch and `useTheme` throw an error.
 </Callout>
 
 ## Example
@@ -155,11 +154,14 @@ export default function Layout({ children }: { children: ReactNode }) {
     theme: {
       description: "Current active theme",
       type: "string",
-      default: "light",
     },
     setTheme: {
       description: "Method to switch theme",
       type: "(theme: string) => void",
+    },
+    defaultTheme: {
+      description: "The provider's `defaultTheme`",
+      type: "string",
     },
   }}
 />

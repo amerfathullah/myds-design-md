@@ -1,11 +1,5 @@
 // @vitest-environment happy-dom
-import {
-  act,
-  createElement,
-  StrictMode,
-  type ComponentProps,
-  type ContextType,
-} from "react";
+import { act, createElement, StrictMode, type ComponentProps } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
@@ -16,7 +10,7 @@ import {
   fakeStorage as fakeStorageOf,
   type Blocked,
 } from "../utils/theme-test-page";
-import { ThemeContext, ThemeProvider, useTheme } from "./use-theme";
+import { ThemeProvider, useTheme } from "./use-theme";
 
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean;
@@ -24,7 +18,7 @@ declare global {
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 type ProviderProps = Omit<ComponentProps<typeof ThemeProvider>, "children">;
-type Theme = ContextType<typeof ThemeContext>;
+type Theme = ReturnType<typeof useTheme>;
 
 // Puts a fake localStorage on the page: one holding `saved`, or one that's
 // blocked, as in a sandboxed iframe

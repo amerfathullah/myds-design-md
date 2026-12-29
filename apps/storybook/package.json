@@ -7,7 +7,7 @@
     "build": "storybook build -o dist",
     "start": "serve dist -l 6006",
     "check-types": "tsc --noEmit",
-    "test-storybook": "test-storybook"
+    "test-storybook": "vitest run"
   },
   "dependencies": {
     "@amerfathullah/myds-react": "workspace:*",
@@ -18,24 +18,24 @@
     "vite": "^8.4.5"
   },
   "devDependencies": {
-    "@chromatic-com/storybook": "^5.6.1",
-    "@playwright/test": "^1.66.1",
-    "@storybook/addon-a11y": "^10.6.11",
-    "@storybook/addon-docs": "^10.6.11",
-    "@storybook/addon-links": "^10.6.11",
-    "@storybook/addon-onboarding": "^10.6.11",
-    "@storybook/addon-queryparams": "^10.1.1",
-    "@storybook/react-vite": "^10.6.11",
-    "@storybook/test-runner": "^0.26.1",
+    "@chromatic-com/storybook": "^5.6.2",
+    "@storybook/addon-a11y": "^11.1.0",
+    "@storybook/addon-docs": "^11.1.0",
+    "@storybook/addon-links": "^11.1.0",
+    "@storybook/addon-onboarding": "^11.1.0",
+    "@storybook/addon-queryparams": "^11.0.1",
+    "@storybook/addon-vitest": "^11.1.0",
+    "@storybook/react-vite": "^11.1.0",
     "@types/react": "^19.3.4",
-    "axe-playwright": "^2.2.2",
-    "jest": "^30.5.2",
+    "@vitest/browser-playwright": "^5.1.2",
+    "playwright": "^1.66.1",
     "prop-types": "^15.8.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "serve": "^14.2.8",
-    "storybook": "^10.6.11",
+    "storybook": "^11.1.0",
     "storybook-addon-deep-controls": "^0.11.1",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
   }
 }

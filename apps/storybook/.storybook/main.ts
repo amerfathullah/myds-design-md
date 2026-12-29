@@ -17,6 +17,7 @@ const config: StorybookConfig = {
     "@storybook/addon-queryparams",
     "storybook-addon-deep-controls",
     "@storybook/addon-a11y",
+    "@storybook/addon-vitest",
   ],
   framework: {
     name: "@storybook/react-vite",

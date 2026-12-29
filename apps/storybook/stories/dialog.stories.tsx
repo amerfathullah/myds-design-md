@@ -171,7 +171,6 @@ const meta: Meta = {
     dismissible: {
       description:
         "Whether a press outside the dialog closes it. Escape, the close button and every DialogClose close it either way.",
-      defaultValue: true,
       control: {
         type: "boolean",
       },
@@ -200,7 +199,6 @@ const meta: Meta = {
     border_header: {
       name: "border",
       description: "The header should have a bottom border",
-      defaultValue: false,
       control: {
         type: "boolean",
       },
@@ -210,7 +208,6 @@ const meta: Meta = {
     },
     border: {
       description: "The footer should have a top border",
-      defaultValue: false,
       control: {
         type: "boolean",
       },

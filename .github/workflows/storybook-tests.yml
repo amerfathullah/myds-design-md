@@ -24,16 +24,15 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Install Playwright
+      - name: Install Chromium
         working-directory: ./apps/storybook
-        run: pnpm exec playwright install --with-deps
+        run: pnpm exec playwright install --with-deps --only-shell chromium
 
+      # The tests don't use this build. It's here to check that Storybook
+      # builds, and it builds the packages the stories import.
       - name: Build Storybook
         run: pnpm build --filter=@govtechmy/myds-storybook
 
-      - name: Serve Storybook and run tests
+      - name: Test the stories' accessibility
         working-directory: ./apps/storybook
-        run: |
-          pnpm dlx concurrently -k -s first -n "SB,TEST" -c "magenta,blue" \
-            "pnpm dlx http-server dist --port 6006 --silent" \
-            "pnpm dlx wait-on tcp:127.0.0.1:6006 && pnpm test-storybook"
+        run: pnpm test-storybook

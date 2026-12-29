@@ -253,6 +253,47 @@ section{padding:40px 0;border-top:1px solid var(--otl-gray-200)}
 .callout-danger{background:var(--bg-danger-50);color:var(--txt-danger)}
 
 /* Skeleton */
+.input:has(.reveal){position:relative}
+.input:has(.reveal)>input{padding-right:44px}
+.reveal{position:absolute;inset:0 0 0 auto;display:flex;align-items:center;justify-content:center;width:44px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--txt-black-500);cursor:pointer;outline:none}
+.reveal:hover{color:var(--txt-black-700)}
+.reveal:focus-visible{box-shadow:0 0 0 3px var(--fr-primary)}
+.reveal svg{width:18px;height:18px}
+.count{margin-top:-2px;color:var(--txt-warning);font-size:14px;line-height:20px}
+.upload{display:grid;gap:16px;padding:16px;border:1px solid var(--otl-gray-200);border-radius:8px}
+.upload-head{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.upload-title{color:var(--txt-black-900);font-weight:500}
+.upload-hint{margin-top:4px;color:var(--txt-black-500);font-size:14px;line-height:20px}
+.file{display:flex;align-items:center;gap:8px;max-width:260px;min-height:54px;padding:7px;border:1px solid var(--otl-gray-200);border-radius:8px;background:var(--bg-white);color:var(--txt-black-900);font-size:14px;line-height:20px}
+.file>svg{width:24px;height:24px;margin:0 7px;flex-shrink:0}
+.file>span{flex:1;min-width:0}
+.file small{display:block;color:var(--txt-black-500);font-size:12px;line-height:18px}
+.panel-demo{display:flex;flex-direction:column;align-items:center;gap:16px;padding:40px 24px;border-radius:8px;background:var(--success-700);box-shadow:var(--shadow-button);color:var(--white);text-align:center}
+.panel-demo svg{width:40px;height:40px}
+.panel-title{font-family:var(--font-body);font-size:30px;line-height:38px;font-weight:600}
+.panel-detail{margin-top:4px;font-size:48px;line-height:60px;font-weight:600}
+.panel-fills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.panel-fills p{padding:12px;border-radius:8px;box-shadow:var(--shadow-button);color:var(--white);font-weight:600;text-align:center}
+.details summary{display:flex;gap:2px;width:fit-content;padding:8px 0;border-radius:4px;color:var(--txt-primary);font-weight:500;cursor:pointer;list-style:none;outline:none}
+.details summary::-webkit-details-marker{display:none}
+.details summary:hover{text-decoration:underline}
+.details summary:focus-visible{box-shadow:0 0 0 3px var(--fr-primary)}
+.details summary svg{width:20px;height:24px;margin-left:-4px;flex-shrink:0;transform:rotate(-90deg);transition:transform .4s cubic-bezier(.4,1.4,.2,1)}
+.details[open] summary svg{transform:none}
+@media (prefers-reduced-motion:reduce){.details summary svg{transition:none}}
+.inset{padding:8px 0 8px 14px;border-left:4px solid var(--otl-gray-300);color:var(--txt-black-700);font-weight:500}
+.tasks{margin:0;padding:0;list-style:none}
+.tasks li{position:relative;display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--otl-gray-200)}
+.tasks li:hover{background:var(--bg-washed)}
+.tasks a{border-radius:4px;color:var(--txt-black-900);font-weight:500;text-decoration:none;outline:none}
+.tasks a::after{content:"";position:absolute;inset:0;border-radius:4px}
+.tasks a:focus-visible::after{box-shadow:0 0 0 3px var(--fr-primary)}
+.tasks p{margin-top:2px;color:var(--txt-black-700);font-size:14px;line-height:20px}
+.tasks .status{color:var(--txt-black-500);font-size:14px;line-height:20px}
+.backlink{display:inline-flex;align-items:center;gap:6px;border-radius:4px;color:var(--txt-primary);font-size:14px;line-height:20px;font-weight:500;text-decoration:none;outline:none}
+.backlink:hover{text-decoration:underline}
+.backlink:focus-visible{box-shadow:0 0 0 3px var(--fr-primary)}
+.backlink svg{width:16px;height:16px}
 .skeleton{display:block;background-image:linear-gradient(to right,var(--bg-black-100),var(--bg-black-300),var(--bg-black-100));background-size:200% 50%;animation:shimmer 1.2s linear infinite reverse}
 .skeleton.line{width:100%;min-height:12px;border-radius:9999px}
 .skeleton.circle{border-radius:9999px}
@@ -399,6 +440,9 @@ section{padding:40px 0;border-top:1px solid var(--otl-gray-200)}
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<symbol id="i-eye" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.8 10S4.5 4.2 10 4.2 18.200 10 18.200 10 15.500 15.800 10 15.800 1.800 10 1.800 10z"/><circle cx="10" cy="10" r="2.500"/></symbol>
+<symbol id="i-document" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.500 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.500L13.500 3zM13.500 3v5.500H19M8.500 13h7M8.500 16.500h5"/></symbol>
+<symbol id="i-arrow-back" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16.500 10h-13M8.500 5l-5 5 5 5"/></symbol>
 <symbol id="i-info" viewBox="0 0 20 20" fill="none"><path d="M10 10V13M10 7.05V7M17.25 10C17.25 14.0041 14.0041 17.25 10 17.25C5.99594 17.25 2.75 14.0041 2.75 10C2.75 5.99594 5.99594 2.75 10 2.75C14.0041 2.75 17.25 5.99594 17.25 10Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-check-circle" viewBox="0 0 20 20" fill="none"><path d="M7 11.2143L8.12645 12.5116C8.55869 13.0095 9.34594 12.9601 9.71261 12.4122L13 7.5M17.25 10C17.25 14.0041 14.0041 17.25 10 17.25C5.99594 17.25 2.75 14.0041 2.75 10C2.75 5.99594 5.99594 2.75 10 2.75C14.0041 2.75 17.25 5.99594 17.25 10Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-warning-circle" viewBox="0 0 20 20" fill="none"><path d="M10 7V10M10 12.95V13M2.75 10C2.75 5.99594 5.99594 2.75 10 2.75C14.0041 2.75 17.25 5.99594 17.25 10C17.25 14.0041 14.0041 17.25 10 17.25C5.99594 17.25 2.75 14.0041 2.75 10Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -559,7 +603,7 @@ section{padding:40px 0;border-top:1px solid var(--otl-gray-200)}
 </section>
 
 <section id="type" aria-labelledby="h-type">
-<div class="section-head"><div><h2 id="h-type">Typography</h2><p>Poppins Semibold headings and Inter Regular body text, each size with its line height. Then the spacing, radius and elevation scales.</p></div></div>
+<div class="section-head"><div><h2 id="h-type">Typography</h2><p>Poppins Semibold headings, Inter Regular body text and the rich text scale, each size with its line height. Then the spacing, radius and elevation scales.</p></div></div>
 <div class="stack">
 <div class="card">
 <div class="type-row"><div class="type-label"><b>heading-xl</b><br><code>60px / 72px</code></div><div class="type-sample heading" style="font-size:60px;line-height:72px">The quick brown fox jumps.</div></div>
@@ -581,6 +625,13 @@ section{padding:40px 0;border-top:1px solid var(--otl-gray-200)}
 <div class="type-row"><div class="type-label"><b>body-sm</b><br><code>14px / 20px</code></div><div class="type-sample body" style="font-size:14px;line-height:20px">The quick brown fox jumps.</div></div>
 <div class="type-row"><div class="type-label"><b>body-xs</b><br><code>12px / 18px</code></div><div class="type-sample body" style="font-size:12px;line-height:18px">The quick brown fox jumps.</div></div>
 <div class="type-row"><div class="type-label"><b>body-2xs</b><br><code>10px / 12px</code></div><div class="type-sample body" style="font-size:10px;line-height:12px">The quick brown fox jumps.</div></div>
+<div class="type-row"><div class="type-label"><b>rich-h1</b><br><code>30px / 38px</code></div><div class="type-sample body" style="font-size:30px;line-height:38px;font-weight:600">The quick brown fox jumps.</div></div>
+<div class="type-row"><div class="type-label"><b>rich-h2</b><br><code>24px / 32px</code></div><div class="type-sample body" style="font-size:24px;line-height:32px;font-weight:600">The quick brown fox jumps.</div></div>
+<div class="type-row"><div class="type-label"><b>rich-h3</b><br><code>20px / 28px</code></div><div class="type-sample body" style="font-size:20px;line-height:28px;font-weight:600">The quick brown fox jumps.</div></div>
+<div class="type-row"><div class="type-label"><b>rich-h4</b><br><code>18px / 26px</code></div><div class="type-sample body" style="font-size:18px;line-height:26px;font-weight:600">The quick brown fox jumps.</div></div>
+<div class="type-row"><div class="type-label"><b>rich-h5</b><br><code>16px / 24px</code></div><div class="type-sample body" style="font-size:16px;line-height:24px;font-weight:600">The quick brown fox jumps.</div></div>
+<div class="type-row"><div class="type-label"><b>rich-h6</b><br><code>14px / 20px</code></div><div class="type-sample body" style="font-size:14px;line-height:20px;font-weight:600">The quick brown fox jumps.</div></div>
+<div class="type-row"><div class="type-label"><b>rich-p</b><br><code>16px / 28px</code></div><div class="type-sample body" style="font-size:16px;line-height:28px">The quick brown fox jumps.</div></div>
 </div>
 <div class="grid-2">
 <div class="card"><h3>Spacing</h3><div class="scale">
@@ -643,7 +694,7 @@ section{padding:40px 0;border-top:1px solid var(--otl-gray-200)}
 </section>
 
 <section aria-labelledby="h-forms">
-<div class="section-head"><div><h2 id="h-forms">Form controls</h2><p>Input, Select, Textarea, Checkbox, Radio and Switch, then Date field and Time field.</p></div></div>
+<div class="section-head"><div><h2 id="h-forms">Form controls</h2><p>Input, Select, Textarea, Checkbox, Radio and Switch, then Date field and Time field, then Password input, Character count and File upload.</p></div></div>
 <div class="stack">
 <div class="grid-2">
 <div class="card">
@@ -690,11 +741,19 @@ section{padding:40px 0;border-top:1px solid var(--otl-gray-200)}
 </div>
 <p class="note">The focused samples show <code>date-field-segment-active</code> and <code>time-field-segment-active</code>: primitive <code>primary-600</code> with <code>white</code> text, which Chromium also paints on whichever segment has focus. Firefox shows neither: the samples have no fill, and a focused segment shows the browser's own highlight, as in the library. An invalid field, one whose input has <code>aria-invalid="true"</code>, has the <code>bg-danger-600</code> border at rest and adds the <code>fr-danger</code> ring only while focused.</p>
 </div>
+<div class="card">
+<h3>Password input, Character count and File upload</h3>
+<div class="form-grid">
+<div class="field"><label class="label" for="f-password">Password</label><div class="input"><input id="f-password" type="password" value="contoh-123" autocomplete="off"><button class="reveal" type="button" aria-label="Show password"><svg aria-hidden="true"><use href="#i-eye"/></svg></button></div></div>
+<div class="field"><label class="label" for="f-count">Subject</label><textarea class="textarea" id="f-count" style="min-height:44px;padding:9px 12px" rows="1" aria-describedby="f-count-left">Renewing my licence</textarea><p class="count" id="f-count-left">6 characters left</p></div>
+<div class="field full"><div class="upload" role="group" aria-labelledby="f-upload" style="width:100%"><div class="upload-head"><div><p class="upload-title" id="f-upload">Upload required documents</p><p class="upload-hint">File types: JPG, PNG &amp; PDF. Max file size: 25MB</p></div><button class="btn btn-default" type="button">Upload</button></div><div class="file"><svg aria-hidden="true"><use href="#i-document"/></svg><span>Payslip.pdf<small>1.2 MB</small></span><button class="btn btn-default-ghost icon" type="button" aria-label="Remove file: Payslip.pdf"><svg aria-hidden="true"><use href="#i-cross"/></svg></button></div></div></div>
+</div>
+</div>
 </div>
 </section>
 
 <section aria-labelledby="h-feedback">
-<div class="section-head"><div><h2 id="h-feedback">Feedback &amp; status</h2><p>Callout variants and Skeleton.</p></div></div>
+<div class="section-head"><div><h2 id="h-feedback">Feedback &amp; status</h2><p>Callout variants, Skeleton and Panel.</p></div></div>
 <div class="grid-2">
 <div class="card">
 <h3>Callout</h3>
@@ -714,10 +773,16 @@ section{padding:40px 0;border-top:1px solid var(--otl-gray-200)}
 <p class="note">Shapes <code>circle</code>, <code>line</code> and <code>block</code>. Under reduced motion the shimmer stops on a flat <code>bg-black-100</code>.</p>
 </div>
 </div>
+<div class="card" style="margin-top:24px">
+<h3>Panel</h3>
+<div class="panel-demo"><svg aria-hidden="true"><use href="#i-check-circle"/></svg><p class="panel-title">Application received</p><div><p>Your reference number:</p><p class="panel-detail">HDJ2123F</p></div></div>
+<div class="panel-fills"><p style="background:var(--primary-700)">info</p><p style="background:var(--warning-700)">warning</p><p style="background:var(--danger-700)">danger</p></div>
+<p class="note">Fills are the primitive <code>primary-700</code>, <code>success-700</code>, <code>warning-700</code> and <code>danger-700</code> with <code>white</code> text, so a Panel looks the same in both themes.</p>
+</div>
 </section>
 
 <section aria-labelledby="h-nav">
-<div class="section-head"><div><h2 id="h-nav">Navigation</h2><p>Enclosed and line tabs, pagination and accordion.</p></div></div>
+<div class="section-head"><div><h2 id="h-nav">Navigation</h2><p>Enclosed and line tabs, pagination and accordion, then Backlink, Task list, Details and Inset text.</p></div></div>
 <div class="grid-2">
 <div class="card">
 <h3>Tabs and pagination</h3>
@@ -741,6 +806,21 @@ section{padding:40px 0;border-top:1px solid var(--otl-gray-200)}
 <details class="accordion-item"><summary>Why semantic tokens?<svg aria-hidden="true"><use href="#i-chevron-down"/></svg></summary><div class="accordion-content">Theme switching is a semantic variable swap.</div></details>
 <details class="accordion-item"><summary>What changes in dark mode?<svg aria-hidden="true"><use href="#i-chevron-down"/></svg></summary><div class="accordion-content">Semantic backgrounds, text and outlines are redefined while primitive ramps stay the same.</div></details>
 </div>
+</div>
+</div>
+<div class="grid-2" style="margin-top:24px">
+<div class="card">
+<h3>Backlink and Task list</h3>
+<a class="backlink" href="#h-nav"><svg aria-hidden="true"><use href="#i-arrow-back"/></svg>Back to Navigation</a>
+<ul class="tasks" style="margin-top:8px">
+<li><a href="#h-nav">Register an account</a><span class="status">Completed</span></li>
+<li><div><a href="#h-nav">Upload supporting documents</a><p>Include payslips from the past 6 months</p></div><span class="tag tag-warning">Incomplete</span></li>
+</ul>
+</div>
+<div class="card">
+<h3>Details and Inset text</h3>
+<details class="details" open><summary><svg aria-hidden="true"><use href="#i-chevron-down-fill"/></svg>What is a MyKad number?</summary><div class="inset">The 12 digits on the front of your identity card.</div></details>
+<p class="inset" style="margin-top:16px">It may take up to 1 month to receive the result of your application.</p>
 </div>
 </div>
 </section>

@@ -1,12 +1,289 @@
 ---
 title: SPLaSK Compliance
-description: This guide will help you build a web application that complies with the SPLaSK (SISTEM PEMANTAUAN LAMAN WEB DAN SERVIS KERAJAAN) standards.
+description: What SPLaSK checks on a government website, and how to tag MYDS components so that it finds your content.
 ---
 
 import { InfoIcon } from "@amerfathullah/myds-react/icon";
-import Eslint from "@/icons/eslint";
-import IBMEqualAccess from "@/icons/ibm-equal-access";
-import Storybook from "@/icons/storybook";
 
-## Work In Progress
+## What SPLaSK is
 
+SPLaSK (_Sistem Pemantauan Laman Web dan Servis Kerajaan_) is the system that Jabatan Digital Negara (JDN) uses to monitor government websites and services. It checks each registered site against JDN's criteria and gives it a mark. Agencies use the results to find and fix what's missing.
+
+It's for official services: the sites of federal and state agencies, statutory bodies and local authorities. If your site isn't one, you don't need the tags on this page.
+
+This guide follows version 2.0 of JDN's tagging manual. JDN sets the criteria and can change them, so check the current manual before an assessment:
+
+- [SPLaSK user manuals](https://splask.jdn.gov.my/storage/pdf-manual/user-manual.zip) (ZIP, in Malay), which include the tagging manual
+- [JDN's introduction to SPLaSK](https://www.jdn.gov.my/hebahan-info-kerajaan-digital-siri-32-sistem-pemantauan-laman-web-dan-servis-kerajaan-splask) (in Malay)
+- [SPLaSK](https://splask.jdn.gov.my/), where agencies register sites and see their results
+
+## How SPLaSK checks a site
+
+SPLaSK's crawler reads your pages and checks criteria in six dimensions: accessibility, ease of use, quality of content, privacy and security, responsiveness, and reliability.
+
+It checks some criteria without any help, such as broken links, HTTPS and loading time. For the others, it looks for a **tag**: a `splwpk-*` attribute that marks where the content is. If the tag is missing, the criterion fails, even if the content is there.
+
+For each tag, the crawler looks at your home page first. If it doesn't find the tag there, or the content doesn't meet the criterion, it looks at the page you gave for that tag under **Criteria URL** in your site's SPLaSK profile. So content on another page, such as your FAQ, needs both a tag and a Criteria URL.
+
+## Tag MYDS components
+
+Pass the tag straight to the component. Its value is its own name:
+
+```tsx
+import { Link } from "@amerfathullah/myds-react/link";
+
+<Link href="/sitemap" splwpk-sitemap="splwpk-sitemap">
+  Sitemap
+</Link>;
+```
+
+MYDS has no props of its own for SPLaSK. A component passes the attribute on to the HTML element it renders, so a new tag from JDN works without an update to MYDS.
+
+Some components have no element to pass it to, and they drop the tag without an error. TypeScript doesn't warn you either. In these cases, tag a part of the component or an element around it.
+
+**Tag a part.** `Select` renders no element of its own, so tag its `SelectTrigger`:
+
+```tsx
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@amerfathullah/myds-react/select";
+
+<Select defaultValue="en" variant="outline" size="small">
+  <SelectTrigger aria-label="Language" splwpk-multilang="splwpk-multilang">
+    <SelectValue />
+  </SelectTrigger>
+  <SelectContent>
+    <SelectItem value="ms">Bahasa Melayu</SelectItem>
+    <SelectItem value="en">English</SelectItem>
+  </SelectContent>
+</Select>;
+```
+
+**Tag an element around it.** `ThemeSwitch` takes only its own props, so wrap it:
+
+```tsx
+import { ThemeSwitch } from "@amerfathullah/myds-react/theme-switch";
+
+<div splwpk-w3c="splwpk-w3c">
+  <ThemeSwitch />
+</div>;
+```
+
+<Callout
+  type="info"
+  title="Check the HTML"
+  className="bg-bg-primary-50 text-txt-primary border-transparent"
+  icon={<InfoIcon className="size-5" />}
+>
+  Open your page's source and search for `splwpk-` to see the tags that the server sends. JDN's manual doesn't say whether the crawler runs JavaScript, so render tagged content on the server where you can.
+</Callout>
+
+### Add a timestamp
+
+Some tags also need a `timestamp`, in the form `YYYY-MM-DD HH:MM:SS`. It tells SPLaSK when the content was last updated, so change it only when you update the content.
+
+```tsx
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@amerfathullah/myds-react/accordion";
+
+<Accordion type="single" collapsible>
+  <AccordionItem
+    value="renew"
+    splwpk-faq="splwpk-faq"
+    timestamp="2026-01-15 08:00:00"
+  >
+    <AccordionTrigger>How do I renew my licence?</AccordionTrigger>
+    <AccordionContent>
+      You can renew it online or at a counter.
+    </AccordionContent>
+  </AccordionItem>
+  <AccordionItem
+    value="fee"
+    splwpk-faq="splwpk-faq"
+    timestamp="2026-01-15 08:00:00"
+  >
+    <AccordionTrigger>How much does it cost?</AccordionTrigger>
+    <AccordionContent>The fee depends on the type of licence.</AccordionContent>
+  </AccordionItem>
+</Accordion>;
+```
+
+TypeScript accepts any attribute with a hyphen, but `timestamp` has none, so it reports an error. Declare it once in your project:
+
+```ts title="splask.d.ts"
+import "react";
+
+declare module "react" {
+  interface HTMLAttributes<T> {
+    /** When the content was last updated, for SPLaSK */
+    timestamp?: string;
+  }
+}
+```
+
+<Callout
+  type="info"
+  title="The manual writes this in two ways"
+  className="bg-bg-primary-50 text-txt-primary border-transparent"
+  icon={<InfoIcon className="size-5" />}
+>
+  One line of JDN's manual says that the attribute starts with the name of the condition (`<condition>-timestamp`), but all of its code examples use `timestamp`. This guide follows the examples. If a criterion fails on its timestamp, ask JDN which form to use.
+</Callout>
+
+## Examples
+
+### Footer links
+
+A sitemap link and a privacy policy link usually go in the [Footer](/docs/develop/footer), so that they're on every page. SPLaSK also looks for a link to the MyGov portal. That link needs no tag, but its address must be `https://www.malaysia.gov.my`.
+
+```tsx
+import {
+  Footer,
+  FooterSection,
+  SiteLink,
+  SiteLinkGroup,
+} from "@amerfathullah/myds-react/footer";
+
+<Footer>
+  <FooterSection>
+    <SiteLinkGroup groupTitle="About this site">
+      <SiteLink href="/sitemap" splwpk-sitemap="splwpk-sitemap">
+        Sitemap
+      </SiteLink>
+      <SiteLink
+        href="/privacy-policy"
+        splwpk-privacy-policy="splwpk-privacy-policy"
+      >
+        Privacy policy
+      </SiteLink>
+      <SiteLink href="https://www.malaysia.gov.my">MyGov</SiteLink>
+    </SiteLinkGroup>
+  </FooterSection>
+</Footer>;
+```
+
+The privacy policy page needs the same tag on its heading, and the heading must include the word "privacy" or "privasi":
+
+```tsx
+<h1 splwpk-privacy-policy="splwpk-privacy-policy">Privacy policy</h1>
+```
+
+### Search
+
+SPLaSK looks for a search that uses a `<form>`. [SearchBar](/docs/develop/search-bar) doesn't render one, so put it inside a form and tag the form:
+
+```tsx
+import {
+  SearchBar,
+  SearchBarInput,
+  SearchBarInputContainer,
+  SearchBarSearchButton,
+} from "@amerfathullah/myds-react/search-bar";
+
+<form action="/search" splwpk-search-function="splwpk-search-function">
+  <SearchBar>
+    <SearchBarInputContainer>
+      <SearchBarInput
+        name="q"
+        aria-label="Search this site"
+        placeholder="Search"
+      />
+      <SearchBarSearchButton type="submit" />
+    </SearchBarInputContainer>
+  </SearchBar>
+</form>;
+```
+
+If you add a `SearchBarClearButton`, give it `type="button"`. Otherwise, it submits the form.
+
+If the form also has advanced options, such as filters by date or type, add `splwpk-advanced-search-function` to it too. One form can have both tags.
+
+### Feedback form
+
+```tsx
+import { Button } from "@amerfathullah/myds-react/button";
+import { Label } from "@amerfathullah/myds-react/label";
+import { TextArea } from "@amerfathullah/myds-react/textarea";
+
+<form
+  action="/feedback"
+  method="post"
+  className="flex flex-col gap-4"
+  splwpk-feedback-form="splwpk-feedback-form"
+>
+  <Label htmlFor="feedback">Your feedback</Label>
+  <TextArea id="feedback" name="feedback" required />
+  <Button type="submit" variant="primary-fill">
+    Send
+  </Button>
+</form>;
+```
+
+## Tag reference
+
+These are all the tags in JDN's manual. Where the last column says "no `<i>`", the manual doesn't allow an `<i>` element. MYDS icons are `<svg>` elements, so you can use them.
+
+| Tag | What it marks | Where it goes | What else SPLaSK needs |
+| --- | --- | --- | --- |
+| `splwpk-mobile-apps` | Your agency's mobile apps | `Link` to the app in GAMMA, the government app gallery | The link's text is the app's name in GAMMA |
+| `splwpk-multilang` | The language switcher | `SelectTrigger`, or the element around your language links | Content in more than one language, such as Malay and English |
+| `splwpk-sitemap` | The sitemap | `Link` or `SiteLink` | No `<i>` |
+| `splwpk-search-function` | The site's search | The `<form>` around `SearchBar` | A `<form>` |
+| `splwpk-w3c` | Display options for people with disabilities | The element around the options, such as `ThemeSwitch` | At least one way to change the text size, the font or the background colour |
+| `splwpk-advanced-search-function` | Search with more options | The search's `<form>` | A `<form>` |
+| `splwpk-open-data` | Your open datasets | `Link` to the dataset on [data.gov.my](https://data.gov.my) | At least one dataset. The link's text is the dataset's title on the portal |
+| `splwpk-publication` | Publications | `Link` to each publication | An e-book or a file to download |
+| `splwpk-broadcast` | Announcements | Each announcement in the list | A `timestamp` in the last 30 days |
+| `splwpk-about-us` | About the agency | The element around the content | A `timestamp` in the last 30 days. Update changes to the minister, deputy minister or senior management immediately |
+| `splwpk-news` | News | Each news item in the list | A `timestamp`, within 30 days of the announcement. You need this tag, `splwpk-gov-policies` or both |
+| `splwpk-gov-policies` | Updates on government policies | Each update in the list | A `timestamp`, within 30 days of the announcement |
+| `splwpk-faq` | Frequently asked questions | Each `AccordionItem` | A `timestamp` |
+| `splwpk-client-charter` | The client charter | The element around the charter | A `timestamp`, and what the agency achieved against the charter in the last 60 days |
+| `splwpk-contact-details` | Contact details | The element around the details | A `timestamp` in the last 30 days |
+| `splwpk-online-services` | Online services | `Link` to each service, on the home page | An `href`. SPLaSK doesn't check that it works |
+| `splwpk-electronic-archive` | Past policies, budgets, legal documents, events or e-participation | `Link` to each item | A link that works. No `<i>` |
+| `splwpk-publicising` | The agency's Chief Information Officer, Chief Digital Officer or equivalent | `Link` to their details | A `timestamp` in the last 30 days and a link that works. No `<i>` |
+| `splwpk-freedom` | Laws on freedom of information | `Link` to the information | A link that works |
+| `splwpk-procurement` | Tenders and other procurement announcements | `Link` to the announcements | No `<i>` |
+| `splwpk-online-e-participation` | E-participation programmes | `Link` to the programmes | An e-participation policy or guideline in that section. No `<i>` |
+| `splwpk-privacy-policy` | The privacy policy | `SiteLink` in the footer of every page, and the heading of the policy's page | "Privacy" or "privasi" in the heading |
+| `splwpk-feedback-form` | The feedback form | The `<form>` | A `<form>` |
+
+## Checklist
+
+**Tags**
+
+- Each tag in the reference that applies to your site is in the HTML that your server sends
+- Each tag's value is its own name
+- Each tag that isn't on the home page has a Criteria URL in your site's SPLaSK profile
+- Each timestamp is recent enough, and matches when the content was updated
+
+**Pages**
+
+- There are no broken links
+- The site works on phones and tablets, and has `<meta name="viewport" content="width=device-width, initial-scale=1">`
+- The title is shorter than 70 characters, and the meta description is shorter than 160
+- Every `<img>` has an `alt` attribute
+- The home page has one `<h1>`, and no deprecated HTML tags
+- There's a link to `https://www.malaysia.gov.my`
+
+**Hosting**
+
+- The site uses HTTPS
+- Pages load in 5 seconds or less, with no more than 5 redirects
+- Downtime is within the service level in your site's SPLaSK profile
+- Your firewall lets SPLaSK's crawler in. The webmaster manual lists its IP addresses
+
+**SPLaSK profile**
+
+- Your site is in the first 10 Google results for its full name. SPLaSK needs a SerpAPI token in your site's profile to check this
+
+When you're ready, a webmaster can run an on-demand assessment in SPLaSK, for the whole site or for one criterion. A SPLaSK mark doesn't show that your site is accessible, so also follow the [accessibility guide](/docs/develop/accessibility) and run [accessibility tests](/docs/develop/accessibility-test).

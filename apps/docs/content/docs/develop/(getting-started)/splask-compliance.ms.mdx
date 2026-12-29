@@ -1,12 +1,289 @@
 ---
 title: Pematuhan SPLaSK
-description: Panduan ini akan membantu anda membuat aplikasi web yang patuh kepada piawaian SPLaSK (SISTEM PEMANTAUAN LAMAN WEB DAN SERVIS KERAJAAN).
+description: Perkara yang disemak oleh SPLaSK pada laman web kerajaan, dan cara menanda komponen MYDS supaya SPLaSK menemui kandungan anda.
 ---
 
 import { InfoIcon } from "@amerfathullah/myds-react/icon";
-import Eslint from "@/icons/eslint";
-import IBMEqualAccess from "@/icons/ibm-equal-access";
-import Storybook from "@/icons/storybook";
 
-## Work In Progress
+## Apa itu SPLaSK
 
+SPLaSK (Sistem Pemantauan Laman Web dan Servis Kerajaan) ialah sistem yang digunakan oleh Jabatan Digital Negara (JDN) untuk memantau laman web dan servis kerajaan. Ia menyemak setiap laman web berdaftar berdasarkan kriteria JDN, lalu memberikan markah. Agensi menggunakan keputusannya untuk mencari dan membaiki kekurangan.
+
+SPLaSK adalah untuk perkhidmatan rasmi: laman web agensi persekutuan dan negeri, badan berkanun dan pihak berkuasa tempatan. Jika laman web anda bukan perkhidmatan rasmi, anda tidak memerlukan tag di halaman ini.
+
+Panduan ini mengikut manual tagging JDN versi 2.0. JDN menetapkan kriteria dan boleh mengubahnya, jadi semak manual terkini sebelum penilaian:
+
+- [Manual pengguna SPLaSK](https://splask.jdn.gov.my/storage/pdf-manual/user-manual.zip) (ZIP), termasuk manual tagging
+- [Pengenalan SPLaSK oleh JDN](https://www.jdn.gov.my/hebahan-info-kerajaan-digital-siri-32-sistem-pemantauan-laman-web-dan-servis-kerajaan-splask)
+- [SPLaSK](https://splask.jdn.gov.my/), tempat agensi mendaftarkan laman web dan melihat keputusannya
+
+## Cara SPLaSK menyemak laman web
+
+Crawler SPLaSK membaca halaman anda dan menyemak kriteria dalam enam dimensi: kebolehcapaian, kemudahan penggunaan, kualiti kandungan, privasi dan keselamatan, kebolehan bertindak balas, dan kebolehpercayaan.
+
+Sebahagian kriteria disemak tanpa bantuan anda, seperti pautan rosak, HTTPS dan masa memuatkan halaman. Bagi kriteria lain, crawler mencari **tag**: atribut `splwpk-*` yang menandakan tempat kandungan itu berada. Jika tag tiada, kriteria itu gagal walaupun kandungannya ada.
+
+Bagi setiap tag, crawler menyemak halaman utama dahulu. Jika tag tidak ditemui di situ, atau kandungannya tidak memenuhi kriteria, crawler menyemak halaman yang anda berikan bagi tag itu di bawah **Criteria URL** dalam profil SPLaSK laman web anda. Jadi, kandungan di halaman lain, seperti Soalan Lazim, memerlukan tag dan juga Criteria URL.
+
+## Tandakan komponen MYDS
+
+Berikan tag terus kepada komponen. Nilainya ialah namanya sendiri:
+
+```tsx
+import { Link } from "@amerfathullah/myds-react/link";
+
+<Link href="/peta-laman" splwpk-sitemap="splwpk-sitemap">
+  Peta laman
+</Link>;
+```
+
+MYDS tidak mempunyai prop khas untuk SPLaSK. Komponen menyerahkan atribut itu kepada elemen HTML yang dipaparkannya, jadi tag baharu daripada JDN berfungsi tanpa perlu mengemas kini MYDS.
+
+Sesetengah komponen tidak mempunyai elemen untuk menerima atribut itu, lalu menggugurkan tag tanpa sebarang ralat. TypeScript juga tidak memberikan amaran. Dalam kes ini, tandakan satu bahagian komponen atau elemen yang mengelilinginya.
+
+**Tandakan satu bahagian.** `Select` tidak memaparkan elemennya sendiri, jadi tandakan `SelectTrigger`:
+
+```tsx
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@amerfathullah/myds-react/select";
+
+<Select defaultValue="ms" variant="outline" size="small">
+  <SelectTrigger aria-label="Bahasa" splwpk-multilang="splwpk-multilang">
+    <SelectValue />
+  </SelectTrigger>
+  <SelectContent>
+    <SelectItem value="ms">Bahasa Melayu</SelectItem>
+    <SelectItem value="en">English</SelectItem>
+  </SelectContent>
+</Select>;
+```
+
+**Tandakan elemen yang mengelilinginya.** `ThemeSwitch` hanya menerima prop miliknya sendiri, jadi letakkannya di dalam elemen lain:
+
+```tsx
+import { ThemeSwitch } from "@amerfathullah/myds-react/theme-switch";
+
+<div splwpk-w3c="splwpk-w3c">
+  <ThemeSwitch />
+</div>;
+```
+
+<Callout
+  type="info"
+  title="Semak HTML"
+  className="bg-bg-primary-50 text-txt-primary border-transparent"
+  icon={<InfoIcon className="size-5" />}
+>
+  Buka kod sumber halaman anda dan cari `splwpk-` untuk melihat tag yang dihantar oleh pelayan. Manual JDN tidak menyatakan sama ada crawler menjalankan JavaScript, jadi paparkan kandungan bertanda dari pelayan jika boleh.
+</Callout>
+
+### Tambah cap masa
+
+Sesetengah tag juga memerlukan `timestamp`, dalam bentuk `YYYY-MM-DD HH:MM:SS`. Ia memberitahu SPLaSK bila kandungan itu kali terakhir dikemas kini, jadi ubahnya hanya apabila anda mengemas kini kandungan.
+
+```tsx
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@amerfathullah/myds-react/accordion";
+
+<Accordion type="single" collapsible>
+  <AccordionItem
+    value="renew"
+    splwpk-faq="splwpk-faq"
+    timestamp="2026-01-15 08:00:00"
+  >
+    <AccordionTrigger>Bagaimanakah cara memperbaharui lesen?</AccordionTrigger>
+    <AccordionContent>
+      Anda boleh memperbaharuinya dalam talian atau di kaunter.
+    </AccordionContent>
+  </AccordionItem>
+  <AccordionItem
+    value="fee"
+    splwpk-faq="splwpk-faq"
+    timestamp="2026-01-15 08:00:00"
+  >
+    <AccordionTrigger>Berapakah bayarannya?</AccordionTrigger>
+    <AccordionContent>Bayaran bergantung pada jenis lesen.</AccordionContent>
+  </AccordionItem>
+</Accordion>;
+```
+
+TypeScript menerima apa-apa atribut yang mempunyai tanda sempang, tetapi `timestamp` tidak mempunyainya, jadi TypeScript melaporkan ralat. Isytiharkannya sekali dalam projek anda:
+
+```ts title="splask.d.ts"
+import "react";
+
+declare module "react" {
+  interface HTMLAttributes<T> {
+    /** Bila kandungan kali terakhir dikemas kini, untuk SPLaSK */
+    timestamp?: string;
+  }
+}
+```
+
+<Callout
+  type="info"
+  title="Manual menulisnya dengan dua cara"
+  className="bg-bg-primary-50 text-txt-primary border-transparent"
+  icon={<InfoIcon className="size-5" />}
+>
+  Satu baris dalam manual JDN menyatakan bahawa atribut ini bermula dengan nama syarat (`<condition>-timestamp`), tetapi semua contoh kodnya menggunakan `timestamp`. Panduan ini mengikut contoh tersebut. Jika sesuatu kriteria gagal kerana cap masanya, tanya JDN bentuk yang perlu digunakan.
+</Callout>
+
+## Contoh
+
+### Pautan footer
+
+Pautan peta laman dan dasar privasi biasanya diletakkan dalam [Footer](/docs/develop/footer) supaya ada di setiap halaman. SPLaSK juga mencari pautan ke portal MyGov. Pautan itu tidak memerlukan tag, tetapi alamatnya mestilah `https://www.malaysia.gov.my`.
+
+```tsx
+import {
+  Footer,
+  FooterSection,
+  SiteLink,
+  SiteLinkGroup,
+} from "@amerfathullah/myds-react/footer";
+
+<Footer>
+  <FooterSection>
+    <SiteLinkGroup groupTitle="Tentang laman ini">
+      <SiteLink href="/peta-laman" splwpk-sitemap="splwpk-sitemap">
+        Peta laman
+      </SiteLink>
+      <SiteLink
+        href="/dasar-privasi"
+        splwpk-privacy-policy="splwpk-privacy-policy"
+      >
+        Dasar privasi
+      </SiteLink>
+      <SiteLink href="https://www.malaysia.gov.my">MyGov</SiteLink>
+    </SiteLinkGroup>
+  </FooterSection>
+</Footer>;
+```
+
+Halaman dasar privasi memerlukan tag yang sama pada tajuknya, dan tajuk itu mesti mengandungi perkataan "privasi" atau "privacy":
+
+```tsx
+<h1 splwpk-privacy-policy="splwpk-privacy-policy">Dasar privasi</h1>
+```
+
+### Carian
+
+SPLaSK mencari fungsi carian yang menggunakan `<form>`. [SearchBar](/docs/develop/search-bar) tidak memaparkan `<form>`, jadi letakkannya di dalam borang dan tandakan borang itu:
+
+```tsx
+import {
+  SearchBar,
+  SearchBarInput,
+  SearchBarInputContainer,
+  SearchBarSearchButton,
+} from "@amerfathullah/myds-react/search-bar";
+
+<form action="/carian" splwpk-search-function="splwpk-search-function">
+  <SearchBar>
+    <SearchBarInputContainer>
+      <SearchBarInput
+        name="q"
+        aria-label="Cari dalam laman ini"
+        placeholder="Cari"
+      />
+      <SearchBarSearchButton type="submit" aria-label="Cari" />
+    </SearchBarInputContainer>
+  </SearchBar>
+</form>;
+```
+
+Jika anda menambah `SearchBarClearButton`, berikan `type="button"` kepadanya. Jika tidak, butang itu akan menghantar borang.
+
+Jika borang itu juga mempunyai pilihan lanjutan, seperti tapisan mengikut tarikh atau jenis, tambahkan `splwpk-advanced-search-function` padanya. Satu borang boleh mempunyai kedua-dua tag.
+
+### Borang maklum balas
+
+```tsx
+import { Button } from "@amerfathullah/myds-react/button";
+import { Label } from "@amerfathullah/myds-react/label";
+import { TextArea } from "@amerfathullah/myds-react/textarea";
+
+<form
+  action="/maklum-balas"
+  method="post"
+  className="flex flex-col gap-4"
+  splwpk-feedback-form="splwpk-feedback-form"
+>
+  <Label htmlFor="feedback">Maklum balas anda</Label>
+  <TextArea id="feedback" name="feedback" required />
+  <Button type="submit" variant="primary-fill">
+    Hantar
+  </Button>
+</form>;
+```
+
+## Rujukan tag
+
+Ini semua tag dalam manual JDN. Jika lajur terakhir menyatakan "tiada `<i>`", manual tidak membenarkan elemen `<i>`. Ikon MYDS ialah elemen `<svg>`, jadi anda boleh menggunakannya.
+
+| Tag | Perkara yang ditandakan | Tempat meletakkannya | Keperluan lain SPLaSK |
+| --- | --- | --- | --- |
+| `splwpk-mobile-apps` | Aplikasi mudah alih agensi | `Link` ke aplikasi itu dalam GAMMA, galeri aplikasi kerajaan | Teks pautan ialah nama aplikasi dalam GAMMA |
+| `splwpk-multilang` | Penukar bahasa | `SelectTrigger`, atau elemen yang mengelilingi pautan bahasa | Kandungan dalam lebih daripada satu bahasa, seperti bahasa Melayu dan bahasa Inggeris |
+| `splwpk-sitemap` | Peta laman | `Link` atau `SiteLink` | Tiada `<i>` |
+| `splwpk-search-function` | Carian laman web | `<form>` yang mengelilingi `SearchBar` | `<form>` |
+| `splwpk-w3c` | Pilihan paparan untuk orang kurang upaya | Elemen yang mengelilingi pilihan itu, seperti `ThemeSwitch` | Sekurang-kurangnya satu cara menukar saiz tulisan, jenis tulisan atau warna latar belakang |
+| `splwpk-advanced-search-function` | Carian dengan lebih banyak pilihan | `<form>` carian | `<form>` |
+| `splwpk-open-data` | Set data terbuka | `Link` ke set data di [data.gov.my](https://data.gov.my) | Sekurang-kurangnya satu set data. Teks pautan ialah tajuk set data di portal itu |
+| `splwpk-publication` | Penerbitan | `Link` ke setiap penerbitan | E-buku atau fail yang boleh dimuat turun |
+| `splwpk-broadcast` | Pengumuman | Setiap pengumuman dalam senarai | `timestamp` dalam 30 hari yang lalu |
+| `splwpk-about-us` | Maklumat tentang agensi | Elemen yang mengelilingi kandungan | `timestamp` dalam 30 hari yang lalu. Kemas kini perubahan menteri, timbalan menteri atau pengurusan kanan dengan segera |
+| `splwpk-news` | Berita | Setiap berita dalam senarai | `timestamp`, dalam 30 hari selepas pengumuman. Anda memerlukan tag ini, `splwpk-gov-policies` atau kedua-duanya |
+| `splwpk-gov-policies` | Perkembangan dasar kerajaan | Setiap perkembangan dalam senarai | `timestamp`, dalam 30 hari selepas pengumuman |
+| `splwpk-faq` | Soalan lazim | Setiap `AccordionItem` | `timestamp` |
+| `splwpk-client-charter` | Piagam pelanggan | Elemen yang mengelilingi piagam | `timestamp`, dan pencapaian piagam bagi 60 hari yang lalu |
+| `splwpk-contact-details` | Maklumat perhubungan | Elemen yang mengelilingi maklumat itu | `timestamp` dalam 30 hari yang lalu |
+| `splwpk-online-services` | Perkhidmatan dalam talian | `Link` ke setiap perkhidmatan, di halaman utama | `href`. SPLaSK tidak menyemak sama ada pautan itu berfungsi |
+| `splwpk-electronic-archive` | Dasar, belanjawan, dokumen undang-undang, acara atau e-penyertaan yang lalu | `Link` ke setiap item | Pautan yang berfungsi. Tiada `<i>` |
+| `splwpk-publicising` | Ketua Pegawai Maklumat, Ketua Pegawai Digital atau yang setara | `Link` ke maklumat mereka | `timestamp` dalam 30 hari yang lalu dan pautan yang berfungsi. Tiada `<i>` |
+| `splwpk-freedom` | Undang-undang berkaitan kebebasan maklumat | `Link` ke maklumat itu | Pautan yang berfungsi |
+| `splwpk-procurement` | Tender dan pengumuman perolehan lain | `Link` ke pengumuman | Tiada `<i>` |
+| `splwpk-online-e-participation` | Program e-penyertaan | `Link` ke program | Polisi atau garis panduan e-penyertaan di bahagian itu. Tiada `<i>` |
+| `splwpk-privacy-policy` | Dasar privasi | `SiteLink` dalam footer setiap halaman, dan tajuk halaman dasar itu | "Privasi" atau "privacy" dalam tajuk |
+| `splwpk-feedback-form` | Borang maklum balas | `<form>` | `<form>` |
+
+## Senarai semak
+
+**Tag**
+
+- Setiap tag dalam rujukan yang berkaitan dengan laman web anda ada dalam HTML yang dihantar oleh pelayan
+- Nilai setiap tag ialah namanya sendiri
+- Setiap tag yang tiada di halaman utama mempunyai Criteria URL dalam profil SPLaSK laman web anda
+- Setiap cap masa masih dalam tempoh yang ditetapkan, dan sepadan dengan masa kandungan dikemas kini
+
+**Halaman**
+
+- Tiada pautan rosak
+- Laman web berfungsi pada telefon dan tablet, dan mempunyai `<meta name="viewport" content="width=device-width, initial-scale=1">`
+- Tajuk kurang daripada 70 aksara, dan penerangan meta kurang daripada 160 aksara
+- Setiap `<img>` mempunyai atribut `alt`
+- Halaman utama mempunyai satu `<h1>`, dan tiada tag HTML yang usang
+- Ada pautan ke `https://www.malaysia.gov.my`
+
+**Pengehosan**
+
+- Laman web menggunakan HTTPS
+- Halaman dimuatkan dalam masa 5 saat atau kurang, dengan tidak lebih daripada 5 ubah hala
+- Masa henti berada dalam tahap perkhidmatan yang ditetapkan dalam profil SPLaSK laman web anda
+- Tembok api anda membenarkan crawler SPLaSK masuk. Manual webmaster menyenaraikan alamat IP-nya
+
+**Profil SPLaSK**
+
+- Laman web anda berada dalam 10 hasil carian Google yang pertama bagi nama penuhnya. SPLaSK memerlukan token SerpAPI dalam profil laman web anda untuk menyemaknya
+
+Apabila anda bersedia, webmaster boleh menjalankan penilaian atas permintaan (_on-demand assessment_) dalam SPLaSK, bagi seluruh laman web atau satu kriteria. Markah SPLaSK tidak membuktikan bahawa laman web anda boleh diakses oleh semua orang, jadi ikut juga [panduan kebolehcapaian](/docs/develop/accessibility) dan jalankan [ujian kebolehcapaian](/docs/develop/accessibility-test).

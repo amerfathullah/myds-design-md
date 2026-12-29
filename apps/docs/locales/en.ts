@@ -376,7 +376,7 @@ export default {
     description: "MYDS AI is a tool that helps you generate MYDS components and designs.",
   },
   splask: {
-    description: "SPLaSK is a an accessibility testing tool for Malaysian government websites.",
+    description: "SPLaSK is the system Jabatan Digital Negara (JDN) uses to monitor government websites and services.",
   },
   storybook: {
     description: "Storybook is a UI development environment for MYDS components.",

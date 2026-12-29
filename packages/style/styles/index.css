@@ -344,6 +344,7 @@
   --animate-collapsible-slide-down: collapsible-slide-down 200ms ease-out;
   --animate-collapsible-slide-up: collapsible-slide-up 200ms ease-out;
   --animate-shimmer: shimmer 1200ms linear infinite;
+  --animate-progress: progress 1500ms linear infinite;
 
   @keyframes decrease-width {
     0% {
@@ -407,6 +408,16 @@
     }
     100% {
       background-position: 200% 0%;
+    }
+  }
+  /* A segment two fifths of its track's width, from just before the track to
+     just after it */
+  @keyframes progress {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(250%);
     }
   }
 }

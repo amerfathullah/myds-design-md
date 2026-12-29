@@ -156,6 +156,7 @@ import {
   PanelTitle,
 } from "@amerfathullah/myds-react/panel";
 import { PasswordInput } from "@amerfathullah/myds-react/password-input";
+import { ProgressBar } from "@amerfathullah/myds-react/progress-bar";
 import {
   TaskList,
   TaskListItem,
@@ -1819,6 +1820,12 @@ export const GuidelineComponents = () => {
       <PasswordInput ref={field} size="large" showLabel="Tunjukkan" />
       {/* @ts-expect-error it sets its own type */}
       <PasswordInput type="text" />
+      <ProgressBar value={3} max={8} variant="success" size="small" />
+      <ProgressBar value={null} aria-labelledby="muat-naik" />
+      {/* @ts-expect-error it sets its own role */}
+      <ProgressBar role="meter" />
+      {/* @ts-expect-error it draws the bar alone */}
+      <ProgressBar value={60}>60%</ProgressBar>
       <TaskList>
         <TaskListItem>
           <TaskListTitle href="/">Tugasan</TaskListTitle>

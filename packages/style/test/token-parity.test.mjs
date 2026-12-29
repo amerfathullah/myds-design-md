@@ -75,6 +75,16 @@ const caretBlink = {
     "@keyframes caret-blink { 0%, 70%, 100% { opacity: 1; } 20%, 50% { opacity: 0; } }",
 };
 
+// ProgressBar's segment, which v1 had no component for
+const progress = {
+  animationName: "progress",
+  animationDuration: "1.5s",
+  animationTimingFunction: "linear",
+  animationIterationCount: "infinite",
+  keyframes:
+    "@keyframes progress { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }",
+};
+
 // v1 put Roboto Mono first, which neither it nor this preset ever loaded
 const systemMono = {
   fontFamily:
@@ -158,6 +168,7 @@ const departed = new Map([
     "animate-caret-blink",
     { issue: "caret blink", light: caretBlink, dark: caretBlink },
   ],
+  ["animate-progress", inBothThemes("#16", progress)],
   ["font-mono", { issue: "system mono", light: systemMono, dark: systemMono }],
   ["font-sans", inBothThemes("ADR-0026", inter)],
   ...Object.entries(typeSizes).map(([token, [fontSize, lineHeight]]) => [

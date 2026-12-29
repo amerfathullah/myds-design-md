@@ -303,6 +303,20 @@ section{padding:40px 0;border-top:1px solid var(--otl-gray-200)}
 .skeleton-demo{display:flex;align-items:center;gap:12px;margin-bottom:18px}
 .skeleton-demo>div{display:grid;flex:1;gap:8px}
 
+/* Progress bar */
+.progress{height:8px;overflow:hidden;border-radius:9999px;background:var(--bg-washed-active)}
+.progress.small{height:4px}
+.progress>span{display:block;height:100%;border-radius:9999px;background:var(--bg-primary-600)}
+.progress.success>span{background:var(--bg-success-700)}
+.progress.warning>span{background:var(--bg-warning-700)}
+.progress.danger>span{background:var(--bg-danger-700)}
+.progress.unknown>span{width:40%;animation:progress 1.5s linear infinite}
+@keyframes progress{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+@media (prefers-reduced-motion:reduce){.progress.unknown>span{animation:none;transform:translateX(75%)}}
+.progress-demo{display:grid;gap:8px;margin-bottom:18px}
+.progress-demo>p{display:flex;justify-content:space-between;color:var(--txt-black-700);font-size:14px;line-height:20px}
+@media (forced-colors:active){.progress{outline:1px solid}.progress>span{background:Highlight!important}}
+
 /* Tabs (small) */
 .tabs{position:relative;display:flex;align-items:center;gap:4px;width:fit-content;max-width:100%;padding:4px 0;font-weight:500}
 .tabs.enclosed{background:var(--bg-washed);border-radius:8px}
@@ -753,7 +767,7 @@ section{padding:40px 0;border-top:1px solid var(--otl-gray-200)}
 </section>
 
 <section aria-labelledby="h-feedback">
-<div class="section-head"><div><h2 id="h-feedback">Feedback &amp; status</h2><p>Callout variants, Skeleton and Panel.</p></div></div>
+<div class="section-head"><div><h2 id="h-feedback">Feedback &amp; status</h2><p>Callout variants, Skeleton, Progress bar and Panel.</p></div></div>
 <div class="grid-2">
 <div class="card">
 <h3>Callout</h3>
@@ -772,6 +786,16 @@ section{padding:40px 0;border-top:1px solid var(--otl-gray-200)}
 </div>
 <p class="note">Shapes <code>circle</code>, <code>line</code> and <code>block</code>. Under reduced motion the shimmer stops on a flat <code>bg-black-100</code>.</p>
 </div>
+</div>
+<div class="card" style="margin-top:24px">
+<h3>Progress bar</h3>
+<div class="progress-demo"><p><span id="pb-primary">Uploading documents</span><span>60%</span></p><div class="progress" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100" aria-labelledby="pb-primary"><span style="width:60%"></span></div></div>
+<div class="progress-demo"><p id="pb-success">Upload complete</p><div class="progress success" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" aria-labelledby="pb-success"><span></span></div></div>
+<div class="progress-demo"><p id="pb-warning">Storage almost full</p><div class="progress warning" role="progressbar" aria-valuenow="85" aria-valuemin="0" aria-valuemax="100" aria-labelledby="pb-warning"><span style="width:85%"></span></div></div>
+<div class="progress-demo"><p id="pb-danger">Upload failed</p><div class="progress danger" role="progressbar" aria-valuenow="40" aria-valuemin="0" aria-valuemax="100" aria-labelledby="pb-danger"><span style="width:40%"></span></div></div>
+<div class="progress-demo"><p><span id="pb-small">Uploading photo.jpg</span><code>small</code></p><div class="progress small" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100" aria-labelledby="pb-small"><span style="width:60%"></span></div></div>
+<div class="progress-demo"><p id="pb-unknown">Preparing your documents</p><div class="progress unknown" role="progressbar" aria-labelledby="pb-unknown"><span></span></div></div>
+<p class="note">Variants <code>primary</code>, <code>success</code>, <code>warning</code> and <code>danger</code>. With no value, a segment slides along the track; under reduced motion it stays still in the middle.</p>
 </div>
 <div class="card" style="margin-top:24px">
 <h3>Panel</h3>

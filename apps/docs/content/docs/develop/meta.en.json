@@ -57,6 +57,7 @@
     "(components)/panel",
     "(components)/password-input",
     "(components)/pill",
+    "(components)/progress-bar",
     "(components)/radio",
     "(components)/search-bar",
     "(components)/select",

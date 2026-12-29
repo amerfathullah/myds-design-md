@@ -51,6 +51,7 @@ const twMergeConfig = extendTailwindMerge<"motion">({
         "collapsible-slide-down",
         "collapsible-slide-up",
         "shimmer",
+        "progress",
         "caret-blink",
       ],
       ease: ["easeout", "easeoutback"],

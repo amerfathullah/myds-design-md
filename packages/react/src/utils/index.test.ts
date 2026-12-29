@@ -53,6 +53,7 @@ describe("clx resolves conflicting MYDS classes", () => {
       "animate-slide-down",
     );
     expect(clx("animate-caret-blink", "animate-none")).toBe("animate-none");
+    expect(clx("animate-progress", "animate-none")).toBe("animate-none");
     expect(clx("ease-easeoutback", "ease-in-out")).toBe("ease-in-out");
     expect(clx("ease-linear", "ease-easeout")).toBe("ease-easeout");
   });

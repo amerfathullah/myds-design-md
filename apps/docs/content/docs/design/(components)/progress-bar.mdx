@@ -1,0 +1,87 @@
+---
+title: Progress bar
+description: Shows how far along a task is, such as uploading a file, or that it is in progress.
+---
+
+import { ProgressBar } from "@amerfathullah/myds-react/progress-bar";
+
+## Anatomy
+
+<div className="not-prose flex max-w-sm flex-col gap-2">
+  <div className="text-body-sm text-txt-black-700 flex justify-between">
+    <span id="anatomy">Uploading documents</span>
+    <span>60%</span>
+  </div>
+  <ProgressBar value={60} aria-labelledby="anatomy" />
+</div>
+
+1. **Label**: Says what is in progress. It goes over the bar.
+2. **Value** (optional): How much is done, as a percentage or a count, such as "3 of 8 files".
+3. **Track**: The whole task, with fully round ends.
+4. **Fill**: The part that is done. It starts from the left.
+
+## Types
+
+<div className="not-prose flex max-w-sm flex-col gap-6">
+  <ProgressBar value={60} aria-label="Known amount" />
+  <ProgressBar aria-label="Unknown amount" />
+</div>
+
+1. **Known amount**: The fill grows as the task goes on. Use it whenever you can tell how much is done.
+2. **Unknown amount**: A segment slides along the track. Use it until you know how much there is to do, and then change to a known amount.
+
+## Variants
+
+<div className="not-prose flex max-w-sm flex-col gap-6">
+  <ProgressBar value={60} aria-label="Primary" />
+  <ProgressBar variant="success" value={100} aria-label="Success" />
+  <ProgressBar variant="warning" value={85} aria-label="Warning" />
+  <ProgressBar variant="danger" value={40} aria-label="Danger" />
+</div>
+
+1. **Primary**: For a task that is going well. Use it by default.
+2. **Success**: For a task that has finished.
+3. **Warning**: For a task that goes on but needs attention, or a limit that is close.
+4. **Danger**: For a task that has failed. Leave the fill where it stopped.
+
+## Sizes
+
+<div className="not-prose flex max-w-sm flex-col gap-6">
+  <ProgressBar size="medium" value={60} aria-label="Medium" />
+  <ProgressBar size="small" value={60} aria-label="Small" />
+</div>
+
+1. **Medium**: 8px thick. Use it by default.
+2. **Small**: 4px thick. For a tight space, such as a row in a list of files.
+
+## Colour
+
+| Part         | Token              |
+| ------------ | ------------------ |
+| Track        | `bg-washed-active` |
+| Primary fill | `bg-primary-600`   |
+| Success fill | `bg-success-700`   |
+| Warning fill | `bg-warning-700`   |
+| Danger fill  | `bg-danger-700`    |
+
+Each fill contrasts with the track by at least 3:1, in both themes. The status colours use step 700, because `bg-warning-600` and `bg-success-600` fall short of that on the track in the light theme.
+
+## Motion
+
+- The fill moves to a new value with `easeout.medium` (400ms, see [Motion](/docs/design/motion#motion-tokens)).
+- For an unknown amount, the segment crosses the track every 1.5 seconds, at an even speed.
+- For people who asked their device for less motion, the fill jumps to its new value, and the segment stays still in the middle of the track.
+
+## Do
+
+- Say what is in progress in the label.
+- Say in text when the task has finished or failed. The colour alone doesn't tell everyone.
+- Let people leave the page, or cancel, if the task takes long.
+
+## Don't
+
+- Don't use one for a task that takes a moment. Use a [Spinner](/docs/develop/spinner).
+- Don't use one for content whose layout you know. Use a [Skeleton](/docs/design/skeleton).
+- Don't use one for the steps of a form. Say "Step 2 of 4" in text.
+- Don't make up an amount. If you don't know it, show that it is unknown.
+- Don't move the fill back.

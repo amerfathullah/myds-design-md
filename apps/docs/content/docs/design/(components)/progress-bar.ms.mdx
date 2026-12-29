@@ -1,0 +1,87 @@
+---
+title: Bar kemajuan
+description: Menunjukkan sejauh mana sesuatu tugasan telah berjalan, seperti memuat naik fail, atau bahawa ia sedang berjalan.
+---
+
+import { ProgressBar } from "@amerfathullah/myds-react/progress-bar";
+
+## Anatomi
+
+<div className="not-prose flex max-w-sm flex-col gap-2">
+  <div className="text-body-sm text-txt-black-700 flex justify-between">
+    <span id="anatomy">Memuat naik dokumen</span>
+    <span>60%</span>
+  </div>
+  <ProgressBar value={60} aria-labelledby="anatomy" />
+</div>
+
+1. **Label**: Menyatakan apa yang sedang berjalan. Ia diletakkan di atas bar.
+2. **Nilai** (pilihan): Berapa banyak yang telah siap, sebagai peratusan atau kiraan, seperti "3 daripada 8 fail".
+3. **Trek**: Keseluruhan tugasan, dengan hujung yang bulat sepenuhnya.
+4. **Isian**: Bahagian yang telah siap. Ia bermula dari kiri.
+
+## Jenis
+
+<div className="not-prose flex max-w-sm flex-col gap-6">
+  <ProgressBar value={60} aria-label="Jumlah diketahui" />
+  <ProgressBar aria-label="Jumlah tidak diketahui" />
+</div>
+
+1. **Jumlah diketahui**: Isian bertambah apabila tugasan berjalan. Gunakannya setiap kali anda dapat mengetahui berapa banyak yang telah siap.
+2. **Jumlah tidak diketahui**: Satu segmen bergerak di sepanjang trek. Gunakannya sehingga anda tahu berapa banyak yang perlu dilakukan, kemudian tukar kepada jumlah yang diketahui.
+
+## Varian
+
+<div className="not-prose flex max-w-sm flex-col gap-6">
+  <ProgressBar value={60} aria-label="Primary" />
+  <ProgressBar variant="success" value={100} aria-label="Success" />
+  <ProgressBar variant="warning" value={85} aria-label="Warning" />
+  <ProgressBar variant="danger" value={40} aria-label="Danger" />
+</div>
+
+1. **Primary**: Untuk tugasan yang berjalan lancar. Gunakannya secara lalai.
+2. **Success**: Untuk tugasan yang telah selesai.
+3. **Warning**: Untuk tugasan yang masih berjalan tetapi memerlukan perhatian, atau had yang hampir dicapai.
+4. **Danger**: Untuk tugasan yang gagal. Kekalkan isian di tempat ia berhenti.
+
+## Saiz
+
+<div className="not-prose flex max-w-sm flex-col gap-6">
+  <ProgressBar size="medium" value={60} aria-label="Medium" />
+  <ProgressBar size="small" value={60} aria-label="Small" />
+</div>
+
+1. **Medium**: Setebal 8px. Gunakannya secara lalai.
+2. **Small**: Setebal 4px. Untuk ruang yang sempit, seperti baris dalam senarai fail.
+
+## Warna
+
+| Bahagian      | Token              |
+| ------------- | ------------------ |
+| Trek          | `bg-washed-active` |
+| Isian primary | `bg-primary-600`   |
+| Isian success | `bg-success-700`   |
+| Isian warning | `bg-warning-700`   |
+| Isian danger  | `bg-danger-700`    |
+
+Setiap isian mempunyai kontras sekurang-kurangnya 3:1 dengan trek, dalam kedua-dua tema. Warna status menggunakan langkah 700, kerana `bg-warning-600` dan `bg-success-600` tidak mencapai nisbah itu di atas trek dalam tema cerah.
+
+## Gerakan
+
+- Isian bergerak ke nilai baharu dengan `easeout.medium` (400ms, lihat [Pergerakan](/docs/design/motion#token-pergerakan)).
+- Bagi jumlah yang tidak diketahui, segmen merentas trek setiap 1.5 saat, pada kelajuan yang sekata.
+- Bagi pengguna yang meminta kurang gerakan pada peranti mereka, isian berubah serta-merta kepada nilai baharu, dan segmen kekal pegun di tengah trek.
+
+## Lakukan
+
+- Nyatakan apa yang sedang berjalan dalam label.
+- Nyatakan dalam teks apabila tugasan telah selesai atau gagal. Warna sahaja tidak memberitahu semua orang.
+- Benarkan pengguna meninggalkan halaman, atau membatalkan tugasan, jika ia mengambil masa yang lama.
+
+## Jangan
+
+- Jangan gunakannya untuk tugasan yang seketika sahaja. Gunakan [Spinner](/docs/develop/spinner).
+- Jangan gunakannya untuk kandungan yang anda tahu susun aturnya. Gunakan [Skeleton](/docs/design/skeleton).
+- Jangan gunakannya untuk langkah dalam borang. Tulis "Langkah 2 daripada 4" dalam teks.
+- Jangan reka jumlahnya. Jika anda tidak mengetahuinya, tunjukkan bahawa ia tidak diketahui.
+- Jangan gerakkan isian ke belakang.

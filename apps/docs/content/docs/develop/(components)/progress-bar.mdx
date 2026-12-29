@@ -1,0 +1,273 @@
+---
+title: Progress bar
+description: How far along a task is, or that one is in progress.
+---
+
+import { Quicklinks } from "@/components/quicklinks";
+import { TypeTable } from "fumadocs-ui/components/type-table";
+import { Tab, Tabs } from "fumadocs-ui/components/tabs";
+import { ProgressBar } from "@amerfathullah/myds-react/progress-bar";
+
+<Tabs items={["Preview", "Code"]}>
+  <Tab value="Preview">
+    <div className="not-prose flex justify-center">
+      <div className="flex w-72 flex-col gap-2">
+        <div className="text-body-sm text-txt-black-700 flex justify-between">
+          <span id="upload">Uploading documents</span>
+          <span>60%</span>
+        </div>
+        <ProgressBar value={60} aria-labelledby="upload" />
+      </div>
+    </div>
+  </Tab>
+  <Tab value="Code">
+
+```tsx
+import { ProgressBar } from "@amerfathullah/myds-react/progress-bar";
+
+<div className="flex w-72 flex-col gap-2">
+  <div className="text-body-sm text-txt-black-700 flex justify-between">
+    <span id="upload">Uploading documents</span>
+    <span>60%</span>
+  </div>
+  <ProgressBar value={60} aria-labelledby="upload" />
+</div>;
+```
+
+  </Tab>
+</Tabs>
+
+<Quicklinks
+  links={{
+    source:
+      "https://github.com/amerfathullah/myds-design-md/blob/main/packages/react/src/components/progress-bar.tsx",
+  }}
+/>
+
+## Usage
+
+```ts copy title="Import"
+import { ProgressBar } from "@amerfathullah/myds-react/progress-bar";
+```
+
+```tsx copy title="Anatomy"
+export default () => <ProgressBar />;
+```
+
+It draws the bar alone. Put its label, and the percentage if it helps, in text of your own, and name the bar with `aria-labelledby` pointing at the label. Where no text on the page names it, use `aria-label`. It has no default name.
+
+### Progress bar, Spinner or Skeleton?
+
+- Use a **Progress bar** for a task that takes more than a few seconds, such as uploading a file, above all when you know how much of it is done.
+- Use a [**Spinner**](/docs/develop/spinner) for a short action, such as submitting a form.
+- Use a [**Skeleton**](/docs/develop/skeleton) while content is loading and you know its layout.
+- For the steps of a form, say "Step 2 of 4" in text. People go back and forth between steps, so they aren't progress.
+
+## Examples
+
+### Variants
+
+`primary` (default), `success`, `warning` and `danger`. The colour alone doesn't tell everyone what happened, so say it in text too.
+
+<Tabs items={["Preview", "Code"]}>
+  <Tab value="Preview">
+    <div className="not-prose flex justify-center">
+      <div className="text-body-sm text-txt-black-700 flex w-72 flex-col gap-6">
+        <div className="flex flex-col gap-2">
+          <span id="primary">Uploading documents</span>
+          <ProgressBar value={60} aria-labelledby="primary" />
+        </div>
+        <div className="flex flex-col gap-2">
+          <span id="success">Upload complete</span>
+          <ProgressBar variant="success" value={100} aria-labelledby="success" />
+        </div>
+        <div className="flex flex-col gap-2">
+          <span id="warning">Storage almost full</span>
+          <ProgressBar variant="warning" value={85} aria-labelledby="warning" />
+        </div>
+        <div className="flex flex-col gap-2">
+          <span id="danger">Upload failed</span>
+          <ProgressBar variant="danger" value={40} aria-labelledby="danger" />
+        </div>
+      </div>
+    </div>
+  </Tab>
+  <Tab value="Code">
+
+```tsx
+import { ProgressBar } from "@amerfathullah/myds-react/progress-bar";
+
+<div className="text-body-sm text-txt-black-700 flex w-72 flex-col gap-6">
+  <div className="flex flex-col gap-2">
+    <span id="primary">Uploading documents</span>
+    <ProgressBar value={60} aria-labelledby="primary" />
+  </div>
+  <div className="flex flex-col gap-2">
+    <span id="success">Upload complete</span>
+    <ProgressBar variant="success" value={100} aria-labelledby="success" />
+  </div>
+  <div className="flex flex-col gap-2">
+    <span id="warning">Storage almost full</span>
+    <ProgressBar variant="warning" value={85} aria-labelledby="warning" />
+  </div>
+  <div className="flex flex-col gap-2">
+    <span id="danger">Upload failed</span>
+    <ProgressBar variant="danger" value={40} aria-labelledby="danger" />
+  </div>
+</div>;
+```
+
+  </Tab>
+</Tabs>
+
+### Sizes
+
+`medium` (default) is 8px thick, and `small` is 4px. The bar is as wide as what holds it; set another width with `className`.
+
+<Tabs items={["Preview", "Code"]}>
+  <Tab value="Preview">
+    <div className="not-prose flex justify-center">
+      <div className="flex w-72 flex-col gap-6">
+        <ProgressBar size="small" value={60} aria-label="Uploading documents" />
+        <ProgressBar size="medium" value={60} aria-label="Uploading documents" />
+      </div>
+    </div>
+  </Tab>
+  <Tab value="Code">
+
+```tsx
+import { ProgressBar } from "@amerfathullah/myds-react/progress-bar";
+
+<div className="flex w-72 flex-col gap-6">
+  <ProgressBar size="small" value={60} aria-label="Uploading documents" />
+  <ProgressBar size="medium" value={60} aria-label="Uploading documents" />
+</div>;
+```
+
+  </Tab>
+</Tabs>
+
+### Unknown amount
+
+Leave `value` out, or pass `null`, until you know how much there is to do. A segment slides along the bar, and screen readers hear a progress bar with no value. A `value` out of nothing, such as 0 of 0 files, shows the same.
+
+<Tabs items={["Preview", "Code"]}>
+  <Tab value="Preview">
+    <div className="not-prose flex justify-center">
+      <div className="flex w-72 flex-col gap-2">
+        <span id="preparing" className="text-body-sm text-txt-black-700">
+          Preparing your documents
+        </span>
+        <ProgressBar aria-labelledby="preparing" />
+      </div>
+    </div>
+  </Tab>
+  <Tab value="Code">
+
+```tsx
+import { ProgressBar } from "@amerfathullah/myds-react/progress-bar";
+
+<div className="flex w-72 flex-col gap-2">
+  <span id="preparing" className="text-body-sm text-txt-black-700">
+    Preparing your documents
+  </span>
+  <ProgressBar aria-labelledby="preparing" />
+</div>;
+```
+
+  </Tab>
+</Tabs>
+
+### Out of another number
+
+Set `max` when you count something other than a percentage. Screen readers turn `value` into a percentage; to have them read the count, give it in words with `aria-valuetext`.
+
+<Tabs items={["Preview", "Code"]}>
+  <Tab value="Preview">
+    <div className="not-prose flex justify-center">
+      <div className="flex w-72 flex-col gap-2">
+        <div className="text-body-sm text-txt-black-700 flex justify-between">
+          <span id="files">Uploading documents</span>
+          <span>3 of 8 files</span>
+        </div>
+        <ProgressBar
+          value={3}
+          max={8}
+          aria-labelledby="files"
+          aria-valuetext="3 of 8 files"
+        />
+      </div>
+    </div>
+  </Tab>
+  <Tab value="Code">
+
+```tsx
+import { ProgressBar } from "@amerfathullah/myds-react/progress-bar";
+
+<div className="flex w-72 flex-col gap-2">
+  <div className="text-body-sm text-txt-black-700 flex justify-between">
+    <span id="files">Uploading documents</span>
+    <span>3 of 8 files</span>
+  </div>
+  <ProgressBar
+    value={3}
+    max={8}
+    aria-labelledby="files"
+    aria-valuetext="3 of 8 files"
+  />
+</div>;
+```
+
+  </Tab>
+</Tabs>
+
+## Accessibility
+
+It has `role="progressbar"`, with `aria-valuenow`, `aria-valuemin` and `aria-valuemax` set from `value` and `max`. With no known amount it leaves all three out.
+
+Most screen readers don't read each change out. Say when the task ends, or fails, in an element with `role="status"` that is on the page from the start:
+
+```tsx copy title="Status text"
+import { ProgressBar } from "@amerfathullah/myds-react/progress-bar";
+
+<>
+  <p id="upload">Uploading documents</p>
+  <ProgressBar value={percent} aria-labelledby="upload" />
+  <p role="status">{percent === 100 && "Upload complete"}</p>
+</>;
+```
+
+When the user has asked for reduced motion (`prefers-reduced-motion`), the fill jumps to each new value, and the sliding segment stays still in the middle of the bar.
+
+## Props
+
+### ProgressBar
+
+ProgressBar also accepts every `div` prop except `children`, `role` and the `aria-value*` attributes it sets itself, and forwards its `ref`.
+
+<TypeTable
+  type={{
+    value: {
+      description:
+        "How much is done, from 0 to max. Leave it out, or pass null, while that isn't known. A value outside the range is held to its nearest end.",
+      type: "number | null",
+    },
+    max: {
+      description: "The value when all of it is done",
+      type: "number",
+      default: "100",
+    },
+    variant: {
+      description: "The fill's colour",
+      type: "enum",
+      typeDescription: "primary | success | warning | danger",
+      default: "primary",
+    },
+    size: {
+      description: "How thick the bar is: 4px or 8px",
+      type: "enum",
+      typeDescription: "small | medium",
+      default: "medium",
+    },
+  }}
+/>

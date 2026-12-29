@@ -30,6 +30,7 @@
     "(components)/inset-text",
     "(components)/masthead",
     "(components)/multistep",
+    "(components)/navbar",
     "(components)/pagination",
     "(components)/panel",
     "(components)/password-input",

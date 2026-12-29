@@ -1,0 +1,102 @@
+---
+title: Navbar
+description: The bar with the agency's name, the site's main menu and actions such as search. It stays at the top of the window as the page scrolls.
+---
+
+import { SearchIcon } from "@amerfathullah/myds-react/icon";
+import {
+  Button,
+  ButtonIcon,
+  Navbar,
+  NavbarAction,
+  NavbarLogo,
+  NavbarMenu,
+  NavbarMenuDropdown,
+  NavbarMenuItem,
+} from "@/components/myds";
+
+## Anatomy
+
+<div className="not-prose h-44">
+  <Navbar className="relative">
+    <NavbarLogo src="/common/logo-placeholder.svg" alt="" href="#anatomy">
+      {"Agency name"}
+    </NavbarLogo>
+    <NavbarMenu aria-label="Example">
+      <NavbarMenuItem href="#anatomy">Services</NavbarMenuItem>
+      <NavbarMenuDropdown title="About us">
+        <NavbarMenuItem href="#anatomy">Our role</NavbarMenuItem>
+        <NavbarMenuItem href="#anatomy">Our people</NavbarMenuItem>
+      </NavbarMenuDropdown>
+      <NavbarMenuItem href="#anatomy">Contact us</NavbarMenuItem>
+    </NavbarMenu>
+    <NavbarAction aria-label="Example menu">
+      <Button variant="default-ghost" size="small" iconOnly aria-label="Search">
+        <ButtonIcon>
+          <SearchIcon />
+        </ButtonIcon>
+      </Button>
+    </NavbarAction>
+  </Navbar>
+</div>
+
+1. **Logo**: The agency's logo, at most 32px high. The dashed box is a placeholder. For who may show the Jata Negara here, see [National marks](/docs/design/national-marks).
+2. **Name**: The agency's or service's name, beside the logo. With the logo, it links to the home page.
+3. **Menu**: The site's main sections.
+4. **Dropdown** (optional): A section with pages under it. A chevron shows that it opens.
+5. **Actions** (optional): Search, a [Theme switch](/docs/design/theme-switch) or the language, at the end of the bar.
+
+## Agency name
+
+- **Up to 19 characters**: `body-lg`. It is one line where there is room, and can be two on a narrow phone.
+- **Longer**: `body-xs`, in at most two lines, so that it fits in the bar. A name that needs more is cut short, so use the agency's short name.
+
+Both are Semibold Poppins, and at most 200px wide.
+
+## State
+
+1. **Hover**: An item gets a grey fill. With a mouse, resting on a dropdown opens it, and moving away closes it.
+2. **Open**: A dropdown keeps the grey fill, its chevron turns to point up, and its links show in a panel 8px below.
+3. **Focus**: With the keyboard, an item has a 3px `fr-primary` ring.
+
+The menu doesn't mark the page people are on. Show that with the page's heading and a [Breadcrumb](/docs/design/breadcrumb).
+
+## Placement
+
+It goes under the [Masthead](/docs/design/masthead) on every page, and stays at the top of the window as people scroll, over the page's content.
+
+## Responsive view
+
+1. **From 1280px**: The whole menu shows in the bar.
+2. **Below 1280px**: A menu button at the end of the bar opens the menu in a panel under it, over a dimmed page. A dropdown's links open in place, indented under it. The panel is at most 80% of the window's height, and scrolls if the menu is longer.
+3. **Height**: 64px from 768px up, and 56px below.
+4. **Side padding**: 24px from 768px up, and 18px below. The content is at most 1280px wide.
+
+The menu moves to its button at 1280px, not at 1024px where the [grid](/docs/design/12-8-4-grid) becomes desktop, so that a long menu isn't squeezed. The Navbar isn't printed.
+
+## Colour
+
+| Part                  | Token              |
+| --------------------- | ------------------ |
+| Bar, dropdown's panel | `bg-white`         |
+| Bar's bottom border   | `otl-gray-200`     |
+| Name                  | `txt-black-900`    |
+| Menu item             | `txt-black-700`    |
+| Item, hover or open   | `bg-washed-active` |
+| Panel below 1280px    | `bg-dialog`        |
+
+The bar has the `shadow-button` shadow, and a dropdown's panel `shadow-context-menu`.
+
+## Do
+
+- Keep it the same on every page, in the same order.
+- Name each item in a word or two, as the page it goes to is named.
+- Put what people come for most first.
+- Name the menu and its button in the page's language, for screen readers.
+- On a phone, keep only the actions people need in the bar. There is little room beside the menu button.
+
+## Don't
+
+- Don't put a dropdown inside a dropdown. Link to a page that lists the rest.
+- Don't put every page in the menu. The [Footer](/docs/design/footer) has room for more links.
+- Don't use it to move between parts of one page. Use [Tabs](/docs/design/tabs).

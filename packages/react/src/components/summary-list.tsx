@@ -100,7 +100,8 @@ const SummaryListTerm: ForwardRefExoticComponent<ComponentProps<"td">> =
         // scope equals row here to indicate the header relates to all the row it belongs to
         scope="row"
         className={clx(
-          "text-txt-black-500 min-w-[190px] py-3 pr-3 align-baseline",
+          // `font-medium` again, over the browser's bold for a `<th>`
+          "text-txt-black-500 min-w-[190px] py-3 pr-3 align-baseline font-medium",
           className,
         )}
         {...props}

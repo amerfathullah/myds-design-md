@@ -1,0 +1,118 @@
+---
+title: Time field
+description: Allows users to enter a time of day, in hours and minutes.
+---
+
+import {
+  Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/myds";
+import { TimeField } from "@amerfathullah/myds-react/time-field";
+
+It's the [Date field](/docs/design/date-field)'s partner, and matches it at every size and state, so the two can sit side by side.
+
+## Time field or time slots
+
+- **Time field**: when people can enter any time, such as when something happened.
+- **[Time slots](#time-slots)**: when people pick from the times on offer, such as an appointment. They can then only pick a time that is free.
+
+## Anatomy
+
+1. **Label text**: Says which time to enter, such as "Time of incident". Always show it.
+2. **Leading icon (Clock)**: Tells the field apart from a date field. It isn't a button.
+3. **Hour**: 2 digits.
+4. **Minute**: 2 digits.
+5. **AM/PM**: Only on devices set to a 12-hour clock.
+6. **Hint text**: Placed below the field, to help or to say what's wrong.
+
+People see the 12- or 24-hour clock their own device uses, so a design should allow for the width of both. Don't write the format in the label.
+
+## Size
+
+<div className="not-prose flex flex-wrap items-end gap-4">
+  <div className="flex flex-col gap-1.5">
+    <Label htmlFor="time-small" size="small">
+      Small
+    </Label>
+    <TimeField id="time-small" size="small" defaultValue="09:30" />
+  </div>
+  <div className="flex flex-col gap-1.5">
+    <Label htmlFor="time-medium" size="medium">
+      Medium
+    </Label>
+    <TimeField id="time-medium" size="medium" defaultValue="09:30" />
+  </div>
+  <div className="flex flex-col gap-1.5">
+    <Label htmlFor="time-large" size="large">
+      Large
+    </Label>
+    <TimeField id="time-large" size="large" defaultValue="09:30" />
+  </div>
+</div>
+
+| Size   | Text      | Icon | Padding      |
+| ------ | --------- | ---- | ------------ |
+| Small  | `body-sm` | 16px | 6px by 10px  |
+| Medium | `body-md` | 18px | 8px by 12px  |
+| Large  | `body-lg` | 20px | 10px by 14px |
+
+All have a `radius-m` corner and a `shadow-button` shadow.
+
+## State
+
+<div className="not-prose flex flex-wrap items-end gap-4">
+  <div className="flex flex-col gap-1.5">
+    <Label htmlFor="time-default">Default</Label>
+    <TimeField id="time-default" />
+  </div>
+  <div className="flex flex-col gap-1.5">
+    <Label htmlFor="time-filled">Filled</Label>
+    <TimeField id="time-filled" defaultValue="09:30" />
+  </div>
+  <div className="flex flex-col gap-1.5">
+    <Label htmlFor="time-disabled" disabled>
+      Disabled
+    </Label>
+    <TimeField id="time-disabled" defaultValue="09:30" disabled />
+  </div>
+  <div className="flex flex-col gap-1.5">
+    <Label htmlFor="time-error">Error</Label>
+    <TimeField id="time-error" defaultValue="09:30" invalid />
+  </div>
+</div>
+
+1. **Default**: `bg-black-500` border on `bg-white`, with a `txt-black-700` icon.
+2. **Filled**: The time is in `txt-black-900`.
+3. **Focused**: `otl-primary-300` border with an `fr-primary` ring, and the part being typed (hour, minute or AM/PM) is highlighted in `primary-600` with white text.
+4. **Disabled**: `bg-washed` fill, `otl-gray-200` border and `txt-black-500` text and icon. The label is dimmed too.
+
+## Error
+
+The border is `bg-danger-600`, and the ring `fr-danger` while the field is focused. Colour alone doesn't tell people what's wrong, so say it below the field and how to put it right, such as "Enter a time between 8:00 AM and 5:00 PM".
+
+## Time slots
+
+<div className="not-prose flex w-fit flex-col gap-1.5">
+  <Label htmlFor="time-slot">Appointment time</Label>
+  <Select variant="outline">
+    <SelectTrigger id="time-slot">
+      <SelectValue placeholder="Select a time" />
+    </SelectTrigger>
+    <SelectContent>
+      <SelectItem value="09:00">9:00 AM</SelectItem>
+      <SelectItem value="09:30">9:30 AM</SelectItem>
+      <SelectItem value="14:00">2:00 PM</SelectItem>
+    </SelectContent>
+  </Select>
+</div>
+
+Show the times in a [Select](/docs/design/select), one option for each, in order.
+
+1. Leave out a time that is taken, or disable it if people need to see that it exists.
+2. Write every time the same way, such as "9:00 AM".
+3. Ask for the date first, and then show that day's times.
+4. When a day has none, say so in place of the Select.

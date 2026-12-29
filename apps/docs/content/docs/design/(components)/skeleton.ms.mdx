@@ -1,0 +1,59 @@
+---
+title: Skeleton
+description: Pengganti kelabu bagi kandungan yang sedang dimuatkan, mengikut bentuk kandungan itu.
+---
+
+import { Skeleton } from "@amerfathullah/myds-react/skeleton";
+
+## Bentuk
+
+<div className="not-prose flex flex-wrap items-center gap-8">
+  <Skeleton className="w-40" />
+  <Skeleton shape="circle" className="size-12" />
+  <Skeleton shape="block" className="h-24 w-40" />
+</div>
+
+1. **Line**: Untuk sebaris teks. Lebar penuh, 12px tinggi, dengan hujung yang bulat sepenuhnya.
+2. **Circle**: Untuk gambar profil atau ikon.
+3. **Block**: Untuk imej, kad atau video. Penjurunya `radius-m`.
+
+## Gubahan
+
+Gabungkan bentuk mengikut susun atur kandungan, pada saiznya.
+
+<div className="not-prose flex max-w-sm flex-col gap-4">
+  <Skeleton shape="block" className="h-40" />
+  <div className="flex items-center gap-3">
+    <Skeleton shape="circle" className="size-10 shrink-0" />
+    <div className="flex w-full flex-col gap-2">
+      <Skeleton />
+      <Skeleton className="w-2/3" />
+    </div>
+  </div>
+</div>
+
+1. Kekalkan ruang kandungan, supaya halaman tidak melonjak apabila kandungan tiba.
+2. Pendekkan baris terakhir perenggan berbanding baris lain.
+3. Lukis bentuk utama sahaja. Tinggalkan yang kecil, seperti ikon dalam butang.
+4. Tinggalkan perkara yang sudah diketahui. Paparkan tajuk halaman, label dan menu seperti biasa.
+
+## Warna dan gerakan
+
+Ia bergerak dari `bg-black-100` ke `bg-black-300` dan kembali, selama 1.2 saat, berulang kali. Bagi pengguna yang meminta kurang gerakan pada peranti mereka, ia kekal pegun dalam `bg-black-100`.
+
+## Skeleton atau spinner
+
+- **Skeleton**: apabila anda tahu susun atur kandungan, seperti senarai, kad atau jadual.
+- **[Spinner](/docs/develop/spinner)**: apabila sesuatu sedang dilakukan, seperti menghantar borang, atau apabila anda tidak tahu apa yang akan tiba.
+
+## Lakukan
+
+- Gantikan setiap bahagian dengan kandungannya sebaik ia tiba.
+- Nyatakan bahawa kandungan sedang dimuatkan dalam teks tersembunyi, kerana pembaca skrin melangkau skeleton.
+- Nyatakan masalahnya, bersama cara untuk mencuba lagi, jika kandungan tidak tiba.
+
+## Jangan
+
+- Jangan gunakannya untuk kandungan yang sedia serta-merta. Kelipan kelabu lebih teruk daripada tiada.
+- Jangan letakkan teks, ikon atau kawalan di dalamnya.
+- Jangan gunakannya untuk senarai yang kosong. Nyatakan bahawa ia kosong.

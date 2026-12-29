@@ -1,0 +1,59 @@
+---
+title: Skeleton
+description: A grey stand-in for content that is loading, in the content's shape.
+---
+
+import { Skeleton } from "@amerfathullah/myds-react/skeleton";
+
+## Shapes
+
+<div className="not-prose flex flex-wrap items-center gap-8">
+  <Skeleton className="w-40" />
+  <Skeleton shape="circle" className="size-12" />
+  <Skeleton shape="block" className="h-24 w-40" />
+</div>
+
+1. **Line**: For a line of text. Full width, 12px high, with fully round ends.
+2. **Circle**: For a profile picture or an icon.
+3. **Block**: For an image, a card or a video. It has a `radius-m` corner.
+
+## Composition
+
+Put the shapes together as the content is laid out, at its size.
+
+<div className="not-prose flex max-w-sm flex-col gap-4">
+  <Skeleton shape="block" className="h-40" />
+  <div className="flex items-center gap-3">
+    <Skeleton shape="circle" className="size-10 shrink-0" />
+    <div className="flex w-full flex-col gap-2">
+      <Skeleton />
+      <Skeleton className="w-2/3" />
+    </div>
+  </div>
+</div>
+
+1. Keep the content's space, so that the page doesn't jump when it arrives.
+2. Make a paragraph's last line shorter than the others.
+3. Draw the main shapes only. Leave out small ones, such as an icon in a button.
+4. Leave out what is already known. Show the page's heading, labels and menus as they are.
+
+## Colour and motion
+
+It moves from `bg-black-100` to `bg-black-300` and back, over 1.2 seconds, again and again. For people who asked their device for less motion, it stays still in `bg-black-100`.
+
+## Skeleton or spinner
+
+- **Skeleton**: when you know how the content will be laid out, such as a list, a card or a table.
+- **[Spinner](/docs/develop/spinner)**: when something is being done, such as sending a form, or when you don't know what will come.
+
+## Do
+
+- Replace each part with its content as it arrives.
+- Say that the content is loading in hidden text, as screen readers skip the skeleton.
+- Say what went wrong, with a way to try again, if the content doesn't come.
+
+## Don't
+
+- Don't use one for content that is ready at once. A flash of grey is worse than none.
+- Don't put text, icons or controls in one.
+- Don't use one for a list that is empty. Say that it is.

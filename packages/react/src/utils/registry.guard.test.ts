@@ -668,6 +668,7 @@ describe("the modules the build ships", () => {
         "MultistepItemContext": {
           "default": {
             "invalid": "false",
+            "state": "'current'",
           },
           "file": "components/multistep.tsx",
           "kind": "context",

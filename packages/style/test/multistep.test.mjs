@@ -115,6 +115,11 @@ test("From md: up, every step shows in one row, its title under its number", () 
       // A long title wraps in its own column
       assert.ok(text.right <= items[index].right + 1, title);
     }
+    // A link's text sits as plain text does
+    const top = async (text) => (await boxes(page.getByText(text)))[0];
+    const [link, text] = [await top("Account"), await top("Documents")];
+    nearly(link.y, text.y);
+    nearly(link.height, text.height);
   }));
 
 test("From md: up, a press anywhere on a completed step goes back to it", () =>
@@ -205,7 +210,8 @@ for (const [width, part] of [
         });
         assert.deepEqual(
           colours.map((colour) => colour === danger),
-          [true, false, true, false],
+          // Below `md:`, the bars fill up to the current step, invalid or not
+          [true, false, true, false, width === 768],
         );
         // Its icon shows at both widths, and tells it without the colour
         assert.deepEqual(
@@ -217,7 +223,7 @@ for (const [width, part] of [
                   item.querySelector("svg")?.getBoundingClientRect().width,
               ),
             ),
-          width === 768 ? [16, 16, 16, undefined] : [16, 0, 16, undefined],
+          [16, width === 768 ? 16 : 0, 16, undefined, 16],
         );
       },
       "invalid",

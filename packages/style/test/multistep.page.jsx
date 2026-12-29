@@ -1,5 +1,5 @@
 // The page multistep.test.mjs checks: a form's four steps, on the second, or
-// with `?show=invalid`, on the third with the first and third invalid
+// with `?show=invalid`, five, on the third, with every other one invalid
 import { createRoot } from "react-dom/client";
 
 import {
@@ -32,11 +32,13 @@ const Application = () => (
 
 const Invalid = () => (
   <Multistep current={3} aria-label="Application">
-    {["Account", "Details", "Documents", "Review"].map((title, index) => (
-      <MultistepItem key={title} invalid={index % 2 === 0}>
-        <MultistepTitle>{title}</MultistepTitle>
-      </MultistepItem>
-    ))}
+    {["Account", "Details", "Documents", "Pay", "Review"].map(
+      (title, index) => (
+        <MultistepItem key={title} invalid={index % 2 === 0}>
+          <MultistepTitle>{title}</MultistepTitle>
+        </MultistepItem>
+      ),
+    )}
   </Multistep>
 );
 

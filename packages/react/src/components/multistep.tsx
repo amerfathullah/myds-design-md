@@ -12,19 +12,15 @@ import {
   isValidElement,
   ReactNode,
   Ref,
-  useCallback,
   useContext,
-  useEffect,
   useId,
   useMemo,
-  useRef,
 } from "react";
 import { CheckIcon } from "../icons/check";
 import { WarningIcon } from "../icons/warning";
 import { clx } from "../utils";
 import { sharedContext } from "../utils/registry";
 import { useRemovedFocus } from "../utils/removed-focus";
-import { useBothRefs } from "../utils/set-ref";
 
 interface MultistepContextValue {
   /** This step's number, from 1 */
@@ -50,23 +46,32 @@ const MultistepContext = sharedContext<MultistepContextValue>(
   },
 );
 
-// The steps among `children`, those in fragments too
-const stepsIn = (children: ReactNode): ReactNode[] =>
-  Children.toArray(children).flatMap((child) =>
-    isValidElement<{ children?: ReactNode }>(child) && child.type === Fragment
-      ? stepsIn(child.props.children)
-      : [child],
-  );
+// The steps among `children`, those in fragments too, each with a key that
+// stays its own as others come and go
+const stepsIn = (
+  children: ReactNode,
+  parentKey = "",
+): { key: string; child: ReactNode }[] =>
+  Children.toArray(children).flatMap((child, index) => {
+    const key = `${parentKey}${isValidElement(child) ? child.key : index}`;
+    return isValidElement<{ children?: ReactNode }>(child) &&
+      child.type === Fragment
+      ? stepsIn(child.props.children, key)
+      : [{ key, child }];
+  });
 
-/** What a step's title needs of its MultistepItem: whether the step is
+type StepState = "completed" | "current" | "upcoming";
+
+/** What the parts in a MultistepItem need of it: its state, whether it's
  * invalid, and the id of its status, which describes the link back to it */
 const MultistepItemContext = sharedContext<{
+  state: StepState;
   invalid: boolean;
   statusId?: string;
-}>("MultistepItemContext", { invalid: false });
+}>("MultistepItemContext", { state: "current", invalid: false });
 
 interface MultistepProps extends ComponentProps<"ol"> {
-  /** The number of the step the person is on, from 1 */
+  /** The number of the step the person is on, from 1 to how many there are */
   current: number;
   /**
    * How far the person is, shown over the current step's title below `md:`
@@ -110,9 +115,9 @@ const Multistep: ForwardRefExoticComponent<MultistepProps> = forwardRef(
         )}
         {...props}
       >
-        {steps.map((child, index) => (
+        {steps.map(({ key, child }, index) => (
           <MultistepContext.Provider
-            key={index}
+            key={key}
             value={{
               step: index + 1,
               count,
@@ -171,9 +176,17 @@ const bar_cva = cva(
         current: "border-primary-600 md:border-otl-gray-200",
         upcoming: "border-otl-gray-200",
       },
-      invalid: { true: "max-md:border-danger-600" },
+      invalid: { true: "" },
       last: { true: "md:hidden" },
     },
+    compoundVariants: [
+      // An upcoming step's stays unfilled, and its icon says it's invalid
+      {
+        state: ["completed", "current"],
+        invalid: true,
+        className: "max-md:border-danger-600",
+      },
+    ],
   },
 );
 
@@ -198,7 +211,7 @@ const MultistepItem: ForwardRefExoticComponent<MultistepItemProps> = forwardRef(
     } = useContext(MultistepContext);
     const id = useId();
     const isCurrent = step === current;
-    const state = isCurrent
+    const state: StepState = isCurrent
       ? "current"
       : step < current
         ? "completed"
@@ -209,7 +222,10 @@ const MultistepItem: ForwardRefExoticComponent<MultistepItemProps> = forwardRef(
         ? completedLabel
         : undefined;
     const statusId = status && `${id}-status`;
-    const item = useMemo(() => ({ invalid, statusId }), [invalid, statusId]);
+    const item = useMemo(
+      () => ({ state, invalid, statusId }),
+      [state, invalid, statusId],
+    );
     return (
       <li
         ref={ref}
@@ -272,39 +288,43 @@ const MultistepItem: ForwardRefExoticComponent<MultistepItemProps> = forwardRef(
 MultistepItem.displayName = "MultistepItem";
 
 interface MultistepTitleProps extends ComponentProps<"a"> {
-  /** Renders its child, such as a router's link or a `<button>`, in place of
-   * the `<a>` */
+  /**
+   * Renders its child, such as a router's link or a `<button>`, in place of
+   * the `<a>`. Put the step's name in the child, as its children: they're all
+   * that shows while the title is plain text.
+   */
   asChild?: boolean;
 }
 
-const title_style = "text-body-md md:text-body-sm font-medium wrap-break-word";
+const title_cva = cva(
+  "text-body-md md:text-body-sm font-medium wrap-break-word",
+  {
+    variants: {
+      state: {
+        completed: "text-txt-black-700",
+        current: "text-txt-black-900",
+        upcoming: "text-txt-black-500",
+      },
+      invalid: { true: "text-txt-danger" },
+    },
+  },
+);
 
 // The way back to a step before the current one. Once the person has gone back
 // it's text again, and focus moves to its place, unless the app has put it
 // elsewhere (ADR-0019).
 const MultistepBackLink: ForwardRefExoticComponent<MultistepTitleProps> =
-  forwardRef(({ asChild, className, ...props }, ref) => {
-    const { invalid, statusId } = useContext(MultistepItemContext);
+  forwardRef(({ asChild, className, onClick, ...props }, ref) => {
+    const { state, invalid, statusId } = useContext(MultistepItemContext);
     const willRemove = useRemovedFocus();
-    const link = useRef<HTMLAnchorElement | null>(null);
-    const linkRef = useBothRefs(
-      ref,
-      useCallback((node: HTMLAnchorElement | null) => {
-        link.current = node;
-      }, []),
-    );
-    useEffect(() => {
-      if (link.current) willRemove(link.current, link.current);
-    });
     const Comp = asChild ? Slot : "a";
     return (
       <Comp
-        ref={linkRef}
+        ref={ref}
         aria-describedby={statusId}
         className={clx(
-          title_style,
-          invalid ? "text-txt-danger" : "text-txt-black-700",
-          "text-start focus-visible:outline-hidden",
+          title_cva({ state, invalid }),
+          "text-start focus-visible:outline-hidden md:block",
           // Covers the step, for a press on any of it, and shows the ring on it
           "md:after:absolute md:after:-inset-1 md:after:rounded-sm md:in-[li:hover]:underline",
           "md:focus-visible:after:ring-fr-primary md:focus-visible:after:ring-3 md:forced-colors:focus-visible:after:outline-2",
@@ -315,13 +335,27 @@ const MultistepBackLink: ForwardRefExoticComponent<MultistepTitleProps> =
           className,
         )}
         {...props}
+        onClick={(event) => {
+          willRemove(event.currentTarget, event.currentTarget);
+          onClick?.(event);
+        }}
       />
     );
   });
 MultistepBackLink.displayName = "MultistepBackLink";
 
 // What a title takes only while it's a link
-const linkProps = new Set(["href", "target", "rel", "download", "onClick"]);
+const linkProps = new Set<string>([
+  "href",
+  "hrefLang",
+  "target",
+  "rel",
+  "download",
+  "ping",
+  "referrerPolicy",
+  "type",
+  "onClick",
+] satisfies (keyof ComponentProps<"a">)[]);
 
 /**
  * The step's name. With an `href`, or a link or button through `asChild`, it
@@ -330,9 +364,8 @@ const linkProps = new Set(["href", "target", "rel", "download", "onClick"]);
  */
 const MultistepTitle: ForwardRefExoticComponent<MultistepTitleProps> =
   forwardRef(({ asChild, className, ...props }, ref) => {
-    const { step, current } = useContext(MultistepContext);
-    const { invalid } = useContext(MultistepItemContext);
-    if (step < current && (asChild || props.href !== undefined))
+    const { state, invalid } = useContext(MultistepItemContext);
+    if (state === "completed" && (asChild || props.href !== undefined))
       return (
         <MultistepBackLink
           ref={ref}
@@ -348,13 +381,9 @@ const MultistepTitle: ForwardRefExoticComponent<MultistepTitleProps> =
       <span
         ref={ref as Ref<HTMLSpanElement>}
         className={clx(
-          title_style,
+          title_cva({ state, invalid }),
           "block",
-          step < current && "text-txt-black-700",
-          step === current && "text-txt-black-900",
-          step > current && "text-txt-black-500",
-          invalid && "text-txt-danger",
-          step !== current && "max-md:sr-only",
+          state !== "current" && "max-md:sr-only",
           className,
         )}
         {...rest}
@@ -370,13 +399,13 @@ MultistepTitle.displayName = "MultistepTitle";
 /** What the step asks for, or that it's optional */
 const MultistepDescription: ForwardRefExoticComponent<ComponentProps<"p">> =
   forwardRef(({ className, ...props }, ref) => {
-    const { step, current } = useContext(MultistepContext);
+    const { state } = useContext(MultistepItemContext);
     return (
       <p
         ref={ref}
         className={clx(
           "text-body-sm text-txt-black-500 wrap-break-word",
-          step !== current && "max-md:sr-only",
+          state !== "current" && "max-md:sr-only",
           className,
         )}
         {...props}

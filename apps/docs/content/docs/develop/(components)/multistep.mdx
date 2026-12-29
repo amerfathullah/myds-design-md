@@ -96,7 +96,7 @@ export default () => (
 
 Use it over a form or flow, sometimes called a stepper or wizard, that people go through in order. For parts they can do in any order, use a [Task list](/docs/develop/task-list).
 
-It only shows progress: your app keeps the current step, shows its fields and has the buttons that go on. Name the list with `aria-label`, or `aria-labelledby` pointing at a heading. The current step has `aria-current="step"`, and a screen reader hears "Completed" after each step before it.
+It only shows progress: your app keeps the current step, shows its fields and has the buttons that go on. Name the list with `aria-label`, or `aria-labelledby` pointing at a heading. The current step has `aria-current="step"`, and a screen reader hears "Completed" after each step before it. Once every step is done, take the person to a page that says so, such as one with a [Panel](/docs/develop/panel).
 
 Below 768px, it shows "Step 2 of 4" and the current step's title over a bar for each step. A screen reader still has every title.
 
@@ -120,6 +120,8 @@ Give a title an `href` and it links back to its step once the person is past it.
   </MultistepItem>
 </Multistep>
 ```
+
+Put the step's name directly inside the `<button>` or link, because that's all that shows while the title is plain text.
 
 Once the person has gone back, the button they pressed is plain text again, so focus moves to the next control on the page. To put it elsewhere, such as on the step's heading, move it yourself after the step changes.
 
@@ -200,7 +202,8 @@ It also accepts every `<ol>` prop.
 <TypeTable
   type={{
     current: {
-      description: "The number of the step the person is on, from 1",
+      description:
+        "The number of the step the person is on, from 1 to how many there are",
       type: "number",
       required: true,
     },
@@ -250,7 +253,7 @@ It also accepts every `<a>` prop.
     },
     asChild: {
       description:
-        "Renders its child, such as a router's link or a `<button>`, in place of the `<a>`",
+        "Renders its child, such as a router's link or a `<button>`, in place of the `<a>`. Put the step's name in the child.",
       type: "boolean",
       default: "false",
     },

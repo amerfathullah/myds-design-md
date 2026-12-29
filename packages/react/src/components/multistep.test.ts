@@ -181,6 +181,45 @@ test("a button goes back, and gives focus to what follows as it becomes text", a
   expect(document.activeElement).toBe(container.querySelector("input"));
 });
 
+test("focus stays on a link back as a step is added before it", async () => {
+  const flow = (company: boolean) =>
+    createElement(
+      Multistep,
+      { current: 4 },
+      titled("Account", { href: "#account" }),
+      company && titled("Company", { href: "#company" }),
+      createElement(Fragment, null, titled("Details", { href: "#details" })),
+      createElement(Fragment, null, titled("Documents", { href: "#docs" })),
+      titled("Review", {}),
+    );
+  await hydrate(flow(false));
+  const link = container.querySelector<HTMLElement>("[href='#details']")!;
+  link.focus();
+  await act(async () => root!.render(flow(true)));
+  expect(steps()).toHaveLength(5);
+  expect(document.activeElement).toBe(link);
+});
+
+test("focus isn't moved when the app removes the steps some other way", async () => {
+  const page = (shown: boolean) =>
+    createElement(
+      "div",
+      null,
+      shown &&
+        createElement(
+          Multistep,
+          { current: 2 },
+          titled("Account", { href: "#account" }),
+          titled("Review", {}),
+        ),
+      createElement("input"),
+    );
+  await hydrate(page(true));
+  container.querySelector("a")!.focus();
+  await act(async () => root!.render(page(false)));
+  expect(document.activeElement).toBe(document.body);
+});
+
 test("an invalid step says so, in place of being completed", async () => {
   await hydrate(
     createElement(Multistep, { current: 3 }, [

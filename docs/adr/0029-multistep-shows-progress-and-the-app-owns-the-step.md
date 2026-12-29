@@ -13,4 +13,5 @@ The guideline has no page for a multistep form, and #18 left its design to the m
 
 - Each step's state comes from its place and `current`, so a person who goes back sees the steps after it as not yet done, even those they've filled in.
 - Multistep counts its own children, those in fragments too. A component that renders several MultistepItems counts as one step.
+- "Completed" and "Error" are hidden texts with English defaults (ADR-0008), which `completedLabel` and `invalidLabel` replace. ADR-0013 rejected those for a Variant's icon, because the author's title already says which Variant it is. A step's title says nothing of its state, and the author doesn't choose it, so nothing else would tell a screen reader.
 - Skipped steps and custom icons were left out. An author can say a step is optional in its MultistepDescription.

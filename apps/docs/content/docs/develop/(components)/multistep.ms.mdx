@@ -106,7 +106,7 @@ export default () => (
 
 Gunakannya di atas borang atau aliran yang dilalui pengguna mengikut turutan. Untuk bahagian yang boleh dilakukan dalam sebarang turutan, gunakan [Senarai tugasan](/docs/develop/task-list).
 
-Ia hanya menunjukkan kemajuan: aplikasi anda menyimpan langkah semasa, memaparkan medannya dan mempunyai butang untuk meneruskan. Namakan senarai dengan `aria-label`, atau `aria-labelledby` yang merujuk kepada tajuk. Langkah semasa mempunyai `aria-current="step"`, dan pembaca skrin menyebut `completedLabel` selepas setiap langkah sebelumnya.
+Ia hanya menunjukkan kemajuan: aplikasi anda menyimpan langkah semasa, memaparkan medannya dan mempunyai butang untuk meneruskan. Namakan senarai dengan `aria-label`, atau `aria-labelledby` yang merujuk kepada tajuk. Langkah semasa mempunyai `aria-current="step"`, dan pembaca skrin menyebut `completedLabel` selepas setiap langkah sebelumnya. Setelah semua langkah selesai, bawa pengguna ke halaman yang menyatakannya, seperti halaman dengan [Panel](/docs/develop/panel).
 
 Di bawah 768px, ia memaparkan "Langkah 2 daripada 4" dan tajuk langkah semasa di atas satu bar bagi setiap langkah. Pembaca skrin masih mendapat setiap tajuk.
 
@@ -132,6 +132,8 @@ Berikan `href` pada tajuk dan ia menjadi pautan kembali ke langkahnya setelah pe
   </MultistepItem>
 </Multistep>
 ```
+
+Letakkan nama langkah terus di dalam `<button>` atau pautan, kerana itu sahaja yang dipaparkan semasa tajuk ialah teks biasa.
 
 Setelah pengguna kembali, butang yang ditekan menjadi teks biasa semula, jadi fokus beralih ke kawalan seterusnya pada halaman. Untuk meletakkannya di tempat lain, seperti pada tajuk langkah, alihkannya sendiri selepas langkah berubah.
 
@@ -205,7 +207,8 @@ Ia juga menerima semua prop `<ol>`.
 <TypeTable
   type={{
     current: {
-      description: "Nombor langkah semasa pengguna, bermula dari 1",
+      description:
+        "Nombor langkah semasa pengguna, dari 1 hingga jumlah langkah",
       type: "number",
       required: true,
     },
@@ -257,7 +260,7 @@ Ia juga menerima semua prop `<a>`.
     },
     asChild: {
       description:
-        "Memaparkan child, seperti pautan penghala atau `<button>`, menggantikan `<a>`",
+        "Memaparkan child, seperti pautan penghala atau `<button>`, menggantikan `<a>`. Letakkan nama langkah dalam child itu.",
       type: "boolean",
       default: "false",
     },

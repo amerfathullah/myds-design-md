@@ -48,10 +48,15 @@ export function tokenUtilities() {
     utility: `p-${token}`,
     props: ["paddingTop"],
   }));
-  const motion = frontMatterKeys("motion").map((token) => ({
-    utility: `animate-${token}`,
-    props: animation,
-  }));
+  // The guideline's motion tokens are transitions, and the others animations
+  const motion = frontMatterKeys("motion").map((token) =>
+    /^(instant|linear|easeout|easeoutback)(-|$)/.test(token)
+      ? {
+          utility: `motion-${token}`,
+          props: ["transitionDuration", "transitionTimingFunction"],
+        }
+      : { utility: `animate-${token}`, props: animation },
+  );
 
   // Utilities the prose of DESIGN.md documents
   const prose = [

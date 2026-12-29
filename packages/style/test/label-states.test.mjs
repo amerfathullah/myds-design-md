@@ -83,7 +83,7 @@ const fields = [
   {
     // SelectTrigger, the Radix trigger a disabled Select renders
     name: "Select",
-    file: "select.tsx",
+    file: "../utils/select-styles.ts",
     render(id) {
       return `<button id="${id}" type="button" role="combobox" aria-expanded="false" class="${cvaCall(this.file, "select_trigger_cva")}" disabled data-disabled="" data-state="closed"><span>Negeri</span></button>`;
     },

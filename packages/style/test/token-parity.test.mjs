@@ -93,6 +93,14 @@ const typeSizes = {
   "body-2xl": [24, 32],
   "body-xl": [20, 28],
   "body-2xs": [10, 12],
+  // Its Rich Text Format scale
+  "rich-h1": [30, 38],
+  "rich-h2": [24, 32],
+  "rich-h3": [20, 28],
+  "rich-h4": [18, 26],
+  "rich-h5": [16, 24],
+  "rich-h6": [14, 20],
+  "rich-p": [16, 28],
 };
 
 // The guideline's easings, which v1 had no token for
@@ -100,6 +108,19 @@ const easings = {
   easeout: "cubic-bezier(0, 0, 0.58, 1)",
   easeoutback: "cubic-bezier(0.4, 1.4, 0.2, 1)",
 };
+
+// The guideline's motion tokens, which v1 had no classes for
+const motions = Object.fromEntries(
+  Object.entries({ linear: "linear", ...easings }).flatMap(
+    ([type, transitionTimingFunction]) =>
+      Object.entries({ short: "0.2s", medium: "0.4s", long: "0.6s" }).map(
+        ([name, transitionDuration]) => [
+          `${type}-${name}`,
+          { transitionDuration, transitionTimingFunction },
+        ],
+      ),
+  ),
+);
 
 // The slides run at the guideline's short duration; v1's took 300ms
 const slides = [
@@ -153,6 +174,10 @@ const departed = new Map([
   ...Object.entries(easings).map(([token, transitionTimingFunction]) => [
     `ease-${token}`,
     inBothThemes("ADR-0026", { transitionTimingFunction }),
+  ]),
+  ...Object.entries(motions).map(([token, values]) => [
+    `motion-${token}`,
+    inBothThemes("ADR-0026", values),
   ]),
 ]);
 

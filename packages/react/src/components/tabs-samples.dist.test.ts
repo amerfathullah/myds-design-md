@@ -74,7 +74,9 @@ function elements(body: string): string[] {
     .expression as ts.JsxFragment;
   const shown = fragment.children.filter((child) => !ts.isJsxText(child));
   const [only] = shown;
-  return (shown.length === 1 && ts.isJsxFragment(only!) ? only.children : shown)
+  const children: readonly ts.JsxChild[] =
+    shown.length === 1 && ts.isJsxFragment(only!) ? only.children : shown;
+  return children
     .filter((child) => ts.isJsxElement(child))
     .map((child) => child.openingElement.tagName.getText());
 }

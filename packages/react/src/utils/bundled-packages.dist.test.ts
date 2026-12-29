@@ -72,7 +72,7 @@ describe("where `require()` can't load an ES module", () => {
   });
 
   test("DataTable renders its rows", () => {
-    expect(table).toMatch(/Nama.*Ali.*Siti/s);
+    expect(table).toMatch(/Nama[\s\S]*Ali[\s\S]*Siti/);
   });
 });
 

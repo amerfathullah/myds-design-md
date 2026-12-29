@@ -1,5 +1,45 @@
 # @amerfathullah/myds-react
 
+## 2.4.0
+
+### Minor Changes
+
+- ee85029: Add `Combobox`, a select whose menu has a search field, as the guideline's Select menus show. It takes `options`, one value or `multiple`, a search field at the top or bottom (`searchPosition`), the picked options as removable `tags`, and a Clear button. It looks like `Select`, works in a form, and every control in it can be reached from the keyboard. Keep `Select` for a list short enough to read through.
+- 9cbf499: Add the components that the design guideline has and the library lacked. Upgrade both packages together, as the new components use the preset's new classes.
+
+  - **`Backlink`**: a link to the page before this one, or the one above it.
+  - **`CharacterCount`**: a text area that tells people how many characters they have left.
+  - **`Details`**: one short explanation that people open.
+  - **`FileUpload`** and **`FilePreview`**: lets people choose files, checks their types and sizes, and lists them.
+  - **`InsetText`** and **`BlockQuote`**: text set apart from what's around it, and a quote.
+  - **`Panel`**: a filled box for the one thing a page is there to say, such as that an application was received.
+  - **`PasswordInput`**: a field for a password, with a button that shows it.
+  - **`TaskList`**: the tasks people have to complete, each with its status.
+  - **`WysiwygEditor`**: a field for text with headings, lists and links. Its value is HTML.
+
+  Each has its own entry, such as `@amerfathullah/myds-react/backlink`, and a page in the docs. The editor uses ProseMirror, so installing the package also installs seven `prosemirror-*` packages. An app only loads them where it imports `@amerfathullah/myds-react/wysiwyg-editor`.
+
+- 9a7252d: The preset now has classes for the parts of the design guideline's foundations that it lacked. Upgrade both packages together.
+
+  **The change you're most likely to see: `<h1>` to `<h6>` are now Poppins,** as the guideline asks of page headers and section titles, under the Tailwind import and `full.css` alike. They took the page's font. If your headings have `font-heading`, nothing changes. To keep one in Inter, add `font-body` to it; to keep them all, add `@layer base { h1, h2, h3, h4, h5, h6 { font-family: inherit; } }` after the import. With the Tailwind import, load Poppins as well as Inter. The library's own titles, such as an accordion's, stay in Inter.
+
+  **New classes**
+
+  - **`rich-text`** sets the guideline's Rich Text Format scale on an article's headings, paragraphs, lists, quotes and links. Each size is a class too: `text-rich-h1` to `text-rich-h6`, and `text-rich-p`.
+  - **`tablet:` and `desktop:`** are the guideline's tiers, at 768px and 1024px, the same as Tailwind's `md:` and `lg:`. `max-tablet:` is mobile alone.
+  - **`page-container` and `page-grid`** are the 12-8-4 grid, and `max-w-content`, `max-w-article` and `max-w-media` its container widths: 1280px, 640px and 740px.
+  - **`motion-[type]-[duration]`** are the guideline's motion tokens: `easeoutback.medium` is `motion-easeoutback-medium`, and `easeout.1000` is `motion-easeout-1000`. `motion-instant` is no transition. `duration-short`, `duration-medium` and `duration-long` are the durations alone.
+
+  If your own `@theme` already names a `tablet` or `desktop` breakpoint, or a `content`, `article` or `media` container, yours still wins.
+
+- e3f466d: `SearchBarInput` takes a `shortcut`, such as `shortcut="/"`: pressing that key anywhere on the page focuses the input, as the guideline's search bar does. It does nothing while the person types in a field, holds Ctrl, Alt or ⌘, or has a dialog open. It's off by default, because WCAG 2.1.4 requires a way to turn a single-key shortcut off. The docs have the code for that.
+
+### Patch Changes
+
+- Updated dependencies [9cbf499]
+- Updated dependencies [9a7252d]
+  - @amerfathullah/myds-style@2.4.0
+
 ## 2.3.0
 
 ### Minor Changes

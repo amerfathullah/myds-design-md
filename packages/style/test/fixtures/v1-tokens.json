@@ -4495,6 +4495,22 @@
       "keyframes": "@keyframes shimmer { 0% { background-position: 0% 0px; } 100% { background-position: 200% 0%; } }"
     }
   },
+  "animate-progress": {
+    "light": {
+      "animationName": "none",
+      "animationDuration": "0s",
+      "animationTimingFunction": "ease",
+      "animationIterationCount": "1",
+      "keyframes": "none"
+    },
+    "dark": {
+      "animationName": "none",
+      "animationDuration": "0s",
+      "animationTimingFunction": "ease",
+      "animationIterationCount": "1",
+      "keyframes": "none"
+    }
+  },
   "animate-expire": {
     "light": {
       "animationName": "decrease-width",

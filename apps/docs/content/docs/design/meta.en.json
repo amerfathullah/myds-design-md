@@ -33,6 +33,7 @@
     "(components)/password-input",
     "(components)/phase-banner",
     "(components)/pill",
+    "(components)/progress-bar",
     "(components)/radio",
     "(components)/search-bar",
     "(components)/select",

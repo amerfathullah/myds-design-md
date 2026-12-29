@@ -1,0 +1,273 @@
+---
+title: Bar kemajuan
+description: Sejauh mana sesuatu tugasan telah berjalan, atau bahawa ia sedang berjalan.
+---
+
+import { Quicklinks } from "@/components/quicklinks";
+import { TypeTable } from "fumadocs-ui/components/type-table";
+import { Tab, Tabs } from "fumadocs-ui/components/tabs";
+import { ProgressBar } from "@amerfathullah/myds-react/progress-bar";
+
+<Tabs items={["Pratonton", "Kod"]}>
+  <Tab value="Pratonton">
+    <div className="not-prose flex justify-center">
+      <div className="flex w-72 flex-col gap-2">
+        <div className="text-body-sm text-txt-black-700 flex justify-between">
+          <span id="upload">Memuat naik dokumen</span>
+          <span>60%</span>
+        </div>
+        <ProgressBar value={60} aria-labelledby="upload" />
+      </div>
+    </div>
+  </Tab>
+  <Tab value="Kod">
+
+```tsx
+import { ProgressBar } from "@amerfathullah/myds-react/progress-bar";
+
+<div className="flex w-72 flex-col gap-2">
+  <div className="text-body-sm text-txt-black-700 flex justify-between">
+    <span id="upload">Memuat naik dokumen</span>
+    <span>60%</span>
+  </div>
+  <ProgressBar value={60} aria-labelledby="upload" />
+</div>;
+```
+
+  </Tab>
+</Tabs>
+
+<Quicklinks
+  links={{
+    source:
+      "https://github.com/amerfathullah/myds-design-md/blob/main/packages/react/src/components/progress-bar.tsx",
+  }}
+/>
+
+## Penggunaan
+
+```ts copy title="Import"
+import { ProgressBar } from "@amerfathullah/myds-react/progress-bar";
+```
+
+```tsx copy title="Anatomi"
+export default () => <ProgressBar />;
+```
+
+Ia melukis bar sahaja. Tulis labelnya, dan peratusannya jika membantu, dalam teks anda sendiri, dan namakan bar itu dengan `aria-labelledby` yang merujuk label tersebut. Jika tiada teks pada halaman yang menamakannya, gunakan `aria-label`. Ia tiada nama lalai.
+
+### Bar kemajuan, Spinner atau Skeleton?
+
+- Gunakan **Bar kemajuan** untuk tugasan yang mengambil masa lebih daripada beberapa saat, seperti memuat naik fail, terutamanya apabila anda tahu berapa banyak yang telah siap.
+- Gunakan [**Spinner**](/docs/develop/spinner) untuk tindakan yang singkat, seperti menghantar borang.
+- Gunakan [**Skeleton**](/docs/develop/skeleton) semasa kandungan dimuatkan dan anda tahu susun aturnya.
+- Untuk langkah dalam borang, gunakan [Multistep](/docs/develop/multistep), yang menamakan setiap langkah dan membolehkan pengguna kembali ke langkah sebelumnya.
+
+## Contoh
+
+### Varian
+
+`primary` (lalai), `success`, `warning` dan `danger`. Warna sahaja tidak memberitahu semua orang apa yang berlaku, jadi nyatakannya dalam teks juga.
+
+<Tabs items={["Pratonton", "Kod"]}>
+  <Tab value="Pratonton">
+    <div className="not-prose flex justify-center">
+      <div className="text-body-sm text-txt-black-700 flex w-72 flex-col gap-6">
+        <div className="flex flex-col gap-2">
+          <span id="primary">Memuat naik dokumen</span>
+          <ProgressBar value={60} aria-labelledby="primary" />
+        </div>
+        <div className="flex flex-col gap-2">
+          <span id="success">Muat naik selesai</span>
+          <ProgressBar variant="success" value={100} aria-labelledby="success" />
+        </div>
+        <div className="flex flex-col gap-2">
+          <span id="warning">Storan hampir penuh</span>
+          <ProgressBar variant="warning" value={85} aria-labelledby="warning" />
+        </div>
+        <div className="flex flex-col gap-2">
+          <span id="danger">Muat naik gagal</span>
+          <ProgressBar variant="danger" value={40} aria-labelledby="danger" />
+        </div>
+      </div>
+    </div>
+  </Tab>
+  <Tab value="Kod">
+
+```tsx
+import { ProgressBar } from "@amerfathullah/myds-react/progress-bar";
+
+<div className="text-body-sm text-txt-black-700 flex w-72 flex-col gap-6">
+  <div className="flex flex-col gap-2">
+    <span id="primary">Memuat naik dokumen</span>
+    <ProgressBar value={60} aria-labelledby="primary" />
+  </div>
+  <div className="flex flex-col gap-2">
+    <span id="success">Muat naik selesai</span>
+    <ProgressBar variant="success" value={100} aria-labelledby="success" />
+  </div>
+  <div className="flex flex-col gap-2">
+    <span id="warning">Storan hampir penuh</span>
+    <ProgressBar variant="warning" value={85} aria-labelledby="warning" />
+  </div>
+  <div className="flex flex-col gap-2">
+    <span id="danger">Muat naik gagal</span>
+    <ProgressBar variant="danger" value={40} aria-labelledby="danger" />
+  </div>
+</div>;
+```
+
+  </Tab>
+</Tabs>
+
+### Saiz
+
+`medium` (lalai) setebal 8px, dan `small` setebal 4px. Bar ini selebar bekas yang memuatkannya; tetapkan lebar lain dengan `className`.
+
+<Tabs items={["Pratonton", "Kod"]}>
+  <Tab value="Pratonton">
+    <div className="not-prose flex justify-center">
+      <div className="flex w-72 flex-col gap-6">
+        <ProgressBar size="small" value={60} aria-label="Memuat naik dokumen" />
+        <ProgressBar size="medium" value={60} aria-label="Memuat naik dokumen" />
+      </div>
+    </div>
+  </Tab>
+  <Tab value="Kod">
+
+```tsx
+import { ProgressBar } from "@amerfathullah/myds-react/progress-bar";
+
+<div className="flex w-72 flex-col gap-6">
+  <ProgressBar size="small" value={60} aria-label="Memuat naik dokumen" />
+  <ProgressBar size="medium" value={60} aria-label="Memuat naik dokumen" />
+</div>;
+```
+
+  </Tab>
+</Tabs>
+
+### Jumlah tidak diketahui
+
+Tinggalkan `value`, atau hantar `null`, sehingga anda tahu berapa banyak yang perlu dilakukan. Satu segmen bergerak di sepanjang bar, dan pembaca skrin mengumumkan bar kemajuan tanpa nilai. `value` daripada tiada apa-apa, seperti 0 daripada 0 fail, memaparkan perkara yang sama.
+
+<Tabs items={["Pratonton", "Kod"]}>
+  <Tab value="Pratonton">
+    <div className="not-prose flex justify-center">
+      <div className="flex w-72 flex-col gap-2">
+        <span id="preparing" className="text-body-sm text-txt-black-700">
+          Menyediakan dokumen anda
+        </span>
+        <ProgressBar aria-labelledby="preparing" />
+      </div>
+    </div>
+  </Tab>
+  <Tab value="Kod">
+
+```tsx
+import { ProgressBar } from "@amerfathullah/myds-react/progress-bar";
+
+<div className="flex w-72 flex-col gap-2">
+  <span id="preparing" className="text-body-sm text-txt-black-700">
+    Menyediakan dokumen anda
+  </span>
+  <ProgressBar aria-labelledby="preparing" />
+</div>;
+```
+
+  </Tab>
+</Tabs>
+
+### Daripada nombor lain
+
+Tetapkan `max` apabila anda mengira sesuatu selain peratusan. Pembaca skrin menukar `value` kepada peratusan; supaya ia membaca kiraan itu, nyatakannya dalam perkataan dengan `aria-valuetext`.
+
+<Tabs items={["Pratonton", "Kod"]}>
+  <Tab value="Pratonton">
+    <div className="not-prose flex justify-center">
+      <div className="flex w-72 flex-col gap-2">
+        <div className="text-body-sm text-txt-black-700 flex justify-between">
+          <span id="files">Memuat naik dokumen</span>
+          <span>3 daripada 8 fail</span>
+        </div>
+        <ProgressBar
+          value={3}
+          max={8}
+          aria-labelledby="files"
+          aria-valuetext="3 daripada 8 fail"
+        />
+      </div>
+    </div>
+  </Tab>
+  <Tab value="Kod">
+
+```tsx
+import { ProgressBar } from "@amerfathullah/myds-react/progress-bar";
+
+<div className="flex w-72 flex-col gap-2">
+  <div className="text-body-sm text-txt-black-700 flex justify-between">
+    <span id="files">Memuat naik dokumen</span>
+    <span>3 daripada 8 fail</span>
+  </div>
+  <ProgressBar
+    value={3}
+    max={8}
+    aria-labelledby="files"
+    aria-valuetext="3 daripada 8 fail"
+  />
+</div>;
+```
+
+  </Tab>
+</Tabs>
+
+## Kebolehcapaian
+
+Ia mempunyai `role="progressbar"`, dengan `aria-valuenow`, `aria-valuemin` dan `aria-valuemax` yang ditetapkan daripada `value` dan `max`. Apabila jumlahnya tidak diketahui, ketiga-tiganya ditinggalkan.
+
+Kebanyakan pembaca skrin tidak membacakan setiap perubahan. Nyatakan apabila tugasan selesai, atau gagal, dalam elemen dengan `role="status"` yang sudah ada pada halaman sejak awal:
+
+```tsx copy title="Teks status"
+import { ProgressBar } from "@amerfathullah/myds-react/progress-bar";
+
+<>
+  <p id="upload">Memuat naik dokumen</p>
+  <ProgressBar value={percent} aria-labelledby="upload" />
+  <p role="status">{percent === 100 && "Muat naik selesai"}</p>
+</>;
+```
+
+Apabila pengguna meminta pergerakan dikurangkan (`prefers-reduced-motion`), isian berubah serta-merta kepada setiap nilai baharu, dan segmen yang bergerak kekal pegun di tengah bar.
+
+## Prop
+
+### ProgressBar
+
+ProgressBar juga menerima semua prop `div` kecuali `children`, `role` dan atribut `aria-value*` yang ditetapkannya sendiri, dan meneruskan `ref`nya.
+
+<TypeTable
+  type={{
+    value: {
+      description:
+        "Berapa banyak yang telah siap, dari 0 hingga max. Tinggalkannya, atau hantar null, selagi ia tidak diketahui. Nilai di luar julat ditetapkan kepada hujung yang terdekat.",
+      type: "number | null",
+    },
+    max: {
+      description: "Nilai apabila semuanya telah siap",
+      type: "number",
+      default: "100",
+    },
+    variant: {
+      description: "Warna isian",
+      type: "enum",
+      typeDescription: "primary | success | warning | danger",
+      default: "primary",
+    },
+    size: {
+      description: "Ketebalan bar: 4px atau 8px",
+      type: "enum",
+      typeDescription: "small | medium",
+      default: "medium",
+    },
+  }}
+/>

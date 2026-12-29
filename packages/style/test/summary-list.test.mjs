@@ -517,6 +517,21 @@ const snapshots = {
   ),
 };
 
+// A browser makes a `<th>` bold by default
+test("a term is Medium, as its row's detail is", () =>
+  withPage(async (page) => {
+    const weights = await page
+      .locator('[data-test="docs"] :is(th, td:not(:empty))')
+      .evaluateAll((cells) => [
+        ...new Set(
+          cells.map(
+            (cell) => `${cell.tagName} ${getComputedStyle(cell).fontWeight}`,
+          ),
+        ),
+      ]);
+    assert.deepEqual(weights, ["TH 500", "TD 500"]);
+  }));
+
 test("each list reads as a table whose rows hold a rowheader for the term and a cell for each other part", () =>
   withPage(async (page) => {
     const actual = {};

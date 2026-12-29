@@ -6,6 +6,7 @@ import {
   select_counter_cva,
   select_icon_cva,
   select_item_cva,
+  select_tick_cva,
   select_trigger_cva,
 } from "../utils/select-styles";
 import { useBothRefs } from "../utils/set-ref";
@@ -630,7 +631,7 @@ const SelectItem: React.ForwardRefExoticComponent<
             <SelectPrimitive.ItemIndicator>
               <CheckCircleFillIcon
                 data-size={rootProps.size}
-                className="text-primary-600 size-5 data-[size=small]:size-4"
+                className={select_tick_cva()}
               />
             </SelectPrimitive.ItemIndicator>
           </span>

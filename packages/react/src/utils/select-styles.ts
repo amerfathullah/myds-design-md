@@ -14,18 +14,20 @@ export const select_icon_cva = cva(["text-txt-black-900"], {
   },
 });
 
+// A circle, which widens for a count that doesn't fit. Its margins make up the
+// trigger's line height, so a count leaves the trigger as tall as its text does.
 export const select_counter_cva = cva(
   [
-    "flex aspect-square shrink-0 leading-none items-center justify-center bg-primary-600",
-    "rounded-full px-1 leading-none text-white",
+    "flex shrink-0 items-center justify-center bg-primary-600",
+    "rounded-full px-1 text-white",
     "group-disabled:bg-bg-white-disabled group-disabled:text-inherit",
   ],
   {
     variants: {
       size: {
-        small: "text-body-sm",
-        medium: "text-body-md",
-        large: "text-body-md",
+        small: "my-px h-4.5 min-w-4.5 text-body-sm",
+        medium: "my-0.5 h-5 min-w-5 text-body-md",
+        large: "my-px h-6 min-w-6 text-body-md",
       },
     },
     defaultVariants: {
@@ -33,6 +35,17 @@ export const select_counter_cva = cva(
     },
   },
 );
+
+// The tick on a single control's picked option, on CheckCircleFillIcon. Its
+// circle is near-black in light and white in dark, so the mark in it, which
+// the icon fills white, takes `txt-white`, which turns dark in dark. An SVG
+// keeps its own colours under forced colours, so these name the system's.
+// `data-size` on the icon sets its size.
+export const select_tick_cva = cva([
+  "text-txt-black-900 [&_path:last-child]:fill-txt-white",
+  "forced-colors:text-[CanvasText] forced-colors:[&_path:last-child]:fill-[Canvas]",
+  "size-5 data-[size=small]:size-4",
+]);
 
 export const select_trigger_cva = cva(
   [

@@ -1,9 +1,16 @@
 import { type ClassNameValue, extendTailwindMerge } from "tailwind-merge";
 
+// `short`, `medium`, `long` or a number of milliseconds
+const isMotionDuration = (value: string) =>
+  /^(short|medium|long|\d+)$/.test(value);
+
 // The MYDS theme in @amerfathullah/myds-style, so tailwind-merge can tell its
 // utilities apart: `text-body-sm` is a size and `text-txt-danger` a colour
-const twMergeConfig = extendTailwindMerge({
+const twMergeConfig = extendTailwindMerge<"motion">({
   extend: {
+    conflictingClassGroups: {
+      motion: ["duration", "ease"],
+    },
     theme: {
       text: [
         "heading-xl",
@@ -25,6 +32,13 @@ const twMergeConfig = extendTailwindMerge({
         "body-sm",
         "body-xs",
         "body-2xs",
+        "rich-h1",
+        "rich-h2",
+        "rich-h3",
+        "rich-h4",
+        "rich-h5",
+        "rich-h6",
+        "rich-p",
       ],
       font: ["body", "heading", "mono"],
       shadow: ["button", "card", "context-menu"],
@@ -40,8 +54,22 @@ const twMergeConfig = extendTailwindMerge({
         "caret-blink",
       ],
       ease: ["easeout", "easeoutback"],
+      breakpoint: ["tablet", "desktop"],
+      container: ["content", "article", "media"],
     },
     classGroups: {
+      duration: [{ duration: ["short", "medium", "long"] }],
+      // One class for a duration and an easing: `motion-easeoutback-medium`
+      motion: [
+        "motion-instant",
+        {
+          motion: [
+            { linear: [isMotionDuration] },
+            { easeout: [isMotionDuration] },
+            { easeoutback: [isMotionDuration] },
+          ],
+        },
+      ],
       "transform-origin": [{ origin: ["tooltip-origin"] }],
     },
   },

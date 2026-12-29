@@ -96,6 +96,26 @@ Developers can customize the token name using the format [motion-type].[transiti
 | `easeout.1000`       | `.circle { transition: 1000ms cubic-bezier(0, 0, 0.58, 1); /* OR 1000ms ease-out */ }` |
 | `easeoutback.1000`   | `.circle { transition: 1000ms cubic-bezier(0.4, 1.4, 0.2, 1); }`                       |
 
+### In code
+
+`@amerfathullah/myds-style` has a class for each token. Put it beside the class that says what moves, such as `transition` or `animate-in`.
+
+| Token Variable       | Class                       |
+| -------------------- | --------------------------- |
+| `instant`            | `motion-instant`            |
+| `linear.short`       | `motion-linear-short`       |
+| `easeout.long`       | `motion-easeout-long`       |
+| `easeoutback.medium` | `motion-easeoutback-medium` |
+| `easeout.1000`       | `motion-easeout-1000`       |
+
+```html
+<button class="hover:bg-bg-white-hover motion-easeout-short transition">
+  Next
+</button>
+```
+
+A duration alone is `duration-short`, `duration-medium` or `duration-long`.
+
 ## Examples
 
 Showcasing motion effects applied to UI components for smooth and dynamic interactions.

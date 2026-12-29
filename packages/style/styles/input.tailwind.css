@@ -9,6 +9,14 @@
 /* The whole type scale, which full.css has always shipped */
 @source inline("text-heading-{xl,lg,md,sm,xs,2xs,3xs,4xs}");
 @source inline("text-body-{6xl,5xl,4xl,3xl,2xl,xl,lg,md,sm,xs,2xs}");
+@source inline("text-rich-{h1,h2,h3,h4,h5,h6,p}");
+/* The guideline's classes for an app's own markup: long-form text, the 12-8-4
+   grid and its container widths, and motion */
+@source inline("rich-text page-container page-grid");
+@source inline("max-w-{content,article,media}");
+@source inline(
+  "motion-{instant,{linear,easeout,easeoutback}-{short,medium,long}}"
+);
 /* The inset the DataTable docs give a column whose cells start with a
    focusable control, so the control's focus ring isn't cut off (#284) */
 @source inline("pl-1");

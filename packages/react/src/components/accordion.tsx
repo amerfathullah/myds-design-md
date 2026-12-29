@@ -45,7 +45,7 @@ const AccordionTrigger = React.forwardRef<
   React.ComponentRef<typeof AccordionBase.Trigger>,
   React.ComponentPropsWithoutRef<typeof AccordionBase.Trigger>
 >(({ children, className, disabled, ...props }, forwardedRef) => (
-  <AccordionBase.Header className="flex">
+  <AccordionBase.Header className="font-body flex">
     <AccordionBase.Trigger
       // `disabled` only adds. Radix lets a `false` or `undefined` here enable
       // a trigger that its item or Accordion disables, so pass only a true

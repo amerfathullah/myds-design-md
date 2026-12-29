@@ -57,6 +57,31 @@ describe("clx resolves conflicting MYDS classes", () => {
     expect(clx("ease-linear", "ease-easeout")).toBe("ease-easeout");
   });
 
+  test("the guideline's motion, container and rich text classes resolve", () => {
+    expect(clx("motion-easeout-short", "motion-easeoutback-1000")).toBe(
+      "motion-easeoutback-1000",
+    );
+    expect(clx("duration-200 ease-easeout", "motion-linear-long")).toBe(
+      "motion-linear-long",
+    );
+    expect(clx("motion-easeout-short", "duration-400")).toBe(
+      "motion-easeout-short duration-400",
+    );
+    expect(clx("motion-easeout-short", "motion-instant")).toBe(
+      "motion-instant",
+    );
+    // Tailwind's own variants aren't motion
+    expect(clx("motion-reduce:hidden", "motion-instant")).toBe(
+      "motion-reduce:hidden motion-instant",
+    );
+    expect(clx("duration-200", "duration-medium")).toBe("duration-medium");
+    expect(clx("max-w-md", "max-w-article")).toBe("max-w-article");
+    expect(clx("max-w-content", "max-w-media")).toBe("max-w-media");
+    expect(clx("text-rich-h1 text-txt-danger", "text-rich-p")).toBe(
+      "text-txt-danger text-rich-p",
+    );
+  });
+
   test("font families, radii and spacing steps resolve", () => {
     expect(clx("font-body", "font-heading font-medium")).toBe(
       "font-heading font-medium",

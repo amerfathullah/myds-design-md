@@ -223,6 +223,27 @@ typography:
   body-2xs:
     fontSize: 10px
     lineHeight: 12px
+  rich-h1:
+    fontSize: 30px
+    lineHeight: 38px
+  rich-h2:
+    fontSize: 24px
+    lineHeight: 32px
+  rich-h3:
+    fontSize: 20px
+    lineHeight: 28px
+  rich-h4:
+    fontSize: 18px
+    lineHeight: 26px
+  rich-h5:
+    fontSize: 16px
+    lineHeight: 24px
+  rich-h6:
+    fontSize: 14px
+    lineHeight: 20px
+  rich-p:
+    fontSize: 16px
+    lineHeight: 28px
 
 rounded:
   xs: 4px
@@ -252,6 +273,35 @@ spacing:
   "16": 64px
 
 motion:
+  instant:
+    duration: 0ms
+  linear-short:
+    duration: 200ms
+    timingFunction: linear
+  linear-medium:
+    duration: 400ms
+    timingFunction: linear
+  linear-long:
+    duration: 600ms
+    timingFunction: linear
+  easeout-short:
+    duration: 200ms
+    timingFunction: cubic-bezier(0, 0, 0.58, 1)
+  easeout-medium:
+    duration: 400ms
+    timingFunction: cubic-bezier(0, 0, 0.58, 1)
+  easeout-long:
+    duration: 600ms
+    timingFunction: cubic-bezier(0, 0, 0.58, 1)
+  easeoutback-short:
+    duration: 200ms
+    timingFunction: cubic-bezier(0.4, 1.4, 0.2, 1)
+  easeoutback-medium:
+    duration: 400ms
+    timingFunction: cubic-bezier(0.4, 1.4, 0.2, 1)
+  easeoutback-long:
+    duration: 600ms
+    timingFunction: cubic-bezier(0.4, 1.4, 0.2, 1)
   slide-up:
     duration: 200ms
     timingFunction: ease-out
@@ -1245,7 +1295,7 @@ The front matter records the **light theme**. `colors:` holds two layers. The pr
 
 There is no `primary` key. The preset's `primary` family has only numbered steps, so `bg-primary` doesn't exist and inventing it would document a class nobody can write.
 
-The design guideline's colour pages are images only, so every value here comes from `packages/style/styles/theme/{color,light,dark}.css`. Usage notes come from how the components actually use each token.
+Every value here comes from `packages/style/styles/theme/{color,light,dark}.css`. The design guideline's Colour page gives the same values in text, under "Colour values", and a test holds the two together. Its images are older and differ in places, which that page lists. Usage notes come from how the components actually use each token.
 
 ### Theming
 
@@ -1421,9 +1471,11 @@ The dark theme redefines every semantic token. This table is generated from `lig
 
 ## Typography
 
-- **Families.** `font-body` is Inter and `font-heading` is Poppins, each followed by Tailwind 3's sans stack (`ui-sans-serif, system-ui, sans-serif` and the emoji fonts), which the preset keeps. `font-mono` is the system's own monospace fonts (`ui-monospace, SFMono-Regular, Menlo` and so on), so there is nothing to load for it. Both Inter (variable 100–900) and Poppins (400, 500, 600) load from Google Fonts in the precompiled `full.css` (`input.tailwind.css`); with the Tailwind import, load them yourself, as in the stylesheet at the top of this file. Inter is the page's font under either entry: the preset puts it first in `font-sans`, Tailwind's default, and a `--font-sans` in an app's own `@theme` replaces it there. `font-body` is always Inter. An app adds `font-heading` to its headings. The guideline says Poppins is for page headers and section titles, and Inter for everything else.
-- **Scale.** `typography:` copies the preset's `--text-*` theme variables exactly: eight heading sizes and eleven body sizes, each a font size and line height, under the same names as the classes (`{typography.body-sm}` is `text-body-sm`). The bare `text` class (a utility the preset defines) equals `body-sm`, 14/20. The tokens carry no family or weight: MYDS sets those with separate classes.
+- **Families.** `font-body` is Inter and `font-heading` is Poppins, each followed by Tailwind 3's sans stack (`ui-sans-serif, system-ui, sans-serif` and the emoji fonts), which the preset keeps. `font-mono` is the system's own monospace fonts (`ui-monospace, SFMono-Regular, Menlo` and so on), so there is nothing to load for it. Both Inter (variable 100–900) and Poppins (400, 500, 600) load from Google Fonts in the precompiled `full.css` (`input.tailwind.css`); with the Tailwind import, load them yourself, as in the stylesheet at the top of this file. Inter is the page's font under either entry: the preset puts it first in `font-sans`, Tailwind's default, and a `--font-sans` in an app's own `@theme` replaces it there. `font-body` is always Inter. The guideline says Poppins is for page headers and section titles, and Inter for everything else, so the preset's base layer sets `<h1>` to `<h6>` in `font-heading`; `font-body` on one puts it back in Inter. The library's own titles, such as a dialog's or an accordion's, are Inter, as the guideline draws them. Add `font-heading` to a page title that isn't a heading element.
+- **Scale.** `typography:` copies the preset's `--text-*` theme variables exactly: eight heading sizes, eleven body sizes and the seven of the Rich Text Format scale, each a font size and line height, under the same names as the classes (`{typography.body-sm}` is `text-body-sm`). The bare `text` class (a utility the preset defines) equals `body-sm`, 14/20. The tokens carry no family or weight: MYDS sets those with separate classes.
 - **Which size where.** `heading-md` (36/44) is `<h1>`, `heading-sm` is `<h2>`, `heading-xs` is `<h3>`, `heading-2xs` is `<h4>`, `heading-3xs` is `<h5>` and `heading-4xs` is `<h6>`. `heading-xl` and `heading-lg` are display sizes. Only Input OTP uses a `heading-*` size, `heading-md`, for its digits. Components use `body-sm` for small controls, `body-md` for medium and `body-lg` for large, and `body-lg` also sets the dialog title.
+- **Long-form text.** Put `rich-text` on the element around an article, or around what a rich text editor saved. It sets the guideline's Rich Text Format scale on the elements inside, all in Inter: `<h1>` is `{typography.rich-h1}` (30/38) down to `<h6>` at `{typography.rich-h6}` (14/20), Semibold, with 12px under each, and `<p>` is `{typography.rich-p}` (16/28) with 28px under it. List items are 6px apart, links are `txt-primary` and underlined, and a `<blockquote>` has a 4px `otl-gray-300` bar. Nothing follows the last block. Its selectors have no specificity, so any class on an element inside wins. An article's `<h1>` is smaller than a page's.
+- **Spacing in body text.** At every body size, the guideline puts 6px between a list's items (`space-y-1.5`) and 12px between paragraphs (`space-y-3`).
 - **Weights.** Regular 400, Medium 500 and Semibold 600 (`font-normal`, `font-medium`, `font-semibold`). Controls, tags, breadcrumbs and menu items are Medium; titles are Semibold. Component entries carry the weight as a `fontWeight` number next to `typography`.
 - **Off-scale sizes in the library.** Some components name Tailwind's `text-sm` and `text-base`, which render exactly `body-sm` and `body-md`, so the entry references those. Only two line heights are off the scale, both on purpose (see Known Gaps): a Navbar's two-line agency name, 12/14, and a table cell, 14/33.11. The table cell's entry carries a literal `"size/line-height"` value, and each component's prose flags its own. New UI uses the MYDS scale.
 
@@ -1433,25 +1485,26 @@ The dark theme redefines every semantic token. This table is generated from `lig
 
 MYDS lays pages out on the **12-8-4 grid**: 12 columns on desktop, 8 on tablet, 4 on mobile. The gutter and page edge are 24px on desktop and tablet and 18px on mobile, and content stops at 1280px.
 
-The preset does not define its own breakpoints, so Tailwind's defaults are in effect: `sm` 640, `md` 768, `lg` 1024, `xl` 1280, `2xl` 1536. The guideline's tiers map onto them exactly:
+The preset names the guideline's tiers. They sit at two of Tailwind's own breakpoints, which all stay in effect (`sm` 640, `md` 768, `lg` 1024, `xl` 1280, `2xl` 1536), so `tablet:` is `md:` and `desktop:` is `lg:`. The library's components use Tailwind's names.
 
-| Tier    | Width      | Prefix |
-| ------- | ---------- | ------ |
-| Mobile  | ≤ 767px    | none   |
-| Tablet  | 768–1023px | `md:`  |
-| Desktop | ≥ 1024px   | `lg:`  |
+| Tier    | Width      | From here up | This tier and below |
+| ------- | ---------- | ------------ | ------------------- |
+| Mobile  | ≤ 767px    | none         | `max-tablet:`       |
+| Tablet  | 768–1023px | `tablet:`    | `max-desktop:`      |
+| Desktop | ≥ 1024px   | `desktop:`   | —                   |
 
-A page container and grid built from existing classes (the page-level components already use this container):
+`page-container` centres the page's content at up to 1280px, its edges included, and `page-grid` lays it out in the tier's columns and gaps:
 
 ```html
-<div class="mx-auto max-w-screen-xl px-4.5 md:px-6">
-  <div class="grid grid-cols-4 gap-4.5 md:grid-cols-8 md:gap-6 lg:grid-cols-12">
-    …
+<main class="page-container">
+  <div class="page-grid">
+    <h1 class="tablet:col-span-8 desktop:col-span-3 col-span-4">…</h1>
+    <div class="tablet:col-span-8 desktop:col-span-9 col-span-4">…</div>
   </div>
-</div>
+</main>
 ```
 
-For long-form reading, the guideline sets article text at 640px wide and images and interactive charts at 740px. No component builds these widths.
+The guideline's three container widths are classes: `max-w-content` (1280px), `max-w-article` (640px) for long-form text, and `max-w-media` (740px) for an article's images and interactive charts. The breakpoints and widths are defaults, so the same name in an app's own `@theme` replaces one.
 
 ### Spacing
 
@@ -1505,9 +1558,10 @@ MYDS is mostly flat. Depth comes from borders (`otl-gray-200`) and recessed `bg-
 
 Motion in MYDS is short and functional: the guideline says it should guide, not distract, and that every motion needs a purpose.
 
-- **Durations.** `duration-200`, `duration-400` and `duration-600` are what the guideline calls short, medium and long. Tailwind takes any number of milliseconds, and Masthead also uses `duration-500`.
+- **Motion tokens.** The guideline names motion `[type].[duration]`. Each is a class, `motion-[type]-[duration]`, which sets the duration and easing for the `transition-*` or `animate-in` class beside it: `easeoutback.medium` is `motion-easeoutback-medium`. The types are `linear`, `easeout` and `easeoutback`, and the durations `short`, `medium` and `long`, or a number of milliseconds, as in `motion-linear-3000`. `motion-instant` is the guideline's `instant`, no transition. The front matter's `motion:` gives those with a named duration.
+- **Durations.** `duration-short` (200ms), `duration-medium` (400ms) and `duration-long` (600ms) are the guideline's durations alone. Tailwind takes any number of milliseconds, and Masthead uses `duration-500`.
 - **Easing.** The preset defines the guideline's `ease-easeout`, cubic-bezier(0,0,0.58,1), and `ease-easeoutback`, cubic-bezier(0.4,1.4,0.2,1), which goes a little past its end and settles back; Tailwind's `ease-linear` is the guideline's `linear`. Toast slides with `ease-easeoutback`. The accordion chevron uses Tailwind's `ease-in-out`; the `-slide-` animations below carry the CSS `ease-out` keyword in their own definitions.
-- **Named animations**, which you reuse rather than write your own. The front matter's `motion:` gives the duration and easing of those the preset defines, each under its class name without `animate-`. A component entry can't reference one:
+- **Named animations**, which you reuse rather than write your own. The front matter's `motion:` gives the duration and easing of those the preset defines, too, each under its class name without `animate-`. A component entry can't reference one:
 
   | Class                                     | Keyframes                                       | Timing                                                                  |
   | ----------------------------------------- | ----------------------------------------------- | ----------------------------------------------------------------------- |
@@ -1527,7 +1581,7 @@ Motion in MYDS is short and functional: the guideline says it should guide, not 
 
 ## Iconography
 
-- **Source.** Import `<Name>Icon` components from `@amerfathullah/myds-react/icon` (220 icons). Two of them, `MalaysiaFlagIcon` (32×16, full colour) and `JataNegaraIcon`, are national marks, not icons for you to import. Both are deprecated on the entry and leave it at the next major. Only an official service may show a national mark: the Masthead already shows the flag, and an official service that shows the Jata Negara supplies the image itself, through the Navbar or Footer logo slot.
+- **Source.** Import `<Name>Icon` components from `@amerfathullah/myds-react/icon` (220 icons). Two of them, `MalaysiaFlagIcon` (32×16, full colour) and `JataNegaraIcon`, are national marks, not icons for you to import. Both are deprecated on the entry and leave it at the next major. Only an official service may show a national mark: the Masthead already shows the flag, and an official service that shows the Jata Negara supplies the image itself, through the Navbar or Footer logo slot. The guideline's National marks page gives the rules: who may show one, where it goes, and not to recolour, stretch, crop or animate it, or use it as an icon or decoration.
 - **Drawing.** Generic, WYSIWYG and social icons are drawn on a 20×20 viewBox in `currentColor` (a stroke for outline icons, a fill for `-fill` icons, text-formatting glyphs and logos), so you colour them with a `txt-*` token. The legacy marks also take `currentColor`, both the full-size set (32×32) and the 24×24 `Mini…` set. An icon is a glyph, so a text token is on-role. These keep fixed colours: the `*-media` file icons (50×50), `JataNegaraIcon`, Google's four-colour logo, the badges on `PdfIcon`, `WordIcon` and `ExcelIcon`, the white tick in `CheckCircleFillIcon`, and the flag. The stroke is 1.5px (`stroke-[1.5px]` on button, dropdown, dialog and tab icons); checkbox ticks are 1.5px small and 2px at medium and large.
 - **Ids.** An icon with a clip path, mask or gradient, such as `FacebookIcon`, `SunIcon` or a `…MediaIcon`, gives each copy its own ids for them from React's `useId()`, so hiding one copy, with `invisible`, `hidden` or a closed `<details>`, never changes how another draws. Icons render no other ids, so they never repeat an id on a page or take one of yours, such as `Vector`. The exception is the deprecated `JataNegaraIcon`, which renders its source's fixed ids, `Vector` among them, in every copy. Don't rely on the ids' format, or select an icon by id. A page that hydrates several React roots should give each its own `identifierPrefix`.
 - **Size comes from the host component.** Button icons are 16/20/24px. Tab icons are 16/20, input icons 18/20/24, date- and time-field icons 16/18/20, and select icons 16/20/20. The spinner is 16/20/24, callout and toast icons are 20px, and the alert-dialog icon is 42px.
@@ -1617,7 +1671,7 @@ These frame the page; their responsive behaviour is under [Layout → Page frame
 - Build new UI with semantic tokens. The colour guideline says primitives "do not have a corresponding dark mode variant".
 - Choose a token by what the pixel _is_, whatever the utility: a surface takes `bg`, a glyph or icon takes `txt`, a line, edge or ring takes `otl`, and focus takes `fr`.
 - Use the `text-body-*` and `text-heading-*` classes in new UI.
-- Pair every `text-heading-*` with `font-heading`. Use Inter (`font-body`) for body and rich text.
+- Set `text-heading-*` on `<h1>` to `<h6>`, which are in Poppins already, or add `font-heading` to it elsewhere. Use Inter (`font-body`) for body and rich text.
 - Open every page with SkipLink first after CookieBanner, outside any `<header>` and never inside a `<nav>`, then the Masthead with its MastheadTitle, which makes it a region named by that title (see [Page-level → Masthead](#page-level)), and the Navbar.
 - Put agency identity only in the Navbar and Footer logo slots.
 - Show keyboard focus on every focusable control with the 3px `fr-primary` ring (`focus-visible:ring-3 focus-visible:ring-fr-primary`), and hide the browser's outline with `outline-hidden` behind the ring's own Tailwind variant: `focus-visible:outline-hidden`, or `focus:outline-hidden` where the ring is on `focus:`, as on a control you type into. Leave it off elements that can't take focus, unless one draws the ring for a control, as the Switch's track does; then gate it on that control's focus, as with `peer-focus-visible:outline-hidden`. A bare `outline-hidden` shows its forced-colours outline at rest too. The exception is an invalid input, textarea, date field, time field or Input OTP, whose focus ring is `fr-danger`.
@@ -1653,10 +1707,10 @@ Each entry opens with its kind. A **Divergence** is something the guideline and 
 
 ### Colour
 
-- **Gap:** the colour guideline gives its values only in images, with no text to check them against, so every colour here comes from code. The focus ring's images have been compared with the code value by value; see the next entry.
 - **Divergence (deliberate):** the guideline draws the focus ring tokens at 40% alpha, and the library renders them opaque. The guideline's Focus Ring images show `fr-primary` as `primary-300 (40%)` and `fr-danger` as `danger-300 (40%)` in light, and `primary-700 (40%)` and `danger-700 (40%)` in dark, and both colour-token legends label their focus-ring example (`fr-primary`) `primary-300 (40%)`. On the page, the Focus Ring images' values give rings of 1.28:1 to 1.37:1, under the 3:1 that WCAG's SC 1.4.11 asks. The library's `fr-primary` is `primary-700` in light and `primary-300` in dark, and its `fr-danger` is `danger-700` and `danger-300`. Redrawing the images is [#263](https://github.com/amerfathullah/myds-design-md/issues/263).
 - **Divergence (deliberate):** the guideline draws a focused filled control's ring flush against the fill, and the library puts a 2px `fr-gap` band between them (see Focus ring under Colors), because the opaque ring would merge into the fill. The images are the Button, Checkbox, Radio and Switch pages' `button-state`, `checkbox-state`, `radio-size-state` and `toggle-state`, each with its dark copy, which also draw every focused control's ring at 40%. Redrawing them is [#446](https://github.com/amerfathullah/myds-design-md/issues/446).
-- **Gap:** `fr-gap` exists only in the library. The guideline has no token for the band.
+- **Divergence (deliberate):** the guideline's gray image gives `gray-500` as #71717A, which is also Tailwind 3's; the library's is #6B6B74. In light, `txt-black-500` text in the image's gray is 4.40:1 on `bg-washed`, under the 4.5:1 that WCAG AA asks of text, and in the library's it is 4.80:1. The guideline's Colour values table gives the library's.
+- **Divergence (deliberate):** in dark, `txt-white-disabled` is `gray-900` @ 40%; the guideline's dark text image gives `white (40%)`. `txt-white` is `gray-900` in dark because the surface under it turns white, and white disabled text wouldn't show there. No component uses the token.
 - **Divergence (deliberate):** the guideline tells designers to style with semantic tokens so that everything re-themes, but some components use primitives, which stay the same colour in dark. These are button fills and their counters, checkbox, radio, the date-picker selected day, the date- and time-field focused segments, the `line` tabs' bar, the search-bar submit button, the select counter and check, the select group title (`gray-400`), data-table selection, the switch thumb (`white`), the white spinner, and tag borders. The preset's base layer also colours a bare border and an unstyled placeholder with primitives (see Theming). They stay as they are, because re-theming them would change how these components look in dark in every app.
 - **Divergence (deliberate):** in light, `txt-danger` is `danger-700`; the guideline's text images give `danger-600`, which is 4.83:1 on the page but 4.39:1 on `bg-washed` and 4.41:1 on `bg-danger-50`, under the 4.5:1 that WCAG AA asks of text. `danger-700` is at least 5.89:1 on all three. `txt-danger-disabled` keeps the guideline's `danger-600` @ 40%. In dark both use `danger-400`, as the guideline does.
 - **Divergence (deliberate):** in light, `txt-black-disabled` is `gray-600` @ 40%; the guideline's text image labels it `gray-600 (20%)`. The image draws its sample text at about 40%, though, and labels the dark one `gray-400 (40%)`, as built, so the label is what's wrong.
@@ -1668,24 +1722,16 @@ Each entry opens with its kind. A **Divergence** is something the guideline and 
 
 ### Typography
 
-- **Gap:** the guideline's Rich Text Format scale has no tokens. It is H1 30/38, H2 24/32, H3 20/28, H4 18/26, H5 16/24, H6 14/20 and paragraph 16/28 with 28px paragraph spacing, all Inter. There is also 6px list spacing and 12px paragraph spacing for the body sizes. The guideline's own WYSIWYG style list contradicts the RTF scale, giving Paragraph 15/27 and Heading 3 20/30.
 - **Divergence (deliberate):** two line heights are off the guideline's scale. A Navbar agency name that wraps is 12/14 where `body-xs` is 12/18, so its two lines fit the 56px header on a phone. A table cell is 14/33.11 where `body-sm` is 14/20, which is what gives a row its height.
-- **Gap:** neither `full.css` nor the Tailwind import sets headings in Poppins, as the guideline does; they take the page's Inter. Apps must add `font-heading` themselves, and within the library it appears only on the agency name in the Navbar and the Footer.
 
 ### Layout
 
-- **Gap:** the preset defines no breakpoints or container, so Tailwind's defaults apply. The Tailwind 3 preset carried them commented out: mobile 354, tablet 768 and desktop 1280, with "bp\_" variants 390, 816 and 1328.
 - **Divergence (deliberate):** the Footer switches to 4 columns at tablet (`md:grid-cols-4`); the guideline's tablet grid has 8. Each of the 4 is as wide as two of the 8, with the same 24px gap, so they line up.
 - **Divergence (deliberate):** the Navbar collapses to its mobile menu below `xl` (1280); the guideline's desktop tier starts at 1024. Between the two, the mobile menu keeps a long menu from being squeezed beside the logo and the actions.
 
 ### Motion
 
-- **Gap:** the guideline names motion `[type].[duration]`, e.g. `easeoutback.medium`. The library has no such combined tokens: pair an easing with a duration, e.g. `ease-easeoutback duration-400`. The guideline's `instant` has none either.
 - **Divergence (deliberate):** Toast closes after 5000ms by default, with the linear `animate-expire` bar; the guideline gives 3 seconds, and `linear.3000` for the bar. 3 seconds would leave less time to read it (see ADR-0020).
-
-### Iconography
-
-- **Gap:** no foundation page gives usage rules for the Jata Negara. `JataNegaraIcon` (`legacy-jata-negara`) is unused by the library, and its export is deprecated.
 
 ### Components
 

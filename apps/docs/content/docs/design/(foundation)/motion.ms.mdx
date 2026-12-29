@@ -93,6 +93,26 @@ Pembangun boleh menyesuaikan nama token menggunakan format [motion-type].[transi
 | `easeout.1000`       | `.circle { transition: 1000ms cubic-bezier(0, 0, 0.58, 1); /* OR 1000ms ease-out */ }` |
 | `easeoutback.1000`   | `.circle { transition: 1000ms cubic-bezier(0.4, 1.4, 0.2, 1); }`                       |
 
+### Dalam kod
+
+`@amerfathullah/myds-style` mempunyai satu kelas bagi setiap token. Letakkannya bersama kelas yang menetapkan apa yang bergerak, seperti `transition` atau `animate-in`.
+
+| Token                | Kelas                       |
+| -------------------- | --------------------------- |
+| `instant`            | `motion-instant`            |
+| `linear.short`       | `motion-linear-short`       |
+| `easeout.long`       | `motion-easeout-long`       |
+| `easeoutback.medium` | `motion-easeoutback-medium` |
+| `easeout.1000`       | `motion-easeout-1000`       |
+
+```html
+<button class="hover:bg-bg-white-hover motion-easeout-short transition">
+  Seterusnya
+</button>
+```
+
+Tempoh sahaja ialah `duration-short`, `duration-medium` atau `duration-long`.
+
 ## Contoh
 
 Berikut adalah contoh nilai pergerakan yang diterapkan pada komponen UI untuk interaksi yang lancar dan dinamik.

@@ -35,7 +35,7 @@ const SummaryListHeader: ForwardRefExoticComponent<
     <Comp
       ref={ref}
       className={clx(
-        "text-txt-black-900 text-body-xl font-semibold",
+        "text-txt-black-900 text-body-xl font-body font-semibold",
         className,
       )}
       {...props}

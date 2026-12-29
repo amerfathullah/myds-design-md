@@ -40,6 +40,34 @@ For screens 767px and smaller, use a **4-column grid** with an 18px gap and edge
 
 The 4-column layout is ideal for smaller screens, providing enough space for content while keeping it easy to navigate. This layout focuses on essential elements, ensuring that users can access information quickly and comfortably on their devices.
 
+## In code
+
+`@amerfathullah/myds-style` has a class for each part of the grid.
+
+| Class            | What it does                                                                                                 |
+| ---------------- | ------------------------------------------------------------------------------------------------------------ |
+| `tablet:`        | Applies the class after it from 768px up                                                                     |
+| `desktop:`       | Applies the class after it from 1024px up                                                                    |
+| `max-tablet:`    | Applies the class after it on mobile alone, up to 767px                                                      |
+| `page-container` | Centres the content, up to 1280px wide including its edges, with 18px edges on mobile and 24px from 768px up |
+| `page-grid`      | 4 columns on mobile, 8 on tablet and 12 on desktop, with 18px gaps on mobile and 24px from 768px up          |
+| `max-w-content`  | At most 1280px wide                                                                                          |
+| `max-w-article`  | At most 640px wide                                                                                           |
+| `max-w-media`    | At most 740px wide                                                                                           |
+
+```html
+<main class="page-container">
+  <div class="page-grid">
+    <h1 class="tablet:col-span-8 desktop:col-span-3 col-span-4">…</h1>
+    <div class="tablet:col-span-8 desktop:col-span-9 col-span-4">…</div>
+  </div>
+</main>
+
+<article class="rich-text max-w-article mx-auto">…</article>
+```
+
+`tablet:` and `desktop:` are at the same widths as Tailwind's own `md:` and `lg:`, so you can use either name.
+
 ## Usage example
 
 ### Content section

@@ -41,6 +41,34 @@ Untuk skrin 767px dan lebih kecil, gunakan **grid 4-kolum** dengan jarak 18px 
 
 Susun atur 4-kolum adalah ideal untuk skrin yang lebih kecil, menyediakan ruang yang mencukupi untuk kandungan sambil memudahkan navigasi. Susun atur ini memberi tumpuan kepada elemen penting, memastikan pengguna dapat mengakses maklumat dengan cepat dan selesa pada peranti mereka.
 
+## Dalam kod
+
+`@amerfathullah/myds-style` mempunyai satu kelas bagi setiap bahagian grid.
+
+| Kelas            | Fungsi                                                                                                                   |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `tablet:`        | Menggunakan kelas selepasnya dari 768px ke atas                                                                          |
+| `desktop:`       | Menggunakan kelas selepasnya dari 1024px ke atas                                                                         |
+| `max-tablet:`    | Menggunakan kelas selepasnya pada telefon sahaja, sehingga 767px                                                         |
+| `page-container` | Menengahkan kandungan, sehingga 1280px lebar termasuk tepinya, dengan tepi 18px pada telefon dan 24px dari 768px ke atas |
+| `page-grid`      | 4 kolum pada telefon, 8 pada tablet dan 12 pada desktop, dengan jarak 18px pada telefon dan 24px dari 768px ke atas      |
+| `max-w-content`  | Selebar-lebarnya 1280px                                                                                                  |
+| `max-w-article`  | Selebar-lebarnya 640px                                                                                                   |
+| `max-w-media`    | Selebar-lebarnya 740px                                                                                                   |
+
+```html
+<main class="page-container">
+  <div class="page-grid">
+    <h1 class="tablet:col-span-8 desktop:col-span-3 col-span-4">…</h1>
+    <div class="tablet:col-span-8 desktop:col-span-9 col-span-4">…</div>
+  </div>
+</main>
+
+<article class="rich-text max-w-article mx-auto">…</article>
+```
+
+`tablet:` dan `desktop:` berada pada lebar yang sama dengan `md:` dan `lg:` Tailwind, jadi anda boleh menggunakan mana-mana nama.
+
 ## Contoh Penggunaan
 
 ### Seksyen Kandungan

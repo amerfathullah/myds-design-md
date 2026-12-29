@@ -44,6 +44,7 @@
     "(components)/select",
     "(components)/skeleton",
     "(components)/skip-link",
+    "(components)/spinner",
     "(components)/summary-list",
     "(components)/switch",
     "(components)/table",

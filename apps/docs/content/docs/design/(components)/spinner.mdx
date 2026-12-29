@@ -1,0 +1,59 @@
+---
+title: Spinner
+description: A turning ring that says something is being done, such as sending a form.
+---
+
+import { Button } from "@/components/myds";
+import { Spinner } from "@amerfathullah/myds-react/spinner";
+
+## Colour
+
+<div className="not-prose flex flex-wrap items-center gap-8">
+  <Button variant="default-outline">
+    {"Checking"}
+    <Spinner />
+  </Button>
+  <Button variant="primary-fill">
+    {"Sending"}
+    <Spinner color="white" />
+  </Button>
+</div>
+
+1. **Grey**: Fades from clear to `txt-black-500`. Use it by default.
+2. **White**: Fades from clear to `white`. Use it on a filled button. It stays white in the dark theme.
+
+## Size
+
+<div className="not-prose flex items-center gap-8">
+  <Spinner size="small" />
+  <Spinner size="medium" />
+  <Spinner size="large" />
+</div>
+
+1. **Small**: 16px. Use it by default, and in a small button.
+2. **Medium**: 20px. In a medium button.
+3. **Large**: 24px. In a large button, or on its own.
+
+These are the sizes of a button's icon.
+
+## Motion
+
+It turns once every 600ms, at an even speed, for as long as it shows. It doesn't stop for people who asked their device for less motion, so the text beside it matters.
+
+## Which one to use
+
+- **Spinner**: when something is being done and you can't tell how far along it is, such as sending a form.
+- **[Progress bar](/docs/design/progress-bar)**: when you can tell how much is done, or the task takes long.
+- **[Skeleton](/docs/design/skeleton)**: when content is loading and you know how it will be laid out.
+
+## Do
+
+- Put text beside it that says what is being done, such as "Sending". The ring alone tells a screen reader nothing.
+- Put it where the action was: in the button that was pressed, or where the content will show.
+- Take it away as soon as the task ends, and say whether it worked.
+
+## Don't
+
+- Don't show many at once. Use one for the whole part that is loading.
+- Don't cover the page with one while only a part of it loads.
+- Don't use one as decoration or as a logo.

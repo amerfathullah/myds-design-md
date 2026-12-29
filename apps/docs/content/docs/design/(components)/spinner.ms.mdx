@@ -1,0 +1,59 @@
+---
+title: Spinner
+description: Gelang berputar yang menyatakan bahawa sesuatu sedang dilakukan, seperti menghantar borang.
+---
+
+import { Button } from "@/components/myds";
+import { Spinner } from "@amerfathullah/myds-react/spinner";
+
+## Warna
+
+<div className="not-prose flex flex-wrap items-center gap-8">
+  <Button variant="default-outline">
+    {"Menyemak"}
+    <Spinner />
+  </Button>
+  <Button variant="primary-fill">
+    {"Menghantar"}
+    <Spinner color="white" />
+  </Button>
+</div>
+
+1. **Kelabu**: Beransur daripada lut sinar kepada `txt-black-500`. Gunakannya secara lalai.
+2. **Putih**: Beransur daripada lut sinar kepada `white`. Gunakannya pada butang yang berisi warna. Ia kekal putih dalam tema gelap.
+
+## Saiz
+
+<div className="not-prose flex items-center gap-8">
+  <Spinner size="small" />
+  <Spinner size="medium" />
+  <Spinner size="large" />
+</div>
+
+1. **Kecil**: 16px. Gunakannya secara lalai, dan dalam butang kecil.
+2. **Sederhana**: 20px. Dalam butang sederhana.
+3. **Besar**: 24px. Dalam butang besar, atau bersendirian.
+
+Saiz ini sama dengan saiz ikon butang.
+
+## Gerakan
+
+Ia berputar sekali setiap 600ms, pada kelajuan sekata, selagi ia dipaparkan. Ia tidak berhenti bagi pengguna yang meminta peranti mereka mengurangkan gerakan, jadi teks di sebelahnya penting.
+
+## Yang mana satu
+
+- **Spinner**: apabila sesuatu sedang dilakukan dan anda tidak dapat menentukan sejauh mana ia telah berjalan, seperti menghantar borang.
+- **[Bar kemajuan](/docs/design/progress-bar)**: apabila anda tahu berapa banyak yang telah siap, atau tugasan itu mengambil masa yang lama.
+- **[Skeleton](/docs/design/skeleton)**: apabila kandungan sedang dimuatkan dan anda tahu susun aturnya.
+
+## Lakukan
+
+- Letakkan teks di sebelahnya yang menyatakan apa yang sedang dilakukan, seperti "Menghantar". Gelang itu sahaja tidak memberitahu pembaca skrin apa-apa.
+- Letakkannya di tempat tindakan itu berlaku: dalam butang yang ditekan, atau di tempat kandungan akan dipaparkan.
+- Buangnya sebaik sahaja tugasan selesai, dan nyatakan sama ada ia berjaya.
+
+## Jangan
+
+- Jangan paparkan banyak spinner serentak. Gunakan satu untuk seluruh bahagian yang sedang dimuatkan.
+- Jangan tutup seluruh halaman dengannya sedangkan hanya sebahagian yang sedang dimuatkan.
+- Jangan gunakannya sebagai hiasan atau logo.

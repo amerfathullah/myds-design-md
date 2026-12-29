@@ -64,19 +64,19 @@ import { ProgressBar } from "@amerfathullah/myds-react/progress-bar";
 | Isian warning | `bg-warning-700`   |
 | Isian danger  | `bg-danger-700`    |
 
-Setiap isian mempunyai kontras sekurang-kurangnya 3:1 dengan trek, dalam kedua-dua tema. Warna status menggunakan langkah 700, kerana `bg-warning-600` tidak mencapai nisbah itu di atas trek dalam tema cerah.
+Setiap isian mempunyai kontras sekurang-kurangnya 3:1 dengan trek, dalam kedua-dua tema. Warna status menggunakan langkah 700, kerana `bg-warning-600` dan `bg-success-600` tidak mencapai nisbah itu di atas trek dalam tema cerah.
 
 ## Gerakan
 
 - Isian bergerak ke nilai baharu dengan `easeout.medium` (400ms, lihat [Pergerakan](/docs/design/motion#token-pergerakan)).
 - Bagi jumlah yang tidak diketahui, segmen merentas trek setiap 1.5 saat, pada kelajuan yang sekata.
-- Bagi pengguna yang meminta kurang gerakan pada peranti mereka, isian terus berubah kepada nilai baharu, dan segmen kekal pegun di tengah trek.
+- Bagi pengguna yang meminta kurang gerakan pada peranti mereka, isian berubah serta-merta kepada nilai baharu, dan segmen kekal pegun di tengah trek.
 
 ## Lakukan
 
 - Nyatakan apa yang sedang berjalan dalam label.
 - Nyatakan dalam teks apabila tugasan telah selesai atau gagal. Warna sahaja tidak memberitahu semua orang.
-- Benarkan pengguna meninggalkan halaman, atau membatalkannya, jika tugasan mengambil masa yang lama.
+- Benarkan pengguna meninggalkan halaman, atau membatalkan tugasan, jika ia mengambil masa yang lama.
 
 ## Jangan
 

@@ -34,7 +34,8 @@ const fill_cva = cva("h-full rounded-full forced-colors:bg-[Highlight]", {
       false:
         "animate-progress w-2/5 motion-reduce:translate-x-3/4 motion-reduce:animate-none",
     },
-    // Each is 4.48:1 or more on the track. In light, `warning-600` isn't 3:1.
+    // Each is 4.48:1 or more on the track. In light, neither
+    // `warning-600` nor `success-600` is 3:1.
     variant: {
       primary: "bg-bg-primary-600",
       success: "bg-bg-success-700",
@@ -74,7 +75,11 @@ const ProgressBar: ForwardRefExoticComponent<
 > = forwardRef(
   ({ value, max = 100, size, variant, className, ...props }, ref) => {
     // A value out of nothing, such as 0 of 0 files, is no amount either
-    const known = value != null && Number.isFinite(value / max);
+    const known =
+      value != null &&
+      Number.isFinite(value) &&
+      Number.isFinite(max) &&
+      max > 0;
     const amount = known ? Math.min(Math.max(value, 0), max) : undefined;
     return (
       <div

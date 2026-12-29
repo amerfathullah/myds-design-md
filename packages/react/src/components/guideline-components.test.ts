@@ -3,7 +3,8 @@
 // What the components the library gained last share: each
 // part renders on the server and hydrates, takes a class and other props, and
 // forwards its ref. React 18 runs this too. The style package's
-// guideline-components.test.mjs uses them in Chromium.
+// guideline-components.test.mjs uses them in Chromium, and its
+// progress-bar.test.mjs the ProgressBar.
 import {
   act,
   createElement,

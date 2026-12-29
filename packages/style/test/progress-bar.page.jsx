@@ -1,6 +1,7 @@
 // The page progress-bar.test.mjs renders in Chromium: the bars, in a box 200px
-// wide, named by what each shows. The test bundles this file with esbuild. A
-// click on the button moves the "Moving" bar from 20 to 80.
+// wide, named by what each shows. The test bundles this file with esbuild. The
+// buttons move the "Moving" bar from 20 to 80, and give the "Starting" bar,
+// whose amount is unknown, its first one, 10.
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
 
@@ -13,6 +14,18 @@ function Moving() {
       <ProgressBar aria-label="Moving" value={value} />
       <button type="button" onClick={() => setValue(80)}>
         Move
+      </button>
+    </>
+  );
+}
+
+function Starting() {
+  const [value, setValue] = useState(null);
+  return (
+    <>
+      <ProgressBar aria-label="Starting" value={value} />
+      <button type="button" onClick={() => setValue(10)}>
+        Start
       </button>
     </>
   );
@@ -34,5 +47,6 @@ createRoot(document.getElementById("root")).render(
       />
     ))}
     <Moving />
+    <Starting />
   </div>,
 );

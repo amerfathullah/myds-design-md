@@ -93,9 +93,9 @@ export const Small: Story = createStory({ value: 60, size: "small" });
 /**
  * With no `value`, a segment slides along the track. Under `prefers-reduced-motion` it stays still, in the middle.
  */
-export const Indeterminate: Story = createStory({});
+export const UnknownAmount: Story = createStory({});
 
-export const IndeterminateDark: Story = createStory(
+export const UnknownAmountDark: Story = createStory(
   { className: "dark w-72" },
   "dark",
 );

@@ -127,20 +127,36 @@ test("the fill covers the value's share of the track, from its left", () =>
     assert.equal((await fill(bar(page, "All"))).width, 200);
   }));
 
+// The colour a token gives a surface, as [r, g, b]
+const token = (page, name) =>
+  page.evaluate((name) => {
+    const [r, g, b] = getComputedStyle(document.documentElement)
+      .getPropertyValue(`--${name}`)
+      .match(/\d+/g)
+      .map(Number);
+    return [r, g, b];
+  }, name);
+
 for (const theme of ["light", "dark"])
-  test(`each variant's fill is 3:1 or more on the track, in ${theme}`, () =>
+  test(`each variant's fill is its token, and 3:1 or more on the track, in ${theme}`, () =>
     withPage(async (page) => {
       await page.evaluate(
         (dark) => document.documentElement.classList.toggle("dark", dark),
         theme === "dark",
       );
-      const fills = new Set();
-      for (const variant of ["primary", "success", "warning", "danger"]) {
-        const { inner, contrast } = await colours(bar(page, variant));
-        assert.ok(contrast >= 3, `${variant} is ${contrast.toFixed(2)}:1`);
-        fills.add(String(inner));
+      const track = await token(page, "bg-washed-active");
+      for (const [name, fill] of Object.entries({
+        Default: "bg-primary-600",
+        primary: "bg-primary-600",
+        success: "bg-success-700",
+        warning: "bg-warning-700",
+        danger: "bg-danger-700",
+      })) {
+        const { outer, inner, contrast } = await colours(bar(page, name));
+        assert.deepEqual(outer, track);
+        assert.deepEqual(inner, await token(page, fill), name);
+        assert.ok(contrast >= 3, `${name} is ${contrast.toFixed(2)}:1`);
       }
-      assert.equal(fills.size, 4);
     }));
 
 // The fill's left edge now, and again after `ms`
@@ -192,6 +208,16 @@ test("a new value moves the fill over 400ms, or at once under reduced motion", a
     assert.equal((await fill(bar(page, "Moving"))).width, 160);
   });
 });
+
+// Else the segment, 80px wide, would shrink into it, as if the task went back
+test("the first known amount shows at once", () =>
+  withPage(
+    async (page) => {
+      await page.getByRole("button", { name: "Start" }).click();
+      assert.equal((await fill(bar(page, "Starting"))).width, 20);
+    },
+    { reducedMotion: "no-preference" },
+  ));
 
 test("under forced colours, the fill shows on the track, and an outline shows the track", () =>
   withPage(

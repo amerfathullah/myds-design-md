@@ -63,6 +63,12 @@ describe("an unknown amount", () => {
     expect(progress({ value: 0, max: 0 })).toEqual(unknown);
     expect(progress({ value: 0 / 0 })).toEqual(unknown);
   });
+
+  // A full bar would say the task is done
+  test("is what a `max` that isn't a total gives", () => {
+    expect(progress({ value: 5, max: -10 })).toEqual(unknown);
+    expect(progress({ value: 60, max: Infinity })).toEqual(unknown);
+  });
 });
 
 describe("the author's own props", () => {
@@ -77,7 +83,7 @@ describe("the author's own props", () => {
     expect(bar.getAttribute("aria-valuetext")).toBe("3 daripada 8 fail");
   });
 
-  // The site's language isn't known, so a missing name isn't filled in
+  // The name says what the task is, which only the author knows (ADR-0008)
   test("are the only source of its name", () => {
     const bar = render({ value: 60 });
     expect(bar.hasAttribute("aria-label")).toBe(false);

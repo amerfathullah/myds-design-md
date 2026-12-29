@@ -736,11 +736,7 @@ describe("the modules the build ships", () => {
           "kind": "context",
         },
         "ThemeContext": {
-          "default": {
-            "defaultTheme": "'light'",
-            "setTheme": "setThemeOutsideProvider",
-            "theme": "'light'",
-          },
+          "default": "undefined",
           "file": "hooks/use-theme.tsx",
           "kind": "context",
         },

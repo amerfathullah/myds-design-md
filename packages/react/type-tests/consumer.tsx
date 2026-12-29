@@ -534,8 +534,10 @@ export const SiteFooter = () => {
 };
 
 // ThemeProvider takes the theme names it restores, and `getThemeScript` the
-// same options, returning the script's source. ThemeContext keeps its shape,
-// so an app can feed it from another theme library.
+// same options, returning the script's source. ThemeContext's provider takes a
+// full value, so an app can feed it from another theme library. Outside a
+// provider ThemeContext holds undefined, and `useTheme` throws instead of
+// returning it.
 const themeScript: string = getThemeScript();
 const customThemeScript: string = getThemeScript({
   storageKey: "myds-theme",
@@ -545,7 +547,20 @@ const customThemeScript: string = getThemeScript({
 // @ts-expect-error `themes` is a list of names
 getThemeScript({ themes: "dark" });
 
-const ThemeName = () => <span>{useTheme().theme}</span>;
+const ThemeName = () => {
+  const { theme, setTheme, defaultTheme } = useTheme();
+  const name: string = theme || defaultTheme;
+  const set: (theme: string) => void = setTheme;
+  return <button onClick={() => set("dark")}>{name}</button>;
+};
+
+export const ThemeFromContext = () => {
+  const context = useContext(ThemeContext);
+  // @ts-expect-error outside a provider the context is undefined
+  const unchecked: string = context.theme;
+  const checked: string | undefined = context?.theme;
+  return <span title={unchecked}>{checked}</span>;
+};
 
 export const Themes = ({ resolvedTheme }: { resolvedTheme?: string }) => (
   <>

@@ -27,6 +27,7 @@
     "(components)/date-picker",
     "(components)/details",
     "(components)/file-upload",
+    "(components)/footer",
     "(components)/inset-text",
     "(components)/masthead",
     "(components)/multistep",

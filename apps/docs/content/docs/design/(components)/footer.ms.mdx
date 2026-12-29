@@ -1,0 +1,104 @@
+---
+title: Footer
+description: Bahagian terakhir setiap halaman. Ia menyatakan agensi yang mengendalikan laman dan cara menghubunginya, serta memaut ke halaman yang biasa dicari di situ.
+---
+
+import {
+  Footer,
+  FooterLogo,
+  FooterSection,
+  SiteInfo,
+  SiteLink,
+  SiteLinkGroup,
+} from "@amerfathullah/myds-react/footer";
+
+## Anatomi
+
+<div className="not-prose">
+  <Footer>
+    <FooterSection>
+      <SiteInfo>
+        <FooterLogo
+          logo={
+            <img
+              src="/common/logo-placeholder.svg"
+              alt=""
+              width={32}
+              height={32}
+            />
+          }
+          logoTitle={
+            <span className="font-heading text-body-md text-txt-black-900 font-semibold">
+              Nama agensi
+            </span>
+          }
+        />
+        <div className="text-txt-black-700">
+          {"Alamat agensi, dalam beberapa baris"}
+        </div>
+      </SiteInfo>
+      <SiteLinkGroup groupTitle="Tentang kami">
+        <SiteLink href="#anatomi">Peranan kami</SiteLink>
+        <SiteLink href="#anatomi">Warga kami</SiteLink>
+        <SiteLink href="#anatomi">Kerjaya</SiteLink>
+      </SiteLinkGroup>
+      <SiteLinkGroup groupTitle="Bantuan">
+        <SiteLink href="#anatomi">Hubungi kami</SiteLink>
+        <SiteLink href="#anatomi">Soalan lazim</SiteLink>
+      </SiteLinkGroup>
+    </FooterSection>
+    <div className="text-txt-black-500 mx-auto flex w-full max-w-[1280px] flex-wrap justify-between gap-4">
+      <div>© 2026 Nama agensi</div>
+      <SiteLink href="#anatomi" className="text-txt-black-700">
+        {"Dasar privasi"}
+      </SiteLink>
+      <div>Kemas kini terakhir: 1 Disember 2026</div>
+    </div>
+  </Footer>
+</div>
+
+1. **Logo dan nama**: Logo kementerian atau agensi, dengan namanya di sebelah. Kotak bergaris putus-putus ini ialah pemegang tempat. Untuk mengetahui siapa yang boleh memaparkan Jata Negara di sini, lihat [Lambang negara](/docs/design/national-marks).
+2. **Maklumat perhubungan**: Alamat, dan pautan ke media sosial agensi dalam bentuk ikon.
+3. **Kumpulan pautan** (pilihan): Paling banyak lapan pautan setiap satu, di bawah tajuk yang ringkas.
+4. **Garisan**: Memisahkan maklumat dan pautan laman daripada baris terakhir.
+5. **Baris terakhir**: Hak cipta, dasar-dasar laman dan tarikh laman terakhir dikemas kini.
+
+## Pautan
+
+- Setiap pautan ialah satu baris. Tajuk yang tidak muat dalam lajurnya dipotong dengan "…", jadi pastikan tajuk ringkas.
+- Apabila dituding, pautan bergaris bawah dan menjadi lebih gelap.
+- Lebar pautan hanya selebar teksnya, jadi ruang di sebelahnya tidak akan tertekan secara tidak sengaja.
+
+SPLaSK, iaitu pemantauan Kerajaan terhadap laman-lamannya, mencari sebahagian daripada pautan di sini, seperti peta laman dan dasar privasi. Lihat [Pematuhan SPLaSK](/docs/develop/splask-compliance).
+
+## Paparan responsif
+
+1. **Dari 1024px**: Grid 12 lajur, paling lebar 1280px. Logo dan maklumat perhubungan mengambil tiga lajur, dan setiap kumpulan pautan dua, dengan pautannya dalam satu lajur.
+2. **768px hingga 1023px**: Logo dan maklumat perhubungan, kemudian setiap kumpulan pautan, mengambil lebar penuh. Pautan sesuatu kumpulan berada dalam empat lajur.
+3. **Di bawah 768px**: Seperti di atas, dengan pautan sesuatu kumpulan dalam dua lajur.
+
+Padding sisi ialah 24px dari 768px ke atas, dan 18px di bawahnya. Footer tidak dicetak.
+
+## Warna
+
+| Bahagian               | Token           |
+| ---------------------- | --------------- |
+| Latar belakang         | `bg-gray-50`    |
+| Sempadan atas, garisan | `otl-gray-200`  |
+| Nama, tajuk kumpulan   | `txt-black-900` |
+| Pautan                 | `txt-black-700` |
+| Pautan, hover          | `txt-black-900` |
+
+Nama ialah Poppins Semibold dalam `body-md`. Selebihnya `body-sm`, dengan tajuk kumpulan dalam Semibold.
+
+## Lakukan
+
+- Kekalkannya sama pada setiap halaman.
+- Berikan setiap kumpulan pautan tajuknya sendiri. Pembaca skrin menamakan kumpulan itu dengannya.
+- Namakan setiap ikon media sosial dalam teks untuk pembaca skrin, seperti "Facebook".
+
+## Jangan
+
+- Jangan jadikannya satu-satunya jalan ke halaman yang diperlukan. Letakkan halaman itu dalam [Bar navigasi](/docs/design/navbar) atau pautkannya daripada kandungan.
+- Jangan letakkan borang di dalamnya. Pautkan ke halaman yang mempunyai borang itu.
+- Jangan gunakan bendera Malaysia di dalamnya. Bendera hanya ada dalam [Masthead](/docs/design/masthead).

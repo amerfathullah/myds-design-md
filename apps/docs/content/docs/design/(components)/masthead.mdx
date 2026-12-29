@@ -1,0 +1,61 @@
+---
+title: Masthead
+description: The bar at the top of every page of an official service. It says that the Government runs the site, and how to check.
+---
+
+## Who may use one
+
+Only an official service, which is a digital service run by a Malaysian government agency. The Masthead shows the Malaysia flag, a [national mark](/docs/design/national-marks), and says that the site is the Government's. On any other site it misleads people.
+
+This page has no example of its own for that reason. To see one, go to the develop docs' [Masthead](/docs/develop/masthead) page.
+
+## Anatomy
+
+1. **Flag**: The Malaysia flag, before the title. The component draws it, so you don't supply one.
+2. **Title**: Says whose site it is: "Official Malaysian Government Website".
+3. **Trigger**: "Here's how you know", with a chevron. It opens and closes the explainer.
+4. **Explainer**: How to check that the site is genuine. Each of its two sections has an icon, a heading and a short text:
+   - an official site's address ends with `.gov.my`
+   - a secure site uses HTTPS.
+
+## State
+
+1. **Closed**: Only the flag, the title and the trigger show, in one line. A page always opens this way.
+2. **Open**: The explainer slides open under that line and pushes the page down. The chevron turns to point up.
+3. **Focus**: With the keyboard, the trigger has a 3px `fr-primary` ring inside its edge.
+
+## Placement
+
+It is the first thing people see on every page, over the [Navbar](/docs/design/navbar) and across the full width of the window. In the page's code, only the [Cookie banner](/docs/design/cookies-banner) and the [Skip link](/docs/design/skip-link) come before it. It scrolls away with the page, and the Navbar stays.
+
+## Responsive view
+
+1. **From 640px**: The trigger shows its text and chevron beside the title, and the explainer's sections are side by side.
+2. **Below 640px**: The trigger is only its chevron, on a grey fill at the end of the line. Screen readers still say its text. The explainer's sections are stacked.
+3. **Side padding**: 24px from 768px up, and 18px below. The content is at most 1280px wide.
+
+It isn't printed.
+
+## Colour
+
+| Part                        | Token           |
+| --------------------------- | --------------- |
+| Bar                         | `bg-washed`     |
+| Title, explainer's text     | `txt-black-700` |
+| Trigger                     | `txt-primary`   |
+| Trigger's fill, below 640px | `otl-gray-200`  |
+| Explainer's icons           | `txt-black-500` |
+| Explainer's headings        | `txt-black-900` |
+
+## Do
+
+- Put it on every page of the service, not only the home page.
+- Write it in the page's language. In Malay, the title is "Portal Rasmi Kerajaan Malaysia" and the trigger is "Kenal pasti begini".
+- Keep the title. Screen readers name this part of the page by it.
+
+## Don't
+
+- Don't add the agency's name, a logo or a menu to it. They go in the [Navbar](/docs/design/navbar).
+- Don't use it for news or alerts. Use a [Phase banner](/docs/design/phase-banner) or a [Callout](/docs/design/callout).
+- Don't change its colours to match the agency's. People recognise it because it looks the same on every site.
+- Don't make it stay in view as the page scrolls. The Navbar does that.

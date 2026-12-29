@@ -1,0 +1,61 @@
+---
+title: Masthead
+description: Bar di bahagian atas setiap halaman perkhidmatan rasmi. Ia menyatakan bahawa laman itu dikendalikan oleh Kerajaan, dan cara menyemaknya.
+---
+
+## Siapa yang boleh menggunakannya
+
+Hanya perkhidmatan rasmi, iaitu perkhidmatan digital yang dikendalikan oleh agensi kerajaan Malaysia. Masthead memaparkan bendera Malaysia, iaitu [lambang negara](/docs/design/national-marks), dan menyatakan bahawa laman itu milik Kerajaan. Di laman lain, ia mengelirukan orang ramai.
+
+Atas sebab itu, halaman ini tidak mempunyai contohnya sendiri. Untuk melihatnya, pergi ke halaman [Masthead](/docs/develop/masthead) dalam dokumentasi pembangunan.
+
+## Anatomi
+
+1. **Bendera**: Bendera Malaysia, sebelum tajuk. Komponen ini melukisnya, jadi anda tidak perlu membekalkannya.
+2. **Tajuk**: Menyatakan pemilik laman: "Portal Rasmi Kerajaan Malaysia".
+3. **Pencetus**: "Kenal pasti begini", dengan ikon chevron. Ia membuka dan menutup penerangan.
+4. **Penerangan**: Cara menyemak bahawa laman itu tulen. Setiap satu daripada dua bahagiannya mempunyai ikon, tajuk kecil dan teks ringkas:
+   - alamat laman rasmi berakhir dengan `.gov.my`
+   - laman yang selamat menggunakan HTTPS.
+
+## Keadaan
+
+1. **Tertutup**: Hanya bendera, tajuk dan pencetus dipaparkan, dalam satu baris. Halaman sentiasa bermula begini.
+2. **Terbuka**: Penerangan terbuka di bawah baris itu dan menolak halaman ke bawah. Chevron berpusing menghala ke atas.
+3. **Fokus**: Dengan papan kekunci, pencetus mempunyai gelang `fr-primary` 3px di dalam tepinya.
+
+## Kedudukan
+
+Ia perkara pertama yang dilihat pada setiap halaman, di atas [Bar navigasi](/docs/design/navbar) dan merentasi seluruh lebar tetingkap. Dalam kod halaman, hanya [Banner kuki](/docs/design/cookies-banner) dan [Pautan langkau](/docs/design/skip-link) mendahuluinya. Ia hilang daripada pandangan apabila halaman ditatal, manakala Bar navigasi kekal.
+
+## Paparan responsif
+
+1. **Dari 640px**: Pencetus memaparkan teks dan chevronnya di sebelah tajuk, dan bahagian-bahagian penerangan berada bersebelahan.
+2. **Di bawah 640px**: Pencetus hanya memaparkan chevronnya, pada latar kelabu di hujung baris. Pembaca skrin masih menyebut teksnya. Bahagian-bahagian penerangan disusun menegak.
+3. **Padding sisi**: 24px dari 768px ke atas, dan 18px di bawahnya. Lebar kandungannya paling banyak 1280px.
+
+Ia tidak dicetak.
+
+## Warna
+
+| Bahagian                       | Token           |
+| ------------------------------ | --------------- |
+| Bar                            | `bg-washed`     |
+| Tajuk, teks penerangan         | `txt-black-700` |
+| Pencetus                       | `txt-primary`   |
+| Latar pencetus, di bawah 640px | `otl-gray-200`  |
+| Ikon penerangan                | `txt-black-500` |
+| Tajuk kecil penerangan         | `txt-black-900` |
+
+## Lakukan
+
+- Letakkannya pada setiap halaman perkhidmatan, bukan pada halaman utama sahaja.
+- Tulisnya dalam bahasa halaman. Dalam bahasa Inggeris, tajuknya "Official Malaysian Government Website" dan pencetusnya "Here's how you know".
+- Kekalkan tajuknya. Pembaca skrin menamakan bahagian halaman ini dengannya.
+
+## Jangan
+
+- Jangan tambah nama agensi, logo atau menu padanya. Semua itu diletakkan dalam [Bar navigasi](/docs/design/navbar).
+- Jangan gunakannya untuk berita atau amaran. Gunakan [Banner fasa](/docs/design/phase-banner) atau [Callout](/docs/design/callout).
+- Jangan ubah warnanya supaya sepadan dengan warna agensi. Orang ramai mengenalinya kerana ia kelihatan sama di setiap laman.
+- Jangan jadikannya kekal dalam pandangan apabila halaman ditatal. Bar navigasi sudah berfungsi begitu.

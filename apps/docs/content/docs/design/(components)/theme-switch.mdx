@@ -1,0 +1,47 @@
+---
+title: Theme switch
+description: Lets people choose how the site looks, such as light or dark.
+---
+
+import { ThemeSwitch } from "@/components/myds";
+
+## Types
+
+<div className="not-prose flex flex-wrap items-center gap-8">
+  <ThemeSwitch as="toggle" />
+  <ThemeSwitch as="select" />
+</div>
+
+These change this site's theme.
+
+1. **Toggle**: A small button with only an icon, which changes to the next theme when pressed. Use it for two themes, light and dark.
+2. **Select**: A small [Select](/docs/design/select) with the theme's icon and name. Use it for three themes or more, so that people can see them all before they choose.
+
+## Icons
+
+1. **Sun**: The light theme is on.
+2. **Moon**: The dark theme is on.
+3. **Monitor**: The theme isn't one of the switch's own, such as one that was chosen in another switch.
+
+The icon shows the theme that is on, not the one a press changes to. It is 16px, in `txt-black-900`.
+
+## State
+
+The toggle looks like a small Tertiary [Button](/docs/design/button), and the select like a small Default [Select](/docs/design/select), in every state.
+
+## Placement
+
+1. Put it at the end of the [Navbar](/docs/design/navbar), with the other actions.
+2. If the bar is short of room on a phone, put it in the menu or the [Footer](/docs/design/footer) instead.
+
+## Do
+
+- Remember what people chose, on every page and the next time they come.
+- Check every page in both themes, with its images and charts.
+- Name the themes and the switch in the page's language, for screen readers.
+
+## Don't
+
+- Don't use one if the site has only one theme.
+- Don't put more than one on a page.
+- Don't use one to turn a setting on or off. Use a [Switch](/docs/design/switch).

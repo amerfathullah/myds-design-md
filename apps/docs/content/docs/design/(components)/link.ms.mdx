@@ -1,0 +1,72 @@
+---
+title: Pautan
+description: Membawa pengguna ke halaman lain, bahagian lain dalam halaman, atau fail.
+---
+
+import { Link } from "@amerfathullah/myds-react/link";
+
+## Warna
+
+<div className="not-prose text-body-md text-txt-black-700 flex flex-col gap-4">
+  <div>
+    {"Baca "}
+    <Link href="#warna" primary>
+      {"cara memohon"}
+    </Link>
+    {" sebelum anda bermula."}
+  </div>
+  <div>
+    {"Baca "}
+    <Link href="#warna">{"cara memohon"}</Link>
+    {" sebelum anda bermula."}
+  </div>
+</div>
+
+1. **Primary**: Biru, dalam `txt-primary`. Gunakannya untuk pautan dalam teks.
+2. **Asal**: Warna teks di sekelilingnya. Gunakannya di tempat yang sudah menunjukkan bahawa ia pautan, atau di tempat warna biru akan terlalu menonjol, seperti dalam [Footer](/docs/design/footer).
+
+Pautan mengambil saiz dan ketebalan teks di sekelilingnya.
+
+## Garis bawah
+
+<div className="not-prose text-body-md text-txt-black-700 flex flex-wrap gap-8">
+  <Link href="#garis-bawah" primary underline="always">
+    {"Sentiasa"}
+  </Link>
+  <Link href="#garis-bawah" primary underline="hover">
+    {"Apabila dituding"}
+  </Link>
+  <Link href="#garis-bawah" primary underline="none">
+    {"Tiada"}
+  </Link>
+</div>
+
+1. **Sentiasa**: Untuk pautan dalam teks. Tanpa garis bawah, pengguna yang tidak dapat membezakan warna tidak dapat mencari pautan itu.
+2. **Apabila dituding**: Untuk pautan yang terpisah daripada teks, seperti senarai pautan dalam [Footer](/docs/design/footer).
+3. **Tiada**: Untuk pautan yang bukan teks, seperti ikon atau logo.
+
+## Keadaan
+
+1. **Asal**: Seperti di atas.
+2. **Hover**: Warnanya kekal sama. Hanya pautan "Apabila dituding" yang berubah: ia mendapat garis bawahnya.
+3. **Fokus**: Dengan papan kekunci, ia mempunyai gelang `fr-primary` 3px. Pautan yang melebihi satu baris mempunyai gelang pada setiap baris.
+
+Pautan ke halaman yang pernah dilawati kelihatan sama seperti pautan lain.
+
+## Pautan, butang atau pautan kembali
+
+- **Pautan**: pergi ke sesuatu tempat.
+- **[Butang](/docs/design/button)**: melakukan sesuatu, seperti menghantar borang atau membuka dialog.
+- **[Pautan kembali](/docs/design/backlink)**: kembali ke halaman sebelumnya.
+
+## Lakukan
+
+- Nyatakan destinasinya dalam perkataan pautan itu sendiri, seperti "cara memperbaharui pasport". Pengguna pembaca skrin boleh menyenaraikan pautan sesuatu halaman tanpa teks di sekelilingnya.
+- Nyatakan dalam pautan jika ia membuka fail atau tab baharu, seperti "Borang permohonan (PDF, 200 KB)".
+- Buka pautan dalam tab yang sama, kecuali jika pengguna akan kehilangan maklumat yang telah diisi.
+
+## Jangan
+
+- Jangan tulis "klik di sini" atau "baca lagi" sahaja, atau paparkan alamat semata-mata.
+- Jangan gariskan teks yang bukan pautan.
+- Jangan jadikan seluruh perenggan sebagai pautan.

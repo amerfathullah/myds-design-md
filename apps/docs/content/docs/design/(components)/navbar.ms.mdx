@@ -1,0 +1,102 @@
+---
+title: Bar navigasi
+description: Bar dengan nama agensi, menu utama laman dan tindakan seperti carian. Ia kekal di bahagian atas tetingkap apabila halaman ditatal.
+---
+
+import { SearchIcon } from "@amerfathullah/myds-react/icon";
+import {
+  Button,
+  ButtonIcon,
+  Navbar,
+  NavbarAction,
+  NavbarLogo,
+  NavbarMenu,
+  NavbarMenuDropdown,
+  NavbarMenuItem,
+} from "@/components/myds";
+
+## Anatomi
+
+<div className="not-prose h-44">
+  <Navbar className="relative">
+    <NavbarLogo src="/common/logo-placeholder.svg" alt="" href="#anatomi">
+      {"Nama agensi"}
+    </NavbarLogo>
+    <NavbarMenu aria-label="Contoh">
+      <NavbarMenuItem href="#anatomi">Perkhidmatan</NavbarMenuItem>
+      <NavbarMenuDropdown title="Tentang kami">
+        <NavbarMenuItem href="#anatomi">Peranan kami</NavbarMenuItem>
+        <NavbarMenuItem href="#anatomi">Warga kami</NavbarMenuItem>
+      </NavbarMenuDropdown>
+      <NavbarMenuItem href="#anatomi">Hubungi kami</NavbarMenuItem>
+    </NavbarMenu>
+    <NavbarAction aria-label="Menu contoh">
+      <Button variant="default-ghost" size="small" iconOnly aria-label="Cari">
+        <ButtonIcon>
+          <SearchIcon />
+        </ButtonIcon>
+      </Button>
+    </NavbarAction>
+  </Navbar>
+</div>
+
+1. **Logo**: Logo agensi, paling tinggi 32px. Kotak bergaris putus-putus ini ialah pemegang tempat. Untuk mengetahui siapa yang boleh memaparkan Jata Negara di sini, lihat [Lambang negara](/docs/design/national-marks).
+2. **Nama**: Nama agensi atau perkhidmatan, di sebelah logo. Bersama logo, ia memaut ke halaman utama.
+3. **Menu**: Bahagian-bahagian utama laman.
+4. **Menu lungsur** (pilihan): Bahagian yang mempunyai halaman di bawahnya. Chevron menunjukkan bahawa ia boleh dibuka.
+5. **Tindakan** (pilihan): Carian, [Suis tema](/docs/design/theme-switch) atau bahasa, di hujung bar.
+
+## Nama agensi
+
+- **Hingga 19 aksara**: `body-lg`. Ia satu baris jika ruang mencukupi, dan boleh menjadi dua pada telefon yang sempit.
+- **Lebih panjang**: `body-xs`, dalam paling banyak dua baris, supaya ia muat dalam bar. Nama yang memerlukan lebih ruang akan dipotong, jadi gunakan nama pendek agensi.
+
+Kedua-duanya Poppins Semibold, dan paling lebar 200px.
+
+## Keadaan
+
+1. **Hover**: Item mendapat latar kelabu. Dengan tetikus, menu lungsur terbuka apabila dituding, dan tertutup apabila tetikus beralih.
+2. **Terbuka**: Menu lungsur mengekalkan latar kelabu, chevronnya berpusing menghala ke atas, dan pautannya dipaparkan dalam panel 8px di bawahnya.
+3. **Fokus**: Dengan papan kekunci, item mempunyai gelang `fr-primary` 3px.
+
+Menu ini tidak menandakan halaman yang sedang dilayari. Tunjukkannya dengan tajuk halaman dan [Breadcrumb](/docs/design/breadcrumb).
+
+## Kedudukan
+
+Ia diletakkan di bawah [Masthead](/docs/design/masthead) pada setiap halaman, dan kekal di bahagian atas tetingkap apabila pengguna menatal, di atas kandungan halaman.
+
+## Paparan responsif
+
+1. **Dari 1280px**: Seluruh menu dipaparkan dalam bar.
+2. **Di bawah 1280px**: Butang menu di hujung bar membuka menu dalam panel di bawahnya, di atas halaman yang digelapkan. Pautan menu lungsur terbuka di tempatnya, diengsotkan di bawahnya. Panel itu paling tinggi 80% daripada ketinggian tetingkap, dan boleh ditatal jika menunya lebih panjang.
+3. **Tinggi**: 64px dari 768px ke atas, dan 56px di bawahnya.
+4. **Padding sisi**: 24px dari 768px ke atas, dan 18px di bawahnya. Lebar kandungannya paling banyak 1280px.
+
+Menu beralih kepada butangnya pada 1280px, bukan pada 1024px iaitu permulaan [grid](/docs/design/12-8-4-grid) desktop, supaya menu yang panjang tidak terhimpit. Bar navigasi tidak dicetak.
+
+## Warna
+
+| Bahagian                 | Token              |
+| ------------------------ | ------------------ |
+| Bar, panel menu lungsur  | `bg-white`         |
+| Sempadan bawah bar       | `otl-gray-200`     |
+| Nama                     | `txt-black-900`    |
+| Item menu                | `txt-black-700`    |
+| Item, hover atau terbuka | `bg-washed-active` |
+| Panel di bawah 1280px    | `bg-dialog`        |
+
+Bar mempunyai bayang `shadow-button`, dan panel menu lungsur `shadow-context-menu`.
+
+## Lakukan
+
+- Kekalkannya sama pada setiap halaman, dalam susunan yang sama.
+- Namakan setiap item dalam satu atau dua patah perkataan, sama seperti nama halaman yang ditujunya.
+- Letakkan perkara yang paling dicari oleh pengguna dahulu.
+- Namakan menu dan butangnya dalam bahasa halaman, untuk pembaca skrin.
+- Pada telefon, kekalkan hanya tindakan yang diperlukan dalam bar. Ruang di sebelah butang menu terhad.
+
+## Jangan
+
+- Jangan letakkan menu lungsur di dalam menu lungsur. Pautkan ke halaman yang menyenaraikan selebihnya.
+- Jangan letakkan setiap halaman dalam menu. [Footer](/docs/design/footer) mempunyai ruang untuk lebih banyak pautan.
+- Jangan gunakannya untuk beralih antara bahagian dalam satu halaman. Gunakan [Tab](/docs/design/tabs).

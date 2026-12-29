@@ -1,0 +1,104 @@
+---
+title: Footer
+description: The last part of every page. It says which agency runs the site and how to reach it, and links to the pages people look for there.
+---
+
+import {
+  Footer,
+  FooterLogo,
+  FooterSection,
+  SiteInfo,
+  SiteLink,
+  SiteLinkGroup,
+} from "@amerfathullah/myds-react/footer";
+
+## Anatomy
+
+<div className="not-prose">
+  <Footer>
+    <FooterSection>
+      <SiteInfo>
+        <FooterLogo
+          logo={
+            <img
+              src="/common/logo-placeholder.svg"
+              alt=""
+              width={32}
+              height={32}
+            />
+          }
+          logoTitle={
+            <span className="font-heading text-body-md text-txt-black-900 font-semibold">
+              Agency name
+            </span>
+          }
+        />
+        <div className="text-txt-black-700">
+          {"The agency's address, in a few lines"}
+        </div>
+      </SiteInfo>
+      <SiteLinkGroup groupTitle="About us">
+        <SiteLink href="#anatomy">Our role</SiteLink>
+        <SiteLink href="#anatomy">Our people</SiteLink>
+        <SiteLink href="#anatomy">Careers</SiteLink>
+      </SiteLinkGroup>
+      <SiteLinkGroup groupTitle="Help">
+        <SiteLink href="#anatomy">Contact us</SiteLink>
+        <SiteLink href="#anatomy">Questions</SiteLink>
+      </SiteLinkGroup>
+    </FooterSection>
+    <div className="text-txt-black-500 mx-auto flex w-full max-w-[1280px] flex-wrap justify-between gap-4">
+      <div>© 2026 Agency name</div>
+      <SiteLink href="#anatomy" className="text-txt-black-700">
+        {"Privacy policy"}
+      </SiteLink>
+      <div>Last updated: 1 December 2026</div>
+    </div>
+  </Footer>
+</div>
+
+1. **Logo and name**: The ministry's or agency's logo, with its name beside it. The dashed box is a placeholder. For who may show the Jata Negara here, see [National marks](/docs/design/national-marks).
+2. **Contact details**: The address, and links to the agency's social media as icons.
+3. **Link groups** (optional): Up to eight links each, under a short title.
+4. **Line**: Parts the site's details and links from the last row.
+5. **Last row**: The copyright, the site's policies and when it was last updated.
+
+## Links
+
+- A link is one line. A title that doesn't fit its column is cut short with "…", so keep titles short.
+- On hover, a link is underlined and darkens.
+- A link is only as wide as its text, so the space beside it can't be pressed by mistake.
+
+SPLaSK, the Government's monitoring of its sites, looks for some of the links here, such as the sitemap and the privacy policy. See [SPLaSK Compliance](/docs/develop/splask-compliance#footer-links).
+
+## Responsive view
+
+1. **From 1024px**: A grid of 12 columns, at most 1280px wide. The logo and contact details take three, and each link group two, with its links in one column.
+2. **768px to 1023px**: The logo and contact details, then each link group, take the full width. A group's links are in four columns.
+3. **Below 768px**: As above, with a group's links in two columns.
+
+The side padding is 24px from 768px up, and 18px below. The Footer isn't printed.
+
+## Colour
+
+| Part              | Token           |
+| ----------------- | --------------- |
+| Background        | `bg-gray-50`    |
+| Top border, line  | `otl-gray-200`  |
+| Name, group title | `txt-black-900` |
+| Link              | `txt-black-700` |
+| Link, hover       | `txt-black-900` |
+
+The name is Semibold Poppins in `body-md`. The rest is `body-sm`, with group titles in Semibold.
+
+## Do
+
+- Keep it the same on every page.
+- Give each link group its own title. Screen readers name the group by it.
+- Name each social media icon in text for screen readers, such as "Facebook".
+
+## Don't
+
+- Don't use it as the only way to a page that people need. Put that page in the [Navbar](/docs/design/navbar) or link to it from the content.
+- Don't put a form in it. Link to a page with the form.
+- Don't use the Malaysia flag in it. The flag is only in the [Masthead](/docs/design/masthead).

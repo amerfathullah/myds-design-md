@@ -1,0 +1,62 @@
+---
+title: Suis tema
+description: Membolehkan pengguna memilih rupa laman, seperti terang atau gelap.
+---
+
+import { MoonIcon, SunIcon } from "@amerfathullah/myds-react/icon";
+import { ThemeSwitch } from "@/components/myds";
+
+## Jenis
+
+<div className="not-prose flex flex-wrap items-center gap-8">
+  <ThemeSwitch
+    as="toggle"
+    toggleLabel="Tema"
+    themes={[
+      { label: "Terang", value: "light", icon: <SunIcon /> },
+      { label: "Gelap", value: "dark", icon: <MoonIcon /> },
+    ]}
+  />
+  <ThemeSwitch
+    as="select"
+    selectLabel="Tema"
+    themes={[
+      { label: "Terang", value: "light", icon: <SunIcon /> },
+      { label: "Gelap", value: "dark", icon: <MoonIcon /> },
+    ]}
+  />
+</div>
+
+Kedua-duanya menukar tema laman ini.
+
+1. **Togol**: Butang kecil dengan ikon sahaja, yang menukar kepada tema seterusnya apabila ditekan. Gunakannya untuk dua tema, terang dan gelap.
+2. **Pilihan**: [Pilihan](/docs/design/select) kecil dengan ikon dan nama tema. Gunakannya untuk tiga tema atau lebih, supaya pengguna dapat melihat semuanya sebelum memilih.
+
+## Ikon
+
+1. **Matahari**: Tema terang sedang digunakan.
+2. **Bulan**: Tema gelap sedang digunakan.
+3. **Monitor**: Tema itu bukan salah satu tema suis ini, seperti tema yang dipilih dalam suis lain.
+
+Ikon menunjukkan tema yang sedang digunakan, bukan tema yang akan dipilih apabila ditekan. Saiznya 16px, dalam `txt-black-900`.
+
+## Keadaan
+
+Togol kelihatan seperti [Butang](/docs/design/button) Tertiary kecil, dan pilihan seperti [Pilihan](/docs/design/select) Default kecil, dalam setiap keadaan.
+
+## Kedudukan
+
+1. Letakkannya di hujung [Bar navigasi](/docs/design/navbar), bersama tindakan lain.
+2. Jika ruang dalam bar tidak mencukupi pada telefon, letakkannya dalam menu atau [Footer](/docs/design/footer).
+
+## Lakukan
+
+- Ingat pilihan pengguna, pada setiap halaman dan pada lawatan mereka yang seterusnya.
+- Semak setiap halaman dalam kedua-dua tema, termasuk imej dan cartanya.
+- Namakan tema dan suis ini dalam bahasa halaman, untuk pembaca skrin.
+
+## Jangan
+
+- Jangan gunakannya jika laman hanya mempunyai satu tema.
+- Jangan letakkan lebih daripada satu dalam sesuatu halaman.
+- Jangan gunakannya untuk menghidupkan atau mematikan tetapan. Gunakan [Suis](/docs/design/switch).

@@ -2,9 +2,10 @@
 // draws them:
 //
 // - The count badge of a `multiple` trigger is a circle, 18, 20 or 24px by
-//   size, with its count in the middle. It widens for a count that doesn't
-//   fit, and doesn't change the trigger's height: 34, 42 or 48px with nothing
-//   picked, one option or twelve.
+//   size, with its count in the middle, 14px in the small and medium badges
+//   and 16px in the large. It widens for a count that doesn't fit, and
+//   doesn't change the trigger's height: 34, 42 or 48px with nothing picked,
+//   one option or twelve.
 // - The tick on a single control's picked option is a `txt-black-900` circle,
 //   near-black in light and white in dark. The mark in it is `txt-white`,
 //   which is the other way round, so it shows in both themes. Under forced
@@ -82,8 +83,9 @@ async function withPage(css, view, options, use) {
   }
 }
 
-// Runs in the page: each trigger's height, its badge's width and height, and
-// whether its count's middle is within a pixel of the badge's
+// Runs in the page: each trigger's height, its badge's width and height, its
+// count's text size, and whether the count's middle is within a pixel of the
+// badge's
 function readBadges() {
   return Object.fromEntries(
     [...document.querySelectorAll("[data-test]")].map((wrapper) => {
@@ -104,6 +106,7 @@ function readBadges() {
         {
           height,
           badge: [box.width, box.height],
+          text: getComputedStyle(badge).fontSize,
           centred: [
             text.left + text.right - box.left - box.right,
             text.top + text.bottom - box.top - box.bottom,
@@ -116,6 +119,7 @@ function readBadges() {
 
 const heights = { small: 34, medium: 42, large: 48 };
 const badges = { small: 18, medium: 20, large: 24 };
+const texts = { small: "14px", medium: "14px", large: "16px" };
 
 test("a count badge is a circle that widens only for a longer count, and a trigger keeps its height whatever is picked", async () => {
   for (const [entry, stylesheet] of Object.entries(stylesheets)) {
@@ -128,8 +132,9 @@ test("a count badge is a circle that widens only for a longer count, and a trigg
     for (const control of ["select", "combobox"])
       for (const [size, height] of Object.entries(heights)) {
         const badge = badges[size];
+        const text = texts[size];
         const name = (count) => `${control} ${size} ${count}`;
-        const circle = { height, badge: [badge, badge], centred: true };
+        const circle = { height, badge: [badge, badge], text, centred: true };
         // With nothing picked, Select counts 0 and Combobox shows its
         // placeholder
         expected[name(0)] = control === "select" ? circle : { height };
@@ -140,6 +145,7 @@ test("a count badge is a circle that widens only for a longer count, and a trigg
         expected[name(12)] = {
           height,
           badge: [width, badge],
+          text,
           centred: true,
         };
       }

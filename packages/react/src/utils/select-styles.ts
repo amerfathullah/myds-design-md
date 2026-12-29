@@ -26,7 +26,7 @@ export const select_counter_cva = cva(
     variants: {
       size: {
         small: "my-px h-4.5 min-w-4.5 text-body-sm",
-        medium: "my-0.5 h-5 min-w-5 text-body-md",
+        medium: "my-0.5 h-5 min-w-5 text-body-sm",
         large: "my-px h-6 min-w-6 text-body-md",
       },
     },

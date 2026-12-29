@@ -1,0 +1,72 @@
+---
+title: Link
+description: Takes people to another page, another part of the page, or a file.
+---
+
+import { Link } from "@amerfathullah/myds-react/link";
+
+## Colour
+
+<div className="not-prose text-body-md text-txt-black-700 flex flex-col gap-4">
+  <div>
+    {"Read "}
+    <Link href="#colour" primary>
+      {"how to apply"}
+    </Link>
+    {" before you start."}
+  </div>
+  <div>
+    {"Read "}
+    <Link href="#colour">{"how to apply"}</Link>
+    {" before you start."}
+  </div>
+</div>
+
+1. **Primary**: Blue, in `txt-primary`. Use it for links in text.
+2. **Default**: The colour of the text around it. Use it where the place already says that it is a link, or where blue would stand out too much, such as in the [Footer](/docs/design/footer).
+
+A link takes its size and weight from the text around it.
+
+## Underline
+
+<div className="not-prose text-body-md text-txt-black-700 flex flex-wrap gap-8">
+  <Link href="#underline" primary underline="always">
+    {"Always"}
+  </Link>
+  <Link href="#underline" primary underline="hover">
+    {"On hover"}
+  </Link>
+  <Link href="#underline" primary underline="none">
+    {"None"}
+  </Link>
+</div>
+
+1. **Always**: For links in text. Without the underline, people who can't tell the colours apart can't find the link.
+2. **On hover**: For links that stand apart from text, such as a list of links in the [Footer](/docs/design/footer).
+3. **None**: For a link that isn't text, such as an icon or a logo.
+
+## State
+
+1. **Default**: As above.
+2. **Hover**: Its colour stays the same. Only an "On hover" link changes: it gets its underline.
+3. **Focus**: With the keyboard, it has a 3px `fr-primary` ring. A link that wraps has a ring on each line.
+
+A link to a page that people have been to looks the same as the others.
+
+## Link, button or backlink
+
+- **Link**: goes somewhere.
+- **[Button](/docs/design/button)**: does something, such as sending a form or opening a dialog.
+- **[Backlink](/docs/design/backlink)**: goes back to the page before.
+
+## Do
+
+- Say where it goes in the link's own words, such as "how to renew a passport". Screen reader users can list a page's links without the text around them.
+- Say so in the link if it opens a file or a new tab, such as "Application form (PDF, 200 KB)".
+- Open links in the same tab, unless people would lose what they have filled in.
+
+## Don't
+
+- Don't write "click here" or "read more" alone, or show a bare address.
+- Don't underline text that isn't a link.
+- Don't make a whole paragraph a link.

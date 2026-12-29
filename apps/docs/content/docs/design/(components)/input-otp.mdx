@@ -1,0 +1,115 @@
+---
+title: Input OTP
+description: A field for a one-time code, sent to the person's phone or email, that proves who they are.
+---
+
+import { InputOTP, InputOTPSlot, Label } from "@/components/myds";
+
+## Anatomy
+
+<div className="not-prose">
+  <div className="flex flex-col gap-2">
+    <Label htmlFor="anatomy-otp">One-time code</Label>
+    <InputOTP id="anatomy-otp" maxLength={4}>
+      <InputOTPSlot index={0} />
+      <InputOTPSlot index={1} />
+      <InputOTPSlot index={2} />
+      <InputOTPSlot index={3} />
+    </InputOTP>
+  </div>
+</div>
+
+1. **Label**: Says which code to enter.
+2. **Slot**: A box for each character of the code, so that people can see how long it is. It is 50px wide and 68px high.
+
+It looks like several boxes but is one field: people can paste the whole code, and screen readers read one input.
+
+## State
+
+<div className="not-prose flex flex-wrap gap-8">
+  <div className="flex flex-col gap-2">
+    <Label htmlFor="state-default">Default</Label>
+    <InputOTP id="state-default" maxLength={4}>
+      <InputOTPSlot index={0} />
+      <InputOTPSlot index={1} />
+      <InputOTPSlot index={2} />
+      <InputOTPSlot index={3} />
+    </InputOTP>
+  </div>
+  <div className="flex flex-col gap-2">
+    <Label htmlFor="state-filled">Filled</Label>
+    <InputOTP id="state-filled" maxLength={4} defaultValue="1234">
+      <InputOTPSlot index={0} />
+      <InputOTPSlot index={1} />
+      <InputOTPSlot index={2} />
+      <InputOTPSlot index={3} />
+    </InputOTP>
+  </div>
+  <div className="flex flex-col gap-2">
+    <Label htmlFor="state-error">Error</Label>
+    <InputOTP
+      id="state-error"
+      maxLength={4}
+      defaultValue="1234"
+      invalid
+      aria-describedby="state-error-text"
+    >
+      <InputOTPSlot index={0} />
+      <InputOTPSlot index={1} />
+      <InputOTPSlot index={2} />
+      <InputOTPSlot index={3} />
+    </InputOTP>
+    <div id="state-error-text" className="text-body-sm text-txt-danger">
+      {"The code is wrong. Check it and try again."}
+    </div>
+  </div>
+  <div className="flex flex-col gap-2">
+    <Label htmlFor="state-disabled">Disabled</Label>
+    <InputOTP id="state-disabled" maxLength={4} defaultValue="12" disabled>
+      <InputOTPSlot index={0} />
+      <InputOTPSlot index={1} />
+      <InputOTPSlot index={2} />
+      <InputOTPSlot index={3} />
+    </InputOTP>
+  </div>
+</div>
+
+1. **Default**: Each slot has a border that shows where to type.
+2. **Active**: The slot that takes the next character has a 3px ring, and a blinking caret while it is empty. It moves to the next slot by itself.
+3. **Filled**: Each character is in the middle of its slot, in Medium `heading-md`.
+4. **Error**: Every slot's border turns red, and so does the ring. A message under the field says what is wrong.
+5. **Disabled**: The slots have a grey fill and a faint border.
+
+## Responsive view
+
+The slots are in one row, 6px apart, at every size. On a narrow screen they get narrower so that the row fits.
+
+## Colour
+
+| Part                | Token             |
+| ------------------- | ----------------- |
+| Slot                | `bg-white`        |
+| Border              | `bg-black-500`    |
+| Border, active      | `otl-primary-300` |
+| Ring, active        | `fr-primary`      |
+| Character           | `txt-black-900`   |
+| Border, error       | `bg-danger-600`   |
+| Ring, error         | `fr-danger`       |
+| Slot, disabled      | `bg-washed`       |
+| Border, disabled    | `otl-gray-200`    |
+| Character, disabled | `txt-black-500`   |
+
+## Do
+
+- Say where the code was sent, with most of the address or number hidden, such as "the phone number ending in 4567".
+- Show as many slots as the code has characters.
+- Give a way to ask for a new code, and say when the old one expires.
+- Say what is wrong when a code doesn't work: that it is wrong, or that it has expired.
+- Let the phone fill in the code from the message, and let people paste it.
+
+## Don't
+
+- Don't use one for a password. Use a [Password input](/docs/design/password-input).
+- Don't use one for a date or a time. Use a [Date field](/docs/design/date-field) or a [Time field](/docs/design/time-field).
+- Don't use one for a number that people know, such as a MyKad number. Use a [Text input](/docs/design/text-input).
+- Don't hide the characters. People need to check them against the message.

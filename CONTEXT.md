@@ -93,7 +93,7 @@ A thing both the design guideline and the component library define, with differe
 _Avoid_: Conflict, discrepancy, mismatch
 
 **Deliberate divergence**:
-A divergence the project has decided to keep, usually because the guideline's value fails an accessibility requirement (e.g. the opaque focus ring). Any other divergence is still open to being closed.
+A divergence the project has decided to keep, usually because the guideline's value fails an accessibility requirement (e.g. the border on an unchecked checkbox). Any other divergence is still open to being closed.
 _Avoid_: Exception, accepted gap, won't fix
 
 **Gap**:

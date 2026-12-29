@@ -376,7 +376,7 @@ export default {
     description: "AI MYDS adalah alat yang membantu anda menjana komponen dan reka bentuk MYDS.",
   },
   splask: {
-    description: "SPLaSK adalah alat ujian kebolehcapaian untuk laman web kerajaan Malaysia.",
+    description: "SPLaSK ialah sistem Jabatan Digital Negara (JDN) untuk memantau laman web dan servis kerajaan.",
   },
   storybook: {
     description: "Storybook adalah persekitaran pembangunan UI untuk komponen MYDS.",

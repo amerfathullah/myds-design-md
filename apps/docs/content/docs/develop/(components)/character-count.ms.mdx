@@ -1,0 +1,164 @@
+---
+title: Penghitung aksara
+description: Ruang teks yang memberitahu pengguna berapa aksara yang tinggal.
+---
+
+import { Quicklinks } from "@/components/quicklinks";
+import { TypeTable } from "fumadocs-ui/components/type-table";
+import { Tab, Tabs } from "fumadocs-ui/components/tabs";
+import { CharacterCount } from "@amerfathullah/myds-react/character-count";
+import { Label } from "@amerfathullah/myds-react/label";
+import { CharacterCountLabelsExample } from "./character-count.client";
+
+<Tabs items={["Pratonton", "Kod"]}>
+  <Tab value="Pratonton" className="not-prose flex justify-center">
+    <div className="flex w-full max-w-md flex-col gap-1.5">
+      <Label htmlFor="feedback">Maklum balas anda</Label>
+      <CharacterCount id="feedback" name="feedback" limit={200} />
+    </div>
+  </Tab>
+  <Tab value="Kod">
+
+```tsx
+import { CharacterCount } from "@amerfathullah/myds-react/character-count";
+import { Label } from "@amerfathullah/myds-react/label";
+
+<div className="flex w-full max-w-md flex-col gap-1.5">
+  <Label htmlFor="feedback">Maklum balas anda</Label>
+  <CharacterCount id="feedback" name="feedback" limit={200} />
+</div>;
+```
+
+  </Tab>
+</Tabs>
+
+<Quicklinks
+  links={{
+    source:
+      "https://github.com/amerfathullah/myds-design-md/blob/main/packages/react/src/components/character-count.tsx",
+  }}
+/>
+
+## Penggunaan
+
+```ts copy title="Import"
+import { CharacterCount } from "@amerfathullah/myds-react/character-count";
+import { Label } from "@amerfathullah/myds-react/label";
+```
+
+```tsx copy title="Anatomi"
+export default () => (
+  <>
+    <Label htmlFor="feedback">Your feedback</Label>
+    <CharacterCount id="feedback" limit={200} />
+  </>
+);
+```
+
+Ia ialah [`TextArea`](/docs/develop/text-area) dengan kiraan di bawahnya. Pengguna boleh menaip atau menampal melebihi had, supaya tulisan mereka tidak terpotong, dan kiraan memberitahu berapa banyak lebihannya. Pelayar tidak menghantar borang selagi teks melebihi had.
+
+Kiraan itu menerangkan medan kepada pembaca skrin, dan dibacakan setelah pengguna berhenti menaip, bukan pada setiap kekunci. Ia mengira seperti `maxLength` pada `<textarea>`, jadi satu emoji dikira 2 atau lebih. Semak panjangnya pada pelayan anda juga.
+
+## Contoh
+
+### Hampir dan melebihi had
+
+Kiraan menjadi amaran apabila tinggal 10 aksara. Ubah dengan `warnAt`. Apabila melebihi had, ia menjadi ralat dan medan tidak sah.
+
+<Tabs items={["Pratonton", "Kod"]}>
+  <Tab value="Pratonton" className="not-prose flex justify-center">
+    <div className="flex w-full max-w-md flex-col gap-6">
+      <CharacterCount
+        aria-label="Hampir had"
+        limit={30}
+        defaultValue="Saya perlu bantuan borang."
+      />
+      <CharacterCount
+        aria-label="Melebihi had"
+        limit={20}
+        defaultValue="Saya perlu bantuan borang."
+      />
+    </div>
+  </Tab>
+  <Tab value="Kod">
+
+```tsx
+import { CharacterCount } from "@amerfathullah/myds-react/character-count";
+
+<div className="flex w-full max-w-md flex-col gap-6">
+  <CharacterCount
+    aria-label="Hampir had"
+    limit={30}
+    defaultValue="Saya perlu bantuan borang."
+  />
+  <CharacterCount
+    aria-label="Melebihi had"
+    limit={20}
+    defaultValue="Saya perlu bantuan borang."
+  />
+</div>;
+```
+
+  </Tab>
+</Tabs>
+
+### Dalam bahasa laman anda
+
+Setiap teks ialah fungsi bilangan aksara, jadi ia boleh mengikut tatabahasa bahasa anda.
+
+<Tabs items={["Pratonton", "Kod"]}>
+  <Tab value="Pratonton" className="not-prose">
+    <CharacterCountLabelsExample />
+  </Tab>
+  <Tab value="Kod">
+
+```tsx
+import { CharacterCount } from "@amerfathullah/myds-react/character-count";
+
+<CharacterCount
+  aria-label="Maklum balas"
+  limit={200}
+  remainingLabel={(count) => `Tinggal ${count} aksara`}
+  nearLabel={(count) => `Hanya tinggal ${count} aksara`}
+  overLabel={(count) => `Terlebih ${count} aksara`}
+/>;
+```
+
+  </Tab>
+</Tabs>
+
+## Props
+
+### CharacterCount
+
+Ia juga menerima [prop `TextArea`](/docs/develop/text-area), kecuali `maxLength`. `className` menggayakan kotak di sekeliling medan dan kiraan, dan `ref` ialah `<textarea>`.
+
+<TypeTable
+  type={{
+    limit: {
+      description: "Bilangan aksara paling banyak yang diterima. Wajib.",
+      type: "number",
+    },
+    warnAt: {
+      description: "Baki aksara apabila kiraan menjadi amaran",
+      type: "number",
+      default: "10",
+    },
+    remainingLabel: {
+      description: "Teks kiraan semasa masih ada ruang",
+      type: "(count: number) => string",
+      default: "${count} characters remaining",
+    },
+    nearLabel: {
+      description: "Teksnya dari `warnAt` aksara hingga habis",
+      type: "(count: number) => string",
+      default: "${count} characters left",
+    },
+    overLabel: {
+      description:
+        "Teksnya apabila melebihi had, daripada bilangan aksara yang terlebih",
+      type: "(count: number) => string",
+      default: "-${count} characters over the limit",
+    },
+  }}
+/>

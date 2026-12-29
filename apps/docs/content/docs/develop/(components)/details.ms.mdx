@@ -1,0 +1,139 @@
+---
+title: Butiran
+description: Teks yang dibuka oleh pengguna apabila mereka memerlukannya.
+---
+
+import { Quicklinks } from "@/components/quicklinks";
+import { TypeTable } from "fumadocs-ui/components/type-table";
+import { Tab, Tabs } from "fumadocs-ui/components/tabs";
+import {
+  Details,
+  DetailsContent,
+  DetailsTrigger,
+} from "@amerfathullah/myds-react/details";
+
+<Tabs items={["Pratonton", "Kod"]}>
+  <Tab value="Pratonton" className="not-prose">
+    <Details>
+      <DetailsTrigger>Apakah Sistem Reka Bentuk, dan mengapa kita memerlukannya?</DetailsTrigger>
+      <DetailsContent>
+        {"Sistem Reka Bentuk ialah set komponen dan garis panduan yang boleh diguna semula, supaya reka bentuk dan pembangunan produk konsisten dan cekap."}
+      </DetailsContent>
+    </Details>
+  </Tab>
+  <Tab value="Kod">
+
+```tsx
+import {
+  Details,
+  DetailsContent,
+  DetailsTrigger,
+} from "@amerfathullah/myds-react/details";
+
+<Details>
+  <DetailsTrigger>
+    Apakah Sistem Reka Bentuk, dan mengapa kita memerlukannya?
+  </DetailsTrigger>
+  <DetailsContent>
+    Sistem Reka Bentuk ialah set komponen dan garis panduan yang boleh diguna
+    semula, supaya reka bentuk dan pembangunan produk konsisten dan cekap.
+  </DetailsContent>
+</Details>;
+```
+
+  </Tab>
+</Tabs>
+
+<Quicklinks
+  links={{
+    source:
+      "https://github.com/amerfathullah/myds-design-md/blob/main/packages/react/src/components/details.tsx",
+  }}
+/>
+
+## Penggunaan
+
+```ts copy title="Import"
+import {
+  Details,
+  DetailsContent,
+  DetailsTrigger,
+} from "@amerfathullah/myds-react/details";
+```
+
+```tsx copy title="Anatomi"
+export default () => (
+  <Details>
+    <DetailsTrigger />
+    <DetailsContent />
+  </Details>
+);
+```
+
+Ia ialah `<details>` pelayar sendiri, jadi ia tidak memerlukan skrip, berfungsi sebelum halaman memuatkan skripnya, dan terbuka apabila carian dalam halaman pelayar menemui teks di dalamnya.
+
+### Details atau Accordion?
+
+- Gunakan **Details** untuk satu penerangan pendek di sebelah perkara yang diterangkan, seperti "Apakah nombor MyKad?" di bawah medan.
+- Gunakan [**Accordion**](/docs/develop/accordion) untuk senarai bahagian, seperti soalan lazim.
+
+Jangan sembunyikan perkara yang perlu dibaca oleh semua orang.
+
+## Contoh
+
+### Terbuka pada mulanya
+
+Hantar `open` untuk memaparkan kandungan dari awal.
+
+<Tabs items={["Pratonton", "Kod"]}>
+  <Tab value="Pratonton" className="not-prose">
+    <Details open>
+      <DetailsTrigger>Apakah nombor MyKad?</DetailsTrigger>
+      <DetailsContent>
+        {"12 digit di bahagian hadapan kad pengenalan anda."}
+      </DetailsContent>
+    </Details>
+  </Tab>
+  <Tab value="Kod">
+
+```tsx
+import {
+  Details,
+  DetailsContent,
+  DetailsTrigger,
+} from "@amerfathullah/myds-react/details";
+
+<Details open>
+  <DetailsTrigger>Apakah nombor MyKad?</DetailsTrigger>
+  <DetailsContent>
+    12 digit di bahagian hadapan kad pengenalan anda.
+  </DetailsContent>
+</Details>;
+```
+
+  </Tab>
+</Tabs>
+
+## Props
+
+### Details
+
+Ia menerima semua prop `<details>`. `onToggle` berjalan apabila ia dibuka dan ditutup.
+
+<TypeTable
+  type={{
+    open: {
+      description: "Sama ada ia terbuka",
+      type: "boolean",
+      default: "false",
+    },
+  }}
+/>
+
+### DetailsTrigger
+
+Ia menerima semua prop `<summary>`. Seluruh baris membuka dan menutup kandungan.
+
+### DetailsContent
+
+Ia menerima semua prop `<div>`.

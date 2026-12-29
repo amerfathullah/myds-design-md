@@ -1,0 +1,403 @@
+---
+title: File upload
+description: Lets people choose files to send, and lists the ones they chose.
+---
+
+import { Quicklinks } from "@/components/quicklinks";
+import { TypeTable } from "fumadocs-ui/components/type-table";
+import { Tab, Tabs } from "fumadocs-ui/components/tabs";
+import {
+  FilePreview,
+  FileUpload,
+  FileUploadDescription,
+  FileUploadHeader,
+  FileUploadList,
+  FileUploadTitle,
+  FileUploadTrigger,
+} from "@amerfathullah/myds-react/file-upload";
+import { FileUploadErrorExample } from "./file-upload.client";
+
+<Tabs items={["Preview", "Code"]}>
+  <Tab value="Preview" className="not-prose">
+    <FileUpload name="documents" accept=".jpg,.png,.pdf" maxSize={25 * 1024 * 1024} multiple>
+      <FileUploadHeader>
+        <FileUploadTitle>Upload required documents</FileUploadTitle>
+        <FileUploadDescription>
+          <p>File types: JPG, PNG &amp; PDF</p>
+          <p>Max file size: 25MB</p>
+        </FileUploadDescription>
+        <FileUploadTrigger />
+      </FileUploadHeader>
+      <FileUploadList />
+    </FileUpload>
+  </Tab>
+  <Tab value="Code">
+
+```tsx
+import {
+  FileUpload,
+  FileUploadDescription,
+  FileUploadHeader,
+  FileUploadList,
+  FileUploadTitle,
+  FileUploadTrigger,
+} from "@amerfathullah/myds-react/file-upload";
+
+<FileUpload
+  name="documents"
+  accept=".jpg,.png,.pdf"
+  maxSize={25 * 1024 * 1024}
+  multiple
+>
+  <FileUploadHeader>
+    <FileUploadTitle>Upload required documents</FileUploadTitle>
+    <FileUploadDescription>
+      <p>File types: JPG, PNG &amp; PDF</p>
+      <p>Max file size: 25MB</p>
+    </FileUploadDescription>
+    <FileUploadTrigger />
+  </FileUploadHeader>
+  <FileUploadList />
+</FileUpload>;
+```
+
+  </Tab>
+</Tabs>
+
+<Quicklinks
+  links={{
+    source:
+      "https://github.com/amerfathullah/myds-design-md/blob/main/packages/react/src/components/file-upload.tsx",
+  }}
+/>
+
+## Usage
+
+```ts copy title="Import"
+import {
+  FilePreview,
+  FileUpload,
+  FileUploadDescription,
+  FileUploadError,
+  FileUploadHeader,
+  FileUploadList,
+  FileUploadTitle,
+  FileUploadTrigger,
+} from "@amerfathullah/myds-react/file-upload";
+```
+
+```tsx copy title="Anatomy"
+export default () => (
+  <FileUpload>
+    <FileUploadHeader>
+      <FileUploadTitle />
+      <FileUploadDescription />
+      <FileUploadTrigger />
+    </FileUploadHeader>
+    <FileUploadError />
+    <FileUploadList />
+  </FileUpload>
+);
+```
+
+`FileUpload` holds the files. With a `name`, a form submits them as an `<input type="file">` does. `FileUploadTitle` names the whole group, and the description and the error describe its button.
+
+It checks each file against `accept` and `maxSize` as it's picked, since the browser's file picker lets people past `accept`. Anyone can get past both, so check the files again on your server.
+
+## Examples
+
+### Errors
+
+`onReject` gives you the files that weren't taken, each with the reason: `"type"` or `"size"`. Render a `FileUploadError` with what the person can do about it, and take it away at the next change.
+
+<Tabs items={["Preview", "Code"]}>
+  <Tab value="Preview" className="not-prose">
+    <FileUploadErrorExample lang="eng" />
+  </Tab>
+  <Tab value="Code">
+
+```tsx
+import { useState } from "react";
+import {
+  FileUpload,
+  FileUploadDescription,
+  FileUploadError,
+  FileUploadHeader,
+  FileUploadList,
+  FileUploadTitle,
+  FileUploadTrigger,
+} from "@amerfathullah/myds-react/file-upload";
+
+const [error, setError] = useState("");
+
+<FileUpload
+  accept=".pdf"
+  maxSize={1024 * 1024}
+  onValueChange={() => setError("")}
+  onReject={([{ reason }]) =>
+    setError(
+      reason === "size"
+        ? "Choose a file smaller than 1MB."
+        : "Choose a PDF file.",
+    )
+  }
+>
+  <FileUploadHeader>
+    <FileUploadTitle>Upload your payslip</FileUploadTitle>
+    <FileUploadDescription>
+      <p>File type: PDF</p>
+      <p>Max file size: 1MB</p>
+    </FileUploadDescription>
+    <FileUploadTrigger />
+  </FileUploadHeader>
+  {error && <FileUploadError>{error}</FileUploadError>}
+  <FileUploadList />
+</FileUpload>;
+```
+
+  </Tab>
+</Tabs>
+
+### Upload as they're picked
+
+To send each file straight away, hold the files yourself with `value` and `onValueChange`, and give `FileUploadList` a function that renders each one. Show it with `loading` until your server has it.
+
+```tsx
+<FileUpload value={files} onValueChange={upload} multiple>
+  <FileUploadHeader>
+    <FileUploadTitle>Upload required documents</FileUploadTitle>
+    <FileUploadTrigger />
+  </FileUploadHeader>
+  <FileUploadList>
+    {(file, remove) => (
+      <FilePreview
+        file={file}
+        loading={sending.includes(file)}
+        onRemove={remove}
+      />
+    )}
+  </FileUploadList>
+</FileUpload>
+```
+
+### Previously uploaded
+
+A second `FileUploadList` with children of its own can list what your server already has. Its `label` is shown over it, under a divider. A `disabled` preview can't be removed.
+
+<Tabs items={["Preview", "Code"]}>
+  <Tab value="Preview" className="not-prose">
+    <FileUpload multiple>
+      <FileUploadHeader>
+        <FileUploadTitle>Upload required documents</FileUploadTitle>
+        <FileUploadTrigger />
+      </FileUploadHeader>
+      <FileUploadList />
+      <FileUploadList label="Previously uploaded">
+        <FilePreview name="Payslip.pdf" size="1.2 MB" />
+        <FilePreview name="Application form.docx" size="80 KB" disabled />
+        <FilePreview name="Photo.jpeg" loading />
+      </FileUploadList>
+    </FileUpload>
+  </Tab>
+  <Tab value="Code">
+
+```tsx
+import {
+  FilePreview,
+  FileUpload,
+  FileUploadHeader,
+  FileUploadList,
+  FileUploadTitle,
+  FileUploadTrigger,
+} from "@amerfathullah/myds-react/file-upload";
+
+<FileUpload multiple>
+  <FileUploadHeader>
+    <FileUploadTitle>Upload required documents</FileUploadTitle>
+    <FileUploadTrigger />
+  </FileUploadHeader>
+  <FileUploadList />
+  <FileUploadList label="Previously uploaded">
+    <FilePreview name="Payslip.pdf" size="1.2 MB" />
+    <FilePreview name="Application form.docx" size="80 KB" disabled />
+    <FilePreview name="Photo.jpeg" loading />
+  </FileUploadList>
+</FileUpload>;
+```
+
+  </Tab>
+</Tabs>
+
+### Disabled
+
+Set `disabled` to stop people adding or removing files. A form doesn't submit the files then.
+
+<Tabs items={["Preview", "Code"]}>
+  <Tab value="Preview" className="not-prose">
+    <FileUpload disabled>
+      <FileUploadHeader>
+        <FileUploadTitle>Upload required documents</FileUploadTitle>
+        <FileUploadDescription>Uploads open on 1 March</FileUploadDescription>
+        <FileUploadTrigger />
+      </FileUploadHeader>
+    </FileUpload>
+  </Tab>
+  <Tab value="Code">
+
+```tsx
+import {
+  FileUpload,
+  FileUploadDescription,
+  FileUploadHeader,
+  FileUploadTitle,
+  FileUploadTrigger,
+} from "@amerfathullah/myds-react/file-upload";
+
+<FileUpload disabled>
+  <FileUploadHeader>
+    <FileUploadTitle>Upload required documents</FileUploadTitle>
+    <FileUploadDescription>Uploads open on 1 March</FileUploadDescription>
+    <FileUploadTrigger />
+  </FileUploadHeader>
+</FileUpload>;
+```
+
+  </Tab>
+</Tabs>
+
+## Props
+
+### FileUpload
+
+It also accepts every `<div>` prop.
+
+<TypeTable
+  type={{
+    value: {
+      description: "The files (controlled)",
+      type: "File[]",
+    },
+    defaultValue: {
+      description: "The files it starts with (uncontrolled)",
+      type: "File[]",
+    },
+    onValueChange: {
+      description: "Called with every file as one is added or removed",
+      type: "(files: File[]) => void",
+    },
+    onReject: {
+      description:
+        "Called with the files that weren't taken, each with its reason",
+      type: '(rejections: { file: File; reason: "type" | "size" }[]) => void',
+    },
+    accept: {
+      description: "The types it takes, as an `<input>`'s `accept`",
+      type: "string",
+    },
+    maxSize: {
+      description: "The most bytes a file can have",
+      type: "number",
+    },
+    multiple: {
+      description:
+        "Takes many files. Without it, a new file replaces the last.",
+      type: "boolean",
+      default: "false",
+    },
+    name: {
+      description: "The name a form submits the files under",
+      type: "string",
+    },
+    required: {
+      description: "A form can't be submitted without a file",
+      type: "boolean",
+      default: "false",
+    },
+    disabled: {
+      description: "Stops files being added or removed",
+      type: "boolean",
+      default: "false",
+    },
+  }}
+/>
+
+### FileUploadTrigger
+
+It accepts [`Button`'s props](/docs/develop/button). Its text is "Upload" by default.
+
+### FileUploadList
+
+It also accepts every `<ul>` prop. With nothing to list, it renders nothing.
+
+<TypeTable
+  type={{
+    children: {
+      description:
+        "What to list. Without it, a FilePreview of each file the FileUpload holds.",
+      type: "ReactNode | ((file: File, remove: () => void) => ReactNode)",
+    },
+    label: {
+      description: "Text over the list, under a divider",
+      type: "ReactNode",
+    },
+  }}
+/>
+
+### FilePreview
+
+It also accepts every `<div>` prop.
+
+<TypeTable
+  type={{
+    file: {
+      description:
+        "A file from the person's device, which gives its name, size and picture",
+      type: "File",
+    },
+    name: {
+      description:
+        "The file's name with its extension, for one you have no `File` of",
+      type: "string",
+    },
+    size: {
+      description: "Its size in bytes, or as text",
+      type: "number | string",
+    },
+    src: {
+      description:
+        "The address of a thumbnail, in place of the icon of its type",
+      type: "string",
+    },
+    onRemove: {
+      description:
+        "Adds the remove button. Remove the preview in it; focus moves to the next control.",
+      type: "() => void",
+    },
+    removeLabel: {
+      description:
+        "The remove button's tooltip, and with the file's name, its accessible name",
+      type: "string",
+      default: '"Remove file"',
+    },
+    loading: {
+      description:
+        "Shows a spinner and `loadingLabel` in place of the file's details",
+      type: "boolean",
+      default: "false",
+    },
+    loadingLabel: {
+      description: "What it says while it loads",
+      type: "ReactNode",
+      default: '"Uploading…"',
+    },
+    disabled: {
+      description: "Dims it and takes its remove button away",
+      type: "boolean",
+      default: "false",
+    },
+  }}
+/>
+
+### Other parts
+
+`FileUploadHeader` and `FileUploadDescription` accept every `<div>` prop, and `FileUploadTitle` and `FileUploadError` every `<p>` prop.

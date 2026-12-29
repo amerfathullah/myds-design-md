@@ -1,0 +1,303 @@
+---
+title: Combobox
+description: A select whose menu has a search field, for a list that is too long to scan.
+---
+
+import { Quicklinks } from "@/components/quicklinks";
+import { TypeTable } from "fumadocs-ui/components/type-table";
+import { Tab, Tabs } from "fumadocs-ui/components/tabs";
+import { Combobox } from "@amerfathullah/myds-react/combobox";
+import { Label } from "@amerfathullah/myds-react/label";
+import { states } from "./combobox.client";
+
+<Tabs items={["Preview", "Code"]}>
+  <Tab value="Preview" className="not-prose flex justify-center">
+    <div className="flex flex-col items-start gap-1.5">
+      <Label htmlFor="state" size="small">State</Label>
+      <Combobox id="state" options={states} placeholder="Select a state" />
+    </div>
+  </Tab>
+  <Tab value="Code">
+
+```tsx
+import { Combobox } from "@amerfathullah/myds-react/combobox";
+import { Label } from "@amerfathullah/myds-react/label";
+
+const states = [
+  { value: "jhr", label: "Johor" },
+  { value: "kdh", label: "Kedah" },
+  { value: "ktn", label: "Kelantan" },
+  { value: "mlk", label: "Melaka" },
+  { value: "nsn", label: "Negeri Sembilan" },
+  { value: "phg", label: "Pahang" },
+];
+
+<div className="flex flex-col items-start gap-1.5">
+  <Label htmlFor="state" size="small">
+    State
+  </Label>
+  <Combobox id="state" options={states} placeholder="Select a state" />
+</div>;
+```
+
+  </Tab>
+</Tabs>
+
+<Quicklinks
+  links={{
+    source:
+      "https://github.com/amerfathullah/myds-design-md/blob/main/packages/react/src/components/combobox.tsx",
+  }}
+/>
+
+## Usage
+
+```ts copy title="Import"
+import { Combobox } from "@amerfathullah/myds-react/combobox";
+import { Label } from "@amerfathullah/myds-react/label";
+```
+
+```tsx copy title="Anatomy"
+export default () => (
+  <>
+    <Label htmlFor="state">State</Label>
+    <Combobox id="state" options={options} />
+  </>
+);
+```
+
+Focus goes to the search field as the menu opens. The arrow keys move through the options from there, Enter picks one, Escape closes the menu, and Tab reaches the menu's other controls. The search ignores capital letters and accents.
+
+### Combobox or Select?
+
+- Use a [**Select**](/docs/develop/select) for a short list that people can read through, about 10 options or fewer.
+- Use a **Combobox** for a longer one, or when people pick many options and need to clear them.
+
+## Examples
+
+### Multiple
+
+With `multiple`, the menu stays open while people pick, the button shows how many they picked, and a button at the bottom of the menu clears them.
+
+<Tabs items={["Preview", "Code"]}>
+  <Tab value="Preview" className="not-prose flex justify-center">
+    <Combobox
+      multiple
+      label="States"
+      options={states}
+      defaultValue={["jhr", "kdh"]}
+    />
+  </Tab>
+  <Tab value="Code">
+
+```tsx
+import { Combobox } from "@amerfathullah/myds-react/combobox";
+
+const states = [
+  { value: "jhr", label: "Johor" },
+  { value: "kdh", label: "Kedah" },
+  { value: "ktn", label: "Kelantan" },
+  { value: "mlk", label: "Melaka" },
+  { value: "nsn", label: "Negeri Sembilan" },
+  { value: "phg", label: "Pahang" },
+];
+
+<Combobox
+  multiple
+  label="States"
+  options={states}
+  defaultValue={["jhr", "kdh"]}
+/>;
+```
+
+  </Tab>
+</Tabs>
+
+### Tags, with the search field at the bottom
+
+`tags` shows the picked options in the search field, each with a button that removes it. Backspace in an empty field removes the last one. `searchPosition` puts the field over or under the options.
+
+<Tabs items={["Preview", "Code"]}>
+  <Tab value="Preview" className="not-prose flex justify-center">
+    <Combobox
+      multiple
+      tags
+      searchPosition="bottom"
+      label="States"
+      options={states}
+      defaultValue={["mlk"]}
+    />
+  </Tab>
+  <Tab value="Code">
+
+```tsx
+import { Combobox } from "@amerfathullah/myds-react/combobox";
+
+const states = [
+  { value: "jhr", label: "Johor" },
+  { value: "kdh", label: "Kedah" },
+  { value: "ktn", label: "Kelantan" },
+  { value: "mlk", label: "Melaka" },
+  { value: "nsn", label: "Negeri Sembilan" },
+  { value: "phg", label: "Pahang" },
+];
+
+<Combobox
+  multiple
+  tags
+  searchPosition="bottom"
+  label="States"
+  options={states}
+  defaultValue={["mlk"]}
+/>;
+```
+
+  </Tab>
+</Tabs>
+
+### Groups, descriptions and disabled options
+
+Options with the same `group` follow each other under its heading.
+
+<Tabs items={["Preview", "Code"]}>
+  <Tab value="Preview" className="not-prose flex justify-center">
+    <Combobox
+      aria-label="Office"
+      placeholder="Select an office"
+      options={[
+        { value: "ipoh", label: "Ipoh", group: "Perak", description: "3 counters" },
+        { value: "taiping", label: "Taiping", group: "Perak", disabled: true },
+        { value: "klang", label: "Klang", group: "Selangor" },
+      ]}
+    />
+  </Tab>
+  <Tab value="Code">
+
+```tsx
+import { Combobox } from "@amerfathullah/myds-react/combobox";
+
+<Combobox
+  aria-label="Office"
+  placeholder="Select an office"
+  options={[
+    { value: "ipoh", label: "Ipoh", group: "Perak", description: "3 counters" },
+    { value: "taiping", label: "Taiping", group: "Perak", disabled: true },
+    { value: "klang", label: "Klang", group: "Selangor" },
+  ]}
+/>;
+```
+
+  </Tab>
+</Tabs>
+
+### In a form
+
+With a `name`, a form submits the value, once for each picked option when it's `multiple`. With `required`, the form isn't submitted while nothing is picked.
+
+## Props
+
+### Combobox
+
+It also accepts every `<button>` prop, except `type`. Its `ref` is the button that opens the menu.
+
+<TypeTable
+  type={{
+    options: {
+      description: "What people can pick. Required.",
+      type: "ComboboxOption[]",
+      typeDescription:
+        "{ value: string; label: string; description?: string; group?: string; disabled?: boolean }[]",
+    },
+    multiple: {
+      description: "Lets people pick many options",
+      type: "boolean",
+      default: "false",
+    },
+    value: {
+      description:
+        "The picked option's value, or an array with `multiple` (controlled)",
+      type: "string | string[]",
+    },
+    defaultValue: {
+      description: "The value it starts with (uncontrolled)",
+      type: "string | string[]",
+    },
+    onValueChange: {
+      description: "Called with the new value",
+      type: "(value: string | string[]) => void",
+    },
+    size: {
+      description: "Size of the button and the menu",
+      type: "enum",
+      typeDescription: "small | medium | large",
+      default: "small",
+    },
+    variant: {
+      description: "Look of the button",
+      type: "enum",
+      typeDescription: "outline | ghost",
+      default: "outline",
+    },
+    label: {
+      description:
+        "Text before the value in the button, such as a filter's name",
+      type: "ReactNode",
+    },
+    placeholder: {
+      description: "Text in the button while nothing is picked",
+      type: "ReactNode",
+    },
+    searchPosition: {
+      description: "Which side of the options the search field is on",
+      type: "enum",
+      typeDescription: "top | bottom",
+      default: "top",
+    },
+    searchLabel: {
+      description: "The search field's accessible name and placeholder",
+      type: "string",
+      default: '"Search"',
+    },
+    noResultsLabel: {
+      description: "Text in place of the options when none matches",
+      type: "string",
+      default: '"No results"',
+    },
+    tags: {
+      description:
+        "With `multiple`, shows the picked options in the search field",
+      type: "boolean",
+      default: "false",
+    },
+    clearLabel: {
+      description:
+        "With `multiple`, the text of the button that clears the picked options",
+      type: "string",
+      default: '"Clear"',
+    },
+    removeLabel: {
+      description: "Names a tag's remove button from its option's label",
+      type: "(label: string) => string",
+      default: "Remove ${label}",
+    },
+    open: {
+      description:
+        "Whether the menu is open (controlled). `defaultOpen` and `onOpenChange` go with it.",
+      type: "boolean",
+    },
+    name: {
+      description: "The name a form submits the value under",
+      type: "string",
+    },
+    required: {
+      description: "A form can't be submitted while nothing is picked",
+      type: "boolean",
+      default: "false",
+    },
+    disabled: {
+      description: "Disables the button",
+      type: "boolean",
+      default: "false",
+    },
+  }}
+/>

@@ -1,0 +1,244 @@
+---
+title: Editor WYSIWYG
+description: Medan untuk teks dengan tajuk, senarai dan pautan.
+---
+
+import { Quicklinks } from "@/components/quicklinks";
+import { TypeTable } from "fumadocs-ui/components/type-table";
+import { Tab, Tabs } from "fumadocs-ui/components/tabs";
+import { WysiwygEditor } from "@amerfathullah/myds-react/wysiwyg-editor";
+import { Label } from "@amerfathullah/myds-react/label";
+import { WysiwygEditorMalayExample } from "./wysiwyg-editor.client";
+
+<Tabs items={["Pratonton", "Kod"]}>
+  <Tab value="Pratonton" className="not-prose">
+    <div className="flex flex-col gap-1.5">
+      <Label asChild>
+        <span id="announcement">Pengumuman</span>
+      </Label>
+      <WysiwygEditor
+        aria-labelledby="announcement"
+        name="announcement"
+        placeholder="Tulis pengumuman anda"
+      />
+    </div>
+  </Tab>
+  <Tab value="Kod">
+
+```tsx
+import { WysiwygEditor } from "@amerfathullah/myds-react/wysiwyg-editor";
+import { Label } from "@amerfathullah/myds-react/label";
+
+<div className="flex flex-col gap-1.5">
+  <Label asChild>
+    <span id="announcement">Pengumuman</span>
+  </Label>
+  <WysiwygEditor
+    aria-labelledby="announcement"
+    name="announcement"
+    placeholder="Tulis pengumuman anda"
+  />
+</div>;
+```
+
+  </Tab>
+</Tabs>
+
+<Quicklinks
+  links={{
+    source:
+      "https://github.com/amerfathullah/myds-design-md/blob/main/packages/react/src/components/wysiwyg-editor.tsx",
+  }}
+/>
+
+## Penggunaan
+
+```ts copy title="Import"
+import { WysiwygEditor } from "@amerfathullah/myds-react/wysiwyg-editor";
+```
+
+```tsx copy title="Anatomi"
+export default () => <WysiwygEditor aria-label="Announcement" />;
+```
+
+Nilainya ialah HTML, dan editor kosong ialah `""`. HTML itu hanya mengandungi perenggan, tajuk, senarai, pautan, baris baharu, tebal, condong, garis bawah dan garis lorek. Apa-apa lain yang diberikan atau ditampal akan dibuang, termasuk skrip.
+
+**Bersihkan HTML pada pelayan anda juga.** Sesiapa boleh menghantar borang anda tanpa menggunakan editor. Kemudian paparkannya di dalam elemen dengan kelas `rich-text`, yang memberikan gaya yang sama.
+
+Namakannya dengan `aria-labelledby` atau `aria-label`. `htmlFor` pada `Label` tidak berfungsi, kerana editor bukan kawalan borang.
+
+Ia menggunakan [ProseMirror](https://prosemirror.net), yang dimuatkan hanya oleh halaman yang mengimport editor.
+
+### Papan kekunci
+
+- Ctrl atau ⌘ dengan B, I dan U menjadikan teks tebal, condong dan bergaris bawah, dan dengan K membuat pautan.
+- Ctrl atau ⌘ dengan Z membuat asal, dan dengan Shift dan Z, atau dengan Y, membuat semula.
+- Ctrl atau ⌘ dengan ] dan [ menggerakkan item senarai ke dalam dan ke luar. Tab sentiasa keluar daripada editor.
+- Bar alat ialah satu hentian bagi Tab. Kekunci anak panah, Home dan End bergerak di dalamnya.
+
+## Contoh
+
+### Dengan nilai
+
+Hantar `defaultValue`, atau pegang HTML sendiri dengan `value` dan `onValueChange`.
+
+<Tabs items={["Pratonton", "Kod"]}>
+  <Tab value="Pratonton" className="not-prose">
+    <WysiwygEditor
+      aria-label="Surat"
+      defaultValue={`<h2>Waktu pejabat</h2><p>Kami dibuka dari <strong>8 pagi</strong>. <a href="https://www.malaysia.gov.my">Cari pejabat</a>.</p>`}
+    />
+  </Tab>
+  <Tab value="Kod">
+
+```tsx
+import { WysiwygEditor } from "@amerfathullah/myds-react/wysiwyg-editor";
+
+<WysiwygEditor
+  aria-label="Surat"
+  defaultValue={`<h2>Waktu pejabat</h2><p>Kami dibuka dari <strong>8 pagi</strong>. <a href="https://www.malaysia.gov.my">Cari pejabat</a>.</p>`}
+/>;
+```
+
+  </Tab>
+</Tabs>
+
+### Tidak sah dan dilumpuhkan
+
+Tetapkan `invalid`, dan nyatakan masalahnya di bawah editor. Tetapkan `disabled` untuk menghalang pengguna mengubah teks.
+
+<Tabs items={["Pratonton", "Kod"]}>
+  <Tab value="Pratonton" className="not-prose">
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-1.5">
+        <WysiwygEditor
+          aria-label="Surat tidak sah"
+          aria-describedby="letter-error"
+          invalid
+        />
+        <p id="letter-error" className="text-body-sm text-txt-danger">
+          {"Tulis surat anda"}
+        </p>
+      </div>
+      <WysiwygEditor
+        aria-label="Surat dilumpuhkan"
+        defaultValue="<p>Surat ini telah dihantar.</p>"
+        disabled
+      />
+    </div>
+  </Tab>
+  <Tab value="Kod">
+
+```tsx
+import { WysiwygEditor } from "@amerfathullah/myds-react/wysiwyg-editor";
+
+<div className="flex flex-col gap-6">
+  <div className="flex flex-col gap-1.5">
+    <WysiwygEditor
+      aria-label="Surat tidak sah"
+      aria-describedby="letter-error"
+      invalid
+    />
+    <p id="letter-error" className="text-body-sm text-txt-danger">
+      Tulis surat anda
+    </p>
+  </div>
+  <WysiwygEditor
+    aria-label="Surat dilumpuhkan"
+    defaultValue="<p>Surat ini telah dihantar.</p>"
+    disabled
+  />
+</div>;
+```
+
+  </Tab>
+</Tabs>
+
+### Dalam bahasa laman anda
+
+`labels` menggantikan teks kawalan. Teks yang tidak diberikan kekal dalam bahasa Inggeris.
+
+<Tabs items={["Pratonton", "Kod"]}>
+  <Tab value="Pratonton" className="not-prose">
+    <WysiwygEditorMalayExample />
+  </Tab>
+  <Tab value="Kod">
+
+```tsx
+import { WysiwygEditor } from "@amerfathullah/myds-react/wysiwyg-editor";
+
+<WysiwygEditor
+  aria-label="Pengumuman"
+  labels={{
+    toolbar: "Pemformatan",
+    style: "Gaya teks",
+    paragraph: "Perenggan",
+    heading: (level) => `Tajuk ${level}`,
+    bold: "Tebal",
+    italic: "Condong",
+    underline: "Garis bawah",
+    strikethrough: "Garis lorek",
+    numberedList: "Senarai bernombor",
+    bulletedList: "Senarai berbulet",
+    link: "Pautan",
+    undo: "Buat asal",
+    redo: "Buat semula",
+    more: "Lagi",
+    linkAddress: "Alamat pautan",
+    linkInvalid: "Masukkan alamat web, seperti https://www.malaysia.gov.my",
+    saveLink: "Simpan pautan",
+    cancelLink: "Batal",
+    editLink: "Edit pautan",
+    removeLink: "Buang pautan",
+  }}
+/>;
+```
+
+  </Tab>
+</Tabs>
+
+## Props
+
+### WysiwygEditor
+
+Ia juga menerima semua prop `<div>`. `id` dan prop `aria-*` yang menamakan dan menerangkan medan pergi ke elemen tempat teks ditaip, iaitu `ref`.
+
+<TypeTable
+  type={{
+    value: {
+      description: "Teks sebagai HTML (terkawal)",
+      type: "string",
+    },
+    defaultValue: {
+      description: "HTML permulaan (tidak terkawal)",
+      type: "string",
+      default: '""',
+    },
+    onValueChange: {
+      description: "Dipanggil dengan HTML apabila ia berubah",
+      type: "(html: string) => void",
+    },
+    placeholder: {
+      description: "Teks dalam editor semasa kosong",
+      type: "string",
+    },
+    labels: {
+      description: "Teks kawalannya",
+      type: "Partial<WysiwygEditorLabels>",
+    },
+    name: {
+      description: "Nama HTML dalam borang yang dihantar",
+      type: "string",
+    },
+    invalid: {
+      description: "Memaparkan gaya ralat, dan menetapkan `aria-invalid`",
+      type: "boolean",
+      default: "false",
+    },
+    disabled: {
+      description: "Menghalang teks diubah",
+      type: "boolean",
+      default: "false",
+    },
+  }}
+/>

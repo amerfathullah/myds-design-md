@@ -1,0 +1,402 @@
+---
+title: Muat naik fail
+description: Membolehkan pengguna memilih fail untuk dihantar, dan menyenaraikan fail yang dipilih.
+---
+
+import { Quicklinks } from "@/components/quicklinks";
+import { TypeTable } from "fumadocs-ui/components/type-table";
+import { Tab, Tabs } from "fumadocs-ui/components/tabs";
+import {
+  FilePreview,
+  FileUpload,
+  FileUploadDescription,
+  FileUploadHeader,
+  FileUploadList,
+  FileUploadTitle,
+  FileUploadTrigger,
+} from "@amerfathullah/myds-react/file-upload";
+import { FileUploadErrorExample } from "./file-upload.client";
+
+<Tabs items={["Pratonton", "Kod"]}>
+  <Tab value="Pratonton" className="not-prose">
+    <FileUpload name="documents" accept=".jpg,.png,.pdf" maxSize={25 * 1024 * 1024} multiple>
+      <FileUploadHeader>
+        <FileUploadTitle>Muat naik dokumen yang diperlukan</FileUploadTitle>
+        <FileUploadDescription>
+          <p>Jenis fail: JPG, PNG &amp; PDF</p>
+          <p>Saiz fail maksimum: 25MB</p>
+        </FileUploadDescription>
+        <FileUploadTrigger>Muat naik</FileUploadTrigger>
+      </FileUploadHeader>
+      <FileUploadList />
+    </FileUpload>
+  </Tab>
+  <Tab value="Kod">
+
+```tsx
+import {
+  FileUpload,
+  FileUploadDescription,
+  FileUploadHeader,
+  FileUploadList,
+  FileUploadTitle,
+  FileUploadTrigger,
+} from "@amerfathullah/myds-react/file-upload";
+
+<FileUpload
+  name="documents"
+  accept=".jpg,.png,.pdf"
+  maxSize={25 * 1024 * 1024}
+  multiple
+>
+  <FileUploadHeader>
+    <FileUploadTitle>Muat naik dokumen yang diperlukan</FileUploadTitle>
+    <FileUploadDescription>
+      <p>Jenis fail: JPG, PNG &amp; PDF</p>
+      <p>Saiz fail maksimum: 25MB</p>
+    </FileUploadDescription>
+    <FileUploadTrigger>Muat naik</FileUploadTrigger>
+  </FileUploadHeader>
+  <FileUploadList />
+</FileUpload>;
+```
+
+  </Tab>
+</Tabs>
+
+<Quicklinks
+  links={{
+    source:
+      "https://github.com/amerfathullah/myds-design-md/blob/main/packages/react/src/components/file-upload.tsx",
+  }}
+/>
+
+## Penggunaan
+
+```ts copy title="Import"
+import {
+  FilePreview,
+  FileUpload,
+  FileUploadDescription,
+  FileUploadError,
+  FileUploadHeader,
+  FileUploadList,
+  FileUploadTitle,
+  FileUploadTrigger,
+} from "@amerfathullah/myds-react/file-upload";
+```
+
+```tsx copy title="Anatomi"
+export default () => (
+  <FileUpload>
+    <FileUploadHeader>
+      <FileUploadTitle />
+      <FileUploadDescription />
+      <FileUploadTrigger />
+    </FileUploadHeader>
+    <FileUploadError />
+    <FileUploadList />
+  </FileUpload>
+);
+```
+
+`FileUpload` memegang fail. Dengan `name`, borang menghantarnya seperti `<input type="file">`. `FileUploadTitle` menamakan seluruh kumpulan, dan keterangan serta ralat menerangkan butangnya.
+
+Ia menyemak setiap fail dengan `accept` dan `maxSize` semasa fail dipilih, kerana pemilih fail pelayar membenarkan fail di luar `accept`. Sesiapa boleh memintas kedua-duanya, jadi semak fail sekali lagi pada pelayan anda.
+
+## Contoh
+
+### Ralat
+
+`onReject` memberikan fail yang tidak diterima, setiap satu dengan sebabnya: `"type"` atau `"size"`. Paparkan `FileUploadError` dengan tindakan yang boleh diambil oleh pengguna, dan buang ralat itu pada perubahan seterusnya.
+
+<Tabs items={["Pratonton", "Kod"]}>
+  <Tab value="Pratonton" className="not-prose">
+    <FileUploadErrorExample lang="bm" />
+  </Tab>
+  <Tab value="Kod">
+
+```tsx
+import { useState } from "react";
+import {
+  FileUpload,
+  FileUploadDescription,
+  FileUploadError,
+  FileUploadHeader,
+  FileUploadList,
+  FileUploadTitle,
+  FileUploadTrigger,
+} from "@amerfathullah/myds-react/file-upload";
+
+const [error, setError] = useState("");
+
+<FileUpload
+  accept=".pdf"
+  maxSize={1024 * 1024}
+  onValueChange={() => setError("")}
+  onReject={([{ reason }]) =>
+    setError(
+      reason === "size"
+        ? "Pilih fail yang lebih kecil daripada 1MB."
+        : "Pilih fail PDF.",
+    )
+  }
+>
+  <FileUploadHeader>
+    <FileUploadTitle>Muat naik slip gaji anda</FileUploadTitle>
+    <FileUploadDescription>
+      <p>Jenis fail: PDF</p>
+      <p>Saiz fail maksimum: 1MB</p>
+    </FileUploadDescription>
+    <FileUploadTrigger>Muat naik</FileUploadTrigger>
+  </FileUploadHeader>
+  {error && <FileUploadError>{error}</FileUploadError>}
+  <FileUploadList />
+</FileUpload>;
+```
+
+  </Tab>
+</Tabs>
+
+### Muat naik sebaik dipilih
+
+Untuk menghantar setiap fail serta-merta, pegang fail sendiri dengan `value` dan `onValueChange`, dan berikan `FileUploadList` satu fungsi yang memaparkan setiap fail. Paparkannya dengan `loading` sehingga pelayan anda menerimanya.
+
+```tsx
+<FileUpload value={files} onValueChange={upload} multiple>
+  <FileUploadHeader>
+    <FileUploadTitle>Muat naik dokumen yang diperlukan</FileUploadTitle>
+    <FileUploadTrigger>Muat naik</FileUploadTrigger>
+  </FileUploadHeader>
+  <FileUploadList>
+    {(file, remove) => (
+      <FilePreview
+        file={file}
+        loading={sending.includes(file)}
+        onRemove={remove}
+      />
+    )}
+  </FileUploadList>
+</FileUpload>
+```
+
+### Dimuat naik sebelum ini
+
+`FileUploadList` kedua dengan children sendiri boleh menyenaraikan fail yang sudah ada pada pelayan anda. `label` dipaparkan di atasnya, di bawah garis pemisah. Pratonton yang `disabled` tidak boleh dibuang.
+
+<Tabs items={["Pratonton", "Kod"]}>
+  <Tab value="Pratonton" className="not-prose">
+    <FileUpload multiple>
+      <FileUploadHeader>
+        <FileUploadTitle>Muat naik dokumen yang diperlukan</FileUploadTitle>
+        <FileUploadTrigger>Muat naik</FileUploadTrigger>
+      </FileUploadHeader>
+      <FileUploadList />
+      <FileUploadList label="Dimuat naik sebelum ini">
+        <FilePreview name="Slip gaji.pdf" size="1.2 MB" />
+        <FilePreview name="Borang permohonan.docx" size="80 KB" disabled />
+        <FilePreview name="Gambar.jpeg" loading loadingLabel="Memuat naik…" />
+      </FileUploadList>
+    </FileUpload>
+  </Tab>
+  <Tab value="Kod">
+
+```tsx
+import {
+  FilePreview,
+  FileUpload,
+  FileUploadHeader,
+  FileUploadList,
+  FileUploadTitle,
+  FileUploadTrigger,
+} from "@amerfathullah/myds-react/file-upload";
+
+<FileUpload multiple>
+  <FileUploadHeader>
+    <FileUploadTitle>Muat naik dokumen yang diperlukan</FileUploadTitle>
+    <FileUploadTrigger>Muat naik</FileUploadTrigger>
+  </FileUploadHeader>
+  <FileUploadList />
+  <FileUploadList label="Dimuat naik sebelum ini">
+    <FilePreview name="Slip gaji.pdf" size="1.2 MB" />
+    <FilePreview name="Borang permohonan.docx" size="80 KB" disabled />
+    <FilePreview name="Gambar.jpeg" loading loadingLabel="Memuat naik…" />
+  </FileUploadList>
+</FileUpload>;
+```
+
+  </Tab>
+</Tabs>
+
+### Dilumpuhkan
+
+Tetapkan `disabled` untuk menghalang pengguna menambah atau membuang fail. Borang tidak menghantar fail semasa itu.
+
+<Tabs items={["Pratonton", "Kod"]}>
+  <Tab value="Pratonton" className="not-prose">
+    <FileUpload disabled>
+      <FileUploadHeader>
+        <FileUploadTitle>Muat naik dokumen yang diperlukan</FileUploadTitle>
+        <FileUploadDescription>Muat naik dibuka pada 1 Mac</FileUploadDescription>
+        <FileUploadTrigger>Muat naik</FileUploadTrigger>
+      </FileUploadHeader>
+    </FileUpload>
+  </Tab>
+  <Tab value="Kod">
+
+```tsx
+import {
+  FileUpload,
+  FileUploadDescription,
+  FileUploadHeader,
+  FileUploadTitle,
+  FileUploadTrigger,
+} from "@amerfathullah/myds-react/file-upload";
+
+<FileUpload disabled>
+  <FileUploadHeader>
+    <FileUploadTitle>Muat naik dokumen yang diperlukan</FileUploadTitle>
+    <FileUploadDescription>Muat naik dibuka pada 1 Mac</FileUploadDescription>
+    <FileUploadTrigger>Muat naik</FileUploadTrigger>
+  </FileUploadHeader>
+</FileUpload>;
+```
+
+  </Tab>
+</Tabs>
+
+## Props
+
+### FileUpload
+
+Ia juga menerima semua prop `<div>`.
+
+<TypeTable
+  type={{
+    value: {
+      description: "Fail (terkawal)",
+      type: "File[]",
+    },
+    defaultValue: {
+      description: "Fail permulaan (tidak terkawal)",
+      type: "File[]",
+    },
+    onValueChange: {
+      description:
+        "Dipanggil dengan semua fail apabila satu ditambah atau dibuang",
+      type: "(files: File[]) => void",
+    },
+    onReject: {
+      description:
+        "Dipanggil dengan fail yang tidak diterima, setiap satu dengan sebabnya",
+      type: '(rejections: { file: File; reason: "type" | "size" }[]) => void',
+    },
+    accept: {
+      description: "Jenis yang diterima, seperti `accept` pada `<input>`",
+      type: "string",
+    },
+    maxSize: {
+      description: "Bilangan bait paling banyak bagi satu fail",
+      type: "number",
+    },
+    multiple: {
+      description:
+        "Menerima banyak fail. Tanpanya, fail baharu menggantikan yang lama.",
+      type: "boolean",
+      default: "false",
+    },
+    name: {
+      description: "Nama fail dalam borang yang dihantar",
+      type: "string",
+    },
+    required: {
+      description: "Borang tidak boleh dihantar tanpa fail",
+      type: "boolean",
+      default: "false",
+    },
+    disabled: {
+      description: "Menghalang fail ditambah atau dibuang",
+      type: "boolean",
+      default: "false",
+    },
+  }}
+/>
+
+### FileUploadTrigger
+
+Ia menerima [prop `Button`](/docs/develop/button). Teksnya "Upload" secara lalai.
+
+### FileUploadList
+
+Ia juga menerima semua prop `<ul>`. Tanpa apa-apa untuk disenaraikan, ia tidak memaparkan apa-apa.
+
+<TypeTable
+  type={{
+    children: {
+      description:
+        "Apa yang disenaraikan. Tanpanya, FilePreview bagi setiap fail yang dipegang oleh FileUpload.",
+      type: "ReactNode | ((file: File, remove: () => void) => ReactNode)",
+    },
+    label: {
+      description: "Teks di atas senarai, di bawah garis pemisah",
+      type: "ReactNode",
+    },
+  }}
+/>
+
+### FilePreview
+
+Ia juga menerima semua prop `<div>`.
+
+<TypeTable
+  type={{
+    file: {
+      description:
+        "Fail daripada peranti pengguna, yang memberikan nama, saiz dan gambarnya",
+      type: "File",
+    },
+    name: {
+      description: "Nama fail dengan sambungannya, bagi fail tanpa `File`",
+      type: "string",
+    },
+    size: {
+      description: "Saiznya dalam bait, atau sebagai teks",
+      type: "number | string",
+    },
+    src: {
+      description: "Alamat gambar kecil, menggantikan ikon jenisnya",
+      type: "string",
+    },
+    onRemove: {
+      description:
+        "Menambah butang buang. Buang pratonton di dalamnya; fokus beralih ke kawalan seterusnya.",
+      type: "() => void",
+    },
+    removeLabel: {
+      description:
+        "Tooltip butang buang, dan bersama nama fail, nama boleh aksesnya",
+      type: "string",
+      default: '"Remove file"',
+    },
+    loading: {
+      description:
+        "Memaparkan spinner dan `loadingLabel` menggantikan butiran fail",
+      type: "boolean",
+      default: "false",
+    },
+    loadingLabel: {
+      description: "Teks semasa memuat naik",
+      type: "ReactNode",
+      default: '"Uploading…"',
+    },
+    disabled: {
+      description: "Memalapkannya dan membuang butang buang",
+      type: "boolean",
+      default: "false",
+    },
+  }}
+/>
+
+### Bahagian lain
+
+`FileUploadHeader` dan `FileUploadDescription` menerima semua prop `<div>`, dan `FileUploadTitle` dan `FileUploadError` semua prop `<p>`.

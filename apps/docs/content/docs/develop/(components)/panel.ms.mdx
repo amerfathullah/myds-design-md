@@ -1,0 +1,238 @@
+---
+title: Panel
+description: Kotak berwarna untuk satu perkara utama pada halaman, seperti permohonan telah diterima.
+---
+
+import { Quicklinks } from "@/components/quicklinks";
+import { TypeTable } from "fumadocs-ui/components/type-table";
+import { Tab, Tabs } from "fumadocs-ui/components/tabs";
+import {
+  Panel,
+  PanelContent,
+  PanelDetail,
+  PanelIcon,
+  PanelLabel,
+  PanelTitle,
+} from "@amerfathullah/myds-react/panel";
+import { CheckCircleIcon } from "@amerfathullah/myds-react/icon";
+
+<Tabs items={["Pratonton", "Kod"]}>
+  <Tab value="Pratonton" className="not-prose">
+    <Panel variant="success">
+      <PanelIcon>
+        <CheckCircleIcon />
+      </PanelIcon>
+      <PanelTitle>Permohonan diterima</PanelTitle>
+      <PanelContent>
+        <PanelLabel>Nombor rujukan anda:</PanelLabel>
+        <PanelDetail size="large">HDJ2123F</PanelDetail>
+      </PanelContent>
+    </Panel>
+  </Tab>
+  <Tab value="Kod">
+
+```tsx
+import {
+  Panel,
+  PanelContent,
+  PanelDetail,
+  PanelIcon,
+  PanelLabel,
+  PanelTitle,
+} from "@amerfathullah/myds-react/panel";
+import { CheckCircleIcon } from "@amerfathullah/myds-react/icon";
+
+<Panel variant="success">
+  <PanelIcon>
+    <CheckCircleIcon />
+  </PanelIcon>
+  <PanelTitle>Permohonan diterima</PanelTitle>
+  <PanelContent>
+    <PanelLabel>Nombor rujukan anda:</PanelLabel>
+    <PanelDetail size="large">HDJ2123F</PanelDetail>
+  </PanelContent>
+</Panel>;
+```
+
+  </Tab>
+</Tabs>
+
+<Quicklinks
+  links={{
+    source:
+      "https://github.com/amerfathullah/myds-design-md/blob/main/packages/react/src/components/panel.tsx",
+  }}
+/>
+
+## Penggunaan
+
+```ts copy title="Import"
+import {
+  Panel,
+  PanelContent,
+  PanelDetail,
+  PanelIcon,
+  PanelLabel,
+  PanelTitle,
+} from "@amerfathullah/myds-react/panel";
+```
+
+```tsx copy title="Anatomi"
+export default () => (
+  <Panel>
+    <PanelIcon />
+    <PanelTitle />
+    <PanelContent>
+      <PanelLabel />
+      <PanelDetail />
+    </PanelContent>
+  </Panel>
+);
+```
+
+Gunakan satu sahaja pada halaman, di bahagian atas, apabila sesuatu telah selesai: permohonan dihantar, bayaran diterima, tempahan dibuat. Untuk mesej di dalam halaman, gunakan [`Callout`](/docs/develop/callout).
+
+`PanelTitle` ialah `<h2>`. Apabila ia tajuk utama halaman, hantar `<h1>` dengan `asChild`. Warna sahaja tidak memberitahu semua orang apa yang berlaku, jadi nyatakannya dalam tajuk.
+
+## Contoh
+
+### Varian
+
+`info` (lalai), `success`, `warning` dan `danger`. Warnanya sama dalam kedua-dua tema.
+
+<Tabs items={["Pratonton", "Kod"]}>
+  <Tab value="Pratonton" className="not-prose">
+    <div className="flex flex-col gap-4">
+      <Panel>
+        <PanelTitle>Permohonan dibuka pada 1 Mac</PanelTitle>
+      </Panel>
+      <Panel variant="success">
+        <PanelTitle>Bayaran diterima</PanelTitle>
+      </Panel>
+      <Panel variant="warning">
+        <PanelTitle>Permohonan anda belum lengkap</PanelTitle>
+      </Panel>
+      <Panel variant="danger">
+        <PanelTitle>Bayaran gagal</PanelTitle>
+      </Panel>
+    </div>
+  </Tab>
+  <Tab value="Kod">
+
+```tsx
+import { Panel, PanelTitle } from "@amerfathullah/myds-react/panel";
+
+<div className="flex flex-col gap-4">
+  <Panel>
+    <PanelTitle>Permohonan dibuka pada 1 Mac</PanelTitle>
+  </Panel>
+  <Panel variant="success">
+    <PanelTitle>Bayaran diterima</PanelTitle>
+  </Panel>
+  <Panel variant="warning">
+    <PanelTitle>Permohonan anda belum lengkap</PanelTitle>
+  </Panel>
+  <Panel variant="danger">
+    <PanelTitle>Bayaran gagal</PanelTitle>
+  </Panel>
+</div>;
+```
+
+  </Tab>
+</Tabs>
+
+### Sebagai tajuk utama halaman
+
+Hantar `<h1>` dengan `asChild`. Rupanya kekal sebagai tajuk panel.
+
+<Tabs items={["Pratonton", "Kod"]}>
+  <Tab value="Pratonton" className="not-prose">
+    <Panel>
+      <PanelTitle asChild>
+        <h4>Janji temu anda telah ditempah</h4>
+      </PanelTitle>
+      <PanelContent>
+        <PanelLabel>Tarikh dan masa:</PanelLabel>
+        <PanelDetail>3 Mac 2027, 10:00 pagi</PanelDetail>
+      </PanelContent>
+    </Panel>
+  </Tab>
+  <Tab value="Kod">
+
+```tsx
+import {
+  Panel,
+  PanelContent,
+  PanelDetail,
+  PanelLabel,
+  PanelTitle,
+} from "@amerfathullah/myds-react/panel";
+
+<Panel>
+  <PanelTitle asChild>
+    <h1>Janji temu anda telah ditempah</h1>
+  </PanelTitle>
+  <PanelContent>
+    <PanelLabel>Tarikh dan masa:</PanelLabel>
+    <PanelDetail>3 Mac 2027, 10:00 pagi</PanelDetail>
+  </PanelContent>
+</Panel>;
+```
+
+  </Tab>
+</Tabs>
+
+## Props
+
+### Panel
+
+Ia juga menerima semua prop `<div>`.
+
+<TypeTable
+  type={{
+    variant: {
+      description: "Jenis berita yang disampaikan",
+      type: "enum",
+      typeDescription: "info | success | warning | danger",
+      default: "info",
+    },
+  }}
+/>
+
+### PanelIcon
+
+Child ialah ikon, yang disembunyikan daripada pembaca skrin.
+
+### PanelTitle
+
+Ia juga menerima semua prop `<h2>`.
+
+<TypeTable
+  type={{
+    asChild: {
+      description: "Memaparkan child, seperti `<h1>`, menggantikan `<h2>`",
+      type: "boolean",
+      default: "false",
+    },
+  }}
+/>
+
+### PanelDetail
+
+Ia juga menerima semua prop `<p>`.
+
+<TypeTable
+  type={{
+    size: {
+      description:
+        "`large` untuk nombor yang akan disalin, seperti nombor rujukan",
+      type: "enum",
+      typeDescription: "medium | large",
+      default: "medium",
+    },
+  }}
+/>
+
+### Bahagian lain
+
+`PanelContent` menerima semua prop `<div>`, dan `PanelLabel` semua prop `<p>`.

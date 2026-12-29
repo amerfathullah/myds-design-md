@@ -1,0 +1,239 @@
+---
+title: Panel
+description: A filled box for the one thing a page is there to say, such as that an application was received.
+---
+
+import { Quicklinks } from "@/components/quicklinks";
+import { TypeTable } from "fumadocs-ui/components/type-table";
+import { Tab, Tabs } from "fumadocs-ui/components/tabs";
+import {
+  Panel,
+  PanelContent,
+  PanelDetail,
+  PanelIcon,
+  PanelLabel,
+  PanelTitle,
+} from "@amerfathullah/myds-react/panel";
+import { CheckCircleIcon } from "@amerfathullah/myds-react/icon";
+
+<Tabs items={["Preview", "Code"]}>
+  <Tab value="Preview" className="not-prose">
+    <Panel variant="success">
+      <PanelIcon>
+        <CheckCircleIcon />
+      </PanelIcon>
+      <PanelTitle>Application received</PanelTitle>
+      <PanelContent>
+        <PanelLabel>Your reference number:</PanelLabel>
+        <PanelDetail size="large">HDJ2123F</PanelDetail>
+      </PanelContent>
+    </Panel>
+  </Tab>
+  <Tab value="Code">
+
+```tsx
+import {
+  Panel,
+  PanelContent,
+  PanelDetail,
+  PanelIcon,
+  PanelLabel,
+  PanelTitle,
+} from "@amerfathullah/myds-react/panel";
+import { CheckCircleIcon } from "@amerfathullah/myds-react/icon";
+
+<Panel variant="success">
+  <PanelIcon>
+    <CheckCircleIcon />
+  </PanelIcon>
+  <PanelTitle>Application received</PanelTitle>
+  <PanelContent>
+    <PanelLabel>Your reference number:</PanelLabel>
+    <PanelDetail size="large">HDJ2123F</PanelDetail>
+  </PanelContent>
+</Panel>;
+```
+
+  </Tab>
+</Tabs>
+
+<Quicklinks
+  links={{
+    source:
+      "https://github.com/amerfathullah/myds-design-md/blob/main/packages/react/src/components/panel.tsx",
+  }}
+/>
+
+## Usage
+
+```ts copy title="Import"
+import {
+  Panel,
+  PanelContent,
+  PanelDetail,
+  PanelIcon,
+  PanelLabel,
+  PanelTitle,
+} from "@amerfathullah/myds-react/panel";
+```
+
+```tsx copy title="Anatomy"
+export default () => (
+  <Panel>
+    <PanelIcon />
+    <PanelTitle />
+    <PanelContent>
+      <PanelLabel />
+      <PanelDetail />
+    </PanelContent>
+  </Panel>
+);
+```
+
+Use one on a page, at the top, once something has finished: an application sent, a payment taken, a booking made. For a message inside a page, use a [`Callout`](/docs/develop/callout).
+
+`PanelTitle` is an `<h2>`. When it's the page's main heading, pass an `<h1>` with `asChild`. The colour alone doesn't tell everyone what happened, so say it in the title.
+
+## Examples
+
+### Variants
+
+`info` (default), `success`, `warning` and `danger`. Their colours are the same in both themes.
+
+<Tabs items={["Preview", "Code"]}>
+  <Tab value="Preview" className="not-prose">
+    <div className="flex flex-col gap-4">
+      <Panel>
+        <PanelTitle>Applications open on 1 March</PanelTitle>
+      </Panel>
+      <Panel variant="success">
+        <PanelTitle>Payment received</PanelTitle>
+      </Panel>
+      <Panel variant="warning">
+        <PanelTitle>Your application is not complete</PanelTitle>
+      </Panel>
+      <Panel variant="danger">
+        <PanelTitle>Payment failed</PanelTitle>
+      </Panel>
+    </div>
+  </Tab>
+  <Tab value="Code">
+
+```tsx
+import { Panel, PanelTitle } from "@amerfathullah/myds-react/panel";
+
+<div className="flex flex-col gap-4">
+  <Panel>
+    <PanelTitle>Applications open on 1 March</PanelTitle>
+  </Panel>
+  <Panel variant="success">
+    <PanelTitle>Payment received</PanelTitle>
+  </Panel>
+  <Panel variant="warning">
+    <PanelTitle>Your application is not complete</PanelTitle>
+  </Panel>
+  <Panel variant="danger">
+    <PanelTitle>Payment failed</PanelTitle>
+  </Panel>
+</div>;
+```
+
+  </Tab>
+</Tabs>
+
+### As the page's main heading
+
+Pass an `<h1>` with `asChild`. It keeps the title's look.
+
+<Tabs items={["Preview", "Code"]}>
+  <Tab value="Preview" className="not-prose">
+    <Panel>
+      <PanelTitle asChild>
+        <h4>Your appointment is booked</h4>
+      </PanelTitle>
+      <PanelContent>
+        <PanelLabel>Date and time:</PanelLabel>
+        <PanelDetail>3 March 2027, 10:00 AM</PanelDetail>
+      </PanelContent>
+    </Panel>
+  </Tab>
+  <Tab value="Code">
+
+```tsx
+import {
+  Panel,
+  PanelContent,
+  PanelDetail,
+  PanelLabel,
+  PanelTitle,
+} from "@amerfathullah/myds-react/panel";
+
+<Panel>
+  <PanelTitle asChild>
+    <h1>Your appointment is booked</h1>
+  </PanelTitle>
+  <PanelContent>
+    <PanelLabel>Date and time:</PanelLabel>
+    <PanelDetail>3 March 2027, 10:00 AM</PanelDetail>
+  </PanelContent>
+</Panel>;
+```
+
+  </Tab>
+</Tabs>
+
+## Props
+
+### Panel
+
+It also accepts every `<div>` prop.
+
+<TypeTable
+  type={{
+    variant: {
+      description: "What kind of news it is",
+      type: "enum",
+      typeDescription: "info | success | warning | danger",
+      default: "info",
+    },
+  }}
+/>
+
+### PanelIcon
+
+Its child is the icon, which it hides from screen readers.
+
+### PanelTitle
+
+It also accepts every `<h2>` prop.
+
+<TypeTable
+  type={{
+    asChild: {
+      description:
+        "Renders its child, such as an `<h1>`, in place of the `<h2>`",
+      type: "boolean",
+      default: "false",
+    },
+  }}
+/>
+
+### PanelDetail
+
+It also accepts every `<p>` prop.
+
+<TypeTable
+  type={{
+    size: {
+      description:
+        "`large` is for a number people write down, such as a reference number",
+      type: "enum",
+      typeDescription: "medium | large",
+      default: "medium",
+    },
+  }}
+/>
+
+### Other parts
+
+`PanelContent` accepts every `<div>` prop, and `PanelLabel` every `<p>` prop.

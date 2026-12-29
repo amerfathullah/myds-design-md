@@ -1,0 +1,165 @@
+---
+title: Character count
+description: A text area that tells people how many characters they have left.
+---
+
+import { Quicklinks } from "@/components/quicklinks";
+import { TypeTable } from "fumadocs-ui/components/type-table";
+import { Tab, Tabs } from "fumadocs-ui/components/tabs";
+import { CharacterCount } from "@amerfathullah/myds-react/character-count";
+import { Label } from "@amerfathullah/myds-react/label";
+import { CharacterCountLabelsExample } from "./character-count.client";
+
+<Tabs items={["Preview", "Code"]}>
+  <Tab value="Preview" className="not-prose flex justify-center">
+    <div className="flex w-full max-w-md flex-col gap-1.5">
+      <Label htmlFor="feedback">Your feedback</Label>
+      <CharacterCount id="feedback" name="feedback" limit={200} />
+    </div>
+  </Tab>
+  <Tab value="Code">
+
+```tsx
+import { CharacterCount } from "@amerfathullah/myds-react/character-count";
+import { Label } from "@amerfathullah/myds-react/label";
+
+<div className="flex w-full max-w-md flex-col gap-1.5">
+  <Label htmlFor="feedback">Your feedback</Label>
+  <CharacterCount id="feedback" name="feedback" limit={200} />
+</div>;
+```
+
+  </Tab>
+</Tabs>
+
+<Quicklinks
+  links={{
+    source:
+      "https://github.com/amerfathullah/myds-design-md/blob/main/packages/react/src/components/character-count.tsx",
+  }}
+/>
+
+## Usage
+
+```ts copy title="Import"
+import { CharacterCount } from "@amerfathullah/myds-react/character-count";
+import { Label } from "@amerfathullah/myds-react/label";
+```
+
+```tsx copy title="Anatomy"
+export default () => (
+  <>
+    <Label htmlFor="feedback">Your feedback</Label>
+    <CharacterCount id="feedback" limit={200} />
+  </>
+);
+```
+
+It's a [`TextArea`](/docs/develop/text-area) with the count under it. People can type or paste past the limit, so that nothing they wrote is cut off, and the count tells them by how much. The browser doesn't submit the form until they are within it.
+
+The count describes the field to screen readers, and is read out once typing stops, not at each key. It counts as a `<textarea>`'s `maxLength` does, so an emoji counts as 2 or more. Check the length on your server too.
+
+## Examples
+
+### Near and over the limit
+
+The count turns to a warning at 10 characters left. Change that with `warnAt`. Over the limit, it's an error and the field is invalid.
+
+<Tabs items={["Preview", "Code"]}>
+  <Tab value="Preview" className="not-prose flex justify-center">
+    <div className="flex w-full max-w-md flex-col gap-6">
+      <CharacterCount
+        aria-label="Near the limit"
+        limit={30}
+        defaultValue="I need help with my form."
+      />
+      <CharacterCount
+        aria-label="Over the limit"
+        limit={20}
+        defaultValue="I need help with my form."
+      />
+    </div>
+  </Tab>
+  <Tab value="Code">
+
+```tsx
+import { CharacterCount } from "@amerfathullah/myds-react/character-count";
+
+<div className="flex w-full max-w-md flex-col gap-6">
+  <CharacterCount
+    aria-label="Near the limit"
+    limit={30}
+    defaultValue="I need help with my form."
+  />
+  <CharacterCount
+    aria-label="Over the limit"
+    limit={20}
+    defaultValue="I need help with my form."
+  />
+</div>;
+```
+
+  </Tab>
+</Tabs>
+
+### In your site's language
+
+Each text is a function of the number of characters, so it can follow your language's grammar.
+
+<Tabs items={["Preview", "Code"]}>
+  <Tab value="Preview" className="not-prose">
+    <CharacterCountLabelsExample />
+  </Tab>
+  <Tab value="Code">
+
+```tsx
+import { CharacterCount } from "@amerfathullah/myds-react/character-count";
+
+<CharacterCount
+  aria-label="Maklum balas"
+  limit={200}
+  remainingLabel={(count) => `Tinggal ${count} aksara`}
+  nearLabel={(count) => `Hanya tinggal ${count} aksara`}
+  overLabel={(count) => `Terlebih ${count} aksara`}
+/>;
+```
+
+  </Tab>
+</Tabs>
+
+## Props
+
+### CharacterCount
+
+It also accepts [`TextArea`'s props](/docs/develop/text-area), except `maxLength`. `className` styles the box around the field and the count, and its `ref` is the `<textarea>`.
+
+<TypeTable
+  type={{
+    limit: {
+      description: "The most characters the field takes. Required.",
+      type: "number",
+    },
+    warnAt: {
+      description:
+        "How many characters are left when the count turns to a warning",
+      type: "number",
+      default: "10",
+    },
+    remainingLabel: {
+      description: "The count's text while there's room",
+      type: "(count: number) => string",
+      default: "${count} characters remaining",
+    },
+    nearLabel: {
+      description: "Its text from `warnAt` characters down to none",
+      type: "(count: number) => string",
+      default: "${count} characters left",
+    },
+    overLabel: {
+      description:
+        "Its text past the limit, from how many characters past it is",
+      type: "(count: number) => string",
+      default: "-${count} characters over the limit",
+    },
+  }}
+/>

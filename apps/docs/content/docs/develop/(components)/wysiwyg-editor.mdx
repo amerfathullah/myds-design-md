@@ -1,0 +1,244 @@
+---
+title: WYSIWYG editor
+description: A field for text with headings, lists and links.
+---
+
+import { Quicklinks } from "@/components/quicklinks";
+import { TypeTable } from "fumadocs-ui/components/type-table";
+import { Tab, Tabs } from "fumadocs-ui/components/tabs";
+import { WysiwygEditor } from "@amerfathullah/myds-react/wysiwyg-editor";
+import { Label } from "@amerfathullah/myds-react/label";
+import { WysiwygEditorMalayExample } from "./wysiwyg-editor.client";
+
+<Tabs items={["Preview", "Code"]}>
+  <Tab value="Preview" className="not-prose">
+    <div className="flex flex-col gap-1.5">
+      <Label asChild>
+        <span id="announcement">Announcement</span>
+      </Label>
+      <WysiwygEditor
+        aria-labelledby="announcement"
+        name="announcement"
+        placeholder="Write your announcement"
+      />
+    </div>
+  </Tab>
+  <Tab value="Code">
+
+```tsx
+import { WysiwygEditor } from "@amerfathullah/myds-react/wysiwyg-editor";
+import { Label } from "@amerfathullah/myds-react/label";
+
+<div className="flex flex-col gap-1.5">
+  <Label asChild>
+    <span id="announcement">Announcement</span>
+  </Label>
+  <WysiwygEditor
+    aria-labelledby="announcement"
+    name="announcement"
+    placeholder="Write your announcement"
+  />
+</div>;
+```
+
+  </Tab>
+</Tabs>
+
+<Quicklinks
+  links={{
+    source:
+      "https://github.com/amerfathullah/myds-design-md/blob/main/packages/react/src/components/wysiwyg-editor.tsx",
+  }}
+/>
+
+## Usage
+
+```ts copy title="Import"
+import { WysiwygEditor } from "@amerfathullah/myds-react/wysiwyg-editor";
+```
+
+```tsx copy title="Anatomy"
+export default () => <WysiwygEditor aria-label="Announcement" />;
+```
+
+Its value is HTML, and an empty one is `""`. The HTML holds only paragraphs, headings, lists, links, line breaks, bold, italic, underline and strikethrough. Anything else in what it's given or pasted is dropped, scripts included.
+
+**Clean the HTML on your server too.** Anyone can send your form without using the editor. Then show it inside an element with the `rich-text` class, which gives it the same styles.
+
+Name it with `aria-labelledby` or `aria-label`. A `Label`'s `htmlFor` doesn't work, because the editor isn't a form control.
+
+It uses [ProseMirror](https://prosemirror.net), which is loaded only by pages that import the editor.
+
+### Keyboard
+
+- Ctrl or ⌘ with B, I and U make text bold, italic and underlined, and with K make a link.
+- Ctrl or ⌘ with Z undoes, and with Shift and Z, or with Y, redoes.
+- Ctrl or ⌘ with ] and [ move a list item in and out. Tab always leaves the editor.
+- The toolbar is one stop for Tab. The arrow keys, Home and End move inside it.
+
+## Examples
+
+### With a value
+
+Pass `defaultValue`, or hold the HTML yourself with `value` and `onValueChange`.
+
+<Tabs items={["Preview", "Code"]}>
+  <Tab value="Preview" className="not-prose">
+    <WysiwygEditor
+      aria-label="Letter"
+      defaultValue={`<h2>Office hours</h2><p>We are open from <strong>8 AM</strong>. <a href="https://www.malaysia.gov.my">Find an office</a>.</p>`}
+    />
+  </Tab>
+  <Tab value="Code">
+
+```tsx
+import { WysiwygEditor } from "@amerfathullah/myds-react/wysiwyg-editor";
+
+<WysiwygEditor
+  aria-label="Letter"
+  defaultValue={`<h2>Office hours</h2><p>We are open from <strong>8 AM</strong>. <a href="https://www.malaysia.gov.my">Find an office</a>.</p>`}
+/>;
+```
+
+  </Tab>
+</Tabs>
+
+### Invalid and disabled
+
+Set `invalid`, and say what's wrong under the editor. Set `disabled` to stop people changing the text.
+
+<Tabs items={["Preview", "Code"]}>
+  <Tab value="Preview" className="not-prose">
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-1.5">
+        <WysiwygEditor
+          aria-label="Invalid letter"
+          aria-describedby="letter-error"
+          invalid
+        />
+        <p id="letter-error" className="text-body-sm text-txt-danger">
+          {"Write your letter"}
+        </p>
+      </div>
+      <WysiwygEditor
+        aria-label="Disabled letter"
+        defaultValue="<p>This letter has been sent.</p>"
+        disabled
+      />
+    </div>
+  </Tab>
+  <Tab value="Code">
+
+```tsx
+import { WysiwygEditor } from "@amerfathullah/myds-react/wysiwyg-editor";
+
+<div className="flex flex-col gap-6">
+  <div className="flex flex-col gap-1.5">
+    <WysiwygEditor
+      aria-label="Invalid letter"
+      aria-describedby="letter-error"
+      invalid
+    />
+    <p id="letter-error" className="text-body-sm text-txt-danger">
+      Write your letter
+    </p>
+  </div>
+  <WysiwygEditor
+    aria-label="Disabled letter"
+    defaultValue="<p>This letter has been sent.</p>"
+    disabled
+  />
+</div>;
+```
+
+  </Tab>
+</Tabs>
+
+### In your site's language
+
+`labels` replaces the controls' text. What you leave out stays in English.
+
+<Tabs items={["Preview", "Code"]}>
+  <Tab value="Preview" className="not-prose">
+    <WysiwygEditorMalayExample />
+  </Tab>
+  <Tab value="Code">
+
+```tsx
+import { WysiwygEditor } from "@amerfathullah/myds-react/wysiwyg-editor";
+
+<WysiwygEditor
+  aria-label="Pengumuman"
+  labels={{
+    toolbar: "Pemformatan",
+    style: "Gaya teks",
+    paragraph: "Perenggan",
+    heading: (level) => `Tajuk ${level}`,
+    bold: "Tebal",
+    italic: "Condong",
+    underline: "Garis bawah",
+    strikethrough: "Garis lorek",
+    numberedList: "Senarai bernombor",
+    bulletedList: "Senarai berbulet",
+    link: "Pautan",
+    undo: "Buat asal",
+    redo: "Buat semula",
+    more: "Lagi",
+    linkAddress: "Alamat pautan",
+    linkInvalid: "Masukkan alamat web, seperti https://www.malaysia.gov.my",
+    saveLink: "Simpan pautan",
+    cancelLink: "Batal",
+    editLink: "Edit pautan",
+    removeLink: "Buang pautan",
+  }}
+/>;
+```
+
+  </Tab>
+</Tabs>
+
+## Props
+
+### WysiwygEditor
+
+It also accepts every `<div>` prop. `id` and the `aria-*` props that name and describe a field go to the element the text is typed in, which is its `ref`.
+
+<TypeTable
+  type={{
+    value: {
+      description: "The text as HTML (controlled)",
+      type: "string",
+    },
+    defaultValue: {
+      description: "The HTML it starts with (uncontrolled)",
+      type: "string",
+      default: '""',
+    },
+    onValueChange: {
+      description: "Called with the HTML as it changes",
+      type: "(html: string) => void",
+    },
+    placeholder: {
+      description: "Text in the editor while it's empty",
+      type: "string",
+    },
+    labels: {
+      description: "The text of its controls",
+      type: "Partial<WysiwygEditorLabels>",
+    },
+    name: {
+      description: "The name a form submits the HTML under",
+      type: "string",
+    },
+    invalid: {
+      description: "Shows the error styling, and sets `aria-invalid`",
+      type: "boolean",
+      default: "false",
+    },
+    disabled: {
+      description: "Stops the text being changed",
+      type: "boolean",
+      default: "false",
+    },
+  }}
+/>

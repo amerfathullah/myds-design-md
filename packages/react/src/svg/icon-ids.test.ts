@@ -24,12 +24,7 @@ declare global {
 }
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
-// The deprecated Jata Negara keeps its source's fixed ids until the next major
-// deletes it (ADR-0007, #140)
-const sharingIds = ["JataNegaraIcon"];
-
 const exported = Object.entries(icons as Record<string, Icon>);
-const checked = exported.filter(([name]) => !sharingIds.includes(name));
 
 /** Two copies of the icon, side by side */
 const twoCopies = (icon: Icon) =>
@@ -104,7 +99,7 @@ afterEach(async () => {
   expect(document.body.innerHTML).toBe("");
 });
 
-describe.each(checked)("two copies of %s", (_, icon) => {
+describe.each(exported)("two copies of %s", (_, icon) => {
   test("refer to no id in common, rendered on the page", async () => {
     const copies = await renderOnPage(icon);
 
@@ -150,7 +145,7 @@ describe.each(checked)("two copies of %s", (_, icon) => {
 
 test("some icons refer to their own ids, so the checks above check something", async () => {
   const referring = [];
-  for (const [name, icon] of checked) {
+  for (const [name, icon] of exported) {
     const [copy] = await renderOnPage(icon);
     if (references(copy!).length) referring.push(name);
   }
@@ -164,12 +159,3 @@ test("some icons refer to their own ids, so the checks above check something", a
     ]),
   );
 });
-
-test.each(sharingIds)(
-  "%s still shares its ids, the one exception, until the next major deletes it",
-  async (name) => {
-    const icon = (icons as Record<string, Icon>)[name]!;
-
-    expect(sharedReferences(await renderOnPage(icon))).not.toEqual([]);
-  },
-);

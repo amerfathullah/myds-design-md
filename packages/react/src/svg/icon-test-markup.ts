@@ -11,9 +11,8 @@ import { createElement, type FunctionComponent, type SVGProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 /**
- * An icon component, as `@amerfathullah/myds-react/icon` types its deprecated
- * national marks. Each icon it exports is a forwardRef component, which
- * assigns to this type too.
+ * An icon component. Each icon that `@amerfathullah/myds-react/icon` exports is
+ * a forwardRef component, which assigns to this type.
  */
 export type Icon = FunctionComponent<SVGProps<SVGSVGElement>>;
 

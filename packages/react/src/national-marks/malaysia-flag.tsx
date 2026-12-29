@@ -8,9 +8,7 @@ import {
 
 /**
  * The Malaysia flag, 32×16 in full colour. It's a national mark, not an icon,
- * so no public entry exports it except `@amerfathullah/myds-react/icon`, as
- * the deprecated `MalaysiaFlagIcon`, until the next major (ADR-0007). The
- * Masthead shows it.
+ * so it's private to the Masthead, and no public entry exports it (ADR-0007).
  */
 export const MalaysiaFlag: ForwardRefExoticComponent<SVGProps<SVGSVGElement>> =
   /* @__PURE__ */ Object.assign(

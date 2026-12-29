@@ -4,9 +4,7 @@
 // `<svg>`, so it works on React 18 too, as the icons' type says (#215). That
 // includes a ref a component attaches, such as ButtonIcon's through Radix
 // Slot, or a Radix trigger's with `asChild`, which anchors a tooltip to the
-// icon. The deprecated national marks are the marks' own components, so a
-// ref works on them too. It sits outside the icon directory, which the icon
-// generator rewrites.
+// icon. It sits outside the icon directory, which the icon generator rewrites.
 import { createElement, type Ref } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
@@ -15,7 +13,6 @@ import {
   type RefCase,
 } from "../components/forwarded-ref-tests";
 import * as icons from "../icons";
-import { marks } from "../national-marks/national-marks-test-cases";
 
 declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean;
@@ -40,25 +37,15 @@ afterEach(() => {
   expect(document.body.innerHTML).toBe("");
 });
 
-// A deprecated national mark is the mark's own component, so React's tools
-// name it after the mark: `JataNegaraIcon` is `JataNegara`
-const markNames: Record<string, string> = Object.fromEntries(
-  marks.map(({ iconExport, privateName }) => [iconExport, privateName]),
-);
-
 const exported = Object.entries(icons);
 
-test("checks every export of the entry, the national marks among them", () => {
-  expect(exported.length).toBeGreaterThan(marks.length);
-  expect(exported.map(([name]) => name)).toEqual(
-    expect.arrayContaining(Object.keys(markNames)),
-  );
+test("checks every export of the entry", () => {
+  expect(exported.length).toBeGreaterThan(200);
 });
 
 describeForwardedRefs(
   exported.map(([name, icon]): RefCase => ({
     name,
-    displayName: markNames[name],
     part: icon,
     element: "`<svg>`",
     render: (ref) => createElement(icon, { ref: ref as Ref<SVGSVGElement> }),

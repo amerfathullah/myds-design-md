@@ -1,19 +1,23 @@
-// The built package's national marks, loaded by Node through the `import` and
-// the `require` condition, and resolved by TypeScript as a consumer of each
-// condition resolves them. `@amerfathullah/myds-react/icon` still exports
-// both, deprecated, until the next major (ADR-0007). No other entry exports
-// either. It needs `pnpm build` first, and fails, rather than skips, without
-// it.
+// The built package, loaded by Node through the `import` and the `require`
+// condition, and resolved by TypeScript as a consumer of each condition
+// resolves it. No entry exports a national mark, and the build holds no Jata
+// Negara (ADR-0007). The Masthead shows the flag. It needs `pnpm build` first,
+// and fails, rather than skips, without it.
 /// <reference types="node" />
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
 import { describe, expect, test } from "vitest";
 
-import { marks, mastheadFlagProps } from "./national-marks-test-cases";
+import { MalaysiaFlag } from "./malaysia-flag";
+import {
+  jataNegaraPattern,
+  markNames,
+  mastheadFlagProps,
+} from "./national-marks-test-cases";
 
 const root = resolve(__dirname, "../..");
 const pkg = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8")) as {
@@ -25,28 +29,17 @@ const entries = Object.keys(pkg.exports).map((key) =>
   key.replace(/^\./, pkg.name),
 );
 
-const propSets = [{}, { className: "h-8 w-auto" }, mastheadFlagProps];
-const iconExports = marks.map(({ iconExport }) => iconExport);
-
 // A Node program that loads every entry through the `import` or `require`
 // condition. It prints the file `/icon` resolved to, each entry's export
-// names, the markup of each mark for each set of props, and the markup of the
-// Masthead's header.
+// names, and the markup of the Masthead's header.
 const program = (load: string, resolveEntry: string) => `
   ${load}
-  const iconExports = ${JSON.stringify(iconExports)};
-  const propSets = ${JSON.stringify(propSets)};
-  const iconModule = modules[${JSON.stringify(iconEntry)}];
   const { MastheadHeader } = modules[${JSON.stringify(`${pkg.name}/masthead`)}];
   console.log(JSON.stringify({
     file: ${resolveEntry}(${JSON.stringify(iconEntry)}),
     names: Object.fromEntries(
       Object.entries(modules).map(([entry, module]) => [entry, Object.keys(module)]),
     ),
-    markup: Object.fromEntries(iconExports.map((name) => [
-      name,
-      propSets.map((props) => renderToStaticMarkup(createElement(iconModule[name], props))),
-    ])),
     masthead: renderToStaticMarkup(
       createElement(MastheadHeader, null, "An official website"),
     ),
@@ -80,13 +73,11 @@ function load(condition: keyof typeof programs) {
       "--eval",
       programs[condition],
     ],
-    // The Jata Negara alone renders about 600 KB of markup.
-    { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
+    { cwd: root, encoding: "utf8" },
   );
   return JSON.parse(output) as {
     file: string;
     names: Record<string, string[]>;
-    markup: Record<string, string[]>;
     masthead: string;
   };
 }
@@ -128,22 +119,7 @@ function declarations(condition: "import" | "require") {
     const source = program.getSourceFile(files[entry] as string);
     const module = source && checker.getSymbolAtLocation(source);
     if (!module) throw new Error(`${entry} declares no module`);
-    return checker.getExportsOfModule(module).map((symbol) => {
-      const target =
-        symbol.flags & ts.SymbolFlags.Alias
-          ? checker.getAliasedSymbol(symbol)
-          : symbol;
-      return {
-        name: symbol.name,
-        deprecated: target
-          .getJsDocTags(checker)
-          .filter((tag) => tag.name === "deprecated")
-          .map((tag) =>
-            ts.displayPartsToString(tag.text).replace(/\s+/g, " ").trim(),
-          ),
-        type: checker.typeToString(checker.getTypeOfSymbol(target)),
-      };
-    });
+    return checker.getExportsOfModule(module).map(({ name }) => name);
   };
   return { files, exportsOf };
 }
@@ -154,75 +130,43 @@ describe.each([
 ] as const)("the built package, through `%s`", (condition, file, typesFile) => {
   const built = load(condition);
   const types = declarations(condition);
-  const iconTypes = types.exportsOf(iconEntry);
 
   test("resolves `/icon` to the built entry for that condition", () => {
     expect(built.file).toMatch(file);
     expect(types.files[iconEntry]).toMatch(typesFile);
   });
 
-  test("`/icon` exports 220 names, both marks among them", () => {
-    const names = built.names[iconEntry];
-    expect(names).toHaveLength(220);
-    expect(names).toEqual(expect.arrayContaining(iconExports));
-    expect(iconTypes.map(({ name }) => name).sort()).toEqual(
-      [...(names ?? [])].sort(),
+  test("`/icon` exports 218 names", () => {
+    const names = built.names[iconEntry] ?? [];
+    expect(names).toHaveLength(218);
+    expect(types.exportsOf(iconEntry).sort()).toEqual([...names].sort());
+  });
+
+  test.each(entries)("%s exports no national mark", (entry) => {
+    const names = [...(built.names[entry] ?? []), ...types.exportsOf(entry)];
+    expect(names).not.toEqual([]);
+    expect(names.filter((name) => markNames.includes(name))).toEqual([]);
+  });
+
+  test("the Masthead's header shows the flag", () => {
+    expect(built.masthead).toContain(
+      renderToStaticMarkup(createElement(MalaysiaFlag, mastheadFlagProps)),
     );
   });
+});
 
-  test.each(marks)(
-    "`/icon` renders $iconExport as the mark's own component does",
-    ({ iconExport, component }) => {
-      expect(built.markup[iconExport]).toEqual(
-        propSets.map((props) =>
-          renderToStaticMarkup(createElement(component, props)),
-        ),
-      );
-    },
-  );
-
-  test.each(marks)(
-    "`/icon` declares $iconExport deprecated, as a national mark leaving it at the next major",
-    ({ iconExport, note }) => {
-      const declared = iconTypes.find(({ name }) => name === iconExport);
-      expect(declared?.type).toBe("FunctionComponent<SVGProps<SVGSVGElement>>");
-      expect(declared?.deprecated).toHaveLength(1);
-      const [text] = declared?.deprecated ?? [];
-      expect(text).toMatch(/\bnational mark\b/);
-      expect(text).toMatch(/\bonly an official service may show one\b/);
-      expect(text).toContain(
-        `removed from \`${iconEntry}\` in the next major version`,
-      );
-      expect(text).toMatch(note);
-    },
-  );
-
-  test("`/icon` deprecates no other name", () => {
-    expect(
-      iconTypes
-        .filter(({ deprecated }) => deprecated.length)
-        .map(({ name }) => name)
-        .sort(),
-    ).toEqual([...iconExports].sort());
-  });
-
-  // under either the deprecated name or the component's own
-  test("no other entry exports either mark", () => {
-    for (const entry of entries.filter((entry) => entry !== iconEntry)) {
-      const names = [
-        ...(built.names[entry] ?? []),
-        ...types.exportsOf(entry).map(({ name }) => name),
-      ];
-      for (const { privateName, iconExport } of marks) {
-        expect(names, entry).not.toContain(iconExport);
-        expect(names, entry).not.toContain(privateName);
-      }
-    }
-  });
-
-  test("the Masthead's header shows the same flag", () => {
-    const flag = built.markup.MalaysiaFlagIcon?.[propSets.length - 1];
-    expect(flag).toMatch(/^<svg /);
-    expect(built.masthead).toContain(flag);
-  });
+// The source maps too, as they carry the source they map
+test("no built file holds the Jata Negara", () => {
+  const dist = resolve(root, "dist");
+  const files = readdirSync(dist, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => resolve(entry.parentPath, entry.name));
+  expect(files).not.toEqual([]);
+  expect(
+    files.filter(
+      (file) =>
+        jataNegaraPattern.test(file) ||
+        jataNegaraPattern.test(readFileSync(file, "utf8")),
+    ),
+  ).toEqual([]);
 });

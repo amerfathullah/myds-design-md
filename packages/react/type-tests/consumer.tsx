@@ -59,11 +59,7 @@ import {
   useTheme,
   useToast,
 } from "@amerfathullah/myds-react/hooks";
-import {
-  ChevronDownIcon,
-  JataNegaraIcon,
-  MalaysiaFlagIcon,
-} from "@amerfathullah/myds-react/icon";
+import { ChevronDownIcon } from "@amerfathullah/myds-react/icon";
 import { Input, InputAddon, InputIcon } from "@amerfathullah/myds-react/input";
 import { Label } from "@amerfathullah/myds-react/label";
 import {
@@ -1056,20 +1052,18 @@ export const NavbarMenuNames = () => (
   </Navbar>
 );
 
-// Icons take an SVG's props. The national marks are deprecated on `/icon` and
-// leave it at the next major (ADR-0007), so these two imports, and this test,
-// stop compiling then.
-export const Icons = () => (
-  <>
-    <ChevronDownIcon className="size-4" aria-hidden />
-    <MalaysiaFlagIcon className="h-4 w-auto" />
-    <JataNegaraIcon width={32} height={32} />
-  </>
-);
+// Icons take an SVG's props
+export const Icons = () => <ChevronDownIcon className="size-4" aria-hidden />;
 
-// Each icon, the deprecated national marks too, forwards its ref to its
-// `<svg>` (#215), so a ref works on React 18 too. The ref is typed as an
-// `<svg>`'s, so TypeScript refuses an HTML element's.
+// The national marks aren't icons, so `/icon` exports neither (ADR-0007)
+// @ts-expect-error The Masthead shows the flag, and no entry exports it
+export { MalaysiaFlagIcon } from "@amerfathullah/myds-react/icon";
+// @ts-expect-error An official service supplies its own Jata Negara image
+export { JataNegaraIcon } from "@amerfathullah/myds-react/icon";
+
+// Each icon forwards its ref to its `<svg>` (#215), so a ref works on React 18
+// too. The ref is typed as an `<svg>`'s, so TypeScript refuses an HTML
+// element's.
 export const IconRefs = () => {
   const svg = useRef<SVGSVGElement>(null);
   const div = createRef<HTMLDivElement>();
@@ -1077,8 +1071,6 @@ export const IconRefs = () => {
     <>
       <ChevronDownIcon ref={svg} />
       <ChevronDownIcon ref={(node: SVGSVGElement | null) => void node} />
-      <MalaysiaFlagIcon ref={svg} />
-      <JataNegaraIcon ref={createRef<SVGSVGElement>()} />
       {/* @ts-expect-error An icon's ref is its `<svg>`, not a `<div>` */}
       <ChevronDownIcon ref={div} />
     </>
@@ -1086,13 +1078,12 @@ export const IconRefs = () => {
 };
 
 // Each icon is built as a forwardRef component, and still assigns to the
-// function component type it had. The deprecated national marks keep that
-// type until the next major removes them.
+// function component type it had
 export const IconTypes: ForwardRefExoticComponent<SVGProps<SVGSVGElement>>[] = [
   ChevronDownIcon,
 ];
 export const IconsAsTheirOldType: FunctionComponent<SVGProps<SVGSVGElement>>[] =
-  [ChevronDownIcon, MalaysiaFlagIcon, JataNegaraIcon];
+  [ChevronDownIcon];
 
 // The Switch takes its name from a Label's `htmlFor` (Toggle's `id`), or from
 // `aria-label` or `aria-labelledby` on ToggleThumb, and has no default name.

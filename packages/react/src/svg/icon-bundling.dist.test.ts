@@ -37,8 +37,8 @@ async function bundle(code: string): Promise<string> {
 }
 
 /**
- * How many icons the code holds. Each icon, and each national mark, renders
- * one `<svg>` with a `viewBox`, and no other component renders one.
+ * How many icons the code holds. Each icon, and the Malaysia flag, renders one
+ * `<svg>` with a `viewBox`, and no other component renders one.
  */
 const iconCount = (code: string) => code.match(/\bviewBox\b/g)?.length ?? 0;
 

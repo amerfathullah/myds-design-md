@@ -7,6 +7,10 @@
 // unselected and then selected with focus gone, so any pixel that changes is
 // the selection's mark.
 //
+// A tab with keyboard focus shows the guideline's 3px ring, or its 2px outline
+// under forced colours, whole on all four sides, selected or not and wherever
+// it is in the list (#615).
+//
 // The page is tabs-selected.page.jsx: the React components themselves,
 // bundled with esbuild, on the stylesheet the Tailwind import compiles for
 // full.css's sources, and on full.css.
@@ -87,33 +91,39 @@ after(() => browser?.close());
 const html = (css) =>
   `<!doctype html><html><head><style>${css}</style><style>*,::before,::after{transition:none!important;animation:none!important}</style></head><body class="bg-bg-white"><div id="root"></div><script>${script}</script></body></html>`;
 
-// Runs `read` on a fresh page for each stylesheet and mode, and collects what
-// it returns under the stylesheet's and the mode's names
+// Runs `read` on a fresh page for each stylesheet and mode, side by side, as
+// each has a context of its own, and collects what it returns under the
+// stylesheet's and the mode's names. `read` gets the mode's name too.
 async function inEachMode(read) {
-  const readings = {};
-  for (const entry of Object.keys(stylesheets)) {
-    for (const [mode, { dark, forcedColors, colorScheme }] of Object.entries(
-      modes,
-    )) {
-      const context = await browser.newContext({ forcedColors, colorScheme });
-      try {
-        const page = await context.newPage();
-        const errors = [];
-        page.on("pageerror", (error) => errors.push(error.message));
-        await page.setContent(html(css[entry]));
-        await page.waitForSelector("[data-test]");
-        await page.evaluate(
-          (dark) => document.documentElement.classList.toggle("dark", dark),
-          dark,
-        );
-        readings[`${entry}: ${mode}`] = await read(page);
-        assert.deepEqual(errors, []);
-      } finally {
-        await context.close();
-      }
-    }
-  }
-  return readings;
+  const readings = await Promise.all(
+    Object.keys(stylesheets).flatMap((entry) =>
+      Object.entries(modes).map(
+        async ([mode, { dark, forcedColors, colorScheme }]) => {
+          const context = await browser.newContext({
+            forcedColors,
+            colorScheme,
+          });
+          try {
+            const page = await context.newPage();
+            const errors = [];
+            page.on("pageerror", (error) => errors.push(error.message));
+            await page.setContent(html(css[entry]));
+            await page.waitForSelector("[data-test]");
+            await page.evaluate(
+              (dark) => document.documentElement.classList.toggle("dark", dark),
+              dark,
+            );
+            const reading = await read(page, mode);
+            assert.deepEqual(errors, []);
+            return [`${entry}: ${mode}`, reading];
+          } finally {
+            await context.close();
+          }
+        },
+      ),
+    ),
+  );
+  return Object.fromEntries(readings);
 }
 
 // What `expected` gives for each mode, under every stylesheet
@@ -369,5 +379,129 @@ test("a tab's label has the same space on both sides, its border and side paddin
       "enclosed small": [11, 11],
       "enclosed medium": [13, 13],
     })),
+  );
+});
+
+// Which of the 4px outside each side of `tab` are `colour`, counted out from
+// its edge, all along the side's straight part: "0,1,2" for a whole 3px ring.
+// A side that differs along its length gives each reading, so a ring that
+// something covers in part reads as two or more.
+async function ringPixels(page, tab, colour) {
+  const reach = 4;
+  const { x, y, width, height } = await tab.boundingBox();
+  // `rounded-full` computes to far more than the tab's size, and paints as
+  // half its shorter side
+  const radius = Math.min(
+    await tab.evaluate((element) =>
+      Math.ceil(parseFloat(getComputedStyle(element).borderTopLeftRadius)),
+    ),
+    width / 2,
+    height / 2,
+  );
+  const rows = await pixels(page, {
+    x: x - reach,
+    y: y - reach,
+    width: width + 2 * reach,
+    height: height + 2 * reach,
+  });
+  const drawn = ([column, row]) =>
+    rows[row][column].every((channel, i) => Math.abs(channel - colour[i]) < 32);
+  // The positions along a side `length` long, clear of its rounded corners. A
+  // `pill` tab's left and right sides are all corner, so only the two in their
+  // middle.
+  const along = (length) => {
+    const start = Math.min(radius, length / 2 - 1);
+    return Array.from(
+      { length: length - 2 * start },
+      (_, i) => reach + start + i,
+    );
+  };
+  const columns = along(width);
+  const lines = along(height);
+  const side = (positions, pointAt) => [
+    ...new Set(
+      positions.map((position) =>
+        Array.from({ length: reach }, (_, out) => out)
+          .filter((out) => drawn(pointAt(position, out)))
+          .join(),
+      ),
+    ),
+  ];
+  return {
+    top: side(columns, (column, out) => [column, reach - 1 - out]),
+    bottom: side(columns, (column, out) => [column, reach + height + out]),
+    left: side(lines, (line, out) => [reach - 1 - out, line]),
+    right: side(lines, (line, out) => [reach + width + out, line]),
+  };
+}
+
+test("a tab with keyboard focus shows a 3px `fr-primary` ring, or its 2px outline under forced colours, whole on all four sides, on the first, middle and last tab, selected and unselected, in every variant and size (#615)", async () => {
+  // `fr-primary` is primary-700 in light and primary-300 in dark. Forced
+  // colours paint the outline in a system colour, which can be translucent, so
+  // its colour is read from the tab and laid over the Canvas.
+  const ringColours = { light: [29, 78, 216], dark: [150, 183, 255] };
+  const ringColour = async (tab, mode) => {
+    if (modes[mode].forcedColors === "none") return ringColours[mode];
+    const outline = await tab.evaluate(
+      (element) => getComputedStyle(element).outlineColor,
+    );
+    const [r, g, b, a = 1] = outline.match(/[\d.]+/g).map(Number);
+    const canvas = modes[mode].dark ? 0 : 255;
+    return [r, g, b].map((channel) => channel * a + canvas * (1 - a));
+  };
+  const focusable = ["first", "middle", "last"];
+  const actual = await inEachMode(async (page, mode) => {
+    const readings = {};
+    for (const look of looks) {
+      const tabs = tabsOf(page, look, "manual");
+      // Moves focus to the tab at `index` with the arrow keys
+      const arrowTo = async (index) => {
+        await page.keyboard.press("Home");
+        await tabs.nth(0).and(page.locator(":focus")).waitFor();
+        for (let i = 1; i <= index; i++) {
+          await page.keyboard.press("ArrowRight");
+          await tabs.nth(i).and(page.locator(":focus")).waitFor();
+        }
+      };
+      await tabs.nth(0).focus();
+      for (const [index, position] of focusable.entries())
+        for (const [state, selected] of [
+          ["selected", index],
+          ["unselected", (index + 1) % focusable.length],
+        ]) {
+          await arrowTo(selected);
+          await page.keyboard.press("Enter");
+          await tabs
+            .nth(selected)
+            .and(page.locator("[aria-selected=true]"))
+            .waitFor();
+          await arrowTo(index);
+          readings[`${look}, ${position}, ${state}`] = await ringPixels(
+            page,
+            tabs.nth(index),
+            await ringColour(tabs.nth(index), mode),
+          );
+        }
+      await blur(page);
+    }
+    return readings;
+  });
+  assert.deepEqual(
+    actual,
+    inAllModes((mode) => {
+      // `outline-hidden`'s outline is 2px out from the tab
+      const side = [modes[mode].forcedColors === "active" ? "2,3" : "0,1,2"];
+      const ring = { top: side, bottom: side, left: side, right: side };
+      return Object.fromEntries(
+        looks.flatMap((look) =>
+          focusable.flatMap((position) =>
+            ["selected", "unselected"].map((state) => [
+              `${look}, ${position}, ${state}`,
+              ring,
+            ]),
+          ),
+        ),
+      );
+    }),
   );
 });

@@ -1,6 +1,6 @@
 // "/" focuses the search bar, but stays in the field someone types it in, and
 // can be turned off (#406)
-import { act, useRef, type ReactNode } from "react";
+import { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import {
@@ -25,14 +25,13 @@ const one = <T extends Element = HTMLElement>(selector: string) =>
 const render = (element: ReactNode) => act(async () => root.render(element));
 
 function Bar({ name, active }: { name: string; active?: boolean }) {
-  const input = useRef<HTMLInputElement>(null);
-  const on = shortcut.useSearchShortcut(input, active);
+  const key = shortcut.useSearchShortcut(active);
   return (
     <>
       <SearchBar>
         <SearchBarInputContainer>
-          <SearchBarInput aria-label={name} ref={input} />
-          {on && <SearchBarHint>Press / to search</SearchBarHint>}
+          <SearchBarInput aria-label={name} shortcut={key} />
+          {key && <SearchBarHint>Press / to search</SearchBarHint>}
         </SearchBarInputContainer>
       </SearchBar>
       <shortcut.SearchShortcutCheckbox>

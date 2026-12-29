@@ -275,7 +275,7 @@ export const SearchBarControlledStateExample = ({
   const words = text[lang];
   const inputRef = useRef<HTMLInputElement>(null);
   const onScreen = useOnScreen(inputRef);
-  const shortcut = useSearchShortcut(inputRef, onScreen);
+  const shortcut = useSearchShortcut(onScreen);
   const [hasFocus, setHasFocus] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const [query, setQuery] = useState("");
@@ -308,6 +308,7 @@ export const SearchBarControlledStateExample = ({
             aria-label="Search by name"
             placeholder="Search by name"
             ref={inputRef}
+            shortcut={shortcut}
             value={query}
             onValueChange={(value) => {
               setQuery(value);
@@ -358,7 +359,7 @@ export function SearchBarHintExample({ lang = "eng" }: ExampleProps) {
   const words = text[lang];
   const inputRef = useRef<HTMLInputElement>(null);
   const onScreen = useOnScreen(inputRef);
-  const shortcut = useSearchShortcut(inputRef, onScreen);
+  const shortcut = useSearchShortcut(onScreen);
 
   return (
     <div className="flex flex-col gap-3">
@@ -368,6 +369,7 @@ export function SearchBarHintExample({ lang = "eng" }: ExampleProps) {
             aria-label="Search by name"
             placeholder="Search by name"
             ref={inputRef}
+            shortcut={shortcut}
           />
           {shortcut && (
             <SearchBarHint className="hidden lg:flex">

@@ -1,5 +1,5 @@
 "use client";
-import { useContext, useRef, useState, FunctionComponent } from "react";
+import { useContext, useState, FunctionComponent } from "react";
 import {
   SearchBar,
   SearchBarInput,
@@ -23,8 +23,7 @@ const SearchBarIcon: FunctionComponent = () => {
   const { query, setQuery } = context;
 
   const [hasFocus, setHasFocus] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const shortcut = useSearchShortcut(inputRef);
+  const shortcut = useSearchShortcut();
 
   return (
     <div className="flex flex-col items-center gap-3 *:first:w-full">
@@ -38,7 +37,7 @@ const SearchBarIcon: FunctionComponent = () => {
       >
         <SearchBarInputContainer>
           <SearchBarInput
-            ref={inputRef}
+            shortcut={shortcut}
             aria-label={t("searchbar.searchname")}
             placeholder={t("searchbar.searchname")}
             onValueChange={(newValue) => setQuery(newValue)}

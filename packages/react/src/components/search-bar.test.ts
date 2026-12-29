@@ -2391,3 +2391,74 @@ describe("the highlighted result's ring (#269)", () => {
     );
   });
 });
+
+// `shortcut` puts focus in the input from anywhere on the page. The docs'
+// search-shortcut.test.tsx covers a "/" typed in each kind of field, and with
+// a modifier.
+describe("SearchBarInput's shortcut", () => {
+  const bar = (props: ComponentProps<typeof SearchBarInput>) =>
+    createElement(
+      SearchBar,
+      { label: "Search" },
+      createElement(
+        SearchBarInputContainer,
+        null,
+        createElement(SearchBarInput, props),
+      ),
+    );
+  // Presses `key` where the focus is. Returns whether it would be typed there.
+  const press = async (key: string, init: KeyboardEventInit = {}) => {
+    const event = new KeyboardEvent("keydown", {
+      key,
+      bubbles: true,
+      cancelable: true,
+      composed: true,
+      ...init,
+    });
+    await act(async () => {
+      (document.activeElement ?? document.body).dispatchEvent(event);
+    });
+    return !event.defaultPrevented;
+  };
+  const input = () => document.querySelector("input")!;
+
+  test("focuses the input, says so, and isn't typed into it", async () => {
+    await mount(bar({ shortcut: "/" }));
+    expect(input().getAttribute("aria-keyshortcuts")).toBe("/");
+    expect(await press("/")).toBe(false);
+    expect(document.activeElement).toBe(input());
+    expect(await press("/")).toBe(true);
+  });
+
+  test("is off by default, and once it's taken away", async () => {
+    const { rerender } = await mount(bar({}));
+    expect(input().hasAttribute("aria-keyshortcuts")).toBe(false);
+    expect(await press("/")).toBe(true);
+    await rerender(bar({ shortcut: "k" }));
+    await rerender(bar({}));
+    expect(await press("k")).toBe(true);
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  test("leaves the key while the input can't take focus", async () => {
+    const { container, rerender } = await mount(
+      bar({ shortcut: "/", disabled: true }),
+    );
+    expect(await press("/")).toBe(true);
+    await rerender(bar({ shortcut: "/" }));
+    // As an open dialog makes the page behind it
+    container.setAttribute("aria-hidden", "true");
+    expect(await press("/")).toBe(true);
+    container.removeAttribute("aria-hidden");
+    expect(await press("/")).toBe(false);
+  });
+
+  test("leaves the key to what handled it first", async () => {
+    await mount(bar({ shortcut: "/" }));
+    const handle = (event: Event) => event.preventDefault();
+    document.body.addEventListener("keydown", handle);
+    await press("/");
+    document.body.removeEventListener("keydown", handle);
+    expect(document.activeElement).toBe(document.body);
+  });
+});

@@ -82,9 +82,10 @@ import { useOnScreen } from "./components/use-on-screen";
  * ```
  *
  * ### Hint
- * `SearchBarHint` shows text beside the input, such as a key to press. It adds
- * no shortcut. The SearchBar page of the docs has the code these stories use
- * for the "/" key, and for turning it off.
+ * `SearchBarHint` shows text beside the input, such as a key to press.
+ * `SearchBarInput`'s `shortcut` is what makes the key focus the input. The
+ * SearchBar page of the docs has the code these stories use for turning it
+ * off.
  */
 const meta = {
   title: "@amerfathullah/myds-react/SearchBar",
@@ -119,7 +120,7 @@ const DemoBasicSearchBar = (props: ComponentProps<typeof SearchBar>) => {
   const inputRef = useRef<HTMLInputElement>(null);
   // The Docs page shows every story, so "/" goes to the first bar on screen
   const onScreen = useOnScreen(inputRef);
-  const shortcut = useSearchShortcut(inputRef, onScreen);
+  const shortcut = useSearchShortcut(onScreen);
 
   const results = notableMalaysians.filter((person) =>
     person.name.toLowerCase().includes(query.toLocaleLowerCase()),
@@ -138,6 +139,7 @@ const DemoBasicSearchBar = (props: ComponentProps<typeof SearchBar>) => {
         <SearchBarInputContainer>
           <SearchBarInput
             ref={inputRef}
+            shortcut={shortcut}
             aria-label="Search by name"
             placeholder="Search by name"
             value={query}
@@ -199,7 +201,7 @@ const DemoGroupedSearchBar = (props: ComponentProps<typeof SearchBar>) => {
   const inputRef = useRef<HTMLInputElement>(null);
   // The Docs page shows every story, so "/" goes to the first bar on screen
   const onScreen = useOnScreen(inputRef);
-  const shortcut = useSearchShortcut(inputRef, onScreen);
+  const shortcut = useSearchShortcut(onScreen);
 
   const results = notableMalaysians.filter((person) =>
     person.name.toLowerCase().includes(query.toLocaleLowerCase()),
@@ -221,6 +223,7 @@ const DemoGroupedSearchBar = (props: ComponentProps<typeof SearchBar>) => {
         <SearchBarInputContainer>
           <SearchBarInput
             ref={inputRef}
+            shortcut={shortcut}
             aria-label="Search by name"
             placeholder="Search by name"
             value={query}

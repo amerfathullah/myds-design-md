@@ -1,9 +1,4 @@
-import {
-  useEffect,
-  useSyncExternalStore,
-  type ReactNode,
-  type RefObject,
-} from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 import { Checkbox } from "@amerfathullah/myds-react/checkbox";
 import { Label } from "@amerfathullah/myds-react/label";
 
@@ -41,36 +36,13 @@ function subscribe(listener: () => void) {
 const useChoice = () => useSyncExternalStore(subscribe, read, () => true);
 
 /**
- * Focuses `input` when "/" is pressed, unless the person has turned that off.
- * Returns whether it's on, so that the hint can show only then. With several
- * search bars on a page, pass `active` to pick the one that answers.
+ * The key for SearchBarInput's `shortcut`, "/", or `undefined` once the person
+ * has turned it off, when the hint shouldn't show either. With several search
+ * bars on a page, pass `active` to pick the one that answers.
  */
-export function useSearchShortcut(
-  input: RefObject<HTMLInputElement | null>,
-  active = true,
-) {
+export function useSearchShortcut(active = true) {
   const on = useChoice();
-
-  useEffect(() => {
-    if (!on || !active) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "/" || event.defaultPrevented) return;
-      if (event.ctrlKey || event.altKey || event.metaKey) return;
-      // A "/" typed in a field belongs there
-      const { target } = event;
-      if (
-        target instanceof HTMLElement &&
-        (target.isContentEditable || target.matches("input, textarea, select"))
-      )
-        return;
-      event.preventDefault(); // Keeps the "/" out of the search
-      input.current?.focus();
-    };
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [input, on, active]);
-
-  return on;
+  return on && active ? "/" : undefined;
 }
 
 /** Turns the shortcut on and off. Its children are its label. */

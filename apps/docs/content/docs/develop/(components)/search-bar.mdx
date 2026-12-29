@@ -65,7 +65,7 @@ import {
     import { SearchShortcutCheckbox, useSearchShortcut } from "./search-shortcut";
 
     const inputRef = useRef<HTMLInputElement>(null);
-    const shortcut = useSearchShortcut(inputRef);
+    const shortcut = useSearchShortcut();
     const [hasFocus, setHasFocus] = useState(false);
     const [dismissed, setDismissed] = useState(false);
     const [query, setQuery] = useState("");
@@ -97,6 +97,7 @@ import {
             aria-label="Search by name"
             placeholder="Search by name"
             ref={inputRef}
+            shortcut={shortcut}
             value={query}
             onValueChange={(value) => {
               setQuery(value);
@@ -298,17 +299,12 @@ You can use `SearchBarClearButton` to show a clear button. After your `onClick` 
 
 ### Hint
 
-`SearchBarHint` shows text beside the input, such as a key to press. It adds no shortcut, so show a key only if you have set it up.
+`SearchBarHint` shows text beside the input, such as a key to press. The key itself is `SearchBarInput`'s `shortcut`: pass `"/"`, and pressing "/" anywhere on the page focuses the input, except while the person is typing in another field or holding Ctrl, Alt or ⌘.
 
-The examples on this page use the file below. `useSearchShortcut` focuses the input when "/" is pressed, except while the person is typing in another field or holding Ctrl, Alt or ⌘. [WCAG 2.1.4](https://www.w3.org/WAI/WCAG22/Understanding/character-key-shortcuts.html) requires a way to turn a single-key shortcut off, so put `SearchShortcutCheckbox` on your site too. It remembers the person's choice in the browser.
+[WCAG 2.1.4](https://www.w3.org/WAI/WCAG22/Understanding/character-key-shortcuts.html) requires a way to turn a single-key shortcut off. So the examples on this page use the file below. Put its `SearchShortcutCheckbox` on your site too, and pass what `useSearchShortcut` returns as the `shortcut`: "/", or nothing once the person has turned it off. It remembers their choice in the browser.
 
 ```tsx copy title="search-shortcut.tsx"
-import {
-  useEffect,
-  useSyncExternalStore,
-  type ReactNode,
-  type RefObject,
-} from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 import { Checkbox } from "@amerfathullah/myds-react/checkbox";
 import { Label } from "@amerfathullah/myds-react/label";
 
@@ -346,36 +342,13 @@ function subscribe(listener: () => void) {
 const useChoice = () => useSyncExternalStore(subscribe, read, () => true);
 
 /**
- * Focuses `input` when "/" is pressed, unless the person has turned that off.
- * Returns whether it's on, so that the hint can show only then. With several
- * search bars on a page, pass `active` to pick the one that answers.
+ * The key for SearchBarInput's `shortcut`, "/", or `undefined` once the person
+ * has turned it off, when the hint shouldn't show either. With several search
+ * bars on a page, pass `active` to pick the one that answers.
  */
-export function useSearchShortcut(
-  input: RefObject<HTMLInputElement | null>,
-  active = true,
-) {
+export function useSearchShortcut(active = true) {
   const on = useChoice();
-
-  useEffect(() => {
-    if (!on || !active) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "/" || event.defaultPrevented) return;
-      if (event.ctrlKey || event.altKey || event.metaKey) return;
-      // A "/" typed in a field belongs there
-      const { target } = event;
-      if (
-        target instanceof HTMLElement &&
-        (target.isContentEditable || target.matches("input, textarea, select"))
-      )
-        return;
-      event.preventDefault(); // Keeps the "/" out of the search
-      input.current?.focus();
-    };
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [input, on, active]);
-
-  return on;
+  return on && active ? "/" : undefined;
 }
 
 /** Turns the shortcut on and off. Its children are its label. */
@@ -399,7 +372,6 @@ export function SearchShortcutCheckbox({ children }: { children: ReactNode }) {
   </Tab>
   <Tab value="Code">
 ```tsx
-import { useRef } from "react";
 import { Pill } from "@amerfathullah/myds-react/pill";
 import {
   SearchBar,
@@ -410,8 +382,7 @@ import {
 } from "@amerfathullah/myds-react/search-bar";
 import { SearchShortcutCheckbox, useSearchShortcut } from "./search-shortcut";
 
-const inputRef = useRef<HTMLInputElement>(null);
-const shortcut = useSearchShortcut(inputRef);
+const shortcut = useSearchShortcut();
 
 <div className="flex flex-col gap-3">
   <SearchBar size="large">
@@ -419,7 +390,7 @@ const shortcut = useSearchShortcut(inputRef);
       <SearchBarInput
         aria-label="Search by name"
         placeholder="Search by name"
-        ref={inputRef}
+        shortcut={shortcut}
       />
       {shortcut && (
         <SearchBarHint className="hidden lg:flex">
@@ -637,7 +608,7 @@ The example also puts "No results found" in a `role="status"` element, which is 
     import { SearchShortcutCheckbox, useSearchShortcut } from "./search-shortcut";
 
     const inputRef = useRef<HTMLInputElement>(null);
-    const shortcut = useSearchShortcut(inputRef);
+    const shortcut = useSearchShortcut();
     const [hasFocus, setHasFocus] = useState(false);
     const [dismissed, setDismissed] = useState(false);
     const [query, setQuery] = useState("");
@@ -669,6 +640,7 @@ The example also puts "No results found" in a `role="status"` element, which is 
             aria-label="Search by name"
             placeholder="Search by name"
             ref={inputRef}
+            shortcut={shortcut}
             value={query}
             onValueChange={(value) => {
               setQuery(value);
@@ -757,6 +729,11 @@ type={{
     description: "Callback function when the input changes",
     type: "function",
     typeDescription: "(value: string) => void",
+  },
+  shortcut: {
+    description:
+      'A key that focuses the input from anywhere on the page, such as `"/"`. It does nothing while the person types in a field or holds Ctrl, Alt or ⌘, or while the input is hidden, disabled or behind an open dialog. Give people a way to turn it off.',
+    type: "string",
   },
   "aria-labelledby": {
     description:

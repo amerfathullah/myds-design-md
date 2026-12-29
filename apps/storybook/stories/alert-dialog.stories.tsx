@@ -169,7 +169,6 @@ const meta: Meta = {
     dismissible: {
       description:
         "Whether a press outside the alert dialog closes it. Escape, the close button and every AlertDialogClose close it either way.",
-      defaultValue: true,
       control: {
         type: "boolean",
       },

@@ -32,7 +32,7 @@ const meta = {
   tags: ["autodocs"],
   parameters: {
     layout: "padded",
-    componentSubtitle: "Multi-line text input for longer form content",
+    docs: { subtitle: "Multi-line text input for longer form content" },
   },
   args: {
     invalid: false,

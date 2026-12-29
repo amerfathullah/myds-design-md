@@ -556,13 +556,13 @@ describe("the modules the build ships", () => {
     expect(found.violations.require).toEqual([]);
   });
 
-  test("make 25 contexts and 1 emitter through the registry", () => {
+  test("make 27 contexts and 1 emitter through the registry", () => {
     const count = (kind: Made["kind"]) =>
       found.made.filter((made) => made.kind === kind).length;
     expect(
       { contexts: count("context"), emitters: count("emitter") },
       "every context and the toast emitter, made through the registry (#119)",
-    ).toEqual({ contexts: 25, emitters: 1 });
+    ).toEqual({ contexts: 27, emitters: 1 });
   });
 
   // A change here is a change to what every copy of the major shares
@@ -629,6 +629,11 @@ describe("the modules the build ships", () => {
         "DropdownContext": {
           "default": "null",
           "file": "components/dropdown.tsx",
+          "kind": "context",
+        },
+        "FileUploadContext": {
+          "default": {},
+          "file": "components/file-upload.tsx",
           "kind": "context",
         },
         "InDialogContext": {
@@ -723,6 +728,11 @@ describe("the modules the build ships", () => {
             "variant": "'line'",
           },
           "file": "components/tabs.tsx",
+          "kind": "context",
+        },
+        "TaskListItemContext": {
+          "default": {},
+          "file": "components/task-list.tsx",
           "kind": "context",
         },
         "ThemeContext": {

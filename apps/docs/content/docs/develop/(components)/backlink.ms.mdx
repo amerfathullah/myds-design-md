@@ -1,0 +1,91 @@
+---
+title: Pautan kembali
+description: Pautan ke halaman sebelum ini, atau halaman di atasnya.
+---
+
+import { Quicklinks } from "@/components/quicklinks";
+import { TypeTable } from "fumadocs-ui/components/type-table";
+import { Tab, Tabs } from "fumadocs-ui/components/tabs";
+import { Backlink } from "@amerfathullah/myds-react/backlink";
+
+<Tabs items={["Pratonton", "Kod"]}>
+  <Tab value="Pratonton" className="not-prose flex justify-center">
+    <Backlink href="#backlink">Kembali ke semua artikel</Backlink>
+  </Tab>
+  <Tab value="Kod">
+
+```tsx
+import { Backlink } from "@amerfathullah/myds-react/backlink";
+
+<Backlink href="#backlink">Kembali ke semua artikel</Backlink>;
+```
+
+  </Tab>
+</Tabs>
+
+<Quicklinks
+  links={{
+    source:
+      "https://github.com/amerfathullah/myds-design-md/blob/main/packages/react/src/components/backlink.tsx",
+  }}
+/>
+
+## Penggunaan
+
+```ts copy title="Import"
+import { Backlink } from "@amerfathullah/myds-react/backlink";
+```
+
+```tsx copy title="Anatomi"
+export default () => <Backlink href="/articles">Back to all articles</Backlink>;
+```
+
+Letakkannya di bahagian atas halaman, di atas tajuk. Nyatakan ke mana ia pergi: "Kembali ke" dan tajuk halaman itu. Tanpa children, ia berbunyi "Back".
+
+Ia pautan biasa, jadi berikan alamat halaman. Jangan jadikannya butang Back pelayar: orang yang datang daripada carian atau e-mel akan meninggalkan laman anda.
+
+## Contoh
+
+### Dengan pautan penghala
+
+Gunakan `asChild` untuk memaparkan pautan penghala anda, seperti `Link` Next.js, di tempatnya. Anak panah kekal.
+
+<Tabs items={["Pratonton", "Kod"]}>
+  <Tab value="Pratonton" className="not-prose flex justify-center">
+    <Backlink asChild>
+      <a href="#dengan-pautan-penghala">Kembali ke semua artikel</a>
+    </Backlink>
+  </Tab>
+  <Tab value="Kod">
+
+```tsx
+import { Backlink } from "@amerfathullah/myds-react/backlink";
+
+<Backlink asChild>
+  <a href="#dengan-pautan-penghala">Kembali ke semua artikel</a>
+</Backlink>;
+```
+
+  </Tab>
+</Tabs>
+
+## Props
+
+### Backlink
+
+Ia juga menerima semua prop `<a>`, dan memajukan `ref` ke pautan.
+
+<TypeTable
+  type={{
+    asChild: {
+      description: "Memaparkan child menggantikan `<a>`",
+      type: "boolean",
+      default: "false",
+    },
+    children: {
+      description: "Teks yang dipaparkan",
+      type: "ReactNode",
+      default: '"Back"',
+    },
+  }}
+/>

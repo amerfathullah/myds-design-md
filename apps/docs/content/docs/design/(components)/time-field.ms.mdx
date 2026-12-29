@@ -1,0 +1,118 @@
+---
+title: Medan masa
+description: Membolehkan pengguna memasukkan waktu, dalam jam dan minit.
+---
+
+import {
+  Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/myds";
+import { TimeField } from "@amerfathullah/myds-react/time-field";
+
+Ia ialah pasangan [Input tarikh](/docs/design/date-field), dan sepadan dengannya pada setiap saiz dan keadaan, jadi kedua-duanya boleh diletakkan bersebelahan.
+
+## Medan masa atau slot masa
+
+- **Medan masa**: apabila pengguna boleh memasukkan sebarang waktu, seperti waktu sesuatu berlaku.
+- **[Slot masa](#slot-masa)**: apabila pengguna memilih daripada waktu yang ditawarkan, seperti janji temu. Mereka hanya boleh memilih waktu yang masih kosong.
+
+## Anatomi
+
+1. **Teks label**: Menyatakan waktu yang perlu dimasukkan, seperti "Waktu kejadian". Sentiasa paparkannya.
+2. **Ikon di hadapan (jam)**: Membezakannya daripada medan tarikh. Ia bukan butang.
+3. **Jam**: 2 digit.
+4. **Minit**: 2 digit.
+5. **AM/PM**: Hanya pada peranti yang menggunakan sistem 12 jam.
+6. **Teks petunjuk**: Diletakkan di bawah medan, untuk membantu atau menyatakan kesilapan.
+
+Pengguna melihat sistem 12 atau 24 jam mengikut peranti mereka sendiri, jadi reka bentuk perlu memuatkan lebar kedua-duanya. Jangan tulis format masa dalam label.
+
+## Saiz
+
+<div className="not-prose flex flex-wrap items-end gap-4">
+  <div className="flex flex-col gap-1.5">
+    <Label htmlFor="time-small" size="small">
+      Kecil
+    </Label>
+    <TimeField id="time-small" size="small" defaultValue="09:30" />
+  </div>
+  <div className="flex flex-col gap-1.5">
+    <Label htmlFor="time-medium" size="medium">
+      Sederhana
+    </Label>
+    <TimeField id="time-medium" size="medium" defaultValue="09:30" />
+  </div>
+  <div className="flex flex-col gap-1.5">
+    <Label htmlFor="time-large" size="large">
+      Besar
+    </Label>
+    <TimeField id="time-large" size="large" defaultValue="09:30" />
+  </div>
+</div>
+
+| Saiz      | Teks      | Ikon | Padding       |
+| --------- | --------- | ---- | ------------- |
+| Kecil     | `body-sm` | 16px | 6px dan 10px  |
+| Sederhana | `body-md` | 18px | 8px dan 12px  |
+| Besar     | `body-lg` | 20px | 10px dan 14px |
+
+Semuanya mempunyai penjuru `radius-m` dan bayang `shadow-button`.
+
+## Keadaan
+
+<div className="not-prose flex flex-wrap items-end gap-4">
+  <div className="flex flex-col gap-1.5">
+    <Label htmlFor="time-default">Lalai</Label>
+    <TimeField id="time-default" />
+  </div>
+  <div className="flex flex-col gap-1.5">
+    <Label htmlFor="time-filled">Diisi</Label>
+    <TimeField id="time-filled" defaultValue="09:30" />
+  </div>
+  <div className="flex flex-col gap-1.5">
+    <Label htmlFor="time-disabled" disabled>
+      Dilumpuhkan
+    </Label>
+    <TimeField id="time-disabled" defaultValue="09:30" disabled />
+  </div>
+  <div className="flex flex-col gap-1.5">
+    <Label htmlFor="time-error">Ralat</Label>
+    <TimeField id="time-error" defaultValue="09:30" invalid />
+  </div>
+</div>
+
+1. **Lalai**: Sempadan `bg-black-500` pada `bg-white`, dengan ikon `txt-black-700`.
+2. **Diisi**: Waktu dalam `txt-black-900`.
+3. **Difokus**: Sempadan `otl-primary-300` dengan cincin `fr-primary`, dan bahagian yang sedang ditaip (jam, minit atau AM/PM) diserlahkan dengan `primary-600` dan teks putih.
+4. **Dilumpuhkan**: Isian `bg-washed`, sempadan `otl-gray-200` serta teks dan ikon `txt-black-500`. Label juga dimalapkan.
+
+## Ralat
+
+Sempadannya `bg-danger-600`, dan cincinnya `fr-danger` semasa medan difokus. Warna sahaja tidak memberitahu pengguna apa yang salah, jadi nyatakannya di bawah medan bersama cara membetulkannya, seperti "Masukkan waktu antara 8:00 pagi hingga 5:00 petang".
+
+## Slot masa
+
+<div className="not-prose flex w-fit flex-col gap-1.5">
+  <Label htmlFor="time-slot">Waktu janji temu</Label>
+  <Select variant="outline">
+    <SelectTrigger id="time-slot">
+      <SelectValue placeholder="Pilih waktu" />
+    </SelectTrigger>
+    <SelectContent>
+      <SelectItem value="09:00">9:00 pagi</SelectItem>
+      <SelectItem value="09:30">9:30 pagi</SelectItem>
+      <SelectItem value="14:00">2:00 petang</SelectItem>
+    </SelectContent>
+  </Select>
+</div>
+
+Paparkan waktu dalam [Select](/docs/design/select), satu pilihan bagi setiap waktu, mengikut turutan.
+
+1. Tinggalkan waktu yang telah diambil, atau lumpuhkannya jika pengguna perlu tahu bahawa ia wujud.
+2. Tulis setiap waktu dengan cara yang sama, seperti "9:00 pagi".
+3. Minta tarikh dahulu, kemudian paparkan waktu untuk hari itu.
+4. Apabila tiada waktu pada sesuatu hari, nyatakannya menggantikan Select.

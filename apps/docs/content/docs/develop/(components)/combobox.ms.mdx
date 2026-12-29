@@ -1,0 +1,301 @@
+---
+title: Combobox
+description: Select yang menunya mempunyai medan carian, untuk senarai yang terlalu panjang.
+---
+
+import { Quicklinks } from "@/components/quicklinks";
+import { TypeTable } from "fumadocs-ui/components/type-table";
+import { Tab, Tabs } from "fumadocs-ui/components/tabs";
+import { Combobox } from "@amerfathullah/myds-react/combobox";
+import { Label } from "@amerfathullah/myds-react/label";
+import { states } from "./combobox.client";
+
+<Tabs items={["Pratonton", "Kod"]}>
+  <Tab value="Pratonton" className="not-prose flex justify-center">
+    <div className="flex flex-col items-start gap-1.5">
+      <Label htmlFor="state" size="small">Negeri</Label>
+      <Combobox id="state" options={states} placeholder="Pilih negeri" />
+    </div>
+  </Tab>
+  <Tab value="Kod">
+
+```tsx
+import { Combobox } from "@amerfathullah/myds-react/combobox";
+import { Label } from "@amerfathullah/myds-react/label";
+
+const states = [
+  { value: "jhr", label: "Johor" },
+  { value: "kdh", label: "Kedah" },
+  { value: "ktn", label: "Kelantan" },
+  { value: "mlk", label: "Melaka" },
+  { value: "nsn", label: "Negeri Sembilan" },
+  { value: "phg", label: "Pahang" },
+];
+
+<div className="flex flex-col items-start gap-1.5">
+  <Label htmlFor="state" size="small">
+    Negeri
+  </Label>
+  <Combobox id="state" options={states} placeholder="Pilih negeri" />
+</div>;
+```
+
+  </Tab>
+</Tabs>
+
+<Quicklinks
+  links={{
+    source:
+      "https://github.com/amerfathullah/myds-design-md/blob/main/packages/react/src/components/combobox.tsx",
+  }}
+/>
+
+## Penggunaan
+
+```ts copy title="Import"
+import { Combobox } from "@amerfathullah/myds-react/combobox";
+import { Label } from "@amerfathullah/myds-react/label";
+```
+
+```tsx copy title="Anatomi"
+export default () => (
+  <>
+    <Label htmlFor="state">State</Label>
+    <Combobox id="state" options={options} />
+  </>
+);
+```
+
+Fokus beralih ke medan carian apabila menu dibuka. Dari situ, kekunci anak panah bergerak antara pilihan, Enter memilih satu, Escape menutup menu, dan Tab sampai ke kawalan lain dalam menu. Carian mengabaikan huruf besar dan aksen.
+
+### Combobox atau Select?
+
+- Gunakan [**Select**](/docs/develop/select) untuk senarai pendek yang boleh dibaca terus, kira-kira 10 pilihan atau kurang.
+- Gunakan **Combobox** untuk senarai yang lebih panjang, atau apabila pengguna memilih banyak pilihan dan perlu mengosongkannya.
+
+## Contoh
+
+### Berbilang
+
+Dengan `multiple`, menu kekal terbuka semasa pengguna memilih, butang menunjukkan bilangan pilihan, dan satu butang di bahagian bawah menu mengosongkannya.
+
+<Tabs items={["Pratonton", "Kod"]}>
+  <Tab value="Pratonton" className="not-prose flex justify-center">
+    <Combobox
+      multiple
+      label="Negeri"
+      options={states}
+      defaultValue={["jhr", "kdh"]}
+    />
+  </Tab>
+  <Tab value="Kod">
+
+```tsx
+import { Combobox } from "@amerfathullah/myds-react/combobox";
+
+const states = [
+  { value: "jhr", label: "Johor" },
+  { value: "kdh", label: "Kedah" },
+  { value: "ktn", label: "Kelantan" },
+  { value: "mlk", label: "Melaka" },
+  { value: "nsn", label: "Negeri Sembilan" },
+  { value: "phg", label: "Pahang" },
+];
+
+<Combobox
+  multiple
+  label="Negeri"
+  options={states}
+  defaultValue={["jhr", "kdh"]}
+/>;
+```
+
+  </Tab>
+</Tabs>
+
+### Tag, dengan medan carian di bawah
+
+`tags` menunjukkan pilihan yang dibuat di dalam medan carian, setiap satu dengan butang untuk membuangnya. Backspace dalam medan kosong membuang yang terakhir. `searchPosition` meletakkan medan di atas atau di bawah pilihan.
+
+<Tabs items={["Pratonton", "Kod"]}>
+  <Tab value="Pratonton" className="not-prose flex justify-center">
+    <Combobox
+      multiple
+      tags
+      searchPosition="bottom"
+      label="Negeri"
+      options={states}
+      defaultValue={["mlk"]}
+    />
+  </Tab>
+  <Tab value="Kod">
+
+```tsx
+import { Combobox } from "@amerfathullah/myds-react/combobox";
+
+const states = [
+  { value: "jhr", label: "Johor" },
+  { value: "kdh", label: "Kedah" },
+  { value: "ktn", label: "Kelantan" },
+  { value: "mlk", label: "Melaka" },
+  { value: "nsn", label: "Negeri Sembilan" },
+  { value: "phg", label: "Pahang" },
+];
+
+<Combobox
+  multiple
+  tags
+  searchPosition="bottom"
+  label="Negeri"
+  options={states}
+  defaultValue={["mlk"]}
+/>;
+```
+
+  </Tab>
+</Tabs>
+
+### Kumpulan, keterangan dan pilihan dilumpuhkan
+
+Pilihan dengan `group` yang sama disusun di bawah tajuknya.
+
+<Tabs items={["Pratonton", "Kod"]}>
+  <Tab value="Pratonton" className="not-prose flex justify-center">
+    <Combobox
+      aria-label="Pejabat"
+      placeholder="Pilih pejabat"
+      options={[
+        { value: "ipoh", label: "Ipoh", group: "Perak", description: "3 kaunter" },
+        { value: "taiping", label: "Taiping", group: "Perak", disabled: true },
+        { value: "klang", label: "Klang", group: "Selangor" },
+      ]}
+    />
+  </Tab>
+  <Tab value="Kod">
+
+```tsx
+import { Combobox } from "@amerfathullah/myds-react/combobox";
+
+<Combobox
+  aria-label="Pejabat"
+  placeholder="Pilih pejabat"
+  options={[
+    { value: "ipoh", label: "Ipoh", group: "Perak", description: "3 kaunter" },
+    { value: "taiping", label: "Taiping", group: "Perak", disabled: true },
+    { value: "klang", label: "Klang", group: "Selangor" },
+  ]}
+/>;
+```
+
+  </Tab>
+</Tabs>
+
+### Dalam borang
+
+Dengan `name`, borang menghantar nilainya, sekali untuk setiap pilihan apabila `multiple`. Dengan `required`, borang tidak dihantar selagi tiada pilihan dibuat.
+
+## Props
+
+### Combobox
+
+Ia juga menerima semua prop `<button>`, kecuali `type`. `ref` ialah butang yang membuka menu.
+
+<TypeTable
+  type={{
+    options: {
+      description: "Pilihan yang ada. Wajib.",
+      type: "ComboboxOption[]",
+      typeDescription:
+        "{ value: string; label: string; description?: string; group?: string; disabled?: boolean }[]",
+    },
+    multiple: {
+      description: "Membolehkan pengguna memilih banyak pilihan",
+      type: "boolean",
+      default: "false",
+    },
+    value: {
+      description:
+        "Nilai pilihan, atau tatasusunan dengan `multiple` (terkawal)",
+      type: "string | string[]",
+    },
+    defaultValue: {
+      description: "Nilai permulaan (tidak terkawal)",
+      type: "string | string[]",
+    },
+    onValueChange: {
+      description: "Dipanggil dengan nilai baharu",
+      type: "(value: string | string[]) => void",
+    },
+    size: {
+      description: "Saiz butang dan menu",
+      type: "enum",
+      typeDescription: "small | medium | large",
+      default: "small",
+    },
+    variant: {
+      description: "Rupa butang",
+      type: "enum",
+      typeDescription: "outline | ghost",
+      default: "outline",
+    },
+    label: {
+      description: "Teks sebelum nilai dalam butang, seperti nama penapis",
+      type: "ReactNode",
+    },
+    placeholder: {
+      description: "Teks dalam butang semasa tiada pilihan",
+      type: "ReactNode",
+    },
+    searchPosition: {
+      description: "Kedudukan medan carian berbanding pilihan",
+      type: "enum",
+      typeDescription: "top | bottom",
+      default: "top",
+    },
+    searchLabel: {
+      description: "Nama boleh akses dan placeholder medan carian",
+      type: "string",
+      default: '"Search"',
+    },
+    noResultsLabel: {
+      description: "Teks menggantikan pilihan apabila tiada yang sepadan",
+      type: "string",
+      default: '"No results"',
+    },
+    tags: {
+      description:
+        "Dengan `multiple`, menunjukkan pilihan di dalam medan carian",
+      type: "boolean",
+      default: "false",
+    },
+    clearLabel: {
+      description: "Dengan `multiple`, teks butang yang mengosongkan pilihan",
+      type: "string",
+      default: '"Clear"',
+    },
+    removeLabel: {
+      description: "Menamakan butang buang tag daripada label pilihannya",
+      type: "(label: string) => string",
+      default: "Remove ${label}",
+    },
+    open: {
+      description:
+        "Sama ada menu terbuka (terkawal). `defaultOpen` dan `onOpenChange` digunakan bersamanya.",
+      type: "boolean",
+    },
+    name: {
+      description: "Nama nilai dalam borang yang dihantar",
+      type: "string",
+    },
+    required: {
+      description: "Borang tidak boleh dihantar selagi tiada pilihan",
+      type: "boolean",
+      default: "false",
+    },
+    disabled: {
+      description: "Melumpuhkan butang",
+      type: "boolean",
+      default: "false",
+    },
+  }}
+/>

@@ -69,3 +69,18 @@ Setiap saiz termasuk berat fon dalam Regular (400) dan Semibold (600) sahaja.
 | **Heading 5** | `<h5>`   | 16px (1rem)     | 24px (1.5rem)    | 6px (0.375rem) | 12px (0.75rem)  |
 | **Heading 6** | `<h6>`   | 14px (0.875rem) | 20px (1.25rem)   | 6px (0.375rem) | 12px (0.75rem)  |
 | **Paragraph** | `<p>`    | 16px (1rem)     | 28px (1.75rem)   | 6px (0.375rem) | 28px (1.75rem)  |
+
+### Dalam kod
+
+Dengan `@amerfathullah/myds-style`, `<h1>` hingga `<h6>` menggunakan Poppins dan yang lain menggunakan Inter. Tetapkan saiz dan ketebalan dengan kelas, seperti `text-heading-md font-semibold`.
+
+Untuk kandungan panjang, letakkan `rich-text` pada elemen yang mengelilinginya. Ia menetapkan saiz dan jarak dalam jadual di atas pada tajuk, perenggan dan senarai di dalamnya, semuanya dalam Inter. Setiap saiz juga ada kelasnya: `text-rich-h1` hingga `text-rich-h6`, dan `text-rich-p`.
+
+```html
+<article class="rich-text max-w-article">
+  <h1>…</h1>
+  <p>…</p>
+</article>
+```
+
+Bagi saiz badan teks, jarak 6px antara item senarai ialah `space-y-1.5`, dan jarak 12px antara perenggan ialah `space-y-3`.

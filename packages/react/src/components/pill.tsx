@@ -1,24 +1,9 @@
 import { Slot, Slottable } from "@radix-ui/react-slot";
 import { cva, VariantProps } from "class-variance-authority";
-import React, {
-  ComponentProps,
-  ForwardRefExoticComponent,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-} from "react";
+import React, { ComponentProps, ForwardRefExoticComponent } from "react";
 import { CrossIcon } from "../icons/cross";
-import {
-  moveFocusToPlace,
-  rememberPlace,
-  type RemovedPlace,
-} from "../utils/focus";
+import { useRemovedFocus } from "../utils/removed-focus";
 import { Button, ButtonIcon } from "./button";
-
-// Runs before the browser paints, as a layout effect. On the server it's an
-// effect, which never runs there, so React 18 doesn't warn.
-const useBeforePaint =
-  typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 const pill_cva = cva(
   "rounded-sm border font-medium text-txt-black-700 shadow-button inline-flex justify-between items-center",
@@ -42,8 +27,7 @@ const pill_cva = cva(
 );
 
 interface PillProps
-  extends ComponentProps<"div">,
-    VariantProps<typeof pill_cva> {
+  extends ComponentProps<"div">, VariantProps<typeof pill_cva> {
   asChild?: boolean;
   disabled?: boolean;
   /**
@@ -76,29 +60,8 @@ export const Pill: ForwardRefExoticComponent<PillProps> = React.forwardRef(
     },
     ref,
   ) => {
-    // The author removes the pill, and its focused button goes with it. So
-    // that focus doesn't fall to `<body>`, it moves to the pill's place
-    // (ADR-0019). The first cleanup runs while the pill is still on the page,
-    // the second once it has gone.
-    const pressedRef = useRef<HTMLButtonElement | null>(null);
-    const placeRef = useRef<RemovedPlace | null>(null);
-    useBeforePaint(
-      () => () => {
-        const button = pressedRef.current;
-        const pill = button?.parentElement;
-        placeRef.current =
-          pill && button.ownerDocument.activeElement === button
-            ? rememberPlace(pill)
-            : null;
-      },
-      [],
-    );
-    useEffect(
-      () => () => {
-        if (placeRef.current) moveFocusToPlace(placeRef.current);
-      },
-      [],
-    );
+    // The author removes the pill, and its focused button goes with it
+    const willRemove = useRemovedFocus();
     const Comp = asChild ? Slot : "div";
     return (
       <Comp
@@ -115,7 +78,9 @@ export const Pill: ForwardRefExoticComponent<PillProps> = React.forwardRef(
             className="p-0"
             aria-label={closeLabel}
             onClick={(event) => {
-              pressedRef.current = event.currentTarget;
+              const button = event.currentTarget;
+              if (button.parentElement)
+                willRemove(button.parentElement, button);
               onDismiss(event);
             }}
           >

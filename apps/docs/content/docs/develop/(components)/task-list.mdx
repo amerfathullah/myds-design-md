@@ -1,0 +1,257 @@
+---
+title: Task list
+description: The tasks people have to complete, each with its status.
+---
+
+import { Quicklinks } from "@/components/quicklinks";
+import { TypeTable } from "fumadocs-ui/components/type-table";
+import { Tab, Tabs } from "fumadocs-ui/components/tabs";
+import {
+  TaskList,
+  TaskListHint,
+  TaskListItem,
+  TaskListStatus,
+  TaskListTitle,
+} from "@amerfathullah/myds-react/task-list";
+
+<Tabs items={["Preview", "Code"]}>
+  <Tab value="Preview" className="not-prose">
+    <TaskList>
+      <TaskListItem>
+        <TaskListTitle href="#register">Register an account</TaskListTitle>
+        <TaskListStatus variant="completed" />
+      </TaskListItem>
+      <TaskListItem>
+        <TaskListTitle href="#documents">Upload supporting documents</TaskListTitle>
+        <TaskListHint>Include payslips from the past 6 months</TaskListHint>
+        <TaskListStatus variant="incomplete" />
+      </TaskListItem>
+    </TaskList>
+  </Tab>
+  <Tab value="Code">
+
+```tsx
+import {
+  TaskList,
+  TaskListHint,
+  TaskListItem,
+  TaskListStatus,
+  TaskListTitle,
+} from "@amerfathullah/myds-react/task-list";
+
+<TaskList>
+  <TaskListItem>
+    <TaskListTitle href="#register">Register an account</TaskListTitle>
+    <TaskListStatus variant="completed" />
+  </TaskListItem>
+  <TaskListItem>
+    <TaskListTitle href="#documents">Upload supporting documents</TaskListTitle>
+    <TaskListHint>Include payslips from the past 6 months</TaskListHint>
+    <TaskListStatus variant="incomplete" />
+  </TaskListItem>
+</TaskList>;
+```
+
+  </Tab>
+</Tabs>
+
+<Quicklinks
+  links={{
+    source:
+      "https://github.com/amerfathullah/myds-design-md/blob/main/packages/react/src/components/task-list.tsx",
+  }}
+/>
+
+## Usage
+
+```ts copy title="Import"
+import {
+  TaskList,
+  TaskListHint,
+  TaskListItem,
+  TaskListStatus,
+  TaskListTitle,
+} from "@amerfathullah/myds-react/task-list";
+```
+
+```tsx copy title="Anatomy"
+export default () => (
+  <TaskList>
+    <TaskListItem>
+      <TaskListTitle />
+      <TaskListHint />
+      <TaskListStatus />
+    </TaskListItem>
+  </TaskList>
+);
+```
+
+Use it when a service has several parts that people can do in more than one sitting. The title's link covers its whole row, and the hint and the status describe it to screen readers.
+
+## Examples
+
+### Groups
+
+Put a heading over each list, and name the list with it.
+
+<Tabs items={["Preview", "Code"]}>
+  <Tab value="Preview" className="not-prose">
+    <div className="flex flex-col gap-6">
+      <div>
+        <h4 id="prepare" className="text-body-lg text-txt-black-900 font-semibold">
+          {"Prepare your application"}
+        </h4>
+        <TaskList aria-labelledby="prepare">
+          <TaskListItem>
+            <TaskListTitle href="#personal">Fill in your personal information</TaskListTitle>
+            <TaskListStatus variant="completed" />
+          </TaskListItem>
+        </TaskList>
+      </div>
+      <div>
+        <h4 id="send" className="text-body-lg text-txt-black-900 font-semibold">
+          {"Send your application"}
+        </h4>
+        <TaskList aria-labelledby="send">
+          <TaskListItem>
+            <TaskListTitle href="#pay">Pay the processing fee</TaskListTitle>
+            <TaskListHint>Amount due: RM120.00</TaskListHint>
+            <TaskListStatus variant="incomplete" />
+          </TaskListItem>
+        </TaskList>
+      </div>
+    </div>
+  </Tab>
+  <Tab value="Code">
+
+```tsx
+import {
+  TaskList,
+  TaskListHint,
+  TaskListItem,
+  TaskListStatus,
+  TaskListTitle,
+} from "@amerfathullah/myds-react/task-list";
+
+<div className="flex flex-col gap-6">
+  <div>
+    <h4 id="prepare" className="text-body-lg text-txt-black-900 font-semibold">
+      Prepare your application
+    </h4>
+    <TaskList aria-labelledby="prepare">
+      <TaskListItem>
+        <TaskListTitle href="#personal">
+          Fill in your personal information
+        </TaskListTitle>
+        <TaskListStatus variant="completed" />
+      </TaskListItem>
+    </TaskList>
+  </div>
+  <div>
+    <h4 id="send" className="text-body-lg text-txt-black-900 font-semibold">
+      Send your application
+    </h4>
+    <TaskList aria-labelledby="send">
+      <TaskListItem>
+        <TaskListTitle href="#pay">Pay the processing fee</TaskListTitle>
+        <TaskListHint>Amount due: RM120.00</TaskListHint>
+        <TaskListStatus variant="incomplete" />
+      </TaskListItem>
+    </TaskList>
+  </div>
+</div>;
+```
+
+  </Tab>
+</Tabs>
+
+### A task that can't be started
+
+Leave `href` out and the title is plain text. Say why in the hint, and give the status a text of its own.
+
+<Tabs items={["Preview", "Code"]}>
+  <Tab value="Preview" className="not-prose">
+    <TaskList>
+      <TaskListItem>
+        <TaskListTitle>Submit your application</TaskListTitle>
+        <TaskListHint>Complete the other tasks first</TaskListHint>
+        <TaskListStatus variant="completed">Cannot start yet</TaskListStatus>
+      </TaskListItem>
+    </TaskList>
+  </Tab>
+  <Tab value="Code">
+
+```tsx
+import {
+  TaskList,
+  TaskListHint,
+  TaskListItem,
+  TaskListStatus,
+  TaskListTitle,
+} from "@amerfathullah/myds-react/task-list";
+
+<TaskList>
+  <TaskListItem>
+    <TaskListTitle>Submit your application</TaskListTitle>
+    <TaskListHint>Complete the other tasks first</TaskListHint>
+    <TaskListStatus variant="completed">Cannot start yet</TaskListStatus>
+  </TaskListItem>
+</TaskList>;
+```
+
+  </Tab>
+</Tabs>
+
+## Props
+
+### TaskList
+
+It accepts every `<ul>` prop.
+
+### TaskListItem
+
+It accepts every `<li>` prop.
+
+### TaskListTitle
+
+It also accepts every `<a>` prop.
+
+<TypeTable
+  type={{
+    href: {
+      description:
+        "The address of the task. Without it, the title is plain text.",
+      type: "string",
+    },
+    asChild: {
+      description:
+        "Renders its child, such as a router's link, in place of the `<a>`",
+      type: "boolean",
+      default: "false",
+    },
+  }}
+/>
+
+### TaskListHint
+
+It accepts every `<p>` prop.
+
+### TaskListStatus
+
+It also accepts every `<div>` prop.
+
+<TypeTable
+  type={{
+    variant: {
+      description: "`completed` is plain text, and `incomplete` a warning Tag",
+      type: "enum",
+      typeDescription: "completed | incomplete",
+      default: "incomplete",
+    },
+    children: {
+      description: "What it says",
+      type: "ReactNode",
+      default: '"Completed" or "Incomplete"',
+    },
+  }}
+/>

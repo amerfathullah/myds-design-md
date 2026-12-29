@@ -5,8 +5,9 @@
 // and the Hint example's too. The Malay tabs may name the input in Malay.
 //
 // The examples once said "Press / to search" and didn't handle the key
-// (#406). The file that does is written four times: the one the docs site
-// runs, the one Storybook runs, and the one each page shows.
+// (#406). SearchBarInput's `shortcut` does now, and a file lets the person turn
+// it off. That file is written four times: the one the docs site runs, the one
+// Storybook runs, and the one each page shows.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
@@ -21,7 +22,7 @@ const read = (file) =>
 const examples = (source) =>
   [
     ...source.matchAll(
-      /const inputRef = [\s\S]*?<\/SearchShortcutCheckbox>\n\s*<\/div>/g,
+      /const (?:inputRef|shortcut) = [\s\S]*?<\/SearchShortcutCheckbox>\n\s*<\/div>/g,
     ),
   ].map(([code]) =>
     code
@@ -43,13 +44,13 @@ test("the Previews have one controlled example and one with a hint", () => {
 // A Preview's code as a page's Code tab shows it: with the page's words, and
 // without what lets several bars share the page
 const shown = (code, lang, name) => {
+  // The Hint example's ref is only for what's on screen
+  if (!code.includes("inputRef.current"))
+    code = code.replace(/^(const inputRef = .*|ref=\{inputRef\})\n/gm, "");
   const [, words] = new RegExp(`${lang}: \\{([^}]*)\\}`).exec(client);
   return code
     .replace(/^const onScreen = .*\n/m, "")
-    .replace(
-      "useSearchShortcut(inputRef, onScreen)",
-      "useSearchShortcut(inputRef)",
-    )
+    .replace("useSearchShortcut(onScreen)", "useSearchShortcut()")
     .replace(/\{words\.(\w+)\}/g, (_, key) => {
       const [, text] = new RegExp(`${key}: "([^"]*)"`).exec(words);
       return text;
@@ -73,9 +74,10 @@ for (const [file, lang, name] of [
     const set = page.match(/^\s*const shortcut = useSearchShortcut\(/gm);
     assert.equal(hints?.length, 3);
     assert.equal(set?.length, 3);
+    assert.equal(page.match(/^\s*shortcut=\{shortcut\}$/gm)?.length, 3);
   });
 
-  test(`${file} shows the file that handles the key`, () => {
+  test(`${file} shows the file that turns the key off`, () => {
     const [, code] = /title="search-shortcut\.tsx"\n([\s\S]*?)```/.exec(page);
     assert.equal(code, readFile("apps/docs/components/search-shortcut.tsx"));
   });

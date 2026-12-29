@@ -1,0 +1,113 @@
+---
+title: Inset text
+description: Text set apart from what's around it, or a quote.
+---
+
+import { Quicklinks } from "@/components/quicklinks";
+import { TypeTable } from "fumadocs-ui/components/type-table";
+import { Tab, Tabs } from "fumadocs-ui/components/tabs";
+import { BlockQuote, InsetText } from "@amerfathullah/myds-react/inset-text";
+
+<Tabs items={["Preview", "Code"]}>
+  <Tab value="Preview" className="not-prose">
+    <InsetText>
+      {"It may take up to 1 month to receive the result of your application, depending on the accuracy of the information in this form."}
+    </InsetText>
+  </Tab>
+  <Tab value="Code">
+
+```tsx
+import { InsetText } from "@amerfathullah/myds-react/inset-text";
+
+<InsetText>
+  It may take up to 1 month to receive the result of your application, depending
+  on the accuracy of the information in this form.
+</InsetText>;
+```
+
+  </Tab>
+</Tabs>
+
+<Quicklinks
+  links={{
+    source:
+      "https://github.com/amerfathullah/myds-design-md/blob/main/packages/react/src/components/inset-text.tsx",
+  }}
+/>
+
+## Usage
+
+```ts copy title="Import"
+import { BlockQuote, InsetText } from "@amerfathullah/myds-react/inset-text";
+```
+
+```tsx copy title="Anatomy"
+export default () => (
+  <>
+    <InsetText />
+    <BlockQuote author="" />
+  </>
+);
+```
+
+Use it for something people should notice as they read, such as how long an answer takes. It has no icon and no colour of its own, and screen readers read it as ordinary text. For a warning, an error or a success, use a [`Callout`](/docs/develop/callout).
+
+## Examples
+
+### Block quote
+
+Use `BlockQuote` for someone's words. It renders a `<blockquote>`, with the `author` as its caption. Write the quotation marks yourself.
+
+<Tabs items={["Preview", "Code"]}>
+  <Tab value="Preview" className="not-prose">
+    <BlockQuote author="The Designer">
+      {"“Designing forms for government services isn’t just about aesthetics. It’s about accessibility and efficiency.”"}
+    </BlockQuote>
+  </Tab>
+  <Tab value="Code">
+
+```tsx
+import { BlockQuote } from "@amerfathullah/myds-react/inset-text";
+
+<BlockQuote author="The Designer">
+  “Designing forms for government services isn’t just about aesthetics. It’s
+  about accessibility and efficiency.”
+</BlockQuote>;
+```
+
+  </Tab>
+</Tabs>
+
+## Props
+
+### InsetText
+
+It also accepts every `<div>` prop.
+
+<TypeTable
+  type={{
+    asChild: {
+      description:
+        "Renders its child, such as a `<p>`, in place of the `<div>`",
+      type: "boolean",
+      default: "false",
+    },
+  }}
+/>
+
+### BlockQuote
+
+It also accepts every `<figure>` prop.
+
+<TypeTable
+  type={{
+    author: {
+      description: "Who said or wrote it, shown under the quote after a dash",
+      type: "ReactNode",
+    },
+    cite: {
+      description: "The address of what it's quoted from. It isn't shown.",
+      type: "string",
+    },
+  }}
+/>

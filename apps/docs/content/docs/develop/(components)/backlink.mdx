@@ -1,0 +1,91 @@
+---
+title: Backlink
+description: A link to the page before this one, or the one above it.
+---
+
+import { Quicklinks } from "@/components/quicklinks";
+import { TypeTable } from "fumadocs-ui/components/type-table";
+import { Tab, Tabs } from "fumadocs-ui/components/tabs";
+import { Backlink } from "@amerfathullah/myds-react/backlink";
+
+<Tabs items={["Preview", "Code"]}>
+  <Tab value="Preview" className="not-prose flex justify-center">
+    <Backlink href="#backlink">Back to all articles</Backlink>
+  </Tab>
+  <Tab value="Code">
+
+```tsx
+import { Backlink } from "@amerfathullah/myds-react/backlink";
+
+<Backlink href="#backlink">Back to all articles</Backlink>;
+```
+
+  </Tab>
+</Tabs>
+
+<Quicklinks
+  links={{
+    source:
+      "https://github.com/amerfathullah/myds-design-md/blob/main/packages/react/src/components/backlink.tsx",
+  }}
+/>
+
+## Usage
+
+```ts copy title="Import"
+import { Backlink } from "@amerfathullah/myds-react/backlink";
+```
+
+```tsx copy title="Anatomy"
+export default () => <Backlink href="/articles">Back to all articles</Backlink>;
+```
+
+Put it at the top of the page, over the title. Say where it goes: "Back to" and that page's title. Without children it says "Back".
+
+It's an ordinary link, so give it the address of a page. Don't make it run the browser's Back button: someone who came from a search or an email would leave your site.
+
+## Examples
+
+### With a router's link
+
+Use `asChild` to render your router's link, such as Next.js's `Link`, in its place. The arrow stays.
+
+<Tabs items={["Preview", "Code"]}>
+  <Tab value="Preview" className="not-prose flex justify-center">
+    <Backlink asChild>
+      <a href="#with-a-routers-link">Back to all articles</a>
+    </Backlink>
+  </Tab>
+  <Tab value="Code">
+
+```tsx
+import { Backlink } from "@amerfathullah/myds-react/backlink";
+
+<Backlink asChild>
+  <a href="#with-a-routers-link">Back to all articles</a>
+</Backlink>;
+```
+
+  </Tab>
+</Tabs>
+
+## Props
+
+### Backlink
+
+It also accepts every `<a>` prop, and forwards its `ref` to the link.
+
+<TypeTable
+  type={{
+    asChild: {
+      description: "Renders its child in place of the `<a>`",
+      type: "boolean",
+      default: "false",
+    },
+    children: {
+      description: "What it says",
+      type: "ReactNode",
+      default: '"Back"',
+    },
+  }}
+/>

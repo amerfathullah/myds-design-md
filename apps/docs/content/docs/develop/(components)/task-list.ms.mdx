@@ -1,0 +1,257 @@
+---
+title: Senarai tugasan
+description: Tugasan yang perlu dilengkapkan oleh pengguna, setiap satu dengan statusnya.
+---
+
+import { Quicklinks } from "@/components/quicklinks";
+import { TypeTable } from "fumadocs-ui/components/type-table";
+import { Tab, Tabs } from "fumadocs-ui/components/tabs";
+import {
+  TaskList,
+  TaskListHint,
+  TaskListItem,
+  TaskListStatus,
+  TaskListTitle,
+} from "@amerfathullah/myds-react/task-list";
+
+<Tabs items={["Pratonton", "Kod"]}>
+  <Tab value="Pratonton" className="not-prose">
+    <TaskList>
+      <TaskListItem>
+        <TaskListTitle href="#register">Daftar akaun</TaskListTitle>
+        <TaskListStatus variant="completed">Selesai</TaskListStatus>
+      </TaskListItem>
+      <TaskListItem>
+        <TaskListTitle href="#documents">Muat naik dokumen sokongan</TaskListTitle>
+        <TaskListHint>Sertakan slip gaji 6 bulan lepas</TaskListHint>
+        <TaskListStatus variant="incomplete">Belum selesai</TaskListStatus>
+      </TaskListItem>
+    </TaskList>
+  </Tab>
+  <Tab value="Kod">
+
+```tsx
+import {
+  TaskList,
+  TaskListHint,
+  TaskListItem,
+  TaskListStatus,
+  TaskListTitle,
+} from "@amerfathullah/myds-react/task-list";
+
+<TaskList>
+  <TaskListItem>
+    <TaskListTitle href="#register">Daftar akaun</TaskListTitle>
+    <TaskListStatus variant="completed">Selesai</TaskListStatus>
+  </TaskListItem>
+  <TaskListItem>
+    <TaskListTitle href="#documents">Muat naik dokumen sokongan</TaskListTitle>
+    <TaskListHint>Sertakan slip gaji 6 bulan lepas</TaskListHint>
+    <TaskListStatus variant="incomplete">Belum selesai</TaskListStatus>
+  </TaskListItem>
+</TaskList>;
+```
+
+  </Tab>
+</Tabs>
+
+<Quicklinks
+  links={{
+    source:
+      "https://github.com/amerfathullah/myds-design-md/blob/main/packages/react/src/components/task-list.tsx",
+  }}
+/>
+
+## Penggunaan
+
+```ts copy title="Import"
+import {
+  TaskList,
+  TaskListHint,
+  TaskListItem,
+  TaskListStatus,
+  TaskListTitle,
+} from "@amerfathullah/myds-react/task-list";
+```
+
+```tsx copy title="Anatomi"
+export default () => (
+  <TaskList>
+    <TaskListItem>
+      <TaskListTitle />
+      <TaskListHint />
+      <TaskListStatus />
+    </TaskListItem>
+  </TaskList>
+);
+```
+
+Gunakannya apabila sesuatu perkhidmatan mempunyai beberapa bahagian yang boleh dilakukan secara berperingkat. Pautan pada tajuk meliputi seluruh baris, dan petunjuk serta status menerangkannya kepada pembaca skrin.
+
+## Contoh
+
+### Kumpulan
+
+Letakkan tajuk di atas setiap senarai, dan namakan senarai dengannya.
+
+<Tabs items={["Pratonton", "Kod"]}>
+  <Tab value="Pratonton" className="not-prose">
+    <div className="flex flex-col gap-6">
+      <div>
+        <h4 id="prepare" className="text-body-lg text-txt-black-900 font-semibold">
+          {"Sediakan permohonan anda"}
+        </h4>
+        <TaskList aria-labelledby="prepare">
+          <TaskListItem>
+            <TaskListTitle href="#personal">Isi maklumat peribadi anda</TaskListTitle>
+            <TaskListStatus variant="completed">Selesai</TaskListStatus>
+          </TaskListItem>
+        </TaskList>
+      </div>
+      <div>
+        <h4 id="send" className="text-body-lg text-txt-black-900 font-semibold">
+          {"Hantar permohonan anda"}
+        </h4>
+        <TaskList aria-labelledby="send">
+          <TaskListItem>
+            <TaskListTitle href="#pay">Bayar fi pemprosesan</TaskListTitle>
+            <TaskListHint>Jumlah perlu dibayar: RM120.00</TaskListHint>
+            <TaskListStatus variant="incomplete">Belum selesai</TaskListStatus>
+          </TaskListItem>
+        </TaskList>
+      </div>
+    </div>
+  </Tab>
+  <Tab value="Kod">
+
+```tsx
+import {
+  TaskList,
+  TaskListHint,
+  TaskListItem,
+  TaskListStatus,
+  TaskListTitle,
+} from "@amerfathullah/myds-react/task-list";
+
+<div className="flex flex-col gap-6">
+  <div>
+    <h4 id="prepare" className="text-body-lg text-txt-black-900 font-semibold">
+      Sediakan permohonan anda
+    </h4>
+    <TaskList aria-labelledby="prepare">
+      <TaskListItem>
+        <TaskListTitle href="#personal">
+          Isi maklumat peribadi anda
+        </TaskListTitle>
+        <TaskListStatus variant="completed">Selesai</TaskListStatus>
+      </TaskListItem>
+    </TaskList>
+  </div>
+  <div>
+    <h4 id="send" className="text-body-lg text-txt-black-900 font-semibold">
+      Hantar permohonan anda
+    </h4>
+    <TaskList aria-labelledby="send">
+      <TaskListItem>
+        <TaskListTitle href="#pay">Bayar fi pemprosesan</TaskListTitle>
+        <TaskListHint>Jumlah perlu dibayar: RM120.00</TaskListHint>
+        <TaskListStatus variant="incomplete">Belum selesai</TaskListStatus>
+      </TaskListItem>
+    </TaskList>
+  </div>
+</div>;
+```
+
+  </Tab>
+</Tabs>
+
+### Tugasan yang belum boleh dimulakan
+
+Tinggalkan `href` dan tajuk menjadi teks biasa. Nyatakan sebabnya dalam petunjuk, dan berikan status teksnya sendiri.
+
+<Tabs items={["Pratonton", "Kod"]}>
+  <Tab value="Pratonton" className="not-prose">
+    <TaskList>
+      <TaskListItem>
+        <TaskListTitle>Hantar permohonan anda</TaskListTitle>
+        <TaskListHint>Lengkapkan tugasan lain dahulu</TaskListHint>
+        <TaskListStatus variant="completed">Belum boleh dimulakan</TaskListStatus>
+      </TaskListItem>
+    </TaskList>
+  </Tab>
+  <Tab value="Kod">
+
+```tsx
+import {
+  TaskList,
+  TaskListHint,
+  TaskListItem,
+  TaskListStatus,
+  TaskListTitle,
+} from "@amerfathullah/myds-react/task-list";
+
+<TaskList>
+  <TaskListItem>
+    <TaskListTitle>Hantar permohonan anda</TaskListTitle>
+    <TaskListHint>Lengkapkan tugasan lain dahulu</TaskListHint>
+    <TaskListStatus variant="completed">Belum boleh dimulakan</TaskListStatus>
+  </TaskListItem>
+</TaskList>;
+```
+
+  </Tab>
+</Tabs>
+
+## Props
+
+### TaskList
+
+Ia menerima semua prop `<ul>`.
+
+### TaskListItem
+
+Ia menerima semua prop `<li>`.
+
+### TaskListTitle
+
+Ia juga menerima semua prop `<a>`.
+
+<TypeTable
+  type={{
+    href: {
+      description: "Alamat tugasan. Tanpanya, tajuk ialah teks biasa.",
+      type: "string",
+    },
+    asChild: {
+      description:
+        "Memaparkan child, seperti pautan penghala, menggantikan `<a>`",
+      type: "boolean",
+      default: "false",
+    },
+  }}
+/>
+
+### TaskListHint
+
+Ia menerima semua prop `<p>`.
+
+### TaskListStatus
+
+Ia juga menerima semua prop `<div>`.
+
+<TypeTable
+  type={{
+    variant: {
+      description:
+        "`completed` ialah teks biasa, dan `incomplete` ialah Tag amaran",
+      type: "enum",
+      typeDescription: "completed | incomplete",
+      default: "incomplete",
+    },
+    children: {
+      description: "Teks yang dipaparkan",
+      type: "ReactNode",
+      default: '"Completed" or "Incomplete"',
+    },
+  }}
+/>

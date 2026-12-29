@@ -65,7 +65,7 @@ import {
     import { SearchShortcutCheckbox, useSearchShortcut } from "./search-shortcut";
 
     const inputRef = useRef<HTMLInputElement>(null);
-    const shortcut = useSearchShortcut(inputRef);
+    const shortcut = useSearchShortcut();
     const [hasFocus, setHasFocus] = useState(false);
     const [dismissed, setDismissed] = useState(false);
     const [query, setQuery] = useState("");
@@ -97,6 +97,7 @@ import {
             aria-label="Cari nama"
             placeholder="Search by name"
             ref={inputRef}
+            shortcut={shortcut}
             value={query}
             onValueChange={(value) => {
               setQuery(value);
@@ -298,17 +299,12 @@ Anda boleh menggunakan `SearchBarClearButton` untuk menunjukkan butang _clear_. 
 
 ### Hint
 
-`SearchBarHint` memaparkan teks di sebelah input, contohnya kekunci untuk ditekan. Ia tidak menambah pintasan, jadi tunjukkan kekunci hanya jika anda sudah menyediakannya.
+`SearchBarHint` memaparkan teks di sebelah input, contohnya kekunci untuk ditekan. Kekunci itu sendiri ialah `shortcut` pada `SearchBarInput`: hantar `"/"`, dan menekan "/" di mana-mana pada halaman akan memfokuskan input, kecuali semasa pengguna menaip dalam medan lain atau menekan Ctrl, Alt atau ⌘.
 
-Contoh pada halaman ini menggunakan fail di bawah. `useSearchShortcut` memfokuskan input apabila "/" ditekan, kecuali semasa pengguna menaip dalam medan lain atau menekan Ctrl, Alt atau ⌘. [WCAG 2.1.4](https://www.w3.org/WAI/WCAG22/Understanding/character-key-shortcuts.html) mewajibkan cara untuk mematikan pintasan satu kekunci, jadi letakkan `SearchShortcutCheckbox` pada laman anda juga. Ia mengingati pilihan pengguna dalam pelayar.
+[WCAG 2.1.4](https://www.w3.org/WAI/WCAG22/Understanding/character-key-shortcuts.html) mewajibkan cara untuk mematikan pintasan satu kekunci. Jadi, contoh pada halaman ini menggunakan fail di bawah. Letakkan `SearchShortcutCheckbox` daripadanya pada laman anda juga, dan hantar nilai yang dipulangkan oleh `useSearchShortcut` sebagai `shortcut`: "/", atau tiada apabila pengguna telah mematikannya. Ia mengingati pilihan mereka dalam pelayar.
 
 ```tsx copy title="search-shortcut.tsx"
-import {
-  useEffect,
-  useSyncExternalStore,
-  type ReactNode,
-  type RefObject,
-} from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 import { Checkbox } from "@amerfathullah/myds-react/checkbox";
 import { Label } from "@amerfathullah/myds-react/label";
 
@@ -346,36 +342,13 @@ function subscribe(listener: () => void) {
 const useChoice = () => useSyncExternalStore(subscribe, read, () => true);
 
 /**
- * Focuses `input` when "/" is pressed, unless the person has turned that off.
- * Returns whether it's on, so that the hint can show only then. With several
- * search bars on a page, pass `active` to pick the one that answers.
+ * The key for SearchBarInput's `shortcut`, "/", or `undefined` once the person
+ * has turned it off, when the hint shouldn't show either. With several search
+ * bars on a page, pass `active` to pick the one that answers.
  */
-export function useSearchShortcut(
-  input: RefObject<HTMLInputElement | null>,
-  active = true,
-) {
+export function useSearchShortcut(active = true) {
   const on = useChoice();
-
-  useEffect(() => {
-    if (!on || !active) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "/" || event.defaultPrevented) return;
-      if (event.ctrlKey || event.altKey || event.metaKey) return;
-      // A "/" typed in a field belongs there
-      const { target } = event;
-      if (
-        target instanceof HTMLElement &&
-        (target.isContentEditable || target.matches("input, textarea, select"))
-      )
-        return;
-      event.preventDefault(); // Keeps the "/" out of the search
-      input.current?.focus();
-    };
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [input, on, active]);
-
-  return on;
+  return on && active ? "/" : undefined;
 }
 
 /** Turns the shortcut on and off. Its children are its label. */
@@ -399,7 +372,6 @@ export function SearchShortcutCheckbox({ children }: { children: ReactNode }) {
   </Tab>
   <Tab value="Code">
 ```tsx
-import { useRef } from "react";
 import { Pill } from "@amerfathullah/myds-react/pill";
 import {
   SearchBar,
@@ -410,8 +382,7 @@ import {
 } from "@amerfathullah/myds-react/search-bar";
 import { SearchShortcutCheckbox, useSearchShortcut } from "./search-shortcut";
 
-const inputRef = useRef<HTMLInputElement>(null);
-const shortcut = useSearchShortcut(inputRef);
+const shortcut = useSearchShortcut();
 
 <div className="flex flex-col gap-3">
   <SearchBar size="large">
@@ -419,7 +390,7 @@ const shortcut = useSearchShortcut(inputRef);
       <SearchBarInput
         aria-label="Cari nama"
         placeholder="Search by name"
-        ref={inputRef}
+        shortcut={shortcut}
       />
       {shortcut && (
         <SearchBarHint className="hidden lg:flex">
@@ -637,7 +608,7 @@ Contoh ini juga meletakkan "No results found" dalam elemen `role="status"`, yang
     import { SearchShortcutCheckbox, useSearchShortcut } from "./search-shortcut";
 
     const inputRef = useRef<HTMLInputElement>(null);
-    const shortcut = useSearchShortcut(inputRef);
+    const shortcut = useSearchShortcut();
     const [hasFocus, setHasFocus] = useState(false);
     const [dismissed, setDismissed] = useState(false);
     const [query, setQuery] = useState("");
@@ -669,6 +640,7 @@ Contoh ini juga meletakkan "No results found" dalam elemen `role="status"`, yang
             aria-label="Cari nama"
             placeholder="Search by name"
             ref={inputRef}
+            shortcut={shortcut}
             value={query}
             onValueChange={(value) => {
               setQuery(value);
@@ -757,6 +729,11 @@ type={{
     description: "Callback function apabila input berubah",
     type: "function",
     typeDescription: "(value: string) => void",
+  },
+  shortcut: {
+    description:
+      'Kekunci yang memfokuskan input dari mana-mana pada halaman, contohnya `"/"`. Ia tidak berfungsi semasa pengguna menaip dalam medan atau menekan Ctrl, Alt atau ⌘, atau semasa input tersembunyi, dilumpuhkan atau berada di belakang dialog yang terbuka. Beri pengguna cara untuk mematikannya.',
+    type: "string",
   },
   "aria-labelledby": {
     description:

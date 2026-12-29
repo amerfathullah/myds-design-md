@@ -1,0 +1,113 @@
+---
+title: Teks sisipan
+description: Teks yang diasingkan daripada kandungan di sekelilingnya, atau petikan.
+---
+
+import { Quicklinks } from "@/components/quicklinks";
+import { TypeTable } from "fumadocs-ui/components/type-table";
+import { Tab, Tabs } from "fumadocs-ui/components/tabs";
+import { BlockQuote, InsetText } from "@amerfathullah/myds-react/inset-text";
+
+<Tabs items={["Pratonton", "Kod"]}>
+  <Tab value="Pratonton" className="not-prose">
+    <InsetText>
+      {"Keputusan permohonan anda mungkin mengambil masa sehingga 1 bulan, bergantung pada ketepatan maklumat dalam borang ini."}
+    </InsetText>
+  </Tab>
+  <Tab value="Kod">
+
+```tsx
+import { InsetText } from "@amerfathullah/myds-react/inset-text";
+
+<InsetText>
+  Keputusan permohonan anda mungkin mengambil masa sehingga 1 bulan, bergantung
+  pada ketepatan maklumat dalam borang ini.
+</InsetText>;
+```
+
+  </Tab>
+</Tabs>
+
+<Quicklinks
+  links={{
+    source:
+      "https://github.com/amerfathullah/myds-design-md/blob/main/packages/react/src/components/inset-text.tsx",
+  }}
+/>
+
+## Penggunaan
+
+```ts copy title="Import"
+import { BlockQuote, InsetText } from "@amerfathullah/myds-react/inset-text";
+```
+
+```tsx copy title="Anatomi"
+export default () => (
+  <>
+    <InsetText />
+    <BlockQuote author="" />
+  </>
+);
+```
+
+Gunakannya untuk perkara yang patut disedari oleh pembaca, seperti tempoh menunggu jawapan. Ia tiada ikon atau warna sendiri, dan pembaca skrin membacanya sebagai teks biasa. Untuk amaran, ralat atau kejayaan, gunakan [`Callout`](/docs/develop/callout).
+
+## Contoh
+
+### Petikan blok
+
+Gunakan `BlockQuote` untuk kata-kata seseorang. Ia memaparkan `<blockquote>`, dengan `author` sebagai kapsyennya. Tulis tanda petikan sendiri.
+
+<Tabs items={["Pratonton", "Kod"]}>
+  <Tab value="Pratonton" className="not-prose">
+    <BlockQuote author="Pereka">
+      {"“Mereka bentuk borang perkhidmatan kerajaan bukan sekadar soal rupa. Ia soal kebolehcapaian dan kecekapan.”"}
+    </BlockQuote>
+  </Tab>
+  <Tab value="Kod">
+
+```tsx
+import { BlockQuote } from "@amerfathullah/myds-react/inset-text";
+
+<BlockQuote author="Pereka">
+  “Mereka bentuk borang perkhidmatan kerajaan bukan sekadar soal rupa. Ia soal
+  kebolehcapaian dan kecekapan.”
+</BlockQuote>;
+```
+
+  </Tab>
+</Tabs>
+
+## Props
+
+### InsetText
+
+Ia juga menerima semua prop `<div>`.
+
+<TypeTable
+  type={{
+    asChild: {
+      description: "Memaparkan child, seperti `<p>`, menggantikan `<div>`",
+      type: "boolean",
+      default: "false",
+    },
+  }}
+/>
+
+### BlockQuote
+
+Ia juga menerima semua prop `<figure>`.
+
+<TypeTable
+  type={{
+    author: {
+      description:
+        "Siapa yang menyebut atau menulisnya, dipaparkan di bawah petikan selepas sengkang",
+      type: "ReactNode",
+    },
+    cite: {
+      description: "Alamat sumber petikan. Ia tidak dipaparkan.",
+      type: "string",
+    },
+  }}
+/>

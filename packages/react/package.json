@@ -192,6 +192,46 @@
     "./theme-switch": {
       "import": "./dist/components/theme-switch.mjs",
       "require": "./dist/components/theme-switch.js"
+    },
+    "./combobox": {
+      "import": "./dist/components/combobox.mjs",
+      "require": "./dist/components/combobox.js"
+    },
+    "./backlink": {
+      "import": "./dist/components/backlink.mjs",
+      "require": "./dist/components/backlink.js"
+    },
+    "./character-count": {
+      "import": "./dist/components/character-count.mjs",
+      "require": "./dist/components/character-count.js"
+    },
+    "./details": {
+      "import": "./dist/components/details.mjs",
+      "require": "./dist/components/details.js"
+    },
+    "./file-upload": {
+      "import": "./dist/components/file-upload.mjs",
+      "require": "./dist/components/file-upload.js"
+    },
+    "./inset-text": {
+      "import": "./dist/components/inset-text.mjs",
+      "require": "./dist/components/inset-text.js"
+    },
+    "./panel": {
+      "import": "./dist/components/panel.mjs",
+      "require": "./dist/components/panel.js"
+    },
+    "./password-input": {
+      "import": "./dist/components/password-input.mjs",
+      "require": "./dist/components/password-input.js"
+    },
+    "./task-list": {
+      "import": "./dist/components/task-list.mjs",
+      "require": "./dist/components/task-list.js"
+    },
+    "./wysiwyg-editor": {
+      "import": "./dist/components/wysiwyg-editor.mjs",
+      "require": "./dist/components/wysiwyg-editor.js"
     }
   },
   "peerDependencies": {
@@ -244,6 +284,13 @@
     "date-fns": "^4.4.0",
     "input-otp": "^1.5.0",
     "mitt": "^3.0.1",
+    "prosemirror-commands": "^1.7.3",
+    "prosemirror-history": "^1.5.3",
+    "prosemirror-keymap": "^1.2.3",
+    "prosemirror-model": "^1.26.0",
+    "prosemirror-schema-list": "^1.6.1",
+    "prosemirror-state": "^1.4.4",
+    "prosemirror-view": "^1.45.0",
     "react-day-picker": "^10.0.3",
     "react-remove-scroll": "^2.7.2",
     "tailwind-merge": "^3.7.3"

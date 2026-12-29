@@ -19,6 +19,7 @@ import { compile, compileFull, fullCssSources } from "./compile.mjs";
 import { cvaCall, cvaClasses } from "./components.mjs";
 
 const select = "select.tsx";
+const selectStyles = "../utils/select-styles.ts";
 const dropdown = "dropdown.tsx";
 
 // The utilities that draw a resting option, each on an element of its own
@@ -56,7 +57,7 @@ const id = (kind, part) => `${kind}-${part.replaceAll(" ", "_")}`;
 // The open list Select renders at the small size: its panel, holding each of
 // the options, with ids from `kind`
 function list(kind, multiple) {
-  const item = cvaClasses(select, "select_item_cva", {
+  const item = cvaClasses(selectStyles, "select_item_cva", {
     size: "small",
     multiple,
     disabled: false,

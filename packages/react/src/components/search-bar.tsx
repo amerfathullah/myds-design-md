@@ -22,7 +22,7 @@ import { clx } from "../utils";
 import { cva } from "class-variance-authority";
 import { sharedContext } from "../utils/registry";
 import { composeEventHandlers } from "../utils/compose-event-handlers";
-import { focusWithoutScroll } from "../utils/focus";
+import { focusWithoutScroll, isTabbable } from "../utils/focus";
 
 type SearchBarSize = "small" | "medium" | "large";
 const DEFAULT_SIZE: SearchBarSize = "medium";
@@ -438,6 +438,54 @@ SearchBarInputContainer.displayName = "SearchBarInputContainer";
 const hasText = (value: string | undefined): value is string =>
   typeof value === "string" && value.trim() !== "";
 
+interface SearchBarInputProps extends Omit<
+  ComponentProps<typeof Command.Input>,
+  "asChild"
+> {
+  /**
+   * A key that focuses the input from anywhere on the page, such as `"/"`. It
+   * does nothing while the person types in a field or holds Ctrl, Alt or ⌘.
+   * Show the key in a SearchBarHint. WCAG 2.1.4 asks for a way to turn a
+   * single-key shortcut off, so there's none by default: pass `undefined`
+   * when the person has turned yours off.
+   */
+  shortcut?: string;
+}
+
+// Whether a key pressed in `target` types into it
+const takesText = (target: EventTarget | undefined) =>
+  target instanceof HTMLElement &&
+  (target.isContentEditable || target.matches("input, textarea, select"));
+
+/**
+ * Focuses `input` when `shortcut` is pressed on its page. It leaves a key that
+ * something has handled, and one it can't act on: while the input is hidden,
+ * disabled or behind an open dialog, the key does what it does elsewhere.
+ */
+function useShortcut(
+  input: RefObject<HTMLInputElement | null>,
+  shortcut: string | undefined,
+) {
+  useEffect(() => {
+    const document = input.current?.ownerDocument;
+    if (!shortcut || !document) return;
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key.toLowerCase() !== shortcut.toLowerCase()) return;
+      if (event.defaultPrevented || event.isComposing) return;
+      if (event.ctrlKey || event.altKey || event.metaKey) return;
+      // The first is the element itself, in a shadow root too
+      if (takesText(event.composedPath()[0])) return;
+      const element = input.current;
+      if (!element || !isTabbable(element)) return;
+      if (element.closest('[aria-hidden="true"]')) return;
+      event.preventDefault(); // Keeps the key out of the query
+      element.focus();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [input, shortcut]);
+}
+
 /**
  * Uses cmdk's Command.Input API. Its own `aria-labelledby` names the input,
  * then its own `aria-label`, then SearchBar's `label`; it has no default.
@@ -450,83 +498,87 @@ const hasText = (value: string | undefined): value is string =>
  * `aria-controls` you pass wins.
  * @see https://github.com/pacocoursey/cmdk#input-cmdk-input
  */
-export const SearchBarInput: ForwardRefExoticComponent<
-  Omit<ComponentProps<typeof Command.Input>, "asChild">
-> = forwardRef(
-  (
-    {
-      className,
-      "aria-controls": ariaControls,
-      "aria-expanded": ariaExpanded,
-      "aria-labelledby": ariaLabelledBy,
-      ...props
-    },
-    ref,
-  ) => {
-    const { resultsId, generatedResultsId, parts } =
-      useContext(SearchBarContext);
-    const wiring = useWiring(parts);
-    const input = useRef<HTMLInputElement>(null);
-    // After every commit that changes the wiring or cmdk's selection, name
-    // the highlighted result on this input
-    useBeforePaint(() => void (input.current && ownInputs.add(input.current)));
-    useNameHighlighted(input, parts);
-    // A controlled value reaches cmdk only when it isn't cmdk's query
-    // already, as when the author sets it. Typing then leaves cmdk's input
-    // uncontrolled, so cmdk takes the query in its change handler, and
-    // selects first inside the keystroke. A controlled cmdk input takes it
-    // in an effect, which React 18.3 renders later: a key pressed in between
-    // was undone (#205).
-    const search = useCommandState((state) => state.search);
-    const controlled = props.value != null;
-    const toCmdk =
-      controlled && props.value !== search ? props.value : undefined;
-    // In an older copy's SearchBar, which has no parts, the input keeps that
-    // copy's wiring: its results id, and cmdk's `aria-expanded`
-    const controls =
-      ariaControls != null
-        ? { "aria-controls": ariaControls }
-        : !parts
-          ? { "aria-controls": resultsId }
-          : wiring.controls === "listbox"
-            ? {}
-            : {
-                "aria-controls":
-                  wiring.controls === "panel"
-                    ? (wiring.givenId ?? generatedResultsId)
-                    : undefined,
-              };
-    const expanded =
-      ariaExpanded != null
-        ? { "aria-expanded": ariaExpanded }
-        : parts
-          ? { "aria-expanded": wiring.expanded }
+export const SearchBarInput: ForwardRefExoticComponent<SearchBarInputProps> =
+  forwardRef(
+    (
+      {
+        className,
+        shortcut,
+        "aria-controls": ariaControls,
+        "aria-expanded": ariaExpanded,
+        "aria-labelledby": ariaLabelledBy,
+        ...props
+      },
+      ref,
+    ) => {
+      const { resultsId, generatedResultsId, parts } =
+        useContext(SearchBarContext);
+      const wiring = useWiring(parts);
+      const input = useRef<HTMLInputElement>(null);
+      // After every commit that changes the wiring or cmdk's selection, name
+      // the highlighted result on this input
+      useBeforePaint(
+        () => void (input.current && ownInputs.add(input.current)),
+      );
+      useNameHighlighted(input, parts);
+      useShortcut(input, shortcut);
+      // A controlled value reaches cmdk only when it isn't cmdk's query
+      // already, as when the author sets it. Typing then leaves cmdk's input
+      // uncontrolled, so cmdk takes the query in its change handler, and
+      // selects first inside the keystroke. A controlled cmdk input takes it
+      // in an effect, which React 18.3 renders later: a key pressed in between
+      // was undone (#205).
+      const search = useCommandState((state) => state.search);
+      const controlled = props.value != null;
+      const toCmdk =
+        controlled && props.value !== search ? props.value : undefined;
+      // In an older copy's SearchBar, which has no parts, the input keeps that
+      // copy's wiring: its results id, and cmdk's `aria-expanded`
+      const controls =
+        ariaControls != null
+          ? { "aria-controls": ariaControls }
+          : !parts
+            ? { "aria-controls": resultsId }
+            : wiring.controls === "listbox"
+              ? {}
+              : {
+                  "aria-controls":
+                    wiring.controls === "panel"
+                      ? (wiring.givenId ?? generatedResultsId)
+                      : undefined,
+                };
+      const expanded =
+        ariaExpanded != null
+          ? { "aria-expanded": ariaExpanded }
+          : parts
+            ? { "aria-expanded": wiring.expanded }
+            : {};
+      // cmdk's `aria-labelledby` points at its hidden label, which holds
+      // SearchBar's `label`. It stays unless the author names the input: their
+      // `aria-labelledby` replaces it, and their `aria-label` drops it, as
+      // dom-accessibility-api, and so Testing Library, doesn't fall through
+      // from an empty label to an `aria-label`. The key is left off the child
+      // otherwise, since even an `undefined` there would erase cmdk's.
+      const labelledBy = hasText(ariaLabelledBy)
+        ? { "aria-labelledby": ariaLabelledBy }
+        : hasText(props["aria-label"])
+          ? { "aria-labelledby": undefined }
           : {};
-    // cmdk's `aria-labelledby` points at its hidden label, which holds
-    // SearchBar's `label`. It stays unless the author names the input: their
-    // `aria-labelledby` replaces it, and their `aria-label` drops it, as
-    // dom-accessibility-api, and so Testing Library, doesn't fall through
-    // from an empty label to an `aria-label`. The key is left off the child
-    // otherwise, since even an `undefined` there would erase cmdk's.
-    const labelledBy = hasText(ariaLabelledBy)
-      ? { "aria-labelledby": ariaLabelledBy }
-      : hasText(props["aria-label"])
-        ? { "aria-labelledby": undefined }
-        : {};
-    return (
-      <Command.Input
-        ref={ref}
-        className={clx(
-          "text-txt-black-900 placeholder:text-txt-black-500 min-w-0 flex-1 bg-transparent focus:outline-hidden",
-          className,
-        )}
-        {...props}
-        value={toCmdk}
-        // After the props, so an untyped `asChild={false}` can't make cmdk
-        // render a second <input> around this one (#206)
-        asChild
-      >
-        {/* cmdk always says the input is expanded, and points `aria-controls`
+      return (
+        <Command.Input
+          ref={ref}
+          aria-keyshortcuts={shortcut || undefined}
+          className={clx(
+            "text-txt-black-900 placeholder:text-txt-black-500 min-w-0 flex-1 bg-transparent focus:outline-hidden",
+            className,
+          )}
+          {...props}
+          value={toCmdk}
+          // After the props, so an untyped `asChild={false}` can't make cmdk
+          // render a second <input> around this one (#206)
+          asChild
+        >
+          {/* cmdk always says the input is expanded, and points `aria-controls`
         at its listbox, SearchBarResultsList, mounted or not. So the input is
         expanded only while a listbox is displayed, and names the listbox
         while one is mounted by leaving cmdk's `aria-controls` in place. With
@@ -538,18 +590,18 @@ export const SearchBarInput: ForwardRefExoticComponent<
         sets its own after spreading ours. cmdk's `aria-activedescendant` is
         erased the same way: `nameHighlighted` sets it. A controlled value
         sits here too, so the <input> shows it while cmdk's isn't. */}
-        <input
-          ref={input}
-          {...(controlled ? { value: props.value } : {})}
-          {...controls}
-          {...expanded}
-          {...labelledBy}
-          aria-activedescendant={undefined}
-        />
-      </Command.Input>
-    );
-  },
-);
+          <input
+            ref={input}
+            {...(controlled ? { value: props.value } : {})}
+            {...controls}
+            {...expanded}
+            {...labelledBy}
+            aria-activedescendant={undefined}
+          />
+        </Command.Input>
+      );
+    },
+  );
 SearchBarInput.displayName = "SearchBarInput";
 
 /**

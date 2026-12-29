@@ -423,7 +423,7 @@ Grouped options can be created by using the `SelectGroup` and `SelectGroupTitle`
 
 Use `SelectHeader` to show a short line of text above the options.
 
-Don't put a button, link or field in it: the keyboard can't reach it, and typing in a field moves focus to a matching option. Screen readers may skip the text too, so don't put anything there that people need in order to choose. Select has no search field, but typing while its list is open moves to the option that starts with what was typed. A [SearchBar](/docs/develop/search-bar) is for finding something, such as a page, and doesn't replace a Select: it holds no selection.
+Don't put a button, link or field in it: the keyboard can't reach it, and typing in a field moves focus to a matching option. Screen readers may skip the text too, so don't put anything there that people need in order to choose. Select has no search field (a [Combobox](/docs/develop/combobox) has one), but typing while its list is open moves to the option that starts with what was typed. A [SearchBar](/docs/develop/search-bar) is for finding something, such as a page, and doesn't replace a Select: it holds no selection.
 
 <Tabs items={["Preview", "Code"]}>
   <Tab value="Preview">
@@ -555,7 +555,7 @@ Select also supports multiple selection. To enable multiple selection, set the `
 
 ### Clear Button
 
-To let people clear a `multiple` select in one step, put a button beside it, not in `SelectFooter`, where the keyboard can't reach it. Hold the selection in `value`, set it to `[]`, and show the button only while something is selected.
+A [Combobox](/docs/develop/combobox) has a Clear button in its menu. To let people clear a `multiple` Select in one step, put a button beside it, not in `SelectFooter`, where the keyboard can't reach it. Hold the selection in `value`, set it to `[]`, and show the button only while something is selected.
 
 The button hides itself, so move focus to the trigger as it's pressed. Otherwise keyboard and screen reader users lose their place on the page. Give the button a name that says what it clears and includes its visible text, such as "Clear fruit".
 

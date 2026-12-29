@@ -1,0 +1,139 @@
+---
+title: Details
+description: Text that people open when they need it.
+---
+
+import { Quicklinks } from "@/components/quicklinks";
+import { TypeTable } from "fumadocs-ui/components/type-table";
+import { Tab, Tabs } from "fumadocs-ui/components/tabs";
+import {
+  Details,
+  DetailsContent,
+  DetailsTrigger,
+} from "@amerfathullah/myds-react/details";
+
+<Tabs items={["Preview", "Code"]}>
+  <Tab value="Preview" className="not-prose">
+    <Details>
+      <DetailsTrigger>What is a Design System, and why do we need one?</DetailsTrigger>
+      <DetailsContent>
+        {"A Design System is a set of reusable components and guidelines that ensure consistency and efficiency in design and development across products."}
+      </DetailsContent>
+    </Details>
+  </Tab>
+  <Tab value="Code">
+
+```tsx
+import {
+  Details,
+  DetailsContent,
+  DetailsTrigger,
+} from "@amerfathullah/myds-react/details";
+
+<Details>
+  <DetailsTrigger>
+    What is a Design System, and why do we need one?
+  </DetailsTrigger>
+  <DetailsContent>
+    A Design System is a set of reusable components and guidelines that ensure
+    consistency and efficiency in design and development across products.
+  </DetailsContent>
+</Details>;
+```
+
+  </Tab>
+</Tabs>
+
+<Quicklinks
+  links={{
+    source:
+      "https://github.com/amerfathullah/myds-design-md/blob/main/packages/react/src/components/details.tsx",
+  }}
+/>
+
+## Usage
+
+```ts copy title="Import"
+import {
+  Details,
+  DetailsContent,
+  DetailsTrigger,
+} from "@amerfathullah/myds-react/details";
+```
+
+```tsx copy title="Anatomy"
+export default () => (
+  <Details>
+    <DetailsTrigger />
+    <DetailsContent />
+  </Details>
+);
+```
+
+It's the browser's own `<details>`, so it needs no script, works before the page has loaded its own, and opens when the browser's find in page matches text inside it.
+
+### Details or Accordion?
+
+- Use **Details** for one short explanation beside the thing it explains, such as "What is a MyKad number?" under a field.
+- Use an [**Accordion**](/docs/develop/accordion) for a list of sections, such as frequently asked questions.
+
+Don't hide what everyone needs to read.
+
+## Examples
+
+### Open at first
+
+Pass `open` to show the content from the start.
+
+<Tabs items={["Preview", "Code"]}>
+  <Tab value="Preview" className="not-prose">
+    <Details open>
+      <DetailsTrigger>What is a MyKad number?</DetailsTrigger>
+      <DetailsContent>
+        {"The 12 digits on the front of your identity card."}
+      </DetailsContent>
+    </Details>
+  </Tab>
+  <Tab value="Code">
+
+```tsx
+import {
+  Details,
+  DetailsContent,
+  DetailsTrigger,
+} from "@amerfathullah/myds-react/details";
+
+<Details open>
+  <DetailsTrigger>What is a MyKad number?</DetailsTrigger>
+  <DetailsContent>
+    The 12 digits on the front of your identity card.
+  </DetailsContent>
+</Details>;
+```
+
+  </Tab>
+</Tabs>
+
+## Props
+
+### Details
+
+It accepts every `<details>` prop. `onToggle` runs as it opens and closes.
+
+<TypeTable
+  type={{
+    open: {
+      description: "Whether it's open",
+      type: "boolean",
+      default: "false",
+    },
+  }}
+/>
+
+### DetailsTrigger
+
+It accepts every `<summary>` prop. The whole row opens and closes the content.
+
+### DetailsContent
+
+It accepts every `<div>` prop.

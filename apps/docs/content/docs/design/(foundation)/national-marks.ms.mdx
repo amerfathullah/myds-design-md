@@ -1,0 +1,64 @@
+---
+title: Lambang negara
+description: Bendera Malaysia dan Jata Negara memberitahu orang ramai bahawa sesuatu laman dikendalikan oleh Kerajaan. Halaman ini menerangkan laman yang boleh memaparkannya, dan di mana.
+---
+
+Lambang negara ialah lambang negara Malaysia: bendera (Jalur Gemilang) atau Jata Negara, juga dikenali sebagai Jata Persekutuan. Logo agensi sendiri bukan lambang negara.
+
+## Siapa yang boleh memaparkannya
+
+Hanya perkhidmatan rasmi, iaitu perkhidmatan digital yang dikendalikan oleh agensi kerajaan Malaysia. Di laman lain, lambang negara mengelirukan orang ramai sehingga mereka mempercayainya sebagai laman Kerajaan.
+
+Ini juga perkara undang-undang. [Akta Lambang dan Nama (Mencegah Penggunaan Tidak Wajar) 1963](https://lom.agc.gov.my) (Akta 414) melarang penggunaan lambang atau nama yang ditetapkan untuk perniagaan atau profesion tanpa kebenaran bertulis Menteri. Jika anda tidak pasti sama ada perkhidmatan anda layak, tanya penasihat undang-undang agensi anda dahulu.
+
+## Jata Negara
+
+[Pekeliling Pendigitalan Perkhidmatan Awam Bilangan 1 Tahun 2025](https://www.pnm.gov.my/pnm/resources/pdf%20file/dasar/PPPA2025lamanweb.pdf), tentang pengurusan laman web sektor awam, menetapkan peraturan ini:
+
+| Agensi                                                  | Yang dipaparkan di halaman utamanya                        |
+| ------------------------------------------------------- | ---------------------------------------------------------- |
+| Perkhidmatan Awam Persekutuan                           | Jata Negara sahaja                                         |
+| Agensi lain                                             | Jata Negeri atau logo rasminya sendiri                     |
+| Agensi dengan logo khas yang diluluskan atau diwartakan | Logo itu, seperti yang dibenarkan oleh pekeliling Kerajaan |
+
+Bagi agensi yang mesti memaparkan Jata Negara dan yang dikecualikan, pekeliling itu merujuk kepada Surat Pekeliling Am Bilangan 1 Tahun 2022.
+
+Selebihnya di halaman ini ialah nasihat reka bentuk, bukan peraturan pekeliling. Jika pekeliling menyatakan sebaliknya, ikut pekeliling itu.
+
+### Kedudukan
+
+Paparkannya sekali dalam pengepala halaman, di sebelah nama agensi, dan sekali dalam pengaki.
+
+- **Pengepala:** ruang logo pada Navbar.
+- **Pengaki:** ruang logo pada Footer, di sebelah nama kementerian atau agensi.
+
+### Buat
+
+- Gunakan karya seni yang diberikan kepada agensi anda, dengan warna dan perkadaran asalnya.
+- Tulis nama agensi dalam bentuk teks di sebelahnya. Orang yang tidak dapat melihat lambang itu masih tahu laman siapa yang dilayari.
+- Kosongkan teks alternatif imej apabila nama agensi ada di sebelahnya, kerana nama itu sudah menyatakannya. Jika bersendirian, namakannya "Jata Negara".
+
+### Jangan
+
+- Jangan lukis semula, tukar warna, regangkan, potong atau animasikannya.
+- Jangan gunakannya sebagai ikon, bulet, butang, latar belakang atau penunjuk pemuatan.
+- Jangan gunakannya untuk menghiasi kandungan, atau untuk menunjukkan bahawa sesuatu telah diluluskan.
+- Jangan letakkannya di tempat yang mengaburkan garisannya, seperti di atas foto.
+
+## Bendera Malaysia
+
+Bendera ada dalam Masthead, iaitu bar di bahagian atas perkhidmatan rasmi yang menyatakan bahawa ia laman kerajaan. Itulah satu-satunya tempat ia diperlukan. Jangan tambahkannya di tempat lain sebagai ikon, seperti di sebelah bahasa atau nombor telefon.
+
+## Dalam kod
+
+`@amerfathullah/myds-react` tidak membekalkan lambang negara untuk anda letakkan. Masthead memaparkan bendera itu sendiri. Perkhidmatan rasmi membekalkan imej Jata Negaranya sendiri, sebagaimana ia membekalkan logo agensi:
+
+```tsx
+import { NavbarLogo } from "@amerfathullah/myds-react/navbar";
+
+<NavbarLogo src="/jata-negara.svg" alt="">
+  Jabatan Digital Negara
+</NavbarLogo>;
+```
+
+`MalaysiaFlagIcon` dan `JataNegaraIcon` telah ditamatkan (deprecated), dan akan dibuang daripada pakej dalam versi major seterusnya.

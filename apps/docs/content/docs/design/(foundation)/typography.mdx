@@ -69,3 +69,18 @@ Each sizes includes font weight in Regular (400) and Semibold (600) only.
 | **Heading 5** | `<h5>`   | 16px (1rem)     | 24px (1.5rem)   | 6px (0.375rem) | 12px (0.75rem)    |
 | **Heading 6** | `<h6>`   | 14px (0.875rem) | 20px (1.25rem)  | 6px (0.375rem) | 12px (0.75rem)    |
 | **Paragraph** | `<p>`    | 16px (1rem)     | 28px (1.75rem)  | 6px (0.375rem) | 28px (1.75rem)    |
+
+### In code
+
+With `@amerfathullah/myds-style`, `<h1>` to `<h6>` are in Poppins and everything else is in Inter. Set the size and weight with classes, such as `text-heading-md font-semibold`.
+
+For long form content, put `rich-text` on the element around it. It sets the sizes and spacing in the table above on the headings, paragraphs and lists inside, all in Inter. Each size is also a class: `text-rich-h1` to `text-rich-h6`, and `text-rich-p`.
+
+```html
+<article class="rich-text max-w-article">
+  <h1>…</h1>
+  <p>…</p>
+</article>
+```
+
+For the body sizes, 6px between a list's items is `space-y-1.5`, and 12px between paragraphs is `space-y-3`.

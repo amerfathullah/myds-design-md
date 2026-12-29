@@ -226,6 +226,22 @@
   --font-sans:
     Inter, ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
     "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+
+  /*
+   * The 12-8-4 grid's tiers by the guideline's names, at Tailwind's `md` and
+   * `lg`: `tablet:` and `desktop:`, and `max-tablet:` for mobile alone
+   */
+  --breakpoint-tablet: 48rem;
+  --breakpoint-desktop: 64rem;
+
+  /*
+   * Its container widths: `max-w-content` (1280px) for a page's content,
+   * `max-w-article` (640px) for long-form text, and `max-w-media` (740px)
+   * for an article's images and interactive charts
+   */
+  --container-content: 80rem;
+  --container-article: 40rem;
+  --container-media: 46.25rem;
 }
 
 @theme {
@@ -278,6 +294,23 @@
   --text-body-2xs: 0.625rem;
   --text-body-2xs--line-height: 0.75rem;
 
+  /* The guideline's Rich Text Format scale, for long-form text. The
+     `rich-text` utility sets it on a container's own elements. */
+  --text-rich-h1: 1.875rem;
+  --text-rich-h1--line-height: 2.375rem;
+  --text-rich-h2: 1.5rem;
+  --text-rich-h2--line-height: 2rem;
+  --text-rich-h3: 1.25rem;
+  --text-rich-h3--line-height: 1.75rem;
+  --text-rich-h4: 1.125rem;
+  --text-rich-h4--line-height: 1.625rem;
+  --text-rich-h5: 1rem;
+  --text-rich-h5--line-height: 1.5rem;
+  --text-rich-h6: 0.875rem;
+  --text-rich-h6--line-height: 1.25rem;
+  --text-rich-p: 1rem;
+  --text-rich-p--line-height: 1.75rem;
+
   /* Bare `rounded` */
   --radius: 8px;
   --radius-xs: 4px;
@@ -297,6 +330,11 @@
   /* The guideline's easings that Tailwind has no utility for */
   --ease-easeout: cubic-bezier(0, 0, 0.58, 1);
   --ease-easeoutback: cubic-bezier(0.4, 1.4, 0.2, 1);
+
+  /* The guideline's durations: `duration-short`, `-medium` and `-long` */
+  --transition-duration-short: 200ms;
+  --transition-duration-medium: 400ms;
+  --transition-duration-long: 600ms;
 
   --animate-expire: decrease-width 5s linear;
   --animate-slide-up: slide-up 200ms ease-out;
@@ -389,6 +427,163 @@
 }
 
 /*
+ * The guideline's motion tokens, `[type].[duration]`: `easeoutback.medium` is
+ * `motion-easeoutback-medium`, and `easeout.1000` is `motion-easeout-1000`.
+ * Each sets the duration and the easing together, for a `transition-*` or
+ * `animate-in` class beside it to use. `motion-instant` changes at once.
+ */
+
+/* As Tailwind's own duration-* and ease-* do, so a child doesn't inherit them */
+@property --tw-duration {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --tw-ease {
+  syntax: "*";
+  inherits: false;
+}
+
+@utility motion-instant {
+  --tw-duration: 0s;
+  transition-duration: 0s;
+}
+
+@utility motion-linear-* {
+  --tw-duration: --value(--transition-duration-*);
+  --tw-duration: calc(--value(integer) * 1ms);
+  --tw-ease: linear;
+  transition-duration: --value(--transition-duration-*);
+  transition-duration: calc(--value(integer) * 1ms);
+  transition-timing-function: linear;
+}
+
+@utility motion-easeout-* {
+  --tw-duration: --value(--transition-duration-*);
+  --tw-duration: calc(--value(integer) * 1ms);
+  --tw-ease: --theme(--ease-easeout);
+  transition-duration: --value(--transition-duration-*);
+  transition-duration: calc(--value(integer) * 1ms);
+  transition-timing-function: --theme(--ease-easeout);
+}
+
+@utility motion-easeoutback-* {
+  --tw-duration: --value(--transition-duration-*);
+  --tw-duration: calc(--value(integer) * 1ms);
+  --tw-ease: --theme(--ease-easeoutback);
+  transition-duration: --value(--transition-duration-*);
+  transition-duration: calc(--value(integer) * 1ms);
+  transition-timing-function: --theme(--ease-easeoutback);
+}
+
+/*
+ * The 12-8-4 grid. `page-container` centres a page's content at up to 1280px,
+ * its edges included, and `page-grid` lays it out in 4 columns on mobile, 8
+ * on tablet and 12 on desktop. Edges and gaps are 18px on mobile, else 24px.
+ */
+@utility page-container {
+  margin-inline: auto;
+  width: 100%;
+  max-width: --theme(--container-content);
+  padding-inline: --spacing(4.5);
+  @media (width >= theme(--breakpoint-tablet)) {
+    padding-inline: --spacing(6);
+  }
+}
+
+@utility page-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: --spacing(4.5);
+  @media (width >= theme(--breakpoint-tablet)) {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: --spacing(6);
+  }
+  @media (width >= theme(--breakpoint-desktop)) {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}
+
+/*
+ * Long-form text, such as an article or what a rich text editor saves: the
+ * guideline's Rich Text Format scale on the elements inside, all in Inter.
+ * Its selectors have no specificity, so a utility on an element wins.
+ */
+@utility rich-text {
+  font-family: --theme(--font-body);
+  font-size: --theme(--text-rich-p);
+  line-height: --theme(--text-rich-p--line-height);
+  color: rgb(var(--txt-black-700));
+  overflow-wrap: break-word;
+
+  :where(& :is(h1, h2, h3, h4, h5, h6)) {
+    margin-bottom: --spacing(3);
+    font-family: --theme(--font-body);
+    font-weight: --theme(--font-weight-semibold);
+    color: rgb(var(--txt-black-900));
+  }
+  :where(& h1) {
+    font-size: --theme(--text-rich-h1);
+    line-height: --theme(--text-rich-h1--line-height);
+  }
+  :where(& h2) {
+    font-size: --theme(--text-rich-h2);
+    line-height: --theme(--text-rich-h2--line-height);
+  }
+  :where(& h3) {
+    font-size: --theme(--text-rich-h3);
+    line-height: --theme(--text-rich-h3--line-height);
+  }
+  :where(& h4) {
+    font-size: --theme(--text-rich-h4);
+    line-height: --theme(--text-rich-h4--line-height);
+  }
+  :where(& h5) {
+    font-size: --theme(--text-rich-h5);
+    line-height: --theme(--text-rich-h5--line-height);
+  }
+  :where(& h6) {
+    font-size: --theme(--text-rich-h6);
+    line-height: --theme(--text-rich-h6--line-height);
+  }
+  :where(& :is(p, ul, ol, blockquote, pre, table, figure)) {
+    margin-bottom: --spacing(7);
+  }
+  :where(& :is(ul, ol)) {
+    padding-inline-start: --spacing(6);
+  }
+  :where(& ul) {
+    list-style-type: disc;
+  }
+  :where(& ol) {
+    list-style-type: decimal;
+  }
+  /* 6px between a list's items, and above a list inside one */
+  :where(& li:not(:last-child)) {
+    margin-bottom: --spacing(1.5);
+  }
+  :where(& li > :is(p, ul, ol)) {
+    margin-bottom: 0;
+  }
+  :where(& li > :is(ul, ol)) {
+    margin-top: --spacing(1.5);
+  }
+  :where(& blockquote) {
+    border-inline-start: 4px solid rgb(var(--otl-gray-300));
+    padding-inline-start: --spacing(3.5);
+  }
+  :where(& a) {
+    color: rgb(var(--txt-primary));
+    text-decoration-line: underline;
+    text-underline-position: from-font;
+  }
+  /* The spacing is between blocks, so none follows the last */
+  :where(& > :last-child, & blockquote > :last-child) {
+    margin-bottom: 0;
+  }
+}
+
+/*
  * Tailwind 3's preflight read these from the MYDS colours, and Tailwind 4's
  * doesn't, so components and pages that rely on them would change.
  */
@@ -418,6 +613,20 @@
  * file, so both render the same.
  */
 @layer base {
+  /*
+   * Page headers and section titles are Poppins and everything else is Inter,
+   * as the guideline asks. `font-body` or `font-sans` on a heading wins. Long
+   * text goes in `rich-text`, whose headings are Inter.
+   */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: --theme(--font-heading);
+  }
+
   /* An in-page link's target, the SkipLink's included, lands clear of the sticky Navbar */
   html {
     scroll-padding-top: 65px;

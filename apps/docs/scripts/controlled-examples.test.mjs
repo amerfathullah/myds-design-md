@@ -38,7 +38,7 @@ function* tags(source) {
 // The components whose `value` is their state. An item, such as a Tab or a
 // RadioButton, has a `value` that never changes.
 const valued =
-  /^(Input|InputOTP|TextArea|DateField|TimeField|DatePicker|DateRangePicker|Radio|Select|SearchBarInput)$/;
+  /^(Input|InputOTP|TextArea|CharacterCount|PasswordInput|DateField|TimeField|DatePicker|DateRangePicker|Radio|Select|Combobox|FileUpload|WysiwygEditor|SearchBarInput)$/;
 const handlers = {
   value: ["onChange", "onValueChange"],
   checked: ["onCheckedChange"],
@@ -54,9 +54,13 @@ test("each example that sets a component's state handles its changes", () => {
       Object.entries(handlers).flatMap(([state, names]) => {
         if (!props.has(state) || (state === "value" && !valued.test(name)))
           return [];
-        // One that is disabled can't change, and SearchBarResults only shows
-        // what its `open` says
-        if (props.has("disabled") || name === "SearchBarResults") return [];
+        // One that is disabled can't change, SearchBarResults only shows what
+        // its `open` says, and the browser opens and closes Details itself
+        if (
+          props.has("disabled") ||
+          ["SearchBarResults", "Details"].includes(name)
+        )
+          return [];
         found++;
         return names.some((handler) => props.has(handler))
           ? []

@@ -136,6 +136,37 @@ import { TableTooltip } from "@amerfathullah/myds-react/table";
 import { TextArea } from "@amerfathullah/myds-react/textarea";
 import { ThemeSwitch } from "@amerfathullah/myds-react/theme-switch";
 import { TimeField } from "@amerfathullah/myds-react/time-field";
+import { Backlink } from "@amerfathullah/myds-react/backlink";
+import { CharacterCount } from "@amerfathullah/myds-react/character-count";
+import {
+  Combobox,
+  type ComboboxOption,
+} from "@amerfathullah/myds-react/combobox";
+import {
+  Details,
+  DetailsContent,
+  DetailsTrigger,
+} from "@amerfathullah/myds-react/details";
+import {
+  FilePreview,
+  FileUpload,
+  FileUploadList,
+  type FileRejection,
+} from "@amerfathullah/myds-react/file-upload";
+import { BlockQuote, InsetText } from "@amerfathullah/myds-react/inset-text";
+import {
+  Panel,
+  PanelDetail,
+  PanelTitle,
+} from "@amerfathullah/myds-react/panel";
+import { PasswordInput } from "@amerfathullah/myds-react/password-input";
+import {
+  TaskList,
+  TaskListItem,
+  TaskListStatus,
+  TaskListTitle,
+} from "@amerfathullah/myds-react/task-list";
+import { WysiwygEditor } from "@amerfathullah/myds-react/wysiwyg-editor";
 import {
   AutoToast,
   ToastClose,
@@ -163,6 +194,7 @@ import {
   useContext,
   useId,
   useRef,
+  useState,
   type ComponentProps,
   type ComponentPropsWithoutRef,
   type ForwardRefExoticComponent,
@@ -1721,5 +1753,79 @@ export const RadioButtonProps = () => {
       {/* @ts-expect-error it renders its own button */}
       <RadioButton value="telefon" asChild aria-label="Telefon" />
     </Radio>
+  );
+};
+
+// The guideline's components that the library gained last. A Combobox's value
+// is one string, or with `multiple`, an array of them.
+export const GuidelineComponents = () => {
+  const field = useRef<HTMLInputElement>(null);
+  const editor = useRef<HTMLDivElement>(null);
+  const [states, setStates] = useState<string[]>([]);
+  const [state, setState] = useState("");
+  const [files, setFiles] = useState<File[]>([]);
+  const [html, setHtml] = useState("");
+  const options: ComboboxOption[] = [{ value: "jhr", label: "Johor" }];
+  const rejected = ([first]: FileRejection[]) => first?.reason === "size";
+  return (
+    <>
+      <SearchBar>
+        <SearchBarInputContainer>
+          <SearchBarInput aria-label="Cari" shortcut="/" />
+          <SearchBarInput aria-label="Cari" shortcut={undefined} />
+        </SearchBarInputContainer>
+      </SearchBar>
+      <Backlink href="/">Kembali</Backlink>
+      <CharacterCount limit={200} remainingLabel={(count) => `${count}`} />
+      {/* @ts-expect-error it needs a limit */}
+      <CharacterCount />
+      {/* @ts-expect-error people can type past the limit */}
+      <CharacterCount limit={200} maxLength={200} />
+      <Combobox options={options} value={state} onValueChange={setState} />
+      <Combobox
+        multiple
+        tags
+        options={options}
+        value={states}
+        onValueChange={setStates}
+      />
+      {/* @ts-expect-error many values need `multiple` */}
+      <Combobox options={options} value={states} />
+      <Details open onToggle={(event) => event.currentTarget.open}>
+        <DetailsTrigger>Lagi</DetailsTrigger>
+        <DetailsContent>Teks</DetailsContent>
+      </Details>
+      <FileUpload value={files} onValueChange={setFiles} onReject={rejected}>
+        <FileUploadList>
+          {(file, remove) => <FilePreview file={file} onRemove={remove} />}
+        </FileUploadList>
+      </FileUpload>
+      <InsetText asChild>
+        <p>Teks</p>
+      </InsetText>
+      <BlockQuote author="Pereka">Teks</BlockQuote>
+      <Panel variant="success">
+        <PanelTitle>Diterima</PanelTitle>
+        <PanelDetail size="large">HDJ2123F</PanelDetail>
+      </Panel>
+      {/* @ts-expect-error the variants are named by what they say */}
+      <Panel variant="green" />
+      <PasswordInput ref={field} size="large" showLabel="Tunjukkan" />
+      {/* @ts-expect-error it sets its own type */}
+      <PasswordInput type="text" />
+      <TaskList>
+        <TaskListItem>
+          <TaskListTitle href="/">Tugasan</TaskListTitle>
+          <TaskListStatus variant="completed">Selesai</TaskListStatus>
+        </TaskListItem>
+      </TaskList>
+      <WysiwygEditor
+        ref={editor}
+        aria-label="Surat"
+        value={html}
+        onValueChange={setHtml}
+        labels={{ bold: "Tebal", heading: (level) => `Tajuk ${level}` }}
+      />
+    </>
   );
 };

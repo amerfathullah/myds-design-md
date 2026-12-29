@@ -52,6 +52,7 @@ const sharedNames = [
   "DialogBodyContext",
   "DialogContext",
   "DropdownContext",
+  "FileUploadContext",
   "InDialogContext",
   "InputContext",
   "MastheadContext",
@@ -64,6 +65,7 @@ const sharedNames = [
   "SearchBarResultsContext",
   "SelectContext",
   "TabsContext",
+  "TaskListItemContext",
   "ThemeContext",
   "ToastContext",
   "ToastProviderContext",
@@ -436,12 +438,12 @@ describe.each(conditions)(
     });
 
     // A place made a context twice when two bundled copies of its module ran
-    test("makes 25 React contexts, each in a different place in src", async () => {
+    test("makes 27 React contexts, each in a different place in src", async () => {
       const { contexts } = await census();
       expect({
         made: contexts.length,
         again: contexts.filter((place, i) => contexts.indexOf(place) !== i),
-      }).toEqual({ made: 25, again: [] });
+      }).toEqual({ made: 27, again: [] });
     });
 
     test("makes one toast emitter", async () => {
@@ -571,11 +573,12 @@ describe.each(
 // name of the error each throws through each condition, as measured on main
 // before the registry, which keeps it. Two changed since: `./data-table`, when
 // the CommonJS build took in TanStack Table (#435), and `./masthead`, when it
-// took hooks to be named by its title (#419). Every other entry loads, as a
+// took hooks to be named by its title (#419). The last six came later: each
+// starts with "use client". Every other entry loads, as a
 // new component does until it imports something that needs the full React, such
 // as a Radix primitive. List an entry here only once someone has decided that
 // it may throw.
-const reactServerThrows: Record<string, Record<Condition, string>> = {
+const reactServerThrows: Record<string, Partial<Record<Condition, string>>> = {
   "./navbar": { require: "TypeError", import: "SyntaxError" },
   "./table": { require: "TypeError", import: "SyntaxError" },
   "./data-table": { require: "TypeError", import: "SyntaxError" },
@@ -604,6 +607,12 @@ const reactServerThrows: Record<string, Record<Condition, string>> = {
   "./date-picker": { require: "TypeError", import: "SyntaxError" },
   "./daterange-picker": { require: "TypeError", import: "SyntaxError" },
   "./theme-switch": { require: "TypeError", import: "SyntaxError" },
+  "./combobox": { require: "TypeError", import: "SyntaxError" },
+  "./file-upload": { require: "TypeError", import: "SyntaxError" },
+  "./password-input": { require: "TypeError", import: "SyntaxError" },
+  "./task-list": { require: "TypeError", import: "SyntaxError" },
+  "./wysiwyg-editor": { require: "TypeError", import: "SyntaxError" },
+  "./character-count": { import: "SyntaxError" },
 };
 
 // How `subpath`'s outcome through `condition` differs from the list above, or

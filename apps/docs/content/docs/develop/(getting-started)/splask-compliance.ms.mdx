@@ -1,6 +1,6 @@
 ---
 title: Pematuhan SPLaSK
-description: Perkara yang disemak oleh SPLaSK pada laman web kerajaan, dan cara menanda komponen MYDS supaya SPLaSK menemui kandungan anda.
+description: Perkara yang disemak oleh SPLaSK pada perkhidmatan rasmi, dan cara menandakan komponen MYDS supaya SPLaSK menemui kandungan anda.
 ---
 
 import { InfoIcon } from "@amerfathullah/myds-react/icon";
@@ -19,7 +19,7 @@ Panduan ini mengikut manual tagging JDN versi 2.0. JDN menetapkan kriteria dan b
 
 ## Cara SPLaSK menyemak laman web
 
-Crawler SPLaSK membaca halaman anda dan menyemak kriteria dalam enam dimensi: kebolehcapaian, kemudahan penggunaan, kualiti kandungan, privasi dan keselamatan, kebolehan bertindak balas, dan kebolehpercayaan.
+Crawler SPLaSK membaca halaman anda dan menyemak kriteria dalam enam dimensi: kebolehcapaian, kemudahan penggunaan, kualiti kandungan, privasi dan keselamatan, responsif, dan kebolehpercayaan.
 
 Sebahagian kriteria disemak tanpa bantuan anda, seperti pautan rosak, HTTPS dan masa memuatkan halaman. Bagi kriteria lain, crawler mencari **tag**: atribut `splwpk-*` yang menandakan tempat kandungan itu berada. Jika tag tiada, kriteria itu gagal walaupun kandungannya ada.
 
@@ -84,7 +84,7 @@ import { ThemeSwitch } from "@amerfathullah/myds-react/theme-switch";
 
 ### Tambah cap masa
 
-Sesetengah tag juga memerlukan `timestamp`, dalam bentuk `YYYY-MM-DD HH:MM:SS`. Ia memberitahu SPLaSK bila kandungan itu kali terakhir dikemas kini, jadi ubahnya hanya apabila anda mengemas kini kandungan.
+Sesetengah tag juga memerlukan `timestamp`, dalam bentuk `YYYY-MM-DD HH:MM:SS`. Ia memberitahu SPLaSK masa kandungan itu kali terakhir dikemas kini, jadi ubah nilainya hanya apabila anda mengemas kini kandungan.
 
 ```tsx
 import {
@@ -116,6 +116,8 @@ import {
 </Accordion>;
 ```
 
+Semasa sesuatu item tertutup, soalannya ada dalam HTML yang dihantar oleh pelayan, tetapi jawapannya tiada. Manual hanya meminta tag dan cap masa. Jika kriteria Soalan Lazim masih gagal, paparkan jawapan tanpa accordion.
+
 TypeScript menerima apa-apa atribut yang mempunyai tanda sempang, tetapi `timestamp` tidak mempunyainya, jadi TypeScript melaporkan ralat. Isytiharkannya sekali dalam projek anda:
 
 ```ts title="splask.d.ts"
@@ -123,7 +125,7 @@ import "react";
 
 declare module "react" {
   interface HTMLAttributes<T> {
-    /** Bila kandungan kali terakhir dikemas kini, untuk SPLaSK */
+    /** Masa kandungan kali terakhir dikemas kini, untuk SPLaSK */
     timestamp?: string;
   }
 }
@@ -170,7 +172,7 @@ import {
 </Footer>;
 ```
 
-Halaman dasar privasi memerlukan tag yang sama pada tajuknya, dan tajuk itu mesti mengandungi perkataan "privasi" atau "privacy":
+Halaman dasar privasi memerlukan tag yang sama pada tajuknya, dan tajuk itu mesti mengandungi salah satu kata kunci JDN: "privasi", "privacy" atau "halaman":
 
 ```tsx
 <h1 splwpk-privacy-policy="splwpk-privacy-policy">Dasar privasi</h1>
@@ -237,7 +239,7 @@ Ini semua tag dalam manual JDN. Jika lajur terakhir menyatakan "tiada `<i>`", ma
 | `splwpk-multilang` | Penukar bahasa | `SelectTrigger`, atau elemen yang mengelilingi pautan bahasa | Kandungan dalam lebih daripada satu bahasa, seperti bahasa Melayu dan bahasa Inggeris |
 | `splwpk-sitemap` | Peta laman | `Link` atau `SiteLink` | Tiada `<i>` |
 | `splwpk-search-function` | Carian laman web | `<form>` yang mengelilingi `SearchBar` | `<form>` |
-| `splwpk-w3c` | Pilihan paparan untuk orang kurang upaya | Elemen yang mengelilingi pilihan itu, seperti `ThemeSwitch` | Sekurang-kurangnya satu cara menukar saiz tulisan, jenis tulisan atau warna latar belakang |
+| `splwpk-w3c` | Pilihan paparan untuk orang kurang upaya | Elemen yang mengelilingi pilihan itu, seperti `ThemeSwitch` | Sekurang-kurangnya satu cara menukar saiz tulisan, fon atau warna latar belakang |
 | `splwpk-advanced-search-function` | Carian dengan lebih banyak pilihan | `<form>` carian | `<form>` |
 | `splwpk-open-data` | Set data terbuka | `Link` ke set data di [data.gov.my](https://data.gov.my) | Sekurang-kurangnya satu set data. Teks pautan ialah tajuk set data di portal itu |
 | `splwpk-publication` | Penerbitan | `Link` ke setiap penerbitan | E-buku atau fail yang boleh dimuat turun |
@@ -250,11 +252,11 @@ Ini semua tag dalam manual JDN. Jika lajur terakhir menyatakan "tiada `<i>`", ma
 | `splwpk-contact-details` | Maklumat perhubungan | Elemen yang mengelilingi maklumat itu | `timestamp` dalam 30 hari yang lalu |
 | `splwpk-online-services` | Perkhidmatan dalam talian | `Link` ke setiap perkhidmatan, di halaman utama | `href`. SPLaSK tidak menyemak sama ada pautan itu berfungsi |
 | `splwpk-electronic-archive` | Dasar, belanjawan, dokumen undang-undang, acara atau e-penyertaan yang lalu | `Link` ke setiap item | Pautan yang berfungsi. Tiada `<i>` |
-| `splwpk-publicising` | Ketua Pegawai Maklumat, Ketua Pegawai Digital atau yang setara | `Link` ke maklumat mereka | `timestamp` dalam 30 hari yang lalu dan pautan yang berfungsi. Tiada `<i>` |
+| `splwpk-publicising` | Ketua Pegawai Maklumat, Ketua Pegawai Digital atau yang setara di agensi | `Link` ke maklumat mereka | `timestamp` dalam 30 hari yang lalu dan pautan yang berfungsi. Tiada `<i>` |
 | `splwpk-freedom` | Undang-undang berkaitan kebebasan maklumat | `Link` ke maklumat itu | Pautan yang berfungsi |
 | `splwpk-procurement` | Tender dan pengumuman perolehan lain | `Link` ke pengumuman | Tiada `<i>` |
-| `splwpk-online-e-participation` | Program e-penyertaan | `Link` ke program | Polisi atau garis panduan e-penyertaan di bahagian itu. Tiada `<i>` |
-| `splwpk-privacy-policy` | Dasar privasi | `SiteLink` dalam footer setiap halaman, dan tajuk halaman dasar itu | "Privasi" atau "privacy" dalam tajuk |
+| `splwpk-online-e-participation` | Program e-penyertaan | `Link` ke program | Dasar atau garis panduan e-penyertaan di bahagian itu. Tiada `<i>`. Contoh JDN juga mempunyai cap masa, tetapi syaratnya tidak memintanya |
+| `splwpk-privacy-policy` | Dasar privasi | `SiteLink` dalam footer setiap halaman, dan tajuk halaman dasar itu | "Privasi", "privacy" atau "halaman" dalam tajuk |
 | `splwpk-feedback-form` | Borang maklum balas | `<form>` | `<form>` |
 
 ## Senarai semak
@@ -279,7 +281,7 @@ Ini semua tag dalam manual JDN. Jika lajur terakhir menyatakan "tiada `<i>`", ma
 
 - Laman web menggunakan HTTPS
 - Halaman dimuatkan dalam masa 5 saat atau kurang, dengan tidak lebih daripada 5 ubah hala
-- Masa henti berada dalam tahap perkhidmatan yang ditetapkan dalam profil SPLaSK laman web anda
+- Masa henti berada dalam tahap perkhidmatan yang ditetapkan dalam profil SPLaSK laman web anda, dan anda memaklumkannya di saluran rasmi lain, seperti media sosial agensi
 - Tembok api anda membenarkan crawler SPLaSK masuk. Manual webmaster menyenaraikan alamat IP-nya
 
 **Profil SPLaSK**

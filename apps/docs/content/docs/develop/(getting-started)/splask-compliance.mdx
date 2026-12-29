@@ -1,6 +1,6 @@
 ---
 title: SPLaSK Compliance
-description: What SPLaSK checks on a government website, and how to tag MYDS components so that it finds your content.
+description: What SPLaSK checks on an official service, and how to tag MYDS components so that it finds your content.
 ---
 
 import { InfoIcon } from "@amerfathullah/myds-react/icon";
@@ -116,6 +116,8 @@ import {
 </Accordion>;
 ```
 
+While an item is closed, its question is in the HTML that the server sends, but its answer isn't. The manual asks only for the tag and the timestamp. If the FAQ criterion still fails, show the answers without an accordion.
+
 TypeScript accepts any attribute with a hyphen, but `timestamp` has none, so it reports an error. Declare it once in your project:
 
 ```ts title="splask.d.ts"
@@ -170,7 +172,7 @@ import {
 </Footer>;
 ```
 
-The privacy policy page needs the same tag on its heading, and the heading must include the word "privacy" or "privasi":
+The privacy policy page needs the same tag on its heading, and the heading must include one of JDN's keywords: "privasi", "privacy" or "halaman" (page):
 
 ```tsx
 <h1 splwpk-privacy-policy="splwpk-privacy-policy">Privacy policy</h1>
@@ -253,8 +255,8 @@ These are all the tags in JDN's manual. Where the last column says "no `<i>`", t
 | `splwpk-publicising` | The agency's Chief Information Officer, Chief Digital Officer or equivalent | `Link` to their details | A `timestamp` in the last 30 days and a link that works. No `<i>` |
 | `splwpk-freedom` | Laws on freedom of information | `Link` to the information | A link that works |
 | `splwpk-procurement` | Tenders and other procurement announcements | `Link` to the announcements | No `<i>` |
-| `splwpk-online-e-participation` | E-participation programmes | `Link` to the programmes | An e-participation policy or guideline in that section. No `<i>` |
-| `splwpk-privacy-policy` | The privacy policy | `SiteLink` in the footer of every page, and the heading of the policy's page | "Privacy" or "privasi" in the heading |
+| `splwpk-online-e-participation` | E-participation programmes | `Link` to the programmes | An e-participation policy or guideline in that section. No `<i>`. JDN's example also has a timestamp, but its rules don't ask for one |
+| `splwpk-privacy-policy` | The privacy policy | `SiteLink` in the footer of every page, and the heading of the policy's page | "Privasi", "privacy" or "halaman" in the heading |
 | `splwpk-feedback-form` | The feedback form | The `<form>` | A `<form>` |
 
 ## Checklist
@@ -279,7 +281,7 @@ These are all the tags in JDN's manual. Where the last column says "no `<i>`", t
 
 - The site uses HTTPS
 - Pages load in 5 seconds or less, with no more than 5 redirects
-- Downtime is within the service level in your site's SPLaSK profile
+- Downtime is within the service level in your site's SPLaSK profile, and you announce it on another official channel, such as your agency's social media
 - Your firewall lets SPLaSK's crawler in. The webmaster manual lists its IP addresses
 
 **SPLaSK profile**

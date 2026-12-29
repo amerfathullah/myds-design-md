@@ -56,8 +56,8 @@ const TIMESTAMPED = [
   "splwpk-publicising",
 ];
 
-// The elements the samples' tags land on, in the pages' order
-const TAGGED = [
+// The element each sample puts a tag on, and the tag, in the pages' order
+const EXPECTED = [
   ["a", "splwpk-sitemap"],
   ["button", "splwpk-multilang"],
   ["div", "splwpk-w3c"],
@@ -139,6 +139,6 @@ for (const name of ["splask-compliance.mdx", "splask-compliance.ms.mdx"]) {
         },
       );
     });
-    assert.deepEqual(tagged, TAGGED);
+    assert.deepEqual(tagged, EXPECTED);
   });
 }

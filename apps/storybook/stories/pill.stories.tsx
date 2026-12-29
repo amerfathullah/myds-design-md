@@ -85,7 +85,6 @@ export const Dark: Story = createStory(
     children: "Label",
   },
   "dark",
-  // Skip the a11y test runner on this story
 );
 
 /**
@@ -110,5 +109,5 @@ export const DisabledDark: Story = {
     "dark",
   ),
   tags: ["skip"],
-  // Skip the a11y test runner on this story
+  // Skip this story's test
 };

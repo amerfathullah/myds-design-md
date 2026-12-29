@@ -576,14 +576,12 @@ A percentage is the colour's opacity.
 
 ### Where the images differ
 
-| Token                       | In the image                                  | In use                            | Why                                                                                                              |
-| --------------------------- | --------------------------------------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `gray-500`                  | `#71717A`                                     | `#6B6B74`                         | On `bg-washed`, `txt-black-500` in the image's gray is 4.4:1, under the 4.5:1 that text needs. This one is 4.8:1 |
-| `txt-danger`, light         | `danger-600`                                  | `danger-700`                      | `danger-600` is under 4.5:1 on `bg-washed` and `bg-danger-50`                                                    |
-| `txt-black-disabled`, light | `gray-600` (20%)                              | `gray-600` (40%)                  | The label is wrong: the image draws its text at 40%                                                              |
-| `txt-white`, dark           | `black-900`                                   | `gray-900`                        | The same colour, under a name that doesn't exist                                                                 |
-| `txt-white-disabled`, dark  | `white` (40%)                                 | `gray-900` (40%)                  | `txt-white` is `gray-900` in dark, on a white surface, where white text wouldn't show                            |
-| `bg-warning-400`            | Labelled `bg-success-400`                     | `bg-warning-400`                  | The label is wrong                                                                                               |
-| `fr-primary`                | `primary-300` (40%), dark `primary-700` (40%) | `primary-700`, dark `primary-300` | At 40%, a ring is under the 3:1 against the page that a focus indicator needs                                    |
-| `fr-danger`                 | `danger-300` (40%), dark `danger-700` (40%)   | `danger-700`, dark `danger-300`   | As `fr-primary`                                                                                                  |
-| `fr-gap`                    | Not shown                                     | `white`, dark `black`             | The images draw a filled control's ring against its fill                                                         |
+| Token                       | In the image              | In use                | Why                                                                                                              |
+| --------------------------- | ------------------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `gray-500`                  | `#71717A`                 | `#6B6B74`             | On `bg-washed`, `txt-black-500` in the image's gray is 4.4:1, under the 4.5:1 that text needs. This one is 4.8:1 |
+| `txt-danger`, light         | `danger-600`              | `danger-700`          | `danger-600` is under 4.5:1 on `bg-washed` and `bg-danger-50`                                                    |
+| `txt-black-disabled`, light | `gray-600` (20%)          | `gray-600` (40%)      | The label is wrong: the image draws its text at 40%                                                              |
+| `txt-white`, dark           | `black-900`               | `gray-900`            | The same colour, under a name that doesn't exist                                                                 |
+| `txt-white-disabled`, dark  | `white` (40%)             | `gray-900` (40%)      | `txt-white` is `gray-900` in dark, on a white surface, where white text wouldn't show                            |
+| `bg-warning-400`            | Labelled `bg-success-400` | `bg-warning-400`      | The label is wrong                                                                                               |
+| `fr-gap`                    | Not shown                 | `white`, dark `black` | The images draw a filled control's ring against its fill                                                         |

@@ -10,6 +10,8 @@ const Popover = PopoverPrimitive.Root;
 
 const PopoverTrigger = PopoverPrimitive.Trigger;
 
+const PopoverAnchor = PopoverPrimitive.Anchor;
+
 const PopoverContent = React.forwardRef<
   React.ElementRef<typeof PopoverPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Content>
@@ -34,4 +36,17 @@ const PopoverContent = React.forwardRef<
 });
 PopoverContent.displayName = PopoverPrimitive.Content.displayName;
 
-export { Popover, PopoverTrigger, PopoverContent };
+/** A tail that points at what the popover is about, outlined as it is */
+const PopoverTail = () => (
+  <PopoverPrimitive.Arrow asChild width={14} height={7}>
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 14 7"
+      className="fill-bg-dialog stroke-otl-gray-200 -mt-px"
+    >
+      <path d="M0 0L7 6.5L14 0" />
+    </svg>
+  </PopoverPrimitive.Arrow>
+);
+
+export { Popover, PopoverAnchor, PopoverTrigger, PopoverContent, PopoverTail };

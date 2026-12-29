@@ -546,7 +546,8 @@ const FilePreview: ForwardRefExoticComponent<FilePreviewProps> = forwardRef(
               title={name}
               className={clx(
                 "text-body-sm text-txt-black-900 flex",
-                disabled && "text-txt-black-disabled",
+                // Faint, but at 4.5:1, as people still have to read it
+                disabled && "text-txt-black-500",
               )}
             >
               <span className="truncate">
@@ -555,12 +556,7 @@ const FilePreview: ForwardRefExoticComponent<FilePreviewProps> = forwardRef(
               <span className="shrink-0">{extension}</span>
             </span>
             {size !== undefined && (
-              <span
-                className={clx(
-                  "text-body-xs text-txt-black-500 block",
-                  disabled && "text-txt-black-disabled",
-                )}
-              >
+              <span className="text-body-xs text-txt-black-500 block">
                 {typeof size === "number" ? sizeText(size) : size}
               </span>
             )}

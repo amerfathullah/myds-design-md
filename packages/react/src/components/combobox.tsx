@@ -10,6 +10,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -33,6 +34,11 @@ import {
   select_item_cva,
   select_trigger_cva,
 } from "../utils/select-styles";
+
+// Runs before the browser paints, as a layout effect. On the server it's an
+// effect, which never runs there, so React 18 doesn't warn.
+const useBeforePaint =
+  typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 export interface ComboboxOption {
   /** What `value` holds and a form submits */
@@ -147,6 +153,7 @@ const Combobox: ForwardRefExoticComponent<
     id: idProp,
     className,
     onKeyDown,
+    "aria-labelledby": labelledBy,
     ...rest
   } = props;
 
@@ -190,6 +197,19 @@ const Combobox: ForwardRefExoticComponent<
       trigger.current = node;
     }, []),
   );
+  // Its name and its value are read apart, as Select's are. A string `label`
+  // names it, unless an `aria-label`, an `aria-labelledby` or a Label does,
+  // which the button's `labels` hold once it's mounted.
+  const labelId = `${generatedId}-label`;
+  const namedByProps =
+    rest["aria-label"] !== undefined || labelledBy !== undefined;
+  const [hasLabels, setHasLabels] = useState(false);
+  // After every render, as a Label can come or go with any of them
+  useBeforePaint(() => setHasLabels(Boolean(trigger.current?.labels?.length)));
+  const labelNames =
+    typeof label === "string" && label !== "" && !namedByProps && !hasLabels;
+  const triggerLabelledBy = labelNames ? labelId : labelledBy;
+
   const search = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const { contentRef, returnFocus } = usePointerClose(trigger);
@@ -404,12 +424,13 @@ const Combobox: ForwardRefExoticComponent<
 
   return (
     <Popover open={open} onOpenChange={setOpen} modal>
-      <PopoverTrigger asChild>
+      <PopoverTrigger asChild role="combobox">
         <button
           ref={triggerRef}
           type="button"
           {...rest}
           id={id}
+          aria-labelledby={triggerLabelledBy}
           disabled={disabled}
           className={clx(select_trigger_cva({ size, variant }), className)}
           onKeyDown={composeEventHandlers(onKeyDown, (event) => {
@@ -419,7 +440,11 @@ const Combobox: ForwardRefExoticComponent<
           })}
         >
           {label != null && (
+            // While it names the trigger, only the trigger's
+            // `aria-labelledby` reads it, and the value follows it
             <span
+              id={labelId}
+              aria-hidden={labelNames || undefined}
               className={clx(
                 multiple ? "text-txt-black-900" : "text-txt-black-500",
                 "in-[button:disabled]:text-txt-black-disabled",
@@ -465,7 +490,7 @@ const Combobox: ForwardRefExoticComponent<
         ref={contentRef}
         align="start"
         sideOffset={6}
-        aria-labelledby={id}
+        aria-labelledby={triggerLabelledBy ?? id}
         className="flex max-h-(--radix-popover-content-available-height) w-80 max-w-[calc(100vw-1rem)] min-w-(--radix-popover-trigger-width) flex-col overflow-hidden rounded-xl p-0"
         onOpenAutoFocus={(event) => {
           event.preventDefault();
@@ -483,7 +508,7 @@ const Combobox: ForwardRefExoticComponent<
           ref={list}
           id={listId}
           role="listbox"
-          aria-labelledby={id}
+          aria-labelledby={triggerLabelledBy ?? id}
           aria-multiselectable={multiple || undefined}
           // The arrow keys scroll it, from the search field
           tabIndex={-1}

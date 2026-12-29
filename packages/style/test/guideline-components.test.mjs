@@ -653,7 +653,7 @@ const active = (page) =>
 
 test("Combobox finds an option by typing, picks it and submits it", () =>
   withPage("combobox", async (page) => {
-    const trigger = page.getByRole("button", { name: "State", exact: true });
+    const trigger = page.getByRole("combobox", { name: "State", exact: true });
     // Nothing is picked, so the form isn't sent and focus is on the trigger
     assert.equal(await submitted(page), undefined);
     assert.equal(await hasFocus(trigger), true);
@@ -693,7 +693,9 @@ test("Combobox finds an option by typing, picks it and submits it", () =>
 
 test("A multiple Combobox stays open, and Tab reaches its Clear button", () =>
   withPage("combobox", async (page) => {
-    const trigger = page.getByRole("button", { name: "States 2" });
+    // The label is its name, and the count its value
+    const trigger = page.getByRole("combobox", { name: "States", exact: true });
+    assert.match(await trigger.ariaSnapshot(), /combobox "States": "?2"?/);
     await trigger.click();
     const options = page.getByRole("listbox");
     assert.equal(await options.getAttribute("aria-multiselectable"), "true");
@@ -718,7 +720,7 @@ test("A multiple Combobox stays open, and Tab reaches its Clear button", () =>
 
 test("A Combobox with tags removes them by button and by Backspace", () =>
   withPage("combobox", async (page) => {
-    await page.getByRole("button", { name: "Tags 2" }).click();
+    await page.getByRole("combobox", { name: "Tags" }).click();
     const [list, field] = [
       await page.getByRole("listbox").boundingBox(),
       await search(page).boundingBox(),

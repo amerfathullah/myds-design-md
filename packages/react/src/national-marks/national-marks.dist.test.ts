@@ -14,7 +14,7 @@ import { describe, expect, test } from "vitest";
 
 import { MalaysiaFlag } from "./malaysia-flag";
 import {
-  jataNegara,
+  jataNegaraPattern,
   markNames,
   mastheadFlagProps,
 } from "./national-marks-test-cases";
@@ -165,7 +165,8 @@ test("no built file holds the Jata Negara", () => {
   expect(
     files.filter(
       (file) =>
-        jataNegara.test(file) || jataNegara.test(readFileSync(file, "utf8")),
+        jataNegaraPattern.test(file) ||
+        jataNegaraPattern.test(readFileSync(file, "utf8")),
     ),
   ).toEqual([]);
 });

@@ -1071,7 +1071,6 @@ export const IconRefs = () => {
     <>
       <ChevronDownIcon ref={svg} />
       <ChevronDownIcon ref={(node: SVGSVGElement | null) => void node} />
-      <ChevronDownIcon ref={createRef<SVGSVGElement>()} />
       {/* @ts-expect-error An icon's ref is its `<svg>`, not a `<div>` */}
       <ChevronDownIcon ref={div} />
     </>

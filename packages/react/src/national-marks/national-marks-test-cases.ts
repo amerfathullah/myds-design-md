@@ -15,7 +15,7 @@ export const markNames = [
 ];
 
 /** The Jata Negara in a file name or in code, such as `legacy-jata-negara` */
-export const jataNegara = /jata[-_ ]?negara/i;
+export const jataNegaraPattern = /jata[-_ ]?negara/i;
 
 /** The props the Masthead's header gives the flag */
 export const mastheadFlagProps = {

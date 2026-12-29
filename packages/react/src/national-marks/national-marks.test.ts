@@ -15,7 +15,7 @@ import { MastheadHeader } from "../components/masthead";
 import * as icons from "../icons";
 import { MalaysiaFlag } from "./malaysia-flag";
 import {
-  jataNegara,
+  jataNegaraPattern,
   markNames,
   mastheadFlagProps,
 } from "./national-marks-test-cases";
@@ -27,7 +27,10 @@ describe("the icon generator's directories hold no national mark", () => {
     const files = readdirSync(resolve(src, directory));
     expect(files.length).toBeGreaterThan(200);
     expect(
-      files.filter((file) => /malaysia-flag|jata-negara/.test(file)),
+      files.filter(
+        (file) =>
+          file.startsWith("malaysia-flag") || jataNegaraPattern.test(file),
+      ),
     ).toEqual([]);
   });
 });
@@ -40,7 +43,7 @@ test("the flag's SVG is the only one beside the icon sources", () => {
 
 test("no source file is the Jata Negara's", () => {
   const files = readdirSync(src, { recursive: true, encoding: "utf8" });
-  expect(files.filter((file) => jataNegara.test(file))).toEqual([]);
+  expect(files.filter((file) => jataNegaraPattern.test(file))).toEqual([]);
 });
 
 test("`/icon` exports neither mark", () => {

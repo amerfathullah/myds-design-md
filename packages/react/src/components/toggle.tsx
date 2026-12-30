@@ -10,7 +10,7 @@ import { sharedContext } from "../utils/registry";
 // `<fieldset>` sets as well as the `disabled` prop.
 const thumbVariants = cva(
   [
-    "block bg-otl-gray-200 hover:bg-otl-gray-300 data-[state=checked]:bg-primary-600 cursor-pointer rounded-full transition-colors duration-200 z-10",
+    "block bg-otl-gray-200 hover:bg-otl-gray-300 data-[state=checked]:bg-primary-600 data-[state=checked]:hover:bg-primary-700 cursor-pointer rounded-full transition-colors duration-200 z-10",
     // Under forced colours, which drop the ring, `outline-hidden` draws an
     // outline instead
     "peer-focus-visible:ring-3 peer-focus-visible:ring-fr-primary peer-focus-visible:outline-hidden",
@@ -18,7 +18,7 @@ const thumbVariants = cva(
     // band that separates it from the fill
     "peer-focus-visible:data-[state=checked]:ring-2 peer-focus-visible:data-[state=checked]:ring-offset-2 peer-focus-visible:data-[state=checked]:ring-offset-fr-gap",
     "before:content-[''] before:left-[3px] before:bottom-[3px] before:bg-white before:absolute before:rounded-full before:transition-all before:duration-200",
-    "peer-disabled:data-[state=checked]:bg-bg-primary-disabled peer-disabled:cursor-not-allowed peer-disabled:data-[state=checked]:before:bg-bg-white",
+    "peer-disabled:data-[state=checked]:bg-bg-primary-disabled peer-disabled:data-[state=checked]:hover:bg-bg-primary-disabled peer-disabled:cursor-not-allowed peer-disabled:data-[state=checked]:before:bg-bg-white",
     "peer-disabled:data-[state=unchecked]:bg-bg-washed peer-disabled:data-[state=unchecked]:before:bg-bg-white",
     // Off, the track is faint, so its border shows it, at 3:1 or more against
     // the page. On or disabled, the border is transparent (#520)

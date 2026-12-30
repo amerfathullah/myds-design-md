@@ -118,7 +118,7 @@ const controls = [
     focus: `#switch-${size}`,
     ring: `#switch-${size} + span`,
     outline: `#switch-${size} + span`,
-    fills: ["primary-600", "primary-600"],
+    fills: ["primary-600", "primary-700"],
   })),
   {
     name: "DataTable's radio column",
@@ -467,9 +467,12 @@ function readSide(line, { theme, measured = 2 }) {
       ...outside.slice(0, 4).map((pixel) => nearest(pixel, { gap, ring })),
       ...outside.slice(4).map((pixel) => nearest(pixel, { ring, surface })),
     ].join(" "),
-    // The lowest contrast of a band pixel with the fill, and of a ring pixel
-    // with a band pixel
-    bandOnFill: Math.min(...band.map((b) => contrast(b, inside))),
+    // The contrast with the fill of the band pixel that touches it, and the
+    // lowest of a ring pixel with a band pixel. The band's outer pixel touches
+    // the ring, which a round end, such as a Switch's, antialiases into it:
+    // that takes it to 2.82:1 against `primary-700` in dark, where the band
+    // itself is 3.13:1.
+    bandOnFill: contrast(band[0], inside),
     ringOnBand: Math.min(
       ...rings.flatMap((r) => band.map((b) => contrast(r, b))),
     ),

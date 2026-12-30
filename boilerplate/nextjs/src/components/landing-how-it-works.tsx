@@ -1,4 +1,5 @@
 import type { Dictionary } from "@/dictionaries";
+import { SectionHeading } from "./section-link";
 
 type LandingHowItWorksProps = { text: Dictionary["home"]["howItWorks"] };
 
@@ -6,12 +7,12 @@ type LandingHowItWorksProps = { text: Dictionary["home"]["howItWorks"] };
 export function LandingHowItWorks({ text }: LandingHowItWorksProps) {
   return (
     <section aria-labelledby="how-it-works" className="flex flex-col gap-6">
-      <h2
+      <SectionHeading
         id="how-it-works"
         className="text-heading-sm text-txt-black-900 font-semibold"
       >
         {text.title}
-      </h2>
+      </SectionHeading>
       <ol className="page-grid">
         {[text.signIn, text.send, text.decision].map((step, index) => (
           <li key={step.title} className="col-span-4 flex gap-4">

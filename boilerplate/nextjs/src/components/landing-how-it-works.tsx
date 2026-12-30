@@ -6,8 +6,10 @@ type LandingHowItWorksProps = { text: Dictionary["home"]["howItWorks"] };
 export function LandingHowItWorks({ text }: LandingHowItWorksProps) {
   return (
     <section aria-labelledby="how-it-works" className="flex flex-col gap-6">
+      {/* Takes focus from the links to it, and isn't a Tab stop */}
       <h2
         id="how-it-works"
+        tabIndex={-1}
         className="text-heading-sm text-txt-black-900 font-semibold"
       >
         {text.title}

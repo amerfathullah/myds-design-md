@@ -22,6 +22,7 @@ import {
   FileUploadTrigger,
 } from "../../react/src/components/file-upload";
 import { BlockQuote, InsetText } from "../../react/src/components/inset-text";
+import { Label } from "../../react/src/components/label";
 import {
   Panel,
   PanelContent,
@@ -234,6 +235,28 @@ const pages = {
       <Editor value="" onValueChange={undefined} />
       <Editor invalid />
       <Editor disabled />
+    </div>
+  ),
+  "combobox-named": () => (
+    <div className="flex flex-col items-start gap-4">
+      <Label htmlFor="by-label">
+        Negeri <span aria-hidden="true">*</span>
+      </Label>
+      <Combobox id="by-label" options={states} placeholder="Pilih" />
+      <label>
+        Daerah
+        <Combobox options={states} placeholder="Pilih" />
+      </label>
+      <Label htmlFor="by-aria-label">Bandar</Label>
+      <Combobox
+        id="by-aria-label"
+        aria-label="Bandar anda"
+        options={states}
+        placeholder="Pilih"
+      />
+      <span id="town">Pekan</span>
+      <Combobox aria-labelledby="town" options={states} placeholder="Pilih" />
+      <Combobox label="Mukim" options={states} placeholder="Pilih" />
     </div>
   ),
   combobox: () => (

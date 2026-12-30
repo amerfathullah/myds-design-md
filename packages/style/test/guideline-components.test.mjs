@@ -691,6 +691,27 @@ test("Combobox finds an option by typing, picks it and submits it", () =>
     assert.match(await trigger.textContent(), /Select a state/);
   }));
 
+test("A Combobox's panel and list have its name, whatever names it", () =>
+  withPage("combobox-named", async (page) => {
+    for (const [index, name] of [
+      "Negeri",
+      "Daerah",
+      "Bandar anda",
+      "Pekan",
+      "Mukim",
+    ].entries()) {
+      await page.locator("button[role=combobox]").nth(index).click();
+      await page.getByRole("dialog", { name, exact: true }).waitFor();
+      assert.equal(
+        await page.getByRole("listbox", { name, exact: true }).count(),
+        1,
+        name,
+      );
+      await page.keyboard.press("Escape");
+      await search(page).waitFor({ state: "detached" });
+    }
+  }));
+
 test("A multiple Combobox stays open, and Tab reaches its Clear button", () =>
   withPage("combobox", async (page) => {
     // The label is its name, and the count its value

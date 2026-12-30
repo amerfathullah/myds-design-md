@@ -8,6 +8,7 @@ import {
   NavbarMenuItem,
 } from "@amerfathullah/myds-react/navbar";
 import NextLink from "next/link";
+import { usePathname } from "next/navigation";
 import { useRef } from "react";
 import type { Dictionary } from "@/dictionaries";
 import { LanguageLinks, type LanguageOption } from "./language-links";
@@ -21,6 +22,8 @@ type SiteNavbarProps = {
   items: PageLink[];
   /** The page's own language */
   lang: string;
+  /** What the dashboard shows in place of `items` */
+  dashboardItems: PageLink[];
   /** The languages to offer, which leave out the page's own */
   languages: LanguageOption[];
   /** Whether it's for an address that has no page */
@@ -34,10 +37,13 @@ export function SiteNavbar({
   homeHref,
   items,
   lang,
+  dashboardItems,
   languages,
   isNotFound,
   names,
 }: SiteNavbarProps) {
+  // `/en/dashboard` is an empty part, the language, then the page
+  const isDashboard = usePathname().split("/")[2] === "dashboard";
   const menuToggle = useRef<HTMLButtonElement>(null);
 
   // Following a link doesn't reload the page, so the mobile menu would stay
@@ -59,7 +65,7 @@ export function SiteNavbar({
         {siteName}
       </NavbarLogo>
       <NavbarMenu aria-label={names.navigation}>
-        {items.map(({ href, label }) => (
+        {(isDashboard ? dashboardItems : items).map(({ href, label }) => (
           <NavbarMenuItem key={href} href={href} asChild>
             <NextLink href={href} onClick={closeMenu}>
               {label}

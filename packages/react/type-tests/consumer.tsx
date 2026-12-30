@@ -1134,8 +1134,7 @@ export const Switches = () => (
 );
 
 // CookieBanner is a page region: section attributes and a ref reach its
-// `<section>`, and `modal` still compiles, though it does nothing. Its parts
-// keep their prop and ref types.
+// `<section>`. Its parts keep their prop and ref types.
 export const CookieBannerRegion = () => {
   const region = useRef<HTMLElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
@@ -1151,7 +1150,6 @@ export const CookieBannerRegion = () => {
         style={{ zIndex: 40 }}
         data-test="cookie-banner"
         defaultOpen
-        modal={false}
         closeLabel="Tutup"
         onOpenChange={(open: boolean) => void open}
       >
@@ -1177,13 +1175,15 @@ export const CookieBannerRegion = () => {
           </CookieBannerPreferencesTrigger>
         </CookieBannerAction>
       </CookieBanner>
-      <CookieBanner open onOpenChange={(open: boolean) => void open} modal>
+      <CookieBanner open onOpenChange={(open: boolean) => void open}>
         <CookieBannerTitle asChild>
           <h3>Kuki</h3>
         </CookieBannerTitle>
       </CookieBanner>
       {/* @ts-expect-error Radix dialog props no longer reach the banner */}
       <CookieBanner onInteractOutside={() => {}} />
+      {/* @ts-expect-error 3.0.0 removed `modal`, which did nothing */}
+      <CookieBanner modal={false} />
     </>
   );
 };
@@ -1423,6 +1423,10 @@ export const RadioRefs = () => {
           E-mel
         </RadioLabel>
         <RadioHintText ref={hint}>Kami akan menghantar e-mel.</RadioHintText>
+        {/* @ts-expect-error 3.0.0 removed `htmlFor`, which did nothing */}
+        <RadioHintText htmlFor="email">Percuma.</RadioHintText>
+        {/* @ts-expect-error 3.0.0 removed `form`, which did nothing */}
+        <RadioHintText form="borang">Percuma.</RadioHintText>
       </RadioItem>
       <RadioItem ref={(node: HTMLDivElement | null) => void node}>
         {/* @ts-expect-error The label's ref is its `<label>`, not a `<table>` */}

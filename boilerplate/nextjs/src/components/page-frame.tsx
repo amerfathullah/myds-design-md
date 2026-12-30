@@ -1,0 +1,44 @@
+import type { ReactNode } from "react";
+import { getDictionary } from "@/dictionaries";
+import { SiteFooter } from "./site-footer";
+import { SiteMasthead } from "./site-masthead";
+import { SiteNavbar } from "./site-navbar";
+import { SkipLink } from "./skip-link";
+
+type PageFrameProps = { lang: string; children: ReactNode };
+
+/**
+ * What every page has around its content, in the order MYDS sets: SkipLink,
+ * Masthead, Navbar, the content in the page's one `<main>`, and Footer.
+ */
+export function PageFrame({ lang, children }: PageFrameProps) {
+  const { site, skipLink, masthead, navbar, footer } = getDictionary(lang);
+  const home = `/${lang}`;
+  const links = [
+    { href: home, label: navbar.home },
+    { href: `${home}#included`, label: navbar.included },
+  ];
+
+  return (
+    <>
+      <SkipLink href="#main">{skipLink}</SkipLink>
+      <SiteMasthead text={masthead} />
+      <SiteNavbar
+        siteName={site.name}
+        homeHref={home}
+        items={links}
+        names={{ navigation: navbar.navigation, menu: navbar.menu }}
+      />
+      {/* Takes focus from the skip link, and isn't a Tab stop */}
+      <main id="main" tabIndex={-1} className="grow">
+        {children}
+      </main>
+      <SiteFooter
+        agency={site.agency}
+        linksTitle={footer.links}
+        links={links}
+        copyright={footer.copyright}
+      />
+    </>
+  );
+}

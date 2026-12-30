@@ -1,0 +1,13 @@
+@import "tailwindcss";
+@import "@amerfathullah/myds-style";
+
+/* Generates the classes the MYDS components use */
+@source "../../node_modules/@amerfathullah/myds-react/dist";
+
+/* MYDS names its fonts Inter and Poppins. Next.js loads them under names of
+   its own, which these variables hold (see the root layout). */
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+}

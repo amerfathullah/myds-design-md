@@ -829,7 +829,7 @@ Enable selection mode by passing a `selection` prop to the `DataTable` component
 
 - `mode`: The type of selection. Can be either `checkbox` or `radio`.
 - `onSelectionChange`: A callback function that is triggered when the selection changes.
-- `rowId`: The unique identifier for each row in the table.
+- `id_by`: The unique identifier for each row in the table.
 
 <Tabs items={["Preview", "Code"]}>
   <Tab value="Preview">
@@ -935,7 +935,7 @@ Enable selection mode by passing a `selection` prop to the `DataTable` component
             onSelectionChange: (id: string) => {
               console.log("Selected Rows: ", id);
             },
-            rowId: "id",
+            id_by: "id",
           }
         }
       />
@@ -1027,7 +1027,7 @@ Enable selection mode by passing a `selection` prop to the `DataTable` component
             onSelectionChange: (id: string) => {
               console.log("Selected Rows: ", id);
             },
-            rowId: "id",
+            id_by: "id",
           }
         }
       />

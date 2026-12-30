@@ -213,7 +213,7 @@ export const Default: Story = createStory({});
 export const SelectionCheckbox: Story = createStory({
   "aria-label": "Employees (checkbox selection)",
   selection: {
-    rowId: "id",
+    id_by: "id",
     mode: "checkbox",
     onSelectionChange: (rows: any) => console.log(rows, "test"),
   },
@@ -222,7 +222,7 @@ export const SelectionCheckbox: Story = createStory({
 export const SelectionRadio: Story = createStory({
   "aria-label": "Employees (radio selection)",
   selection: {
-    rowId: "id",
+    id_by: "id",
     mode: "radio",
     onSelectionChange: (rows: any) => console.log(rows, "test"),
   },
@@ -831,7 +831,7 @@ export const PinnedColumns: Story = createStory({
     },
   ],
   selection: {
-    rowId: "id",
+    id_by: "id",
     mode: "radio",
     onSelectionChange: (rows: any) => console.log(rows, "test"),
   },

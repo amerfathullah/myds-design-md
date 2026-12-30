@@ -511,19 +511,16 @@ async function openList() {
   expect(trigger().getAttribute("aria-expanded")).toBe("true");
 }
 
-// Presses the primary button of a mouse on the paragraph outside the list,
-// and returns the `pointerdown` it dispatches
+// Presses and releases the primary button of a mouse on the paragraph outside
+// the list, and returns the `pointerdown` it dispatches. Radix closes the list
+// on the release.
 async function pressOutside() {
   const outside = [...document.querySelectorAll("p")].find(
     (p) => p.textContent === "Outside",
   )!;
-  const pointerdown = new PointerEvent("pointerdown", {
-    bubbles: true,
-    cancelable: true,
-    button: 0,
-    pointerType: "mouse",
-  });
+  const pointerdown = mouse("pointerdown");
   await act(async () => void outside.dispatchEvent(pointerdown));
+  await act(async () => void outside.dispatchEvent(mouse("pointerup")));
   await settle();
   return pointerdown;
 }

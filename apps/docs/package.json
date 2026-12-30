@@ -12,13 +12,13 @@
     "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test \"scripts/*.test.mjs\" && vitest run"
   },
   "dependencies": {
-    "@aws-sdk/client-ses": "^3.1195.0",
+    "@aws-sdk/client-ses": "^3.1197.0",
     "@amerfathullah/myds-react": "workspace:*",
     "@amerfathullah/myds-style": "workspace:*",
-    "@hookform/resolvers": "^7.0.24",
-    "fumadocs-core": "17.0.3",
-    "fumadocs-mdx": "16.1.6",
-    "fumadocs-ui": "17.0.3",
+    "@hookform/resolvers": "^7.0.33",
+    "fumadocs-core": "17.0.7",
+    "fumadocs-mdx": "16.1.7",
+    "fumadocs-ui": "17.0.7",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

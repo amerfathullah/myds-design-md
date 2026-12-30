@@ -580,7 +580,7 @@ const reactServerThrows: Record<string, Partial<Record<Condition, string>>> = {
   "./input": { require: "TypeError", import: "SyntaxError" },
   "./pill": { require: "TypeError", import: "SyntaxError" },
   "./tabs": { require: "TypeError", import: "SyntaxError" },
-  "./checkbox": { require: "TypeError", import: "TypeError" },
+  "./checkbox": { require: "TypeError", import: "SyntaxError" },
   "./hooks": { require: "TypeError", import: "SyntaxError" },
   "./toast": { require: "TypeError", import: "SyntaxError" },
   "./radio": { require: "TypeError", import: "SyntaxError" },

@@ -236,12 +236,6 @@ interface CookieBannerProps extends ComponentPropsWithoutRef<"section"> {
    */
   onOpenChange?: (open: boolean) => void;
   /**
-   * Does nothing. CookieBanner is a page region, not a dialog, so it never
-   * blocks the page.
-   * @deprecated Removed at the next major. Leave it out.
-   */
-  modal?: boolean;
-  /**
    * Accessible name of the close button in the banner's top-right corner.
    * Screen readers announce it; it isn't shown. Set it in your site's
    * language.
@@ -285,8 +279,6 @@ const CookieBanner: ForwardRefExoticComponent<
       open: openProp,
       defaultOpen,
       onOpenChange,
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars -- deprecated; taken out so it doesn't reach the section
-      modal,
       closeLabel = "Close",
       className,
       children,

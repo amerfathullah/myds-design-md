@@ -29,8 +29,9 @@ const DEFAULT_SIZE = "medium";
  * Extends Radix UI's RadioGroup.Root props.
  * @see https://www.radix-ui.com/primitives/docs/components/radio-group#root
  */
-export interface RadioProps
-  extends React.ComponentPropsWithoutRef<typeof RadioGroupPrimitive.Root> {
+export interface RadioProps extends React.ComponentPropsWithoutRef<
+  typeof RadioGroupPrimitive.Root
+> {
   size?: RadioSize;
 }
 
@@ -271,7 +272,7 @@ const RadioButton = React.forwardRef<
         "data-[state=checked]:bg-primary-600 data-[state=checked]:border-transparent",
         // Checked, it's filled, so the ring is 2px, outside a 2px fr-gap
         // band that separates it from the fill
-        "data-[state=checked]:focus-visible:ring-2 data-[state=checked]:focus-visible:ring-offset-2 data-[state=checked]:focus-visible:ring-offset-fr-gap",
+        "data-[state=checked]:focus-visible:ring-offset-fr-gap data-[state=checked]:focus-visible:ring-2 data-[state=checked]:focus-visible:ring-offset-2",
         "data-[state=checked]:disabled:bg-primary-600 data-[state=checked]:disabled:opacity-30",
         size === "small" && "w-4",
         size === "medium" && "w-5",
@@ -334,17 +335,6 @@ RadioLabel.displayName = "RadioLabel";
 
 interface RadioHintTextProps extends HTMLAttributes<HTMLElement> {
   /**
-   * Does nothing. The hint describes the RadioButton in its RadioItem by
-   * itself, and is no longer a `<label>`.
-   * @deprecated Removed at the next major. Leave it out.
-   */
-  htmlFor?: string;
-  /**
-   * Does nothing. The hint is no longer a `<label>`.
-   * @deprecated Removed at the next major. Leave it out.
-   */
-  form?: string;
-  /**
    * The hint's `<div>`. A ref typed for the `<label>` it used to render still
    * compiles.
    */
@@ -362,19 +352,7 @@ interface RadioHintTextProps extends HTMLAttributes<HTMLElement> {
 // Typed by its props, `ref` included, as the other parts are. Under React 18's
 // types, forwardRef's own type takes a string ref too, which `ref` doesn't.
 const RadioHintText = forwardRef<HTMLElement, RadioHintTextProps>(
-  (
-    {
-      className,
-      children,
-      id,
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars -- deprecated; taken out so it doesn't reach the div
-      htmlFor,
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars -- deprecated; taken out so it doesn't reach the div
-      form,
-      ...props
-    },
-    ref,
-  ) => {
+  ({ className, children, id, ...props }, ref) => {
     const { size } = useContext(RadioContext);
     // An older copy's RadioItem gives only `disabled`
     const {

@@ -513,30 +513,23 @@ describe("what it renders", () => {
 describe("its own props stay out of the DOM", () => {
   // React warns about an unknown prop only the first time it meets its name,
   // so this checks the attributes as well as the warnings
-  test("no element gets `open`, `modal`, `defaultOpen`, `onOpenChange` or `closeLabel`, and React warns of none", async () => {
+  test("no element gets `open`, `defaultOpen`, `onOpenChange` or `closeLabel`, and React warns of none", async () => {
     const errors = vi.spyOn(console, "error").mockImplementation(() => {});
-    const names = [
-      "open",
-      "modal",
-      "defaultOpen",
-      "onOpenChange",
-      "closeLabel",
-    ];
+    const names = ["open", "defaultOpen", "onOpenChange", "closeLabel"];
     await mount(
       page(
         banner({
           open: true,
           onOpenChange: () => {},
-          modal: false,
           closeLabel: "Tutup",
         }),
       ),
     );
-    await mount(page(banner({ defaultOpen: true, modal: true })));
+    await mount(page(banner({ defaultOpen: true })));
     expect(document.querySelectorAll("section")).toHaveLength(2);
     expect(
       document.querySelectorAll(
-        "[open], [modal], [defaultopen], [onopenchange], [closelabel]",
+        "[open], [defaultopen], [onopenchange], [closelabel]",
       ),
     ).toHaveLength(0);
     const warnings = errors.mock.calls.filter((args) =>

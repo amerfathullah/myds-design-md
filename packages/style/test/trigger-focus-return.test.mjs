@@ -657,27 +657,36 @@ test("in a Dialog, a tap outside an open list presses nothing in the dialog and 
     ),
   ));
 
+// Radix ignores a touch the browser cancels, as for a scroll, so the list
+// stays open and the next tap is the one that closes it
 test("only the tap that closes the list is dropped: the next one works, also after a touch that's cancelled", () =>
   checkTaps(
     Object.fromEntries(
       ["select", "outline"].flatMap((name) =>
-        ["touchEnd", "touchCancel"].map((end) => [
-          `${name}, ${end}`,
+        [[], ["touchCancel"]].map((cancelled) => [
+          `${name}, ${cancelled.length ? "after a cancelled touch" : "at once"}`,
           {
             run: async (page) => {
               await open.tap(page, byName(name));
               const button = await middleOf(page, byName("button"));
-              await tapAt(page, button, { end });
-              await tapAt(page, button);
-              await afterTap(page);
-              return readPress(page);
+              const states = [];
+              for (const end of [...cancelled, "touchEnd", "touchEnd"]) {
+                await tapAt(page, button, { end });
+                await afterTap(page);
+                states.push(await readPress(page));
+              }
+              return states;
             },
-            expect: {
-              open: false,
-              focused: "button",
-              clicks: ["button"],
-              hash: "",
-            },
+            expect: [
+              // Focus is still in the list, a `<div>`
+              ...cancelled.map(() => ({
+                open: true,
+                focused: "div",
+                clicks: [],
+              })),
+              { open: false, focused: name, clicks: [] },
+              { open: false, focused: "button", clicks: ["button"] },
+            ].map((state) => ({ hash: "", ...state })),
           },
         ]),
       ),

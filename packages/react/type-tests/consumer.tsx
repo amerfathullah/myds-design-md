@@ -1134,8 +1134,7 @@ export const Switches = () => (
 );
 
 // CookieBanner is a page region: section attributes and a ref reach its
-// `<section>`, and `modal` still compiles, though it does nothing. Its parts
-// keep their prop and ref types.
+// `<section>`. Its parts keep their prop and ref types.
 export const CookieBannerRegion = () => {
   const region = useRef<HTMLElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
@@ -1151,7 +1150,6 @@ export const CookieBannerRegion = () => {
         style={{ zIndex: 40 }}
         data-test="cookie-banner"
         defaultOpen
-        modal={false}
         closeLabel="Tutup"
         onOpenChange={(open: boolean) => void open}
       >
@@ -1177,13 +1175,15 @@ export const CookieBannerRegion = () => {
           </CookieBannerPreferencesTrigger>
         </CookieBannerAction>
       </CookieBanner>
-      <CookieBanner open onOpenChange={(open: boolean) => void open} modal>
+      <CookieBanner open onOpenChange={(open: boolean) => void open}>
         <CookieBannerTitle asChild>
           <h3>Kuki</h3>
         </CookieBannerTitle>
       </CookieBanner>
       {/* @ts-expect-error Radix dialog props no longer reach the banner */}
       <CookieBanner onInteractOutside={() => {}} />
+      {/* @ts-expect-error 3.0.0 removed `modal`, which did nothing */}
+      <CookieBanner modal={false} />
     </>
   );
 };
@@ -1679,10 +1679,10 @@ export const ToastUrgency = () => {
 };
 
 // RadioHintText renders a `<div>` that describes the RadioButton in its
-// RadioItem (#173). It takes a `<div>`'s attributes, an `id` among them, and
-// `htmlFor` and `form` still compile, deprecated and ignored. Code written for
-// the `<label>` it used to render still compiles: a ref typed for a
-// `<label>`, and an event handler typed for one.
+// RadioItem (#173). It takes a `<div>`'s attributes, an `id` among them, but
+// not a `<label>`'s `htmlFor` or `form`, which 3.0.0 removed. Other code
+// written for the `<label>` it used to render still compiles: a ref typed for
+// a `<label>`, and an event handler typed for one.
 export const RadioHint = () => {
   const label = useRef<HTMLLabelElement>(null);
   const element = useRef<HTMLElement>(null);
@@ -1693,9 +1693,11 @@ export const RadioHint = () => {
         <RadioButton value="email" id="email" aria-describedby="email-error" />
         <div className="grid">
           <RadioLabel htmlFor="email">E-mel</RadioLabel>
-          <RadioHintText htmlFor="email" form="notifications">
-            Kami akan menghantar e-mel.
-          </RadioHintText>
+          <RadioHintText>Kami akan menghantar e-mel.</RadioHintText>
+          {/* @ts-expect-error 3.0.0 removed `htmlFor`, which did nothing */}
+          <RadioHintText htmlFor="email">Tidak.</RadioHintText>
+          {/* @ts-expect-error 3.0.0 removed `form`, which did nothing */}
+          <RadioHintText form="notifications">Tidak.</RadioHintText>
           <RadioHintText
             ref={element}
             id="email-hint"

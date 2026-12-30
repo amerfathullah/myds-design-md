@@ -186,25 +186,15 @@ describe("a RadioHintText in a RadioItem", () => {
     expect(name(button(container, "post"))).toBe("Post");
   });
 
-  test("renders a `<div>`, never a `for` or a `form`, even when given `htmlFor` and `form`", async () => {
+  test("renders a `<div>`, not a second `<label>`", async () => {
     const { container } = await mount(
       radio(
         {},
-        option("email", {
-          hints: [
-            {
-              children: "We will email you.",
-              htmlFor: "email",
-              form: "notifications",
-            },
-          ],
-        }),
+        option("email", { hints: [{ children: "We will email you." }] }),
       ),
     );
     const [hint] = hints(container, "email");
     expect(hint!.tagName).toBe("DIV");
-    expect(hint!.hasAttribute("for")).toBe(false);
-    expect(hint!.hasAttribute("form")).toBe(false);
     expect(container.querySelectorAll("label")).toHaveLength(1);
     // Its text is in the description, not in the name
     const email = button(container, "email");
@@ -212,18 +202,13 @@ describe("a RadioHintText in a RadioItem", () => {
     expect(description(email)).toBe("We will email you.");
   });
 
-  test("doesn't select the radio when clicked, even given `htmlFor`; its RadioLabel does", async () => {
+  test("doesn't select the radio when clicked; its RadioLabel does", async () => {
     const onValueChange = vi.fn();
     const { container } = await mount(
       radio(
         { onValueChange },
         option("email", {
-          hints: [
-            {
-              children: "We will email you.",
-              htmlFor: "email",
-            },
-          ],
+          hints: [{ children: "We will email you." }],
         }),
         option("post"),
       ),

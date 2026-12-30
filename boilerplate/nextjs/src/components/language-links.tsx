@@ -3,7 +3,7 @@
 import { Button } from "@amerfathullah/myds-react/button";
 import NextLink from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, useEffect, useState } from "react";
 import type { Language } from "@/dictionaries";
 
 export type LanguageOption = { lang: Language; name: string; code: string };
@@ -18,17 +18,26 @@ type LanguageLinksProps = {
 
 /** Links to the page being shown in each of the site's other languages. */
 export function LanguageLinks(props: LanguageLinksProps) {
+  // Most pages are built ahead of time, when the query isn't known yet, so what
+  // reads it waits for the browser. The links don't: they would be replaced as
+  // the page's scripts load, and the keyboard would lose its place on them. The
+  // cost is that until then, the links leave the query out, on every page.
+  const [query, setQuery] = useState("");
   return (
-    // Pages are built ahead of time, when the query isn't known yet
-    <Suspense fallback={<Links {...props} query="" />}>
-      <LinksWithQuery {...props} />
-    </Suspense>
+    <>
+      <Suspense>
+        <QueryReader onQuery={setQuery} />
+      </Suspense>
+      <Links {...props} query={query} />
+    </>
   );
 }
 
-function LinksWithQuery(props: LanguageLinksProps) {
+/** Tells `onQuery` the address's query, such as `?page=2`, and shows nothing. */
+function QueryReader({ onQuery }: { onQuery: (query: string) => void }) {
   const query = useSearchParams().toString();
-  return <Links {...props} query={query && `?${query}`} />;
+  useEffect(() => onQuery(query && `?${query}`), [query, onQuery]);
+  return null;
 }
 
 type LinksProps = LanguageLinksProps & { query: string };

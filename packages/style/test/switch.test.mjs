@@ -531,11 +531,12 @@ const mainSizes = {
   large: { track: "36x24", thumb: "18x18", slide: "12px" },
 };
 
-// main's Toggle (4757821), measured in this harness: in each theme and
-// state, the track's colour at rest and hovered, the thumb's colour, and the
-// cursor. They're the same in each size. The one change since is the checked
-// track in dark, from `primary-400` to `primary-600`, as in light (#631).
-const mainColours = {
+// In each theme and state, the track's colour at rest and hovered, the
+// thumb's colour, and the cursor. They're the same in each size. They're
+// main's Toggle's (4757821), measured in this harness, but for the checked
+// track in dark, which has gone from `primary-400` to `primary-600`, as in
+// light (#631).
+const lookColours = {
   light: {
     unchecked: {
       track: "rgb(228, 228, 231)",
@@ -619,7 +620,7 @@ test("apart from focus and the checked track in dark, each size's track looks as
         theme === "dark",
       );
       for (const [size, { track, thumb, slide }] of Object.entries(mainSizes))
-        for (const [state, colours] of Object.entries(mainColours[theme])) {
+        for (const [state, colours] of Object.entries(lookColours[theme])) {
           const id = `look-${size}-${state}`;
           const checked = state === "checked" || state === "disabled-checked";
           await page.mouse.move(away.x, away.y);

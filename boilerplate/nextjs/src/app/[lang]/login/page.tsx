@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import NextLink from "next/link";
+import { Link } from "@/components/link";
 import { LoginForm } from "@/components/login-form";
 import { getDictionary } from "@/dictionaries";
 
@@ -28,6 +30,12 @@ export default async function LoginPage({
           <p className="text-body-md">{text.description}</p>
         </div>
         <LoginForm lang={lang} text={text} />
+        <p className="text-body-sm text-center">
+          {text.noAccount}{" "}
+          <Link asChild primary underline="always">
+            <NextLink href={`/${lang}/register`}>{text.register}</NextLink>
+          </Link>
+        </p>
       </div>
     </div>
   );

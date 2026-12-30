@@ -1,4 +1,5 @@
-import type { Application } from "./applications";
+import { activityKinds, places } from "@/application-form";
+import type { Application, ApplicationDetails } from "./applications";
 
 /**
  * Made-up applications, newest first, for the dashboard to show until it has
@@ -44,3 +45,21 @@ export const sampleApplications: Application[] = (
   submitted,
   status,
 }));
+
+const day = 24 * 60 * 60 * 1000;
+
+/** Made-up details, which are the same each time an application is opened */
+export function getSampleDetails({
+  reference,
+  submitted,
+}: Application): Omit<ApplicationDetails, keyof Application> {
+  const number = Number(reference.replace("SAMPLE-", ""));
+  const inDays = (days: number) =>
+    new Date(Date.parse(submitted) + days * day).toISOString().slice(0, 10);
+  return {
+    activity: activityKinds[number % activityKinds.length]!,
+    place: places[number % places.length]!,
+    start: inDays(30),
+    end: inDays(30 + (number % 3)),
+  };
+}

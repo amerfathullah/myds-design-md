@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
+import { getComponentsText } from "@/app/[lang]/components/text";
 import { getDictionary, languages } from "@/dictionaries";
 import { SiteFooter } from "./site-footer";
 import { SiteMasthead } from "./site-masthead";
 import { SiteNavbar } from "./site-navbar";
+import { SiteToasts } from "./site-toasts";
 import { SkipLink } from "./skip-link";
 
 type PageFrameProps = {
@@ -26,13 +28,16 @@ export function PageFrame({ lang, isNotFound, children }: PageFrameProps) {
     footer,
     home,
     login,
+    apply,
     dashboard,
+    toasts,
   } = getDictionary(lang);
   const homeHref = `/${lang}`;
   const links = [
     { href: homeHref, label: navbar.home },
     // A section of the landing page. Remove this link if you remove that.
     { href: `${homeHref}#how-it-works`, label: home.howItWorks.title },
+    { href: `${homeHref}/apply`, label: apply.title },
     { href: `${homeHref}/login`, label: login.title },
   ];
 
@@ -66,9 +71,17 @@ export function PageFrame({ lang, isNotFound, children }: PageFrameProps) {
       <SiteFooter
         agency={site.agency}
         linksTitle={footer.links}
-        links={links}
+        links={[
+          ...links,
+          // Remove this link when you delete the components pages
+          {
+            href: `${homeHref}/components`,
+            label: getComponentsText(lang).title,
+          },
+        ]}
         copyright={footer.copyright}
       />
+      <SiteToasts text={toasts} />
     </>
   );
 }

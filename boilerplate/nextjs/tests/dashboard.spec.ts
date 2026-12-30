@@ -248,6 +248,7 @@ for (const [lang, text] of Object.entries(languages)) {
       await expect(links).toHaveText([
         text.navbar.home,
         text.home.howItWorks.title,
+        text.apply.title,
         text.login.title,
       ]);
     });

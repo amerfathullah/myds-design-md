@@ -1,6 +1,6 @@
 # MYDS boilerplate for Next.js
 
-A Next.js app built with the Malaysian Government Design System (MYDS), for you to turn into your own service. It has a landing page, a login page and a dashboard inside the MYDS page frame, in English and Malay and in light and dark, a not-found page, and tests that check them.
+A Next.js app built with the Malaysian Government Design System (MYDS), for you to turn into your own service. It has a landing page, registration and login pages, an application form in steps, and a dashboard with a page for each application, inside the MYDS page frame, in English and Malay and in light and dark, a not-found page, and tests that check them. Its [components pages](#the-components-pages) show every MYDS component, for your team to copy from.
 
 It uses Next.js 16 with the App Router, React 19, Tailwind 4 and TypeScript.
 
@@ -35,7 +35,7 @@ Either way, it needs no environment variables, accounts or database.
 npm run dev
 ```
 
-Open <http://localhost:3000>. It takes you to `/en` or `/ms`, whichever your browser prefers. The login page is at `/en/login`, and the dashboard at `/en/dashboard`.
+Open <http://localhost:3000>. It takes you to `/en` or `/ms`, whichever your browser prefers. The registration page is at `/en/register`, the login page at `/en/login`, the application form at `/en/apply`, and the dashboard at `/en/dashboard`. Follow a reference there to open that application's page. Every MYDS component is at `/en/components`.
 
 To run it as visitors will get it:
 
@@ -62,21 +62,41 @@ Pages run on the server, and a component that needs the browser starts with `"us
 
 Where to change what's there:
 
-| To change                        | Edit                                   |
-| -------------------------------- | -------------------------------------- |
-| The words on the site            | `src/dictionaries/`                    |
-| The fallback language            | `src/site-settings.ts`                 |
-| The service's and agency's names | `site` in `src/dictionaries/`          |
-| The landing page                 | `src/app/[lang]/page.tsx`              |
-| The login page                   | `src/app/[lang]/login/`                |
-| Signing in and out               | `src/auth.ts`                          |
-| The dashboard                    | `src/app/[lang]/dashboard/`            |
-| The dashboard's data             | `src/data/applications.ts`             |
-| The not-found page               | `src/components/not-found-message.tsx` |
-| What surrounds every page        | `src/components/page-frame.tsx`        |
-| The fonts                        | `src/app/site-document.tsx`            |
-| The logo, which is placeholder   | `public/logo.svg`                      |
-| The icon in the browser's tab    | `siteIcon` in `src/site-settings.ts`   |
+| To change                        | Edit                                    |
+| -------------------------------- | --------------------------------------- |
+| The words on the site            | `src/dictionaries/`                     |
+| The fallback language            | `src/site-settings.ts`                  |
+| The service's and agency's names | `site` in `src/dictionaries/`           |
+| The landing page                 | `src/app/[lang]/page.tsx`               |
+| The login page                   | `src/app/[lang]/login/`                 |
+| The registration page            | `src/app/[lang]/register/`              |
+| Registering, signing in and out  | `src/auth.ts`                           |
+| The terms of use                 | `terms` in `src/dictionaries/`          |
+| The application form             | `src/components/apply/`                 |
+| Its questions and their checks   | `src/application-form.ts`               |
+| Where an application goes        | `src/send-application.ts`               |
+| The dashboard                    | `src/app/[lang]/dashboard/`             |
+| An application's page            | `src/app/[lang]/dashboard/[reference]/` |
+| Withdrawing an application       | `src/withdraw-application.ts`           |
+| The components pages             | `src/app/[lang]/components/`            |
+| The dashboard's data             | `src/data/applications.ts`              |
+| The not-found page               | `src/components/not-found-message.tsx`  |
+| What surrounds every page        | `src/components/page-frame.tsx`         |
+| The fonts                        | `src/app/site-document.tsx`             |
+| The logo, which is placeholder   | `public/logo.svg`                       |
+| The icon in the browser's tab    | `siteIcon` in `src/site-settings.ts`    |
+
+## The components pages
+
+`/en/components` lists every component in the MYDS library, in eight groups. Each group's page shows its components with their main variants and states, in both languages, and links to each one's guide, which has its props and code samples. To use one, find it in `src/app/[lang]/components/examples/` and copy its code. The components around every page, such as the Navbar, aren't shown twice. That group's page says where their code is.
+
+They're for your team, so search engines are asked to leave them out, but anyone who has the address can open them. **Delete them before you launch:**
+
+1. Delete `src/app/[lang]/components/`, which has all of their code and text, and `tests/components.spec.ts`.
+2. In `src/components/page-frame.tsx`, take the link out of the Footer's `links`, so that it reads `links={links}`, and remove the import of `getComponentsText`.
+3. In `tests/pages.ts`, remove the lines under "The components pages" and the two imports they use.
+
+Until then, `tests/components.spec.ts` fails when an upgrade of `@amerfathullah/myds-react` brings a component they don't show. Add it to `groups.ts` in that folder, and an example of it to its group's file in `examples/`.
 
 ## Languages
 
@@ -210,6 +230,40 @@ The form works before the page's scripts load, and without them. Keep two things
 - Give `signIn` itself to `useActionState`, not `signIn.bind(…)`. Bound while the form renders, it hangs the server when a browser posts the form without scripts. Send anything more it needs in a hidden field, as the language is.
 - Return errors by name, such as `missing`, and add their text to both dictionaries. Never return the password.
 
+## Registering
+
+**The registration page creates no account and sends no code. It takes any 6 digits.** It only looks at whether the fields are filled in and well formed, then asks for the code, then goes to the login page. It doesn't store or log what was typed, and the code's screen says that it's a sample.
+
+`register` in `src/auth.ts` is the one place to change. It runs on the server and answers both screens. Its comments say where to create the account, where to send the code and where to check it. Once a code is sent, remove the notice from `CodeScreen` in `src/components/register-form.tsx`, and its text, `register.code.notice`, from both dictionaries.
+
+It asks for a name, an email address and a password, and nothing more. Ask only for what the account needs, and leave the rest, such as an identity card number, to the form that needs it.
+
+The terms at `/en/terms` say only what to write there. Unlike the login page, this form needs JavaScript, because MYDS's Checkbox does.
+
+If your agency's identity provider has a registration page of its own, delete `src/app/[lang]/register/`, `register-form.tsx`, `register` in `src/auth.ts` and `tests/register.spec.ts`, and link to theirs from the login page.
+
+## The application form
+
+`/en/apply` asks for a permit in three steps, shows the answers, and sends them. **It sends and saves nothing yet**: everyone gets the reference number `SAMPLE-0000`, and the last page says so.
+
+| To change                             | Edit                                                                                    |
+| ------------------------------------- | --------------------------------------------------------------------------------------- |
+| Where an application goes             | `sendApplication` in `src/send-application.ts`, where its comment says                  |
+| The questions, and what's a valid one | `src/application-form.ts`, then its fields in `src/components/apply/apply-steps.tsx`    |
+| The words                             | `apply` in both dictionaries                                                            |
+| The sample notice on the last page    | `src/components/apply/sent.tsx`. Remove it, and `apply.sent.notice`, once you save them |
+
+The browser checks each step with `getErrors`, and `sendApplication` checks all of them again on the server, as anyone can send anything to it. Before you save a file, look at what's in it too, as only its name and size are checked.
+
+Know these limits before you build on it:
+
+- **The answers stay in the browser's memory until the end.** Reloading or leaving the page loses them, and so does switching the language, which the page says at the top. If your form takes more than a few minutes, save drafts on your server.
+- **It needs JavaScript**, unlike the login page.
+- **Anyone can open it and send it.** If people must sign in first, check the session in `src/app/[lang]/apply/page.tsx` and in `sendApplication`.
+- **The file can be 4 MB at most.** `largestPlan` in `src/application-form.ts` sets that, and `bodySizeLimit` in `next.config.ts` limits everything the form sends. Vercel takes no more than 4.5 MB. For larger files, have the browser upload them straight to your storage.
+
+It doesn't ask for an identity card number, and tells people not to write one in the notes. Add a question for one only if your service can't decide without it.
+
 ## The dashboard's data
 
 The dashboard shows made-up applications, and **anyone can open it until you add authentication**. Do that before it shows real ones: check the session in `getApplications`, and send anyone without one to the login page. `redirect("/login")` does that, in the language their browser prefers. Then remove the notice at the top of the page, in `src/app/[lang]/dashboard/page.tsx`, its text, `notice`, in both dictionaries, and the test that looks for it, in `tests/dashboard.spec.ts`. The build fails while the test is there without the text.
@@ -220,9 +274,19 @@ To change the statuses themselves, edit the list in the same file. The build the
 
 The address holds the filter and the page, such as `/en/dashboard?status=new&page=2`, so that a view can be reloaded and shared. An address that asks for a status or a page that doesn't exist shows a first page instead.
 
+### An application's page
+
+`getApplication`, in the same file, returns one application by its reference, or nothing if there is none, which shows the not-found page. As shipped, it makes up the details. **Check there too that whoever asks may see that application.** A reference is easy to guess, so knowing it isn't enough.
+
+What's left to do is worked out from the status, in `src/app/[lang]/dashboard/[reference]/page.tsx`. Replace those tasks with your own.
+
+**"Withdraw application" withdraws nothing yet.** It asks first, then says that it's a sample. `withdrawApplication` in `src/withdraw-application.ts` is the one place to change. Once it works, change what the message says: `application.withdraw.done` in both dictionaries.
+
+To show a message in the corner from another page, call `toast` from MYDS's `useToast`, as `src/components/withdraw-button.tsx` does. The page frame has the one place that shows them, `src/components/site-toasts.tsx`.
+
 ## Analytics and cookies
 
-The boilerplate sets no cookies that need consent, so it has no cookie banner. If you add analytics that do, ask for consent with MYDS's CookieBanner, and load the analytics only once it's given.
+The boilerplate sets no cookies that need consent, so it asks for no consent. The CookieBanner on the [components pages](#the-components-pages) is only an example, and sets none. If you add analytics that do, ask for consent with MYDS's CookieBanner, and load the analytics only once it's given.
 
 Put the banner first in the page frame, in `src/components/page-frame.tsx`, before `<SkipLink>`. Being first is how people who use a keyboard or a screen reader reach it when the page loads. It needs the browser, so make it a component of its own that starts with `"use client"`, and give it its text from the dictionaries, the close button's `closeLabel` included. [Cookies Banner](https://github.com/amerfathullah/myds-design-md/blob/main/apps/docs/content/docs/develop/%28components%29/cookies-banner.mdx) has its parts and an example.
 
@@ -256,15 +320,19 @@ It builds the site, serves it on port 3100, and checks each page listed in `test
 
 The other files check one part of the site each:
 
-| File                      | What it checks                                                                                       | Change it when you                                            |
-| ------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `tests/landing.spec.ts`   | The landing page's sections, the links to "How it works", and the way through login to the dashboard | Change the sections                                           |
-| `tests/languages.spec.ts` | The redirects, the language control, and the way back from the not-found page                        | Remove "How it works", or change the fallback language        |
-| `tests/navbar.spec.ts`    | That the Navbar's mark moves with the page, and stands out in light and dark                         | Replace the sign-in, remove a Navbar link, or change the mark |
-| `tests/icon.spec.ts`      | That `/favicon.ico` leads to the icon the page names                                                 |                                                               |
-| `tests/themes.spec.ts`    | The theme switch, and that the choice lasts                                                          |                                                               |
-| `tests/login.spec.ts`     | The login page's errors, signing in and out, and that the form works with JavaScript off             | Replace the sign-in                                           |
-| `tests/dashboard.spec.ts` | The dashboard's totals, filter and pages, with the sample applications, and its Navbar               | Replace the data or the sign-in, or change the Navbar's links |
+| File                        | What it checks                                                                                       | Change it when you                                            |
+| --------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `tests/landing.spec.ts`     | The landing page's sections, the links to "How it works", and the way through login to the dashboard | Change the sections                                           |
+| `tests/languages.spec.ts`   | The redirects, the language control, and the way back from the not-found page                        | Remove "How it works", or change the fallback language        |
+| `tests/navbar.spec.ts`      | That the Navbar's mark moves with the page, and stands out in light and dark                         | Replace the sign-in, remove a Navbar link, or change the mark |
+| `tests/icon.spec.ts`        | That `/favicon.ico` leads to the icon the page names                                                 |                                                               |
+| `tests/themes.spec.ts`      | The theme switch, and that the choice lasts                                                          |                                                               |
+| `tests/login.spec.ts`       | The login page's errors, signing in and out, and that the form works with JavaScript off             | Replace the sign-in                                           |
+| `tests/register.spec.ts`    | The registration page's errors, its two screens, and the link to the terms                           | Replace the registration                                      |
+| `tests/apply.spec.ts`       | The application form's errors, on the server too, its steps, the file, and that it fits a phone      | Change the questions, or send applications somewhere          |
+| `tests/dashboard.spec.ts`   | The dashboard's totals, filter and pages, with the sample applications, and its Navbar               | Replace the data or the sign-in, or change the Navbar's links |
+| `tests/components.spec.ts`  | That the components pages show every component in the library                                        | Upgrade the library, or delete those pages                    |
+| `tests/application.spec.ts` | An application's page, its tasks, and withdrawing it, with the sample applications                   | Replace the data, or what's on the page                       |
 
 The tests read the words they look for from the dictionary, so changing a text there doesn't break them.
 
@@ -275,8 +343,8 @@ The tests read the words they look for from the dictionary, so changing a text t
 As shipped, the tests get in with any email and password, and open the dashboard without signing in. Once your sign-in checks who gets in, and the dashboard is closed:
 
 - Give the tests an account of their own, not a real person's. `fillIn` in `tests/login-form.ts` types its email and password.
-- Have the tests that open the dashboard sign in first: those in `tests/dashboard.spec.ts`, those in `tests/navbar.spec.ts` that start there, and those for signing out in `tests/login.spec.ts`.
-- Take `/dashboard` out of `tests/pages.ts`. Its checks don't sign in, so they would get the login page, and **some would pass without having seen the dashboard**. Check its accessibility yourself instead: sign in, then run Lighthouse from Chrome's developer tools, in light and in dark. Turn off its "Clear storage" setting, or it forgets the theme you chose.
+- Have the tests that open the dashboard sign in first: those in `tests/dashboard.spec.ts` and `tests/application.spec.ts`, those in `tests/navbar.spec.ts` that start there, and those for signing out in `tests/login.spec.ts`.
+- Take `/dashboard` and `/dashboard/SAMPLE-0028` out of `tests/pages.ts`. Their checks don't sign in, so they would get the login page, and **some would pass without having seen the dashboard**. Check its accessibility yourself instead: sign in, then run Lighthouse from Chrome's developer tools, in light and in dark. Turn off its "Clear storage" setting, or it forgets the theme you chose.
 
 ### What the tests can't check
 
@@ -325,7 +393,7 @@ It listens on port 3000. To choose another, run `npm start -- --port 8080`, or s
 
 If the server can't reach Google Fonts, or is too small to build on, build elsewhere. Copy `.next`, `public`, `package.json`, `package-lock.json` and `next.config.ts` to it, and run `npm ci --omit=dev` and `npm start` there.
 
-Put a reverse proxy, such as nginx, in front of it for HTTPS. **Have the proxy pass on the `Host` header it receives**, which in nginx takes `proxy_set_header Host $host;`. Without it, Next.js takes a posted form for one from another site and refuses it, so signing in and out fail.
+Put a reverse proxy, such as nginx, in front of it for HTTPS. **Have the proxy pass on the `Host` header it receives**, which in nginx takes `proxy_set_header Host $host;`. Without it, Next.js takes a posted form for one from another site and refuses it, so registering, sending an application, and signing in and out fail.
 
 ## Before you launch
 
@@ -335,9 +403,14 @@ Put a reverse proxy, such as nginx, in front of it for HTTPS. **Have the proxy p
 - [ ] **Masthead wording.** You have read `masthead` in both dictionaries, and it's true of your site: its address ends with .gov.my, and it uses HTTPS.
 - [ ] **Text.** `home` in both dictionaries describes your service, not "Sample Permits", and someone fluent has read the Malay.
 - [ ] **Links.** The Navbar's and Footer's links, in `src/components/page-frame.tsx`, are the ones your service needs, and each one works.
+- [ ] **Components pages.** They're [deleted](#the-components-pages), and so is the Footer's link to them.
 - [ ] **Sign-in.** `signIn` in `src/auth.ts` checks who signs in, and `signOut` ends the session.
-- [ ] **The dashboard is closed.** Opening `/en/dashboard` without signing in doesn't show it.
-- [ ] **Sample data.** `getApplications` in `src/data/applications.ts` returns real data, and `sample-applications.ts` is deleted.
+- [ ] **Registration.** `register` in `src/auth.ts` creates accounts and checks the code it sent, and the notice on the code's screen is removed.
+- [ ] **Terms of use.** `terms` in both dictionaries has the terms your agency has approved.
+- [ ] **Applications.** `sendApplication` in `src/send-application.ts` saves them, and the notice on the form's last page is removed.
+- [ ] **The dashboard is closed.** Opening `/en/dashboard`, or an application's page under it, without signing in doesn't show it.
+- [ ] **Sample data.** `getApplications` and `getApplication` in `src/data/applications.ts` return real data, and `sample-applications.ts` is deleted.
+- [ ] **Withdrawing.** `withdrawApplication` in `src/withdraw-application.ts` withdraws the application, or its button is removed.
 - [ ] **The dashboard's notice** about sample data is removed.
 - [ ] **Cookies.** If you added analytics, visitors are asked for consent first.
 - [ ] **Accessibility.** The tests pass, and someone has gone through every page with a keyboard and a screen reader.

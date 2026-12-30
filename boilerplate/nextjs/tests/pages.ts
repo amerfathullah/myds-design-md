@@ -1,3 +1,5 @@
+import { groupNames } from "@/app/[lang]/components/groups";
+import { componentsText } from "@/app/[lang]/components/text";
 import type { Dictionary, Language } from "@/dictionaries";
 import { en } from "@/dictionaries/en";
 import { ms } from "@/dictionaries/ms";
@@ -32,7 +34,29 @@ const pagesInEachLanguage = Object.entries(languages).flatMap(([lang, text]) =>
       },
     },
     { address: "/login", status: 200, content: text.login },
+    { address: "/register", status: 200, content: text.register },
+    { address: "/terms", status: 200, content: text.terms },
+    { address: "/apply", status: 200, content: text.apply },
     { address: "/dashboard", status: 200, content: text.dashboard },
+    {
+      address: "/dashboard/SAMPLE-0028",
+      status: 200,
+      content: {
+        title: text.application.title.replace("{reference}", "SAMPLE-0028"),
+        description: text.application.description,
+      },
+    },
+    // The components pages
+    {
+      address: "/components",
+      status: 200,
+      content: componentsText[lang as Language],
+    },
+    ...groupNames.map((group) => ({
+      address: `/components/${group}`,
+      status: 200,
+      content: componentsText[lang as Language].groups[group],
+    })),
     { address: "/no-such-page", status: 404, content: text.notFound },
   ].map(({ address, ...page }) => ({
     path: `/${lang}${address}`,

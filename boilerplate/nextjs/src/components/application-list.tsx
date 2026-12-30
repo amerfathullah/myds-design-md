@@ -4,6 +4,7 @@ import {
   type ColumnDef,
   DataTable,
 } from "@amerfathullah/myds-react/data-table";
+import { Link } from "@amerfathullah/myds-react/link";
 import { AutoPagination } from "@amerfathullah/myds-react/pagination";
 import {
   Tabs,
@@ -11,19 +12,11 @@ import {
   TabsList,
   TabsTrigger,
 } from "@amerfathullah/myds-react/tabs";
-import { Tag } from "@amerfathullah/myds-react/tag";
+import NextLink from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import type { ComponentProps } from "react";
 import type { Application, Status, StatusFilter } from "@/data/applications";
 import type { Dictionary } from "@/dictionaries";
-
-const tagVariants: Record<Status, ComponentProps<typeof Tag>["variant"]> = {
-  new: "primary",
-  "in-review": "warning",
-  approved: "success",
-  rejected: "danger",
-  withdrawn: "default",
-};
+import { StatusTag } from "./status-tag";
 
 /** An application, with its date as the page's language writes it */
 export type ApplicationRow = Application & { date: string };
@@ -75,6 +68,14 @@ export function ApplicationList({
     {
       accessorKey: "reference",
       header: text.columns.reference,
+      // `pathname` is the dashboard's address
+      cell: ({ row }) => (
+        <Link asChild primary underline="always">
+          <NextLink href={`${pathname}/${row.original.reference}`}>
+            {row.original.reference}
+          </NextLink>
+        </Link>
+      ),
       meta: oneLine,
     },
     {
@@ -92,9 +93,7 @@ export function ApplicationList({
       accessorKey: "status",
       header: text.columns.status,
       cell: ({ row }) => (
-        <Tag variant={tagVariants[row.original.status]}>
-          {text.statuses[row.original.status]}
-        </Tag>
+        <StatusTag status={row.original.status} names={text.statuses} />
       ),
     },
   ];

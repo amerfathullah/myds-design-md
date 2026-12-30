@@ -762,14 +762,14 @@ export const DataTableCheckbox = {
   onSelectionChange: (id: string) => {
     console.log("Selected Rows: ", id);
   },
-  rowId: "id",
+  id_by: "id",
 };
 export const DataTableRadio = {
   mode: "radio",
   onSelectionChange: (id: string) => {
     console.log("Selected Rows: ", id);
   },
-  rowId: "id",
+  id_by: "id",
 };
 
 type PreviewSummaryList = ComponentProps<typeof SummaryList>;

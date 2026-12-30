@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import NextLink from "next/link";
 import { signOut } from "@/auth";
 import { ApplicationList } from "@/components/application-list";
 import { ApplicationTotals } from "@/components/application-totals";
@@ -50,12 +51,17 @@ export default async function DashboardPage({
           </h1>
           <p className="text-body-lg max-w-article">{text.description}</p>
         </div>
-        <form action={signOut}>
-          <input type="hidden" name="lang" value={lang} />
-          <Button type="submit" variant="default-outline" size="medium">
-            {text.signOut}
+        <div className="flex flex-wrap gap-3">
+          <Button asChild variant="primary-fill" size="medium">
+            <NextLink href={`/${lang}/apply`}>{text.apply}</NextLink>
           </Button>
-        </form>
+          <form action={signOut}>
+            <input type="hidden" name="lang" value={lang} />
+            <Button type="submit" variant="default-outline" size="medium">
+              {text.signOut}
+            </Button>
+          </form>
+        </div>
       </div>
       <Callout variant="warning">
         <CalloutTitle>{text.notice.title}</CalloutTitle>

@@ -829,7 +829,7 @@ Aktifkan mod pemilihan dengan menghantar prop `selection` kepada komponen `DataT
 
 - `mode`: Jenis pemilihan. Boleh sama ada `checkbox` atau `radio`.
 - `onSelectionChange`: Fungsi panggilan balik yang dicetuskan apabila pemilihan berubah.
-- `rowId`: Pengenal unik untuk setiap baris dalam jadual.
+- `id_by`: Pengenal unik untuk setiap baris dalam jadual.
 
 <Tabs items={["Pratonton", "Kod"]}>
   <Tab value="Pratonton">
@@ -935,7 +935,7 @@ Aktifkan mod pemilihan dengan menghantar prop `selection` kepada komponen `DataT
             onSelectionChange: (id: string) => {
               console.log("Baris Terpilih: ", id);
             },
-            rowId: "id",
+            id_by: "id",
           }
         }
       />
@@ -1027,7 +1027,7 @@ Aktifkan mod pemilihan dengan menghantar prop `selection` kepada komponen `DataT
             onSelectionChange: (id: string) => {
               console.log("Baris Terpilih: ", id);
             },
-            rowId: "id",
+            id_by: "id",
           }
         }
       />

@@ -3,19 +3,34 @@ title: Task list
 description: Allows to feed information or call to action in a structured way. Shows all user tasks, making it easy to distinguish between completed and pending items.
 ---
 
+## Anatomy
+
 ![task-list-anatomy.png](/design/task-list-anatomy.png)
 
 1. **Title**: Provide the task title.
 2. **Hint text**: Clearly and briefly describe the task requirements.
-3. **Status (Completed)**: Use UI/Tag component
-4. **Status (Incomplete)**: Use UI/Tag component
+3. **Status (Completed)**: Plain text
+4. **Status (Incomplete)**: Use the Tag component
 
 ## State
 
 ![task-list-state.png](/design/task-list-state.png)
 
 1. **Default**: No background fill by default.
-2. **Hover**: Add bg-gray-50 when hover and underlined the title
+2. **Hover**: Fill the row with `bg-washed` and underline the title.
+
+The whole row opens the task. With keyboard focus, the row has a `fr-primary` ring.
+
+A task that can't be started yet is plain text, not a link, and doesn't change on hover. Say why in its hint, such as "Complete the other tasks first".
+
+## Status
+
+| Status     | Looks like                               | Use it when            |
+| ---------- | ---------------------------------------- | ---------------------- |
+| Completed  | Plain `body-sm` text in `txt-black-500`  | Nothing is left to do  |
+| Incomplete | A `warning` [Tag](/docs/design/tag)      | The user has to act    |
+
+The tag draws the eye to what is left. Give a status another text where that says more, such as "Cannot start yet".
 
 ## Usage example
 
@@ -26,3 +41,17 @@ If there are many tasks to complete, grouping them can help users better underst
 ![task-list-usage.png](/design/task-list-usage.png)
 
 1. Tasks group title
+
+## Task list or multistep
+
+- **Task list**: tasks that people can do in any order, or over several visits.
+- **[Multistep](/docs/design/multistep)**: steps that people go through one after another.
+
+## Do
+
+- Start each title with a verb, such as "Upload supporting documents".
+- Put what people need before they start in the hint, such as a deadline or an amount.
+
+## Don't
+
+- Don't tell a task's status by colour alone. Always write it.

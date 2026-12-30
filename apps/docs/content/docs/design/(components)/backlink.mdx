@@ -3,9 +3,34 @@ title: Backlink
 description: Help users return to the previous page in a multi-page flow. Contextual backlinks can enhance internal linking, helping search engines crawl and index your site more effectively. This can distribute link equity across your pages, improving their overall SEO.
 ---
 
+## Anatomy
+
+1. **Arrow**: 16px, 6px before the text. It's decoration, so screen readers skip it.
+2. **Text**: `body-sm`, Medium, in `txt-primary`. It says "Back", or "Back to" and the title of the page it leads to.
+
 ## State
 
 ![backlink-usage-example.png](/design/backlink-usage-example.png)
 
 1. Underlined backlink hover state
 2. The contextual backlink should follow this format: "\<- Back to Page title".
+
+Only the text is underlined, not the arrow. With keyboard focus, it has a `fr-primary` ring.
+
+## Position
+
+Put it at the top of the page, over the title.
+
+## Backlink or breadcrumb
+
+- **Backlink**: to go one page back in a flow, or from an item to the list it came from.
+- **[Breadcrumb](/docs/design/breadcrumb)**: to show where the page sits in the site, with a link to each level above it.
+
+## Do
+
+- Name the page it leads to, such as "Back to all articles", wherever there is one.
+- Link to that page's own address.
+
+## Don't
+
+- Don't make it act as the browser's Back button. Someone who came from a search or an email would leave your site.

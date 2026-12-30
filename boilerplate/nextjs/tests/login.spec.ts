@@ -1,28 +1,7 @@
-import type { Page } from "@playwright/test";
-import type { Dictionary } from "@/dictionaries";
+import { controls, fillIn, madeUpPassword } from "./login-form";
 import { open } from "./open";
 import { languages } from "./pages";
 import { expect, test } from "./test";
-
-/** The login page's controls, found by the words of its language. */
-function controls(page: Page, { login }: Dictionary) {
-  const main = page.getByRole("main");
-  return {
-    email: main.getByLabel(login.email.label, { exact: true }),
-    password: main.getByLabel(login.password.label, { exact: true }),
-    submit: main.getByRole("button", { name: login.action }),
-  };
-}
-
-const madeUpPassword = "made-up-password";
-
-/** Fills in the login form with nothing wrong, and sends it. */
-async function fillIn(page: Page, text: Dictionary) {
-  const { email, password, submit } = controls(page, text);
-  await email.fill("aminah@example.com");
-  await password.fill(madeUpPassword);
-  await submit.click();
-}
 
 for (const [lang, text] of Object.entries(languages)) {
   const { email: emailText, password: passwordText } = text.login;

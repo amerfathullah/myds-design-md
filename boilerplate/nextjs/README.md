@@ -1,6 +1,6 @@
 # MYDS boilerplate for Next.js
 
-A Next.js app built with the Malaysian Government Design System (MYDS), for you to turn into your own service. It has a home page, a login page and a dashboard inside the MYDS page frame, in English and Malay and in light and dark, a not-found page, and tests that check them.
+A Next.js app built with the Malaysian Government Design System (MYDS), for you to turn into your own service. It has a landing page, a login page and a dashboard inside the MYDS page frame, in English and Malay and in light and dark, a not-found page, and tests that check them.
 
 It uses Next.js 16 with the App Router, React 19, Tailwind 4 and TypeScript.
 
@@ -36,25 +36,38 @@ The build downloads the Inter and Poppins fonts from Google Fonts and serves the
 
 ## Change it
 
-| To change                      | Edit                                   |
-| ------------------------------ | -------------------------------------- |
-| The words on the site          | `src/dictionaries/`                    |
-| The fallback language          | `src/site-settings.ts`                 |
-| The home page                  | `src/app/[lang]/page.tsx`              |
-| The login page                 | `src/app/[lang]/login/`                |
-| Signing in and out             | `src/auth.ts`                          |
-| The dashboard                  | `src/app/[lang]/dashboard/`            |
-| The dashboard's data           | `src/data/applications.ts`             |
-| The not-found page             | `src/components/not-found-message.tsx` |
-| What surrounds every page      | `src/components/page-frame.tsx`        |
-| The fonts                      | `src/app/site-document.tsx`            |
-| The logo, which is placeholder | `public/logo.svg`                      |
+| To change                        | Edit                                   |
+| -------------------------------- | -------------------------------------- |
+| The words on the site            | `src/dictionaries/`                    |
+| The fallback language            | `src/site-settings.ts`                 |
+| The service's and agency's names | `site` in `src/dictionaries/`          |
+| The landing page                 | `src/app/[lang]/page.tsx`              |
+| The login page                   | `src/app/[lang]/login/`                |
+| Signing in and out               | `src/auth.ts`                          |
+| The dashboard                    | `src/app/[lang]/dashboard/`            |
+| The dashboard's data             | `src/data/applications.ts`             |
+| The not-found page               | `src/components/not-found-message.tsx` |
+| What surrounds every page        | `src/components/page-frame.tsx`        |
+| The fonts                        | `src/app/site-document.tsx`            |
+| The logo, which is placeholder   | `public/logo.svg`                      |
 
 ## Languages
 
 The first part of an address is its language, and the only thing that decides what a page shows. An address without one, such as `/foo`, redirects to the same address in the language the visitor's browser prefers, or in the fallback language if the site has none they ask for. `src/proxy.ts` does this. It doesn't redirect addresses with a dot in their last part, such as `/logo.svg`, because those are files in `public`.
 
 The words are in one dictionary per language, `src/dictionaries/en.ts` and `ms.ts`. Add a text to both. If one is missing from the Malay dictionary, the build fails.
+
+## The landing page
+
+The landing page describes a made-up service, "Sample Permits". `src/app/[lang]/page.tsx` lists its sections, and each is a component of its own with its own part of `home` in the dictionaries:
+
+| Section                        | Component                                 | Text              |
+| ------------------------------ | ----------------------------------------- | ----------------- |
+| The hero, with the main action | `src/components/landing-hero.tsx`         | `home.hero`       |
+| What a citizen can do there    | `src/components/landing-highlights.tsx`   | `home.highlights` |
+| How it works                   | `src/components/landing-how-it-works.tsx` | `home.howItWorks` |
+
+To remove or reorder a section, remove or move its line. The hero holds the page's `<h1>`, so a page without it needs another. The Navbar and Footer link to "How it works", so if you remove that, remove its link in `src/components/page-frame.tsx` too. The tests fail while a link there leads nowhere.
 
 ## The not-found page
 
@@ -116,11 +129,12 @@ It builds the site, serves it on port 3100, and checks each page listed in `test
 - it scores 100 for accessibility in Lighthouse, on its mobile setting, in light and in dark
 - its frame and text are in the HTML, before any script runs
 - once dark is chosen, it is dark from the first paint
+- its Navbar and Footer link only to pages and sections that exist
 - the page frame is there, and the first Tab reaches a skip link that goes to the content
 - it fits screens 320px and 375px wide, and the mobile menu works there
 - it logs no errors in the browser's console
 
-`tests/languages.spec.ts` checks the redirects, the language control and the way back from the not-found page. `tests/themes.spec.ts` checks the theme switch, and that the choice lasts. `tests/login.spec.ts` checks the login page's errors, signing in and out, and that the form works with JavaScript off. It expects any email and password to get in, so change it when you replace the sign-in. `tests/dashboard.spec.ts` checks the dashboard's totals, filter and pages. It expects the sample applications, so change it when you replace them.
+`tests/landing.spec.ts` checks the landing page's sections, and the way from there through login to the dashboard. Change it when you change the sections. If you remove "How it works", `tests/languages.spec.ts` and `tests/dashboard.spec.ts` need changing too, as they follow its link and expect it in the Navbar. `tests/languages.spec.ts` checks the redirects, the language control and the way back from the not-found page. `tests/themes.spec.ts` checks the theme switch, and that the choice lasts. `tests/login.spec.ts` checks the login page's errors, signing in and out, and that the form works with JavaScript off. It expects any email and password to get in, so change it when you replace the sign-in. `tests/dashboard.spec.ts` checks the dashboard's totals, filter and pages. It expects the sample applications, so change it when you replace them.
 
 When you add a page, add it to `tests/pages.ts` too. The tests read the words they look for from the dictionary, so changing a text there doesn't break them.
 

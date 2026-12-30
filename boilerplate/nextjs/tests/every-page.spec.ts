@@ -1,6 +1,6 @@
 import { scoreAccessibility } from "./lighthouse";
 import { open } from "./open";
-import { languages, pages } from "./pages";
+import { documentTitle, languages, pages } from "./pages";
 import { expect, test } from "./test";
 import {
   chooseTheme,
@@ -29,11 +29,33 @@ for (const entry of pages) {
       await expect(page.getByRole("contentinfo")).toBeVisible();
     });
 
+    test("links only to what exists from its Navbar and Footer", async ({
+      page,
+    }) => {
+      await open(page, entry);
+      const links = page
+        .getByRole("navigation", { name: text.navbar.navigation })
+        .or(page.getByRole("contentinfo"))
+        .getByRole("link");
+      const addresses = await links.evaluateAll((all) =>
+        all.map((link) => (link as HTMLAnchorElement).href),
+      );
+      expect(addresses).not.toEqual([]);
+
+      for (const address of new Set(addresses)) {
+        const response = await page.request.get(address);
+        expect(response.status(), address).toBe(200);
+        const section = new URL(address).hash.slice(1);
+        if (section)
+          expect(await response.text(), address).toContain(`id="${section}"`);
+      }
+    });
+
     test("declares its language, title and description", async ({ page }) => {
       await open(page, entry);
 
       await expect(page.locator("html")).toHaveAttribute("lang", lang);
-      await expect(page).toHaveTitle(`${content.title} | ${text.site.name}`);
+      await expect(page).toHaveTitle(documentTitle(content, text));
       await expect(page.locator("meta[name=description]")).toHaveAttribute(
         "content",
         content.description,
@@ -50,7 +72,7 @@ for (const entry of pages) {
         expect(response?.status(), "the status it returns").toBe(status);
 
         await expect(page.locator("html")).toHaveAttribute("lang", lang);
-        await expect(page).toHaveTitle(`${content.title} | ${text.site.name}`);
+        await expect(page).toHaveTitle(documentTitle(content, text));
         await expect(page.locator("meta[name=description]")).toHaveAttribute(
           "content",
           content.description,

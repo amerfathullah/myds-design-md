@@ -177,6 +177,8 @@ The landing page describes a made-up service, "Sample Permits". `src/app/[lang]/
 
 To remove or reorder a section, remove or move its line. The hero holds the page's `<h1>`, so a page without it needs another. The Navbar and Footer link to "How it works", so if you remove that, remove its link in `src/components/page-frame.tsx` too. The tests fail while a link there leads nowhere.
 
+To link to another section from the Navbar or Footer, make its heading a `SectionHeading` with an `id`, as in `landing-how-it-works.tsx`, and add the link to `links` in `page-frame.tsx`. Elsewhere, link to it with `SectionLink`. Both are in `src/components/section-link.tsx`. They move keyboard focus to the heading, which Next.js's own link doesn't.
+
 ## The not-found page
 
 An address that has no page gets status 404 and `src/app/global-not-found.tsx`, in the language of the address, or in the fallback language if it names none, as with `/foo.bar`. The page is complete in the HTML, so it shows before its scripts load.

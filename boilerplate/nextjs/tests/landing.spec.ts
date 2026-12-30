@@ -5,6 +5,22 @@ import { open } from "./open";
 import { languages } from "./pages";
 import { expect, test } from "./test";
 
+/**
+ * Checks that the keyboard is at "How it works": it has focus, and Tab goes on
+ * from there, to the first link after it. That's in the Footer, as the section
+ * has no controls and nothing comes between them.
+ */
+async function expectKeyboardAtHowItWorks(page: Page, text: Dictionary) {
+  const { title } = text.home.howItWorks;
+  const heading = page.getByRole("heading", { name: title, exact: true });
+  await expect(heading).toBeInViewport({ ratio: 1 });
+  await expect(heading).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("contentinfo").getByRole("link").first(),
+  ).toBeFocused();
+}
+
 /** The section that opens the landing page, named by its heading. */
 function hero(page: Page, text: Dictionary) {
   return page.getByRole("main").getByRole("region", { name: text.site.name });
@@ -70,6 +86,53 @@ for (const [lang, text] of Object.entries(languages)) {
         page.getByRole("heading", { name: title, exact: true }),
       ).toBeInViewport({ ratio: 1 });
     });
+
+    for (const from of ["", "/login"]) {
+      test(`takes the keyboard to how it works, from /${lang}${from}`, async ({
+        page,
+      }) => {
+        await open(page, { ...entry, path: `/${lang}${from}` });
+
+        const { title } = text.home.howItWorks;
+        await page
+          .getByRole("banner")
+          .getByRole("link", { name: title })
+          .press("Enter");
+        await expect(page).toHaveURL(`/${lang}#how-it-works`);
+        await expectKeyboardAtHowItWorks(page, text);
+      });
+
+      test(`takes the keyboard there from the mobile menu, from /${lang}${from}`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width: 375, height: 700 });
+        await open(page, { ...entry, path: `/${lang}${from}` });
+
+        const { title } = text.home.howItWorks;
+        await page
+          .getByRole("button", { name: text.navbar.menu })
+          .press("Enter");
+        const menu = page.getByRole("dialog", { name: text.navbar.menu });
+        await menu.getByRole("link", { name: title }).press("Enter");
+        await expect(menu).toHaveCount(0);
+        await expect(page).toHaveURL(`/${lang}#how-it-works`);
+        await expectKeyboardAtHowItWorks(page, text);
+      });
+
+      test(`takes the keyboard there from the Footer, from /${lang}${from}`, async ({
+        page,
+      }) => {
+        await open(page, { ...entry, path: `/${lang}${from}` });
+
+        const { title } = text.home.howItWorks;
+        await page
+          .getByRole("contentinfo")
+          .getByRole("link", { name: title })
+          .press("Enter");
+        await expect(page).toHaveURL(`/${lang}#how-it-works`);
+        await expectKeyboardAtHowItWorks(page, text);
+      });
+    }
 
     test("leads through login to the dashboard", async ({ page }) => {
       await open(page, entry);

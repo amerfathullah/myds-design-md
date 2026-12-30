@@ -135,6 +135,7 @@ export function VerifyEmailTemplate() {
             name="code"
             maxLength={slots.length}
             autoComplete="one-time-code"
+            containerClassName="max-w-full"
             required
           >
             {slots.map((index) => (

@@ -2,6 +2,11 @@ import type { Metadata } from "next";
 import { Button } from "@/components/button";
 import { getDictionary } from "@/dictionaries";
 
+// Sends an address such as `/foo.bar`, which isn't a language, to the not-found
+// page. Keep it out of the layout: there, a page below with its own
+// `generateStaticParams` would answer 404 for every address it doesn't list.
+export const dynamicParams = false;
+
 export async function generateMetadata({
   params,
 }: PageProps<"/[lang]">): Promise<Metadata> {

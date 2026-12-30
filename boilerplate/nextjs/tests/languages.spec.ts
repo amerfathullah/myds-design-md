@@ -96,14 +96,23 @@ test.describe("the language control", () => {
     ).toBeInViewport();
   });
 
-  test("keeps a mistyped address", async ({ page }) => {
-    await page.goto("/en/no-such-page?page=2");
-    await page.getByRole("link", { name: "Bahasa Melayu" }).click();
-    await expect(page).toHaveURL("/ms/no-such-page?page=2");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      ms.notFound.title,
-    );
-  });
+  for (const { address, inMalay } of [
+    { address: "/en/no-such-page", inMalay: "/ms/no-such-page" },
+    // Looks like a file, but still names its language
+    { address: "/en/no-such-file.pdf", inMalay: "/ms/no-such-file.pdf" },
+    // Names no language, so all of it is kept
+    { address: "/foo.bar", inMalay: "/ms/foo.bar" },
+  ]) {
+    test(`keeps a mistyped address, ${address}`, async ({ page }) => {
+      await page.goto(`${address}?page=2`);
+      await page.getByRole("link", { name: "Bahasa Melayu" }).click();
+      await expect(page).toHaveURL(`${inMalay}?page=2`);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+        ms.notFound.title,
+      );
+      await expect(page.locator("html")).toHaveAttribute("lang", "ms");
+    });
+  }
 });
 
 for (const [lang, text] of Object.entries(languages)) {

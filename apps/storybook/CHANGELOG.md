@@ -1,5 +1,12 @@
 # @govtechmy/myds-storybook
 
+## 1.0.13
+
+### Patch Changes
+
+- Updated dependencies [f34f516]
+  - @amerfathullah/myds-react@3.0.1
+
 ## 1.0.12
 
 ### Patch Changes

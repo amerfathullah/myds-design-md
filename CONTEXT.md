@@ -76,8 +76,8 @@ _Avoid_: Template, starter kit
 A copyable design for one page (e.g. login), shown in the docs with its code. It is a page and not an app, unlike a template or a boilerplate.
 _Avoid_: Template (that's a starter app with no page design), page pattern, screen template
 
-**Components page**:
-The boilerplate's page that shows every component in the component library, for a team to consult while building and delete before launch.
+**Components pages**:
+The boilerplate's pages that together show every component in the component library, for a team to consult while building and delete before launch.
 _Avoid_: Preview page (that shows the design description), showcase, gallery, demo
 
 ### Components

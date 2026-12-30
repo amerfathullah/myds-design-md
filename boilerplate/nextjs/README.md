@@ -1,6 +1,6 @@
 # MYDS boilerplate for Next.js
 
-A Next.js app built with the Malaysian Government Design System (MYDS), for you to turn into your own service. It has a landing page, registration and login pages, an application form in steps, and a dashboard with a page for each application, inside the MYDS page frame, in English and Malay and in light and dark, a not-found page, and tests that check them.
+A Next.js app built with the Malaysian Government Design System (MYDS), for you to turn into your own service. It has a landing page, registration and login pages, an application form in steps, and a dashboard with a page for each application, inside the MYDS page frame, in English and Malay and in light and dark, a not-found page, and tests that check them. Its [components pages](#the-components-pages) show every MYDS component, for your team to copy from.
 
 It uses Next.js 16 with the App Router, React 19, Tailwind 4 and TypeScript.
 
@@ -35,7 +35,7 @@ Either way, it needs no environment variables, accounts or database.
 npm run dev
 ```
 
-Open <http://localhost:3000>. It takes you to `/en` or `/ms`, whichever your browser prefers. The registration page is at `/en/register`, the login page at `/en/login`, the application form at `/en/apply`, and the dashboard at `/en/dashboard`. Follow a reference there to open that application's page.
+Open <http://localhost:3000>. It takes you to `/en` or `/ms`, whichever your browser prefers. The registration page is at `/en/register`, the login page at `/en/login`, the application form at `/en/apply`, and the dashboard at `/en/dashboard`. Follow a reference there to open that application's page. Every MYDS component is at `/en/components`.
 
 To run it as visitors will get it:
 
@@ -78,12 +78,25 @@ Where to change what's there:
 | The dashboard                    | `src/app/[lang]/dashboard/`             |
 | An application's page            | `src/app/[lang]/dashboard/[reference]/` |
 | Withdrawing an application       | `src/withdraw-application.ts`           |
+| The components pages             | `src/app/[lang]/components/`            |
 | The dashboard's data             | `src/data/applications.ts`              |
 | The not-found page               | `src/components/not-found-message.tsx`  |
 | What surrounds every page        | `src/components/page-frame.tsx`         |
 | The fonts                        | `src/app/site-document.tsx`             |
 | The logo, which is placeholder   | `public/logo.svg`                       |
 | The icon in the browser's tab    | `siteIcon` in `src/site-settings.ts`    |
+
+## The components pages
+
+`/en/components` lists every component in the MYDS library, in eight groups. Each group's page shows its components with their main variants and states, in both languages, and links to each one's guide, which has its props and code samples. To use one, find it in `src/app/[lang]/components/examples/` and copy its code. The components around every page, such as the Navbar, aren't shown twice. That group's page says where their code is.
+
+They're for your team, so search engines are asked to leave them out, but anyone who has the address can open them. **Delete them before you launch:**
+
+1. Delete `src/app/[lang]/components/`, which has all of their code and text, and `tests/components.spec.ts`.
+2. In `src/components/page-frame.tsx`, take the link out of the Footer's `links`, so that it reads `links={links}`, and remove the import of `getComponentsText`.
+3. In `tests/pages.ts`, remove the lines under "The components pages" and the two imports they use.
+
+Until then, `tests/components.spec.ts` fails when an upgrade of `@amerfathullah/myds-react` brings a component they don't show. Add it to `groups.ts` in that folder, and an example of it to its group's file in `examples/`.
 
 ## Languages
 
@@ -273,7 +286,7 @@ To show a message in the corner from another page, call `toast` from MYDS's `use
 
 ## Analytics and cookies
 
-The boilerplate sets no cookies that need consent, so it has no cookie banner. If you add analytics that do, ask for consent with MYDS's CookieBanner, and load the analytics only once it's given.
+The boilerplate sets no cookies that need consent, so it asks for no consent. The CookieBanner on the [components pages](#the-components-pages) is only an example, and sets none. If you add analytics that do, ask for consent with MYDS's CookieBanner, and load the analytics only once it's given.
 
 Put the banner first in the page frame, in `src/components/page-frame.tsx`, before `<SkipLink>`. Being first is how people who use a keyboard or a screen reader reach it when the page loads. It needs the browser, so make it a component of its own that starts with `"use client"`, and give it its text from the dictionaries, the close button's `closeLabel` included. [Cookies Banner](https://github.com/amerfathullah/myds-design-md/blob/main/apps/docs/content/docs/develop/%28components%29/cookies-banner.mdx) has its parts and an example.
 
@@ -318,6 +331,7 @@ The other files check one part of the site each:
 | `tests/register.spec.ts`    | The registration page's errors, its two screens, and the link to the terms                           | Replace the registration                                      |
 | `tests/apply.spec.ts`       | The application form's errors, on the server too, its steps, the file, and that it fits a phone      | Change the questions, or send applications somewhere          |
 | `tests/dashboard.spec.ts`   | The dashboard's totals, filter and pages, with the sample applications, and its Navbar               | Replace the data or the sign-in, or change the Navbar's links |
+| `tests/components.spec.ts`  | That the components pages show every component in the library                                        | Upgrade the library, or delete those pages                    |
 | `tests/application.spec.ts` | An application's page, its tasks, and withdrawing it, with the sample applications                   | Replace the data, or what's on the page                       |
 
 The tests read the words they look for from the dictionary, so changing a text there doesn't break them.
@@ -389,6 +403,7 @@ Put a reverse proxy, such as nginx, in front of it for HTTPS. **Have the proxy p
 - [ ] **Masthead wording.** You have read `masthead` in both dictionaries, and it's true of your site: its address ends with .gov.my, and it uses HTTPS.
 - [ ] **Text.** `home` in both dictionaries describes your service, not "Sample Permits", and someone fluent has read the Malay.
 - [ ] **Links.** The Navbar's and Footer's links, in `src/components/page-frame.tsx`, are the ones your service needs, and each one works.
+- [ ] **Components pages.** They're [deleted](#the-components-pages), and so is the Footer's link to them.
 - [ ] **Sign-in.** `signIn` in `src/auth.ts` checks who signs in, and `signOut` ends the session.
 - [ ] **Registration.** `register` in `src/auth.ts` creates accounts and checks the code it sent, and the notice on the code's screen is removed.
 - [ ] **Terms of use.** `terms` in both dictionaries has the terms your agency has approved.

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { getComponentsText } from "@/app/[lang]/components/text";
 import { getDictionary, languages } from "@/dictionaries";
 import { SiteFooter } from "./site-footer";
 import { SiteMasthead } from "./site-masthead";
@@ -70,7 +71,14 @@ export function PageFrame({ lang, isNotFound, children }: PageFrameProps) {
       <SiteFooter
         agency={site.agency}
         linksTitle={footer.links}
-        links={links}
+        links={[
+          ...links,
+          // Remove this link when you delete the components pages
+          {
+            href: `${homeHref}/components`,
+            label: getComponentsText(lang).title,
+          },
+        ]}
         copyright={footer.copyright}
       />
       <SiteToasts text={toasts} />

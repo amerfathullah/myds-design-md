@@ -5,9 +5,11 @@ import { expect } from "./test";
 
 export type Theme = "light" | "dark";
 
-/** The theme switch, whose name says which theme the page is in. */
+/** The Navbar's theme switch, whose name says which theme the page is in. */
 export function themeSwitch(page: Page, text: Dictionary, theme: Theme) {
-  return page.getByRole("button", { name: text.theme[theme], exact: true });
+  return page
+    .getByRole("banner")
+    .getByRole("button", { name: text.theme[theme], exact: true });
 }
 
 /** Checks which theme a page is in, by the colour behind its content. */

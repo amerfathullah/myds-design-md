@@ -24,21 +24,21 @@ export function PageFrame({ lang, isNotFound, children }: PageFrameProps) {
     navbar,
     theme,
     footer,
-    home: landing,
+    home,
     login,
     dashboard,
   } = getDictionary(lang);
-  const home = `/${lang}`;
+  const homeHref = `/${lang}`;
   const links = [
-    { href: home, label: navbar.home },
+    { href: homeHref, label: navbar.home },
     // A section of the landing page. Remove this link if you remove that.
-    { href: `${home}#how-it-works`, label: landing.howItWorks.title },
-    { href: `${home}/login`, label: login.title },
+    { href: `${homeHref}#how-it-works`, label: home.howItWorks.title },
+    { href: `${homeHref}/login`, label: login.title },
   ];
 
   const dashboardLinks = [
-    { href: `${home}/dashboard`, label: dashboard.title },
-    { href: home, label: navbar.home },
+    { href: `${homeHref}/dashboard`, label: dashboard.title },
+    { href: homeHref, label: navbar.home },
   ];
 
   const otherLanguages = languages
@@ -51,7 +51,7 @@ export function PageFrame({ lang, isNotFound, children }: PageFrameProps) {
       <SiteMasthead text={masthead} />
       <SiteNavbar
         siteName={site.name}
-        homeHref={home}
+        homeHref={homeHref}
         items={links}
         lang={lang}
         dashboardItems={dashboardLinks}

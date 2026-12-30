@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import type { Dictionary } from "@/dictionaries";
+import { fillIn } from "./login-form";
 import { open } from "./open";
 import { languages } from "./pages";
 import { expect, test } from "./test";
@@ -56,6 +57,20 @@ for (const [lang, text] of Object.entries(languages)) {
       );
     });
 
+    test("shows how it works from the mobile menu", async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 700 });
+      await open(page, entry);
+
+      const { title } = text.home.howItWorks;
+      await page.getByRole("button", { name: text.navbar.menu }).click();
+      const menu = page.getByRole("dialog", { name: text.navbar.menu });
+      await menu.getByRole("link", { name: title }).click();
+      await expect(menu).toHaveCount(0);
+      await expect(
+        page.getByRole("heading", { name: title, exact: true }),
+      ).toBeInViewport({ ratio: 1 });
+    });
+
     test("leads through login to the dashboard", async ({ page }) => {
       await open(page, entry);
       const documents: string[] = [];
@@ -74,13 +89,7 @@ for (const [lang, text] of Object.entries(languages)) {
       );
       expect(documents, "pages the browser loaded in full").toEqual([]);
 
-      await main
-        .getByLabel(text.login.email.label, { exact: true })
-        .fill("aminah@example.com");
-      await main
-        .getByLabel(text.login.password.label, { exact: true })
-        .fill("made-up-password");
-      await main.getByRole("button", { name: text.login.action }).click();
+      await fillIn(page, text);
       await expect(page).toHaveURL(`/${lang}/dashboard`);
       await expect(main.getByRole("heading", { level: 1 })).toHaveText(
         text.dashboard.title,

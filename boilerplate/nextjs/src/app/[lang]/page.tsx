@@ -16,13 +16,17 @@ export async function generateMetadata({
   return { title: site.name, description: home.hero.description };
 }
 
-/** Each section stands alone. Remove, reorder or rewrite any of them. */
+/**
+ * Each section is separate, so you can remove, reorder or rewrite one alone.
+ * Two things to keep: an `<h1>`, which the hero holds, and no link in the page
+ * frame to a section you removed.
+ */
 export default async function HomePage({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   const { site, home } = getDictionary(lang);
 
   return (
-    <div className="page-container flex flex-col gap-16 py-16">
+    <div className="page-container flex flex-col gap-8 py-16">
       <LandingHero lang={lang} siteName={site.name} text={home.hero} />
       <LandingHighlights text={home.highlights} />
       <LandingHowItWorks text={home.howItWorks} />

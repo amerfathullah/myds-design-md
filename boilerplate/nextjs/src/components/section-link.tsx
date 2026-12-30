@@ -10,12 +10,13 @@ import { type ComponentProps, type ReactNode, useEffect } from "react";
 /** The `id` of the heading that the link just followed leads to, if any */
 let followed: string | undefined;
 
-/** Focuses a heading if a link to it was just followed, and it's on the page. */
+/** Goes to a heading if a link to it was just followed, and it's on the page. */
 function focusIfFollowed(id: string) {
   const heading = document.getElementById(id);
   if (followed !== id || !heading) return;
   followed = undefined;
-  // Leaves the scrolling to Next.js
+  // Next.js doesn't scroll when the address already names the section
+  heading.scrollIntoView();
   heading.focus({ preventScroll: true });
 }
 

@@ -116,6 +116,26 @@ for (const [lang, text] of Object.entries(languages)) {
       }
     }
 
+    test("goes back to how it works when its link is followed again", async ({
+      page,
+    }) => {
+      // Too short to show the section from the top of the page
+      await page.setViewportSize({ width: 1280, height: 500 });
+      await open(page, { ...entry, path: `/${lang}#how-it-works` });
+      const { title } = text.home.howItWorks;
+      await page.getByRole("banner").getByRole("link", { name: title }).focus();
+      // Focus may still be scrolling the page smoothly. This ends that.
+      await page.evaluate(() =>
+        window.scrollTo({ top: 0, behavior: "instant" }),
+      );
+      await expect(
+        page.getByRole("heading", { name: title, exact: true }),
+      ).not.toBeInViewport();
+
+      await page.keyboard.press("Enter");
+      await expectKeyboardAtHowItWorks(page, text);
+    });
+
     test("leaves the keyboard where it is when its scripts load late", async ({
       page,
     }) => {

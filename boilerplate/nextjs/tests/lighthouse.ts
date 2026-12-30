@@ -12,6 +12,8 @@ export async function scoreAccessibility(url: string, port: number) {
   const result = await lighthouse(url, {
     port,
     onlyCategories: ["accessibility"],
+    // Scores the not-found page too, which it otherwise refuses to
+    ignoreStatusCode: true,
     logLevel: "error",
   });
   if (!result) throw new Error(`Lighthouse gave no result for ${url}`);

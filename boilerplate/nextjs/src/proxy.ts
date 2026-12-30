@@ -1,0 +1,48 @@
+import { type NextRequest, NextResponse } from "next/server";
+import { isLanguage, type Language } from "@/dictionaries";
+import { fallbackLanguage } from "@/site-settings";
+
+/**
+ * Sends an address with no language, such as `/` or `/foo`, to the same address
+ * under the language the visitor's browser prefers.
+ */
+export function proxy(request: NextRequest) {
+  const { pathname, search } = request.nextUrl;
+  if (isLanguage(pathname.split("/")[1])) return NextResponse.next();
+
+  const lang = preferredLanguage(request.headers.get("accept-language") ?? "");
+  const rest = pathname === "/" ? "" : pathname;
+  return NextResponse.redirect(
+    new URL(`/${lang}${rest}${search}`, request.url),
+    // Tells caches that the answer depends on the visitor's languages
+    { headers: { Vary: "Accept-Language" } },
+  );
+}
+
+/**
+ * The site's language that an Accept-Language header, such as
+ * `ms-MY,ms;q=0.9,en;q=0.8`, wants most.
+ */
+function preferredLanguage(header: string): Language {
+  const wanted = header
+    .split(",")
+    .map((entry) => {
+      const [tag, ...parameters] = entry.trim().toLowerCase().split(";");
+      const q = parameters.find((parameter) =>
+        parameter.trim().startsWith("q="),
+      );
+      return {
+        // `ms-MY` is Malay as spoken in Malaysia
+        lang: tag.trim().split("-")[0],
+        weight: q ? Number(q.trim().slice(2)) : 1,
+      };
+    })
+    .filter(({ weight }) => weight > 0)
+    .sort((a, b) => b.weight - a.weight)
+    .map(({ lang }) => lang);
+  return wanted.find(isLanguage) ?? fallbackLanguage;
+}
+
+// Leaves out Next.js's own files and any address with a dot in its last part,
+// such as `/logo.svg`, which is a file in `public`
+export const config = { matcher: "/((?!_next/|.*\\.[^/]*$).*)" };

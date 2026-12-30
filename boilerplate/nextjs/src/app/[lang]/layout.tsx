@@ -14,8 +14,7 @@ const poppins = Poppins({
 
 export const metadata: Metadata = { icons: "/logo.svg" };
 
-/** Builds every page once per language. Any other first part is not found. */
-export const dynamicParams = false;
+/** Builds every page once per language. */
 export function generateStaticParams() {
   return languages.map((lang) => ({ lang }));
 }

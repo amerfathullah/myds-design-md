@@ -11,7 +11,13 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
     async ({ page }, use) => {
       const errors: string[] = [];
       page.on("console", (message) => {
-        if (message.type() === "error") errors.push(message.text());
+        if (message.type() !== "error") return;
+        // The browser logs this whenever the address it opens is not found, as
+        // it should be for the not-found page. Tests check the status itself.
+        const isOwnStatus =
+          message.location().url === page.url() &&
+          message.text().includes("status of 404");
+        if (!isOwnStatus) errors.push(message.text());
       });
       // Uncaught errors. React reports a hydration error as one of these
       page.on("pageerror", (error) => errors.push(String(error)));

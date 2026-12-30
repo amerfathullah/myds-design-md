@@ -4,28 +4,45 @@ import { pages } from "./pages";
 import { expect, test } from "./test";
 
 /** Opens a page, finds its Masthead and waits until its scripts have run. */
-async function open(page: Page, { path, text }: (typeof pages)[number]) {
-  await page.goto(path);
+async function open(
+  page: Page,
+  { path, text, status }: (typeof pages)[number],
+) {
+  const response = await page.goto(path);
+  expect(response?.status(), "the status it returns").toBe(status);
   // The Masthead becomes a region, named by its title, only then
   const masthead = page.getByRole("region", { name: text.masthead.title });
   await expect(masthead).toBeVisible();
 }
 
 for (const entry of pages) {
-  const { path, text, heading } = entry;
+  const { path, lang, text, content } = entry;
 
   test.describe(path, () => {
     test("has the page frame around its content", async ({ page }) => {
       await open(page, entry);
 
       const main = page.getByRole("main");
-      await expect(main.getByRole("heading", { level: 1 })).toHaveText(heading);
+      await expect(main.getByRole("heading", { level: 1 })).toHaveText(
+        content.title,
+      );
       await expect(
         page.getByRole("banner").getByRole("navigation", {
           name: text.navbar.navigation,
         }),
       ).toBeVisible();
       await expect(page.getByRole("contentinfo")).toBeVisible();
+    });
+
+    test("declares its language, title and description", async ({ page }) => {
+      await open(page, entry);
+
+      await expect(page.locator("html")).toHaveAttribute("lang", lang);
+      await expect(page).toHaveTitle(`${content.title} | ${text.site.name}`);
+      await expect(page.locator("meta[name=description]")).toHaveAttribute(
+        "content",
+        content.description,
+      );
     });
 
     test("starts with a skip link to its content", async ({ page }) => {

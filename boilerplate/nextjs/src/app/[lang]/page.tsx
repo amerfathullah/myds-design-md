@@ -18,7 +18,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
   ).home;
 
   return (
-    <div className="page-container flex flex-col gap-16 py-16">
+    <div className="page-container flex flex-col gap-8 py-16">
       <section className="flex flex-col items-start gap-6">
         <h1 className="text-heading-md text-txt-black-900 max-w-article font-semibold">
           {title}
@@ -30,16 +30,16 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       </section>
 
       <section id="included" className="flex flex-col gap-6">
-        <h2 className="text-heading-xs text-txt-black-900 font-semibold">
+        <h2 className="text-heading-sm text-txt-black-900 font-semibold">
           {included.title}
         </h2>
-        <ul className="grid gap-6 md:grid-cols-3">
+        <ul className="page-grid">
           {[included.frame, included.text, included.tests].map((item) => (
             <li
               key={item.title}
-              className="border-otl-gray-200 flex flex-col gap-2 rounded-lg border p-6"
+              className="border-otl-gray-200 col-span-4 flex flex-col gap-2 rounded-lg border p-6"
             >
-              <h3 className="text-body-lg text-txt-black-900 font-semibold">
+              <h3 className="text-heading-xs text-txt-black-900 font-semibold">
                 {item.title}
               </h3>
               <p className="text-body-md">{item.text}</p>

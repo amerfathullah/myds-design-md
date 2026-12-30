@@ -6,7 +6,7 @@ export type Dictionary = typeof en;
 /** One dictionary per language. The key is the first part of the address. */
 const dictionaries = { en } satisfies Record<string, Dictionary>;
 
-export type Language = keyof typeof dictionaries;
+type Language = keyof typeof dictionaries;
 
 export const languages = Object.keys(dictionaries) as Language[];
 

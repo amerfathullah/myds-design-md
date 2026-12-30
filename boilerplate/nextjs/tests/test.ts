@@ -18,6 +18,8 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
 
       await use();
 
+      // An error can come after the test's own checks have passed
+      if (!page.isClosed()) await page.waitForLoadState("networkidle");
       base.expect(errors, "errors the page logged").toEqual([]);
     },
     { auto: true },
@@ -26,7 +28,7 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
   // Where Lighthouse finds the browser. Each worker has its own browser.
   debuggingPort: [
     // oxlint-disable-next-line no-empty-pattern -- Playwright needs the braces
-    async ({}, use, { parallelIndex }) => use(9300 + parallelIndex),
+    async ({}, use, { parallelIndex }) => use(19300 + parallelIndex),
     { scope: "worker" },
   ],
   launchOptions: [

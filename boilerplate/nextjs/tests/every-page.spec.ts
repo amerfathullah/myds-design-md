@@ -3,33 +3,36 @@ import { scoreAccessibility } from "./lighthouse";
 import { pages } from "./pages";
 import { expect, test } from "./test";
 
-/** Opens a page and waits until its scripts have run. */
-async function open(page: Page, path: string) {
+/** Opens a page, finds its Masthead and waits until its scripts have run. */
+async function open(page: Page, { path, text }: (typeof pages)[number]) {
   await page.goto(path);
   // The Masthead becomes a region, named by its title, only then
-  const name = "Official Malaysian Government Website";
-  await expect(page.getByRole("region", { name })).toBeVisible();
+  const masthead = page.getByRole("region", { name: text.masthead.title });
+  await expect(masthead).toBeVisible();
 }
 
-for (const { path, heading } of pages) {
+for (const entry of pages) {
+  const { path, text, heading } = entry;
+
   test.describe(path, () => {
     test("has the page frame around its content", async ({ page }) => {
-      // Checks the Masthead
-      await open(page, path);
+      await open(page, entry);
 
       const main = page.getByRole("main");
       await expect(main.getByRole("heading", { level: 1 })).toHaveText(heading);
       await expect(
-        page.getByRole("banner").getByRole("navigation", { name: "Main" }),
+        page.getByRole("banner").getByRole("navigation", {
+          name: text.navbar.navigation,
+        }),
       ).toBeVisible();
       await expect(page.getByRole("contentinfo")).toBeVisible();
     });
 
     test("starts with a skip link to its content", async ({ page }) => {
-      await open(page, path);
+      await open(page, entry);
 
       await page.keyboard.press("Tab");
-      const skipLink = page.getByRole("link", { name: "Skip to main content" });
+      const skipLink = page.getByRole("link", { name: text.skipLink });
       await expect(skipLink).toBeFocused();
       await expect(skipLink).toBeInViewport();
 
@@ -40,7 +43,7 @@ for (const { path, heading } of pages) {
     for (const width of [320, 375]) {
       test(`fits a ${width}px screen`, async ({ page }) => {
         await page.setViewportSize({ width, height: 700 });
-        await open(page, path);
+        await open(page, entry);
 
         const scrolledBy = await page.evaluate(() => {
           window.scrollTo({ left: 1000, behavior: "instant" });
@@ -51,10 +54,10 @@ for (const { path, heading } of pages) {
 
       test(`has a working menu on a ${width}px screen`, async ({ page }) => {
         await page.setViewportSize({ width, height: 700 });
-        await open(page, path);
+        await open(page, entry);
 
-        const toggle = page.getByRole("button", { name: "Menu" });
-        const menu = page.getByRole("dialog", { name: "Menu" });
+        const toggle = page.getByRole("button", { name: text.navbar.menu });
+        const menu = page.getByRole("dialog", { name: text.navbar.menu });
         const links = menu.getByRole("link");
         await toggle.click();
         await expect(links.first()).toBeFocused();

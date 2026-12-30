@@ -10,10 +10,12 @@ import {
 import NextLink from "next/link";
 import { useRef } from "react";
 
+export type PageLink = { href: string; label: string };
+
 type SiteNavbarProps = {
   siteName: string;
   homeHref: string;
-  items: { href: string; label: string }[];
+  items: PageLink[];
   /** Names that only screen readers announce */
   names: { navigation: string; menu: string };
 };

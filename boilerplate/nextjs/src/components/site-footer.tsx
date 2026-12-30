@@ -8,11 +8,12 @@ import {
 } from "@amerfathullah/myds-react/footer";
 import Image from "next/image";
 import NextLink from "next/link";
+import type { PageLink } from "./site-navbar";
 
 type SiteFooterProps = {
   agency: string;
   linksTitle: string;
-  links: { href: string; label: string }[];
+  links: PageLink[];
   copyright: string;
 };
 

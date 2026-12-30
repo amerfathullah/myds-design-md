@@ -64,6 +64,6 @@ It builds the site, serves it on port 3100, and checks each page listed in `test
 - it fits screens 320px and 375px wide, and the mobile menu works there
 - it logs no errors in the browser's console
 
-When you add a page, add it to `tests/pages.ts` too.
+When you add a page, add it to `tests/pages.ts` too. The tests read the words they look for from the dictionary, so changing a text there doesn't break them.
 
 `npm run lint` checks the code with oxlint.

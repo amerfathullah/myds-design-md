@@ -20,7 +20,7 @@ export function proxy(request: NextRequest) {
 
   // Browsers can ask for this even though the page names its icon. The site's
   // icon can also be this very file, which mustn't redirect to itself.
-  if (pathname === "/favicon.ico" && siteIcon !== pathname)
+  if (pathname === "/favicon.ico" && siteIcon !== pathname + search)
     return NextResponse.redirect(new URL(siteIcon, request.url));
 
   // A dot in the last part, as in `/logo.svg`, means a file in `public`

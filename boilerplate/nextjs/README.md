@@ -4,7 +4,7 @@ A Next.js app built with the Malaysian Government Design System (MYDS), for you 
 
 It uses Next.js 16 with the App Router, React 19, Tailwind 4 and TypeScript.
 
-> **For official government services only.** Every page carries the Masthead, which shows the Malaysia flag and says "Official Malaysian Government Website". Don't publish it for any other site.
+> **For official government services only.** Every page carries the Masthead, which shows the Malaysia flag and says "Official Malaysian Government Website". The flag and the Jata Negara are national marks, which only a service run by a Malaysian government agency may show. Don't publish this for any other site. [National marks](https://github.com/amerfathullah/myds-design-md/blob/main/apps/docs/content/docs/design/%28foundation%29/national-marks.mdx) says who may show them, and where.
 
 ## Create a project
 
@@ -15,7 +15,19 @@ npx create-next-app@latest my-service --example https://github.com/amerfathullah
 cd my-service
 ```
 
-It needs no environment variables, accounts or database.
+Or copy it out of a clone of its repository:
+
+```sh
+git clone --depth 1 https://github.com/amerfathullah/myds-design-md.git
+cp -r myds-design-md/boilerplate/nextjs my-service
+cd my-service
+git init
+npm install
+```
+
+You can then delete the `myds-design-md` folder.
+
+Either way, it needs no environment variables, accounts or database.
 
 ## Run it
 
@@ -34,7 +46,21 @@ npm start
 
 The build downloads the Inter and Poppins fonts from Google Fonts and serves them from your own site.
 
-## Change it
+## How it's organised
+
+| Folder              | What it holds                                                |
+| ------------------- | ------------------------------------------------------------ |
+| `src/app/`          | The document around every page, and the not-found page       |
+| `src/app/[lang]/`   | The pages. A folder's name is its address after the language |
+| `src/components/`   | The page frame, and the parts of the pages                   |
+| `src/dictionaries/` | Every word on the site, one file per language                |
+| `src/data/`         | The dashboard's data                                         |
+| `public/`           | Files served as they are, such as the logo                   |
+| `tests/`            | The tests                                                    |
+
+Pages run on the server, and a component that needs the browser starts with `"use client"`. If a MYDS component fails to build in a page, it needs the browser too: give it a small file of its own, like `src/components/button.tsx`, and import it from there.
+
+Where to change what's there:
 
 | To change                        | Edit                                   |
 | -------------------------------- | -------------------------------------- |
@@ -55,7 +81,81 @@ The build downloads the Inter and Poppins fonts from Google Fonts and serves the
 
 The first part of an address is its language, and the only thing that decides what a page shows. An address without one, such as `/foo`, redirects to the same address in the language the visitor's browser prefers, or in the fallback language if the site has none they ask for. `src/proxy.ts` does this. It doesn't redirect addresses with a dot in their last part, such as `/logo.svg`, because those are files in `public`.
 
-The words are in one dictionary per language, `src/dictionaries/en.ts` and `ms.ts`. Add a text to both. If one is missing from the Malay dictionary, the build fails.
+### Add text
+
+The words are in one dictionary per language, `src/dictionaries/en.ts` and `ms.ts`. Add a text to both, under the same key. The English dictionary sets the shape: if the Malay one lacks a key, or has one that English doesn't, the build fails.
+
+A page gets the dictionary of its address with `getDictionary(lang)`. Pass the text on to the components that show it, rather than writing it in them. That includes names only a screen reader announces, such as an `aria-label`.
+
+## Add a page
+
+This adds a page about the service, at `/en/about` and `/ms/about`.
+
+1. Add its text to `src/dictionaries/en.ts`:
+
+   ```ts
+   about: {
+     title: "About this service",
+     description: "Who runs this service, and who it is for.",
+   },
+   ```
+
+   And to `src/dictionaries/ms.ts`:
+
+   ```ts
+   about: {
+     title: "Tentang perkhidmatan ini",
+     description: "Siapa yang mengendalikan perkhidmatan ini, dan untuk siapa.",
+   },
+   ```
+
+2. Create `src/app/[lang]/about/page.tsx`:
+
+   ```tsx
+   import type { Metadata } from "next";
+   import { getDictionary } from "@/dictionaries";
+
+   export async function generateMetadata({
+     params,
+   }: PageProps<"/[lang]/about">): Promise<Metadata> {
+     const { site, about } = getDictionary((await params).lang);
+     return {
+       title: `${about.title} | ${site.name}`,
+       description: about.description,
+     };
+   }
+
+   export default async function AboutPage({
+     params,
+   }: PageProps<"/[lang]/about">) {
+     const { about } = getDictionary((await params).lang);
+
+     return (
+       <div className="page-container flex flex-col gap-6 py-16">
+         <h1 className="text-heading-md text-txt-black-900 font-semibold">
+           {about.title}
+         </h1>
+         <p className="text-body-lg max-w-article">{about.description}</p>
+       </div>
+     );
+   }
+   ```
+
+   `npm run dev` and `npm run build` write the type of `PageProps`, so an editor may not know the new address until you run one of them.
+
+3. To link to it from the Navbar and Footer, open `src/components/page-frame.tsx`. Add `about` to the names it takes from `getDictionary(lang)`, and this to `links`:
+
+   ```tsx
+   { href: `${homeHref}/about`, label: about.title },
+   ```
+
+4. Have the tests check it: add this to the list in `tests/pages.ts`, beside `/login`:
+
+   ```ts
+   { address: "/about", status: 200, content: text.about },
+   ```
+
+The page frame, the theme and the language control come with it. Give each page one `<h1>`, but no `<main>`, as the page frame has that.
 
 ## The landing page
 
@@ -92,7 +192,7 @@ Colour your pages with MYDS's semantic tokens, such as `bg-bg-white` and `text-t
 
 **The login page checks no password. It lets everyone through.** It only looks at whether the fields are filled in and the email is well formed, then goes to the dashboard. It sets no session, and doesn't store or log what was typed.
 
-`signIn` in `src/auth.ts` is the one place to change. It runs on the server. Call your agency's identity provider where its comment says, and start a session. End that session in `signOut`, in the same file, which the dashboard's "Sign out" button calls. Neither closes the dashboard, which is the next section's subject.
+`signIn` in `src/auth.ts` is the one place to change. It runs on the server. Call your agency's identity provider where its comment says, and start a session. End that session in `signOut`, in the same file, which the dashboard's "Sign out" button calls. **Neither closes the dashboard: it stays open to anyone who has its address** until you check the session there too, as the next section says.
 
 The form works before the page's scripts load, and without them. Keep two things so that it stays that way:
 
@@ -101,13 +201,21 @@ The form works before the page's scripts load, and without them. Keep two things
 
 ## The dashboard's data
 
-The dashboard shows made-up applications, and **anyone can open it**. Add authentication before it shows real ones. Then remove the notice at the top of the page, in `src/app/[lang]/dashboard/page.tsx`.
+The dashboard shows made-up applications, and **anyone can open it until you add authentication**. Do that before it shows real ones: check the session in `getApplications`, and send anyone without one to the login page. Then remove the notice at the top of the page, in `src/app/[lang]/dashboard/page.tsx`.
 
 `getApplications` in `src/data/applications.ts` is the one place its data comes from. It runs on the server, takes a status and a page number, and returns that page's applications, how many match, and the totals by status. Replace what it does with a call to your own API, return the same shape, and delete `sample-applications.ts`. No component has to change.
 
 To change the statuses themselves, edit the list in the same file. The build then fails until each one has its name in both dictionaries and its colour in `src/components/application-list.tsx`.
 
 The address holds the filter and the page, such as `/en/dashboard?status=new&page=2`, so that a view can be reloaded and shared. An address that asks for a status or a page that doesn't exist shows a first page instead.
+
+## Analytics and cookies
+
+The boilerplate sets no cookies that need consent, so it has no cookie banner. If you add analytics that do, ask for consent with MYDS's CookieBanner, and load the analytics only once it's given.
+
+Put the banner first in the page frame, in `src/components/page-frame.tsx`, before `<SkipLink>`. Being first is how people who use a keyboard or a screen reader reach it when the page loads. It needs the browser, so make it a component of its own that starts with `"use client"`, and give it its text from the dictionaries, the close button's `closeLabel` included. [Cookies Banner](https://github.com/amerfathullah/myds-design-md/blob/main/apps/docs/content/docs/develop/%28components%29/cookies-banner.mdx) has its parts and an example.
+
+While the banner is shown, the first Tab reaches it and not the skip link, so the tests that press Tab first need to close it before.
 
 ## Test it
 
@@ -139,3 +247,67 @@ It builds the site, serves it on port 3100, and checks each page listed in `test
 When you add a page, add it to `tests/pages.ts` too. The tests read the words they look for from the dictionary, so changing a text there doesn't break them.
 
 `npm run lint` checks the code with oxlint.
+
+### What the tests can't check
+
+**A Lighthouse score of 100 doesn't mean that a page is accessible.** It covers only what a tool can check. Before launch, and after any large change, go through every page yourself, in both languages:
+
+- with a keyboard alone: you can reach and use everything, in an order that makes sense, and always see where you are, in light and in dark
+- with a screen reader, such as NVDA, VoiceOver or TalkBack: the headings, names, errors and changes it announces make sense without seeing the page
+
+### Remove the tests
+
+If your team tests another way:
+
+```sh
+npm uninstall @playwright/test lighthouse
+npm pkg delete scripts.test
+rm -r tests playwright.config.ts
+```
+
+Nothing in `src` uses them.
+
+## Deploy it
+
+Go through [the checklist](#before-you-launch) first. Once it's on a public address, anyone can find it, and the Masthead tells them that it's the Government's.
+
+The Masthead also tells visitors that official sites end with .gov.my and use HTTPS, so serve it from such an address.
+
+### To Vercel
+
+1. Push the project to a Git repository of your own, on GitHub, GitLab or Bitbucket.
+2. In Vercel, add a new project and import that repository. Vercel recognises Next.js, so leave its build settings as they are. There are no environment variables to add, unless your sign-in or data needs some.
+3. Deploy, then add your .gov.my domain in the project's settings.
+
+From then on, Vercel deploys each push to the main branch, and gives each other branch a preview address of its own.
+
+### To any Node.js server
+
+The server needs Node.js 22.19 or later. Copy the project there without `node_modules` and `.next`, then in its folder:
+
+```sh
+npm ci
+npm run build
+npm start
+```
+
+It listens on port 3000. To choose another, run `npm start -- --port 8080`, or set the `PORT` environment variable. Have the server's process manager, such as systemd, start it again after a crash or a restart.
+
+If the server can't reach Google Fonts, or is too small to build on, build elsewhere. Copy `.next`, `public`, `package.json`, `package-lock.json` and `next.config.ts` to it, and run `npm ci --omit=dev` and `npm start` there.
+
+Put a reverse proxy, such as nginx, in front of it for HTTPS. **Have the proxy pass on the `Host` header it receives**, which in nginx takes `proxy_set_header Host $host;`. Without it, Next.js takes a posted form for one from another site and refuses it, so signing in and out fail.
+
+## Before you launch
+
+- [ ] **The service is official.** A Malaysian government agency runs it, so it may show the Masthead and [national marks](https://github.com/amerfathullah/myds-design-md/blob/main/apps/docs/content/docs/design/%28foundation%29/national-marks.mdx).
+- [ ] **Logos.** Your agency's logo replaces `public/logo.svg`, which the Navbar, the Footer and the browser's tab show.
+- [ ] **Names.** `site` in both dictionaries has your service's and agency's names, and `name` in `package.json` is yours.
+- [ ] **Masthead wording.** You have read `masthead` in both dictionaries, and it's true of your site: its address ends with .gov.my, and it uses HTTPS.
+- [ ] **Text.** `home` in both dictionaries describes your service, not "Sample Permits", and someone fluent has read the Malay.
+- [ ] **Links.** The Navbar's and Footer's links, in `src/components/page-frame.tsx`, are the ones your service needs, and each one works.
+- [ ] **Sign-in.** `signIn` in `src/auth.ts` checks who signs in, and `signOut` ends the session.
+- [ ] **The dashboard is closed.** Opening `/en/dashboard` without signing in doesn't show it.
+- [ ] **Sample data.** `getApplications` in `src/data/applications.ts` returns real data, and `sample-applications.ts` is deleted.
+- [ ] **The dashboard's notice** about sample data is removed, along with `notice` in both dictionaries.
+- [ ] **Cookies.** If you added analytics, visitors are asked for consent first.
+- [ ] **Accessibility.** The tests pass, and someone has gone through every page with a keyboard and a screen reader.

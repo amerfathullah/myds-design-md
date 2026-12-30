@@ -50,7 +50,7 @@ export const en = {
     found: "Applications found: {matches}. Page {page} of {pages}.",
     noMatches: "No matching applications",
     notice: {
-      title: "Sample data, on a page open to anyone",
+      title: "Warning: sample data, on a page open to anyone",
       text: "These applications are made up. Anyone can open this page until you add authentication, so don't show real records here before then.",
     },
     all: "All",

@@ -5,7 +5,7 @@ import { Callout, CalloutContent, CalloutTitle } from "@/components/callout";
 import {
   getApplications,
   pageSize,
-  type Status,
+  type StatusFilter,
   statuses,
 } from "@/data/applications";
 import { getDictionary } from "@/dictionaries";
@@ -63,7 +63,7 @@ export default async function DashboardPage({
         matches={matches}
         applications={applications.map((application) => ({
           ...application,
-          submitted: date.format(new Date(application.submitted)),
+          date: date.format(new Date(application.submitted)),
         }))}
         text={text}
       />
@@ -79,7 +79,7 @@ type Query = Awaited<PageProps<"/[lang]/dashboard">["searchParams"]>;
  * the first. An invalid status means the first page of them all.
  */
 async function getView(query: Query) {
-  const status: Status | "all" | undefined =
+  const status: StatusFilter | undefined =
     query.status === undefined
       ? "all"
       : statuses.find((each) => each === query.status);
@@ -96,6 +96,6 @@ async function getView(query: Query) {
   return { status, page, ...view };
 }
 
-async function getFirstPage(status: Status | "all") {
+async function getFirstPage(status: StatusFilter) {
   return { status, page: 1, ...(await getApplications({ status, page: 1 })) };
 }

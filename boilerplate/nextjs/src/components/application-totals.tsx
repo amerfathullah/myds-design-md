@@ -1,8 +1,8 @@
 import type { Dictionary } from "@/dictionaries";
-import type { Status } from "@/data/applications";
+import type { StatusFilter } from "@/data/applications";
 
 type ApplicationTotalsProps = {
-  totals: { status: Status | "all"; count: number }[];
+  totals: { status: StatusFilter; count: number }[];
   text: Dictionary["dashboard"];
 };
 
@@ -11,7 +11,7 @@ export function ApplicationTotals({ totals, text }: ApplicationTotalsProps) {
     <section aria-labelledby="totals" className="flex flex-col gap-4">
       <h2
         id="totals"
-        className="text-heading-xs text-txt-black-900 font-semibold"
+        className="text-heading-sm text-txt-black-900 font-semibold"
       >
         {text.totals}
       </h2>
@@ -24,7 +24,7 @@ export function ApplicationTotals({ totals, text }: ApplicationTotalsProps) {
             <span className="text-body-sm">
               {status === "all" ? text.all : text.statuses[status]}
             </span>
-            <span className="text-heading-sm text-txt-black-900 font-semibold">
+            <span className="font-heading text-heading-sm text-txt-black-900 font-semibold">
               {count}
             </span>
           </li>

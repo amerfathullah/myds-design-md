@@ -19,6 +19,14 @@ function references(page: Page, text: Dictionary) {
   return table(page, text).getByRole("gridcell", { name: /^SAMPLE-/ });
 }
 
+/** What the page says it shows, on the first page. */
+function found(text: Dictionary, shows: { matches: number; pages: number }) {
+  return text.dashboard.found
+    .replace("{matches}", String(shows.matches))
+    .replace("{page}", "1")
+    .replace("{pages}", String(shows.pages));
+}
+
 function pagination(page: Page, text: Dictionary) {
   return page.getByRole("navigation", { name: text.dashboard.pagination.name });
 }
@@ -65,7 +73,7 @@ for (const [lang, text] of Object.entries(languages)) {
         "SAMPLE-0027",
         "Wei Ming Contoh",
         lang === "en" ? "28 May 2026" : "28 Mei 2026",
-        lang === "en" ? "In review" : "Dalam semakan",
+        dashboard.statuses["in-review"],
       ]);
     });
 
@@ -140,7 +148,9 @@ for (const [lang, text] of Object.entries(languages)) {
       await expect(current).toHaveText("2");
 
       await pages
-        .getByRole("button", { name: lang === "en" ? "Page 3" : "Halaman 3" })
+        .getByRole("button", {
+          name: dashboard.pagination.page.replace("{page}", "3"),
+        })
         .click();
       await expect(page).toHaveURL(`${entry.path}?page=3`);
       await expect(references(page, text)).toHaveCount(8);
@@ -191,18 +201,10 @@ for (const [lang, text] of Object.entries(languages)) {
     }) => {
       const status = page.getByRole("status");
       await open(page, entry);
-      await expect(status).toHaveText(
-        lang === "en"
-          ? "Applications found: 28. Page 1 of 3."
-          : "Permohonan ditemui: 28. Halaman 1 daripada 3.",
-      );
+      await expect(status).toHaveText(found(text, { matches: 28, pages: 3 }));
 
       await tab(page, dashboard.statuses.withdrawn).click();
-      await expect(status).toHaveText(
-        lang === "en"
-          ? "Applications found: 0. Page 1 of 1."
-          : "Permohonan ditemui: 0. Halaman 1 daripada 1.",
-      );
+      await expect(status).toHaveText(found(text, { matches: 0, pages: 1 }));
     });
 
     test("keeps the filter and page when the language changes", async ({
@@ -252,10 +254,17 @@ for (const [lang, text] of Object.entries(languages)) {
 
 test.describe("an address the dashboard can't follow", () => {
   const { en } = languages;
-  const all = { tab: en.dashboard.all, first: "SAMPLE-0028" };
+  const all = {
+    tab: en.dashboard.all,
+    first: "SAMPLE-0028",
+    matches: 28,
+    pages: 3,
+  };
   const approved = {
     tab: en.dashboard.statuses.approved,
     first: "SAMPLE-0023",
+    matches: 6,
+    pages: 1,
   };
 
   for (const { query, shows } of [
@@ -287,7 +296,7 @@ test.describe("an address the dashboard can't follow", () => {
         "true",
       );
       await expect(references(page, en).first()).toHaveText(shows.first);
-      await expect(page.getByRole("status")).toContainText("Page 1 of");
+      await expect(page.getByRole("status")).toHaveText(found(en, shows));
     });
   }
 });

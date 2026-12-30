@@ -14,7 +14,7 @@ import {
 import { Tag } from "@amerfathullah/myds-react/tag";
 import { usePathname, useRouter } from "next/navigation";
 import type { ComponentProps } from "react";
-import type { Application, Status } from "@/data/applications";
+import type { Application, Status, StatusFilter } from "@/data/applications";
 import type { Dictionary } from "@/dictionaries";
 
 const tagVariants: Record<Status, ComponentProps<typeof Tag>["variant"]> = {
@@ -25,17 +25,19 @@ const tagVariants: Record<Status, ComponentProps<typeof Tag>["variant"]> = {
   withdrawn: "default",
 };
 
+/** An application, with its date as the page's language writes it */
+export type ApplicationRow = Application & { date: string };
+
 type ApplicationListProps = {
   /** The statuses to filter by, in order */
   statuses: readonly Status[];
-  /** The one it's filtered by, or `all` */
-  status: Status | "all";
+  /** What it's filtered by */
+  status: StatusFilter;
   /** The page it's on, how many applications a page has, and how many match */
   page: number;
   pageSize: number;
   matches: number;
-  /** Their dates are already in the page's language */
-  applications: Application[];
+  applications: ApplicationRow[];
   text: Dictionary["dashboard"];
 };
 
@@ -58,7 +60,7 @@ export function ApplicationList({
 
   const pages = Math.max(1, Math.ceil(matches / pageSize));
 
-  function show(view: { status: string; page: number }) {
+  function show(view: { status: StatusFilter; page: number }) {
     const query = new URLSearchParams();
     if (view.status !== "all") query.set("status", view.status);
     if (view.page > 1) query.set("page", String(view.page));
@@ -69,7 +71,7 @@ export function ApplicationList({
   }
 
   const oneLine = { className: { cell: "whitespace-nowrap" } };
-  const columns: ColumnDef<Application>[] = [
+  const columns: ColumnDef<ApplicationRow>[] = [
     {
       accessorKey: "reference",
       header: text.columns.reference,
@@ -82,7 +84,7 @@ export function ApplicationList({
       meta: { className: { cell: "min-w-40" } },
     },
     {
-      accessorKey: "submitted",
+      accessorKey: "date",
       header: text.columns.submitted,
       meta: oneLine,
     },
@@ -101,14 +103,16 @@ export function ApplicationList({
     <section className="flex flex-col gap-4">
       <h2
         id="applications"
-        className="text-heading-xs text-txt-black-900 font-semibold"
+        className="text-heading-sm text-txt-black-900 font-semibold"
       >
         {text.applications}
       </h2>
       <Tabs
         variant="pill"
         value={status}
-        onValueChange={(status) => show({ status, page: 1 })}
+        onValueChange={(status) =>
+          show({ status: status as StatusFilter, page: 1 })
+        }
         // The arrow keys only move between tabs. Enter or Space chooses one,
         // so that passing over a tab doesn't load it.
         activationMode="manual"

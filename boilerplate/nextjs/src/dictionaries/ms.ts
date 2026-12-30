@@ -46,7 +46,8 @@ export const ms: Dictionary = {
     found: "Permohonan ditemui: {matches}. Halaman {page} daripada {pages}.",
     noMatches: "Tiada permohonan yang sepadan",
     notice: {
-      title: "Data contoh, pada halaman yang terbuka kepada sesiapa sahaja",
+      title:
+        "Amaran: data contoh, pada halaman yang terbuka kepada sesiapa sahaja",
       text: "Semua permohonan ini rekaan semata-mata. Sesiapa sahaja boleh membuka halaman ini sehingga anda menambah pengesahan pengguna, jadi jangan paparkan rekod sebenar di sini sebelum itu.",
     },
     all: "Semua",

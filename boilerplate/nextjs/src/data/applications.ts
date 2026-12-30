@@ -12,6 +12,9 @@ export const statuses = [
 
 export type Status = (typeof statuses)[number];
 
+/** A status to show the applications of, or `all` */
+export type StatusFilter = Status | "all";
+
 export type Application = {
   /** Different for each application */
   reference: string;
@@ -45,8 +48,7 @@ export async function getApplications({
   status: wanted,
   page,
 }: {
-  /** The status to show, or `all` */
-  status: Status | "all";
+  status: StatusFilter;
   /** The first page is 1 */
   page: number;
 }): Promise<ApplicationPage> {

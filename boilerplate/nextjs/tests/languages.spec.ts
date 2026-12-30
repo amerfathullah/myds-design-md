@@ -1,5 +1,6 @@
 import { en } from "@/dictionaries/en";
 import { ms } from "@/dictionaries/ms";
+import { languages } from "./pages";
 import { expect, test } from "./test";
 
 test.describe("an address with no language", () => {
@@ -105,7 +106,7 @@ test.describe("the language control", () => {
   });
 });
 
-for (const [lang, text] of Object.entries({ en, ms })) {
+for (const [lang, text] of Object.entries(languages)) {
   test(`not-found leads back to the home page in ${lang}`, async ({ page }) => {
     await page.goto(`/${lang}/no-such-page/at-all`);
     await page

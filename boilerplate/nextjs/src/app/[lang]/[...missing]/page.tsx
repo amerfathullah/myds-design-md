@@ -5,10 +5,10 @@ import { getDictionary } from "@/dictionaries";
 export async function generateMetadata({
   params,
 }: PageProps<"/[lang]/[...missing]">): Promise<Metadata> {
-  const { site, notFound } = getDictionary((await params).lang);
+  const { site, notFound: text } = getDictionary((await params).lang);
   return {
-    title: `${notFound.title} | ${site.name}`,
-    description: notFound.description,
+    title: `${text.title} | ${site.name}`,
+    description: text.description,
   };
 }
 

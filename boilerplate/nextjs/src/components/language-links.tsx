@@ -4,8 +4,9 @@ import { Button } from "@amerfathullah/myds-react/button";
 import NextLink from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
+import type { Language } from "@/dictionaries";
 
-export type LanguageOption = { lang: string; name: string; code: string };
+export type LanguageOption = { lang: Language; name: string; code: string };
 
 /** Links to the page being shown in each of the site's other languages. */
 export function LanguageLinks({ options }: { options: LanguageOption[] }) {

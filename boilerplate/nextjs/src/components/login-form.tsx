@@ -23,7 +23,7 @@ const untouched: SignInResult = { email: "", errors: {} };
  * browser then posts the form itself, and gets the page back with the errors.
  */
 export function LoginForm({ lang, text }: LoginFormProps) {
-  const [result, send] = useActionState(
+  const [result, send, isSending] = useActionState(
     signIn,
     untouched,
     // Where a browser without scripts posts the form. Without it, an address
@@ -33,12 +33,23 @@ export function LoginForm({ lang, text }: LoginFormProps) {
   const { email, errors } = result;
   const form = useRef<HTMLFormElement>(null);
 
-  // Moves to the first field with an error. On a page that arrives with
-  // errors, the browser already has, because of `autoFocus`.
+  const emailError = errors.email && text.email.errors[errors.email];
+  const passwordError =
+    errors.password && text.password.errors[errors.password];
+
+  // Moves to the first field with an error, which has a screen reader say it.
+  // Sent with Enter from that field, there's nowhere to move, so the error is
+  // announced instead. On a page that arrives with errors, the browser has
+  // already moved, because of `autoFocus`.
   const [initialResult] = useState(result);
+  const [announcedResult, setAnnouncedResult] = useState<SignInResult>();
   useEffect(() => {
     if (result === initialResult) return;
-    form.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
+    const field = form.current?.querySelector<HTMLElement>(
+      "[aria-invalid=true]",
+    );
+    if (field && field === document.activeElement) setAnnouncedResult(result);
+    else field?.focus();
   }, [result, initialResult]);
 
   return (
@@ -58,16 +69,16 @@ export function LoginForm({ lang, text }: LoginFormProps) {
         autoComplete="username"
         defaultValue={email}
         label={text.email.label}
-        isFirstError={!!errors.email}
-        error={errors.email && text.email.errors[errors.email]}
+        isFirstError={!!emailError}
+        error={emailError}
       />
       <Field
         name="password"
         type="password"
         autoComplete="current-password"
         label={text.password.label}
-        isFirstError={!errors.email && !!errors.password}
-        error={errors.password && text.password.errors[errors.password]}
+        isFirstError={!emailError && !!passwordError}
+        error={passwordError}
       />
       <Button
         type="submit"
@@ -77,6 +88,13 @@ export function LoginForm({ lang, text }: LoginFormProps) {
       >
         {text.action}
       </Button>
+      {/* Always here, as an alert that arrives with its text may go unheard.
+          Emptied while sending, so that the same error again is a change. */}
+      <p role="alert" className="sr-only">
+        {!isSending &&
+          announcedResult === result &&
+          (emailError ?? passwordError)}
+      </p>
     </form>
   );
 }

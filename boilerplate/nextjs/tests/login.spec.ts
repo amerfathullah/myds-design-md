@@ -1,5 +1,5 @@
 import { controls, fillIn, madeUpPassword } from "./login-form";
-import { open } from "./open";
+import { open, waitForScripts } from "./open";
 import { languages } from "./pages";
 import { expect, test } from "./test";
 
@@ -25,7 +25,7 @@ for (const [lang, text] of Object.entries(languages)) {
       page,
     }) => {
       await open(page, entry);
-      const { email, password, submit } = controls(page, text);
+      const { email, password, submit, announcement } = controls(page, text);
       await expect(email).not.toHaveAttribute("aria-invalid", "true");
 
       await submit.click();
@@ -38,6 +38,8 @@ for (const [lang, text] of Object.entries(languages)) {
       for (const { missing } of [emailText.errors, passwordText.errors])
         await expect(page.getByText(missing, { exact: true })).toBeVisible();
       await expect(email).toBeFocused();
+      // Moving there says the error, so announcing it too would say it twice
+      await expect(announcement).toBeEmpty();
       await expect(page).toHaveURL(entry.path);
     });
 
@@ -76,6 +78,102 @@ for (const [lang, text] of Object.entries(languages)) {
       await expect(email).toHaveAccessibleDescription("");
     });
 
+    test("announces the error when sent with Enter from its field", async ({
+      page,
+    }) => {
+      await open(page, entry);
+      const { email, password, announcement } = controls(page, text);
+      // There before it has anything to say, or it may not be announced
+      await expect(announcement).toBeEmpty();
+
+      await email.press("Enter");
+      // Only the first error, though both fields have one
+      await expect(announcement).toHaveText(emailText.errors.missing);
+      await expect(email).toBeFocused();
+      await expect(email).toHaveAccessibleDescription(emailText.errors.missing);
+      await expect(email).toHaveAttribute("aria-invalid", "true");
+      await expect(password).toHaveAccessibleDescription(
+        passwordText.errors.missing,
+      );
+      await expect(password).toHaveAttribute("aria-invalid", "true");
+    });
+
+    test("announces a malformed email, then a missing password", async ({
+      page,
+    }) => {
+      await open(page, entry);
+      const { email, password, announcement } = controls(page, text);
+
+      await email.fill("aminah@");
+      await email.press("Enter");
+      await expect(announcement).toHaveText(emailText.errors.malformed);
+      await expect(email).toHaveAccessibleDescription(
+        emailText.errors.malformed,
+      );
+      await expect(email).toBeFocused();
+
+      // The error is in another field now, so it moves there instead
+      await email.fill("aminah@example.com");
+      await email.press("Enter");
+      await expect(password).toBeFocused();
+      await expect(password).toHaveAccessibleDescription(
+        passwordText.errors.missing,
+      );
+      await expect(announcement).toBeEmpty();
+
+      await password.press("Enter");
+      await expect(announcement).toHaveText(passwordText.errors.missing);
+      await expect(password).toBeFocused();
+      await expect(password).toHaveAttribute("aria-invalid", "true");
+      await expect(email).not.toHaveAttribute("aria-invalid", "true");
+    });
+
+    test("announces the same error again when sent again", async ({ page }) => {
+      await open(page, entry);
+      const { email, announcement } = controls(page, text);
+      await email.press("Enter");
+      await expect(announcement).toHaveText(emailText.errors.missing);
+
+      // Holds the answer back, to see the page while it waits
+      const answer = Promise.withResolvers<void>();
+      await page.route(`**${entry.path}`, async (route) => {
+        await answer.promise;
+        await route.continue();
+      });
+      await email.press("Enter");
+      // Empty meanwhile, or the same words would be no change to announce
+      await expect(announcement).toBeEmpty();
+      answer.resolve();
+      await expect(announcement).toHaveText(emailText.errors.missing);
+      await expect(email).toBeFocused();
+    });
+
+    test("announces nothing on a page that arrives with errors", async ({
+      page,
+    }) => {
+      const { promise: arrived, resolve: letScriptsRun } =
+        Promise.withResolvers<void>();
+      await page.route(/\.js(\?|$)/, async (route) => {
+        await arrived;
+        await route.continue();
+      });
+
+      // Sent before the scripts load, so the browser posts the form itself
+      await page.goto(entry.path, { waitUntil: "commit" });
+      const { email, submit, announcement } = controls(page, text);
+      await submit.click({ noWaitAfter: true });
+      await expect(email).toHaveAttribute("aria-invalid", "true");
+      await expect(email).toBeFocused();
+
+      letScriptsRun();
+      await waitForScripts(page, text);
+      await expect(announcement).toBeEmpty();
+      await expect(email).toBeFocused();
+
+      await email.press("Enter");
+      await expect(announcement).toHaveText(emailText.errors.missing);
+    });
+
     test("leads to the dashboard once it's filled in", async ({ page }) => {
       await open(page, entry);
       await fillIn(page, text);
@@ -106,7 +204,7 @@ for (const [lang, text] of Object.entries(languages)) {
 
       test("shows errors, and moves to the first", async ({ page }) => {
         await page.goto(entry.path);
-        const { email, password, submit } = controls(page, text);
+        const { email, password, submit, announcement } = controls(page, text);
 
         await password.fill(madeUpPassword);
         await submit.click();
@@ -114,6 +212,7 @@ for (const [lang, text] of Object.entries(languages)) {
           emailText.errors.missing,
         );
         await expect(email).toBeFocused();
+        await expect(announcement).toBeEmpty();
 
         await email.fill("aminah@");
         await submit.click();

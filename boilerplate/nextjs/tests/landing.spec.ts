@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import type { Dictionary } from "@/dictionaries";
 import { fillIn } from "./login-form";
-import { open } from "./open";
+import { open, waitForScripts } from "./open";
 import { languages } from "./pages";
 import { expect, test } from "./test";
 
@@ -87,52 +87,52 @@ for (const [lang, text] of Object.entries(languages)) {
       ).toBeInViewport({ ratio: 1 });
     });
 
-    for (const from of ["", "/login"]) {
-      test(`takes the keyboard to how it works, from /${lang}${from}`, async ({
-        page,
-      }) => {
-        await open(page, { ...entry, path: `/${lang}${from}` });
+    for (const from of [`/${lang}`, `/${lang}/login`]) {
+      for (const place of ["Navbar", "mobile menu", "Footer"] as const) {
+        test(`takes the keyboard to how it works, from the ${place} of ${from}`, async ({
+          page,
+        }) => {
+          if (place === "mobile menu")
+            await page.setViewportSize({ width: 375, height: 700 });
+          await open(page, { ...entry, path: from });
 
-        const { title } = text.home.howItWorks;
-        await page
-          .getByRole("banner")
-          .getByRole("link", { name: title })
-          .press("Enter");
-        await expect(page).toHaveURL(`/${lang}#how-it-works`);
-        await expectKeyboardAtHowItWorks(page, text);
-      });
+          const menu = page.getByRole("dialog", { name: text.navbar.menu });
+          if (place === "mobile menu")
+            await page
+              .getByRole("button", { name: text.navbar.menu })
+              .press("Enter");
+          const links = {
+            Navbar: page.getByRole("banner"),
+            "mobile menu": menu,
+            Footer: page.getByRole("contentinfo"),
+          }[place];
+          const { title } = text.home.howItWorks;
+          await links.getByRole("link", { name: title }).press("Enter");
 
-      test(`takes the keyboard there from the mobile menu, from /${lang}${from}`, async ({
-        page,
-      }) => {
-        await page.setViewportSize({ width: 375, height: 700 });
-        await open(page, { ...entry, path: `/${lang}${from}` });
-
-        const { title } = text.home.howItWorks;
-        await page
-          .getByRole("button", { name: text.navbar.menu })
-          .press("Enter");
-        const menu = page.getByRole("dialog", { name: text.navbar.menu });
-        await menu.getByRole("link", { name: title }).press("Enter");
-        await expect(menu).toHaveCount(0);
-        await expect(page).toHaveURL(`/${lang}#how-it-works`);
-        await expectKeyboardAtHowItWorks(page, text);
-      });
-
-      test(`takes the keyboard there from the Footer, from /${lang}${from}`, async ({
-        page,
-      }) => {
-        await open(page, { ...entry, path: `/${lang}${from}` });
-
-        const { title } = text.home.howItWorks;
-        await page
-          .getByRole("contentinfo")
-          .getByRole("link", { name: title })
-          .press("Enter");
-        await expect(page).toHaveURL(`/${lang}#how-it-works`);
-        await expectKeyboardAtHowItWorks(page, text);
-      });
+          await expect(page).toHaveURL(`/${lang}#how-it-works`);
+          await expect(menu).toHaveCount(0);
+          await expectKeyboardAtHowItWorks(page, text);
+        });
+      }
     }
+
+    test("leaves the keyboard where it is when its scripts load late", async ({
+      page,
+    }) => {
+      const { promise: movedOn, resolve: letScriptsRun } =
+        Promise.withResolvers<void>();
+      await page.route(/\.js(\?|$)/, async (route) => {
+        await movedOn;
+        await route.continue();
+      });
+
+      await page.goto(`/${lang}#how-it-works`, { waitUntil: "commit" });
+      const link = page.getByRole("contentinfo").getByRole("link").last();
+      await link.focus();
+      letScriptsRun();
+      await waitForScripts(page, text);
+      await expect(link).toBeFocused();
+    });
 
     test("leads through login to the dashboard", async ({ page }) => {
       await open(page, entry);

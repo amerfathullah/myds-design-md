@@ -19,8 +19,11 @@ type SiteNavbarProps = {
   siteName: string;
   homeHref: string;
   items: PageLink[];
+  /** The page's own language */
+  lang: string;
   /** The languages to offer, which leave out the page's own */
   languages: LanguageOption[];
+  isNotFound?: boolean;
   /** Names that only screen readers announce */
   names: { navigation: string; menu: string; theme: Dictionary["theme"] };
 };
@@ -29,7 +32,9 @@ export function SiteNavbar({
   siteName,
   homeHref,
   items,
+  lang,
   languages,
+  isNotFound,
   names,
 }: SiteNavbarProps) {
   const menuToggle = useRef<HTMLButtonElement>(null);
@@ -62,7 +67,11 @@ export function SiteNavbar({
         ))}
       </NavbarMenu>
       <NavbarAction ref={menuToggle} aria-label={names.menu}>
-        <LanguageLinks options={languages} />
+        <LanguageLinks
+          lang={lang}
+          options={languages}
+          isNotFound={isNotFound}
+        />
         <SiteThemeSwitch names={names.theme} />
       </NavbarAction>
     </Navbar>

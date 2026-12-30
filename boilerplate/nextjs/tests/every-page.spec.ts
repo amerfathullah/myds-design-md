@@ -10,7 +10,7 @@ import {
 } from "./themes";
 
 for (const entry of pages) {
-  const { path, lang, text, content } = entry;
+  const { path, lang, text, status, content } = entry;
   const otherLanguage = (lang === "en" ? languages.ms : languages.en).language;
 
   test.describe(path, () => {
@@ -38,6 +38,28 @@ for (const entry of pages) {
         "content",
         content.description,
       );
+    });
+
+    test.describe("before its scripts run", () => {
+      test.use({ javaScriptEnabled: false });
+
+      test("has its frame, text, title and language", async ({ page }) => {
+        const response = await page.goto(path);
+        expect(response?.status(), "the status it returns").toBe(status);
+
+        await expect(page.locator("html")).toHaveAttribute("lang", lang);
+        await expect(page).toHaveTitle(`${content.title} | ${text.site.name}`);
+        await expect(page.getByText(text.masthead.title)).toBeVisible();
+        await expect(
+          page.getByRole("navigation", { name: text.navbar.navigation }),
+        ).toBeVisible();
+        const main = page.getByRole("main");
+        await expect(main.getByRole("heading", { level: 1 })).toHaveText(
+          content.title,
+        );
+        await expect(main.getByText(content.description)).toBeVisible();
+        await expect(page.getByRole("contentinfo")).toBeVisible();
+      });
     });
 
     test("starts with a skip link to its content", async ({ page }) => {

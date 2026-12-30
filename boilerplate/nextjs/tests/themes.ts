@@ -73,8 +73,8 @@ function themeShown(): Theme {
  * paints until the page's scripts have run. It holds the script files back
  * until the page has been painted without them, as on a slow connection.
  *
- * It leaves out frames with no content. The not-found page has some, because
- * Next.js sends it empty, and the theme script can't darken those.
+ * It counts frames with no content too, so a page that is sent empty, and
+ * stays white until its scripts draw it, shows light.
  */
 export async function openAndRecordThemes(page: Page, entry: Entry) {
   const { promise: painted, resolve: letScriptsRun } =
@@ -91,8 +91,7 @@ export async function openAndRecordThemes(page: Page, entry: Entry) {
     // The browser calls this right before it paints each frame
     requestAnimationFrame(function record() {
       if (document.readyState !== "loading") window.framesPainted++;
-      if (document.querySelector("main"))
-        window.themesPainted.push((${themeShown})());
+      if (document.body) window.themesPainted.push((${themeShown})());
       requestAnimationFrame(record);
     });
   `);

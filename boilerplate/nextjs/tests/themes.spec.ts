@@ -55,11 +55,12 @@ test("a chosen theme stays on other pages and in the other language", async ({
   await open(page, { path: "/en/no-such-page", text: en, status: 404 });
   await chooseTheme(page, en, "dark");
 
-  // Follows links, which don't reload the page
+  // Next.js loads the page in full when it leaves the not-found page
   await page.getByRole("link", { name: en.notFound.action }).click();
   await expect(page).toHaveURL("/en");
   await expectTheme(page, "dark");
 
+  // Between other pages, a link doesn't reload the page
   await page.getByRole("link", { name: ms.language.name }).click();
   await expect(page).toHaveURL("/ms");
   await expectTheme(page, "dark");

@@ -36,28 +36,38 @@ The build downloads the Inter and Poppins fonts from Google Fonts and serves the
 
 ## Change it
 
-| To change                      | Edit                            |
-| ------------------------------ | ------------------------------- |
-| The words on the site          | `src/dictionaries/`             |
-| The fallback language          | `src/site-settings.ts`          |
-| The page                       | `src/app/[lang]/page.tsx`       |
-| The not-found page             | `src/app/[lang]/not-found.tsx`  |
-| What surrounds every page      | `src/components/page-frame.tsx` |
-| The logo, which is placeholder | `public/logo.svg`               |
+| To change                      | Edit                                   |
+| ------------------------------ | -------------------------------------- |
+| The words on the site          | `src/dictionaries/`                    |
+| The fallback language          | `src/site-settings.ts`                 |
+| The page                       | `src/app/[lang]/page.tsx`              |
+| The not-found page             | `src/components/not-found-message.tsx` |
+| What surrounds every page      | `src/components/page-frame.tsx`        |
+| The fonts                      | `src/app/site-document.tsx`            |
+| The logo, which is placeholder | `public/logo.svg`                      |
 
 ## Languages
 
-The first part of an address is its language, and the only thing that decides what a page shows. An address without one, such as `/foo`, redirects to the same address in the language the visitor's browser prefers, or in the fallback language if the site has none they ask for. `src/proxy.ts` does this. It leaves out addresses with a dot in their last part, such as `/logo.svg`, because those are files in `public`.
+The first part of an address is its language, and the only thing that decides what a page shows. An address without one, such as `/foo`, redirects to the same address in the language the visitor's browser prefers, or in the fallback language if the site has none they ask for. `src/proxy.ts` does this. It doesn't redirect addresses with a dot in their last part, such as `/logo.svg`, because those are files in `public`.
 
 The words are in one dictionary per language, `src/dictionaries/en.ts` and `ms.ts`. Add a text to both. If one is missing from the Malay dictionary, the build fails.
+
+## The not-found page
+
+An address that has no page gets status 404 and `src/app/global-not-found.tsx`, in the language of the address, or in the fallback language if it names none, as with `/foo.bar`. The page is complete in the HTML, so it shows before its scripts load.
+
+Next.js answers these addresses without the root layout. So the layout and the not-found page share `src/app/site-document.tsx`, which holds the fonts, styles, theme and page frame. Put anything else that belongs around every page there, not in the layout.
+
+Two limits to know about:
+
+- `global-not-found.tsx` is an experimental feature of Next.js, turned on by `globalNotFound` in `next.config.ts`. Run the tests after you upgrade Next.js: they fail if the page stops arriving complete.
+- A page that calls `notFound()` itself, such as for a record that doesn't exist, gets `src/app/[lang]/not-found.tsx` instead. Next.js sends that one empty and draws it in the browser, so it stays blank, and white, until its scripts load.
 
 ## Themes
 
 The button in the Navbar switches between light and dark, and the browser remembers the choice. Someone who has never chosen gets light.
 
-`src/components/theme-script.tsx` applies the choice before the browser paints the page, so that a dark page never flashes light. `src/components/theme-provider.tsx` holds the theme for the MYDS components. Keep one of each, in the root layout, and give both the same options if you set any.
-
-The not-found page is the exception. Next.js sends it empty and draws it in the browser, so it stays blank, and white, until its scripts load. Its content is dark as soon as it appears.
+`src/components/theme-script.tsx` applies the choice before the browser paints the page, so that a dark page never flashes light. `src/components/theme-provider.tsx` holds the theme for the MYDS components. Keep one of each, in `src/app/site-document.tsx`, and give both the same options if you set any.
 
 Colour your pages with MYDS's semantic tokens, such as `bg-bg-white` and `text-txt-black-900`, which change with the theme.
 
@@ -79,7 +89,8 @@ It builds the site, serves it on port 3100, and checks each page listed in `test
 
 - it returns the right status, and its language, title and description match its address
 - it scores 100 for accessibility in Lighthouse, on its mobile setting, in light and in dark
-- once dark is chosen, its content is dark from the first paint
+- its frame and text are in the HTML, before any script runs
+- once dark is chosen, it is dark from the first paint
 - the page frame is there, and the first Tab reaches a skip link that goes to the content
 - it fits screens 320px and 375px wide, and the mobile menu works there
 - it logs no errors in the browser's console

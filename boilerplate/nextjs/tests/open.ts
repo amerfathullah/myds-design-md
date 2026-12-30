@@ -1,0 +1,19 @@
+import type { Page } from "@playwright/test";
+import type { Dictionary } from "@/dictionaries";
+import { expect } from "./test";
+
+export type Entry = { path: string; text: Dictionary; status: number };
+
+/** Opens a page, finds its Masthead and waits until its scripts have run. */
+export async function open(page: Page, { path, text, status }: Entry) {
+  const response = await page.goto(path);
+  expect(response?.status(), "the status it returns").toBe(status);
+  await scriptsHaveRun(page, text);
+}
+
+/** Waits until React has taken over the page, so that its controls work. */
+export async function scriptsHaveRun(page: Page, text: Dictionary) {
+  // The Masthead becomes a region, named by its title, only then
+  const masthead = page.getByRole("region", { name: text.masthead.title });
+  await expect(masthead).toBeVisible();
+}

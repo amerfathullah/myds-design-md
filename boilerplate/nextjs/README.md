@@ -1,6 +1,6 @@
 # MYDS boilerplate for Next.js
 
-A Next.js app built with the Malaysian Government Design System (MYDS), for you to turn into your own service. It has one page inside the MYDS page frame, in English and Malay, a not-found page, and tests that check them.
+A Next.js app built with the Malaysian Government Design System (MYDS), for you to turn into your own service. It has one page inside the MYDS page frame, in English and Malay and in light and dark, a not-found page, and tests that check them.
 
 It uses Next.js 16 with the App Router, React 19, Tailwind 4 and TypeScript.
 
@@ -51,6 +51,14 @@ The first part of an address is its language, and the only thing that decides wh
 
 The words are in one dictionary per language, `src/dictionaries/en.ts` and `ms.ts`. Add a text to both. If one is missing from the Malay dictionary, the build fails.
 
+## Themes
+
+The button in the Navbar switches between light and dark, and the browser remembers the choice. Someone who has never chosen gets light.
+
+`src/components/theme-script.tsx` applies the choice before the browser paints the page, so that a dark page never flashes light. `src/components/theme-provider.tsx` holds the theme for the MYDS components. Keep one of each, in the root layout, and give both the same options if you set any.
+
+Colour your pages with MYDS's semantic tokens, such as `bg-bg-white` and `text-txt-black-900`, which change with the theme.
+
 ## Test it
 
 Install the browser the tests use, once:
@@ -68,12 +76,13 @@ npm test
 It builds the site, serves it on port 3100, and checks each page listed in `tests/pages.ts` in Chromium:
 
 - it returns the right status, and its language, title and description match its address
-- it scores 100 for accessibility in Lighthouse, on its mobile setting
+- it scores 100 for accessibility in Lighthouse, on its mobile setting, in light and in dark
+- once dark is chosen, it's dark from the first paint
 - the page frame is there, and the first Tab reaches a skip link that goes to the content
 - it fits screens 320px and 375px wide, and the mobile menu works there
 - it logs no errors in the browser's console
 
-`tests/languages.spec.ts` checks the redirects, the language control and the way back from the not-found page.
+`tests/languages.spec.ts` checks the redirects, the language control and the way back from the not-found page. `tests/themes.spec.ts` checks the theme switch, and that the choice lasts.
 
 When you add a page, add it to `tests/pages.ts` too. The tests read the words they look for from the dictionary, so changing a text there doesn't break them.
 

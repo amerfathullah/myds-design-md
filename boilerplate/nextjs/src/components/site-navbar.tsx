@@ -9,7 +9,9 @@ import {
 } from "@amerfathullah/myds-react/navbar";
 import NextLink from "next/link";
 import { useRef } from "react";
+import type { Dictionary } from "@/dictionaries";
 import { LanguageLinks, type LanguageOption } from "./language-links";
+import { SiteThemeSwitch } from "./site-theme-switch";
 
 export type PageLink = { href: string; label: string };
 
@@ -20,7 +22,7 @@ type SiteNavbarProps = {
   /** The languages to offer, which leave out the page's own */
   languages: LanguageOption[];
   /** Names that only screen readers announce */
-  names: { navigation: string; menu: string };
+  names: { navigation: string; menu: string; theme: Dictionary["theme"] };
 };
 
 export function SiteNavbar({
@@ -40,7 +42,13 @@ export function SiteNavbar({
 
   return (
     <Navbar>
-      <NavbarLogo src="/logo.svg" alt="" href={homeHref}>
+      <NavbarLogo
+        src="/logo.svg"
+        alt=""
+        href={homeHref}
+        // On phones, lets the controls take some of the wide gap beside it
+        className="max-sm:-mr-5"
+      >
         {siteName}
       </NavbarLogo>
       <NavbarMenu aria-label={names.navigation}>
@@ -54,6 +62,7 @@ export function SiteNavbar({
       </NavbarMenu>
       <NavbarAction ref={menuToggle} aria-label={names.menu}>
         <LanguageLinks options={languages} />
+        <SiteThemeSwitch names={names.theme} />
       </NavbarAction>
     </Navbar>
   );

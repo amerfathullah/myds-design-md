@@ -1,19 +1,13 @@
-import type { Page } from "@playwright/test";
 import { scoreAccessibility } from "./lighthouse";
+import { open } from "./open";
 import { pages } from "./pages";
 import { expect, test } from "./test";
-
-/** Opens a page, finds its Masthead and waits until its scripts have run. */
-async function open(
-  page: Page,
-  { path, text, status }: (typeof pages)[number],
-) {
-  const response = await page.goto(path);
-  expect(response?.status(), "the status it returns").toBe(status);
-  // The Masthead becomes a region, named by its title, only then
-  const masthead = page.getByRole("region", { name: text.masthead.title });
-  await expect(masthead).toBeVisible();
-}
+import {
+  chooseTheme,
+  chooseThemeAt,
+  themePictured,
+  themesPainted,
+} from "./themes";
 
 for (const entry of pages) {
   const { path, lang, text, content } = entry;
@@ -57,6 +51,15 @@ for (const entry of pages) {
       await expect(page.getByRole("main")).toBeFocused();
     });
 
+    test("is dark from the first paint once dark is chosen", async ({
+      page,
+    }) => {
+      await open(page, entry);
+      await chooseTheme(page, text, "dark");
+
+      expect(await themesPainted(page, entry)).toEqual(["dark"]);
+    });
+
     for (const width of [320, 375]) {
       test(`fits a ${width}px screen`, async ({ page }) => {
         await page.setViewportSize({ width, height: 700 });
@@ -76,6 +79,7 @@ for (const entry of pages) {
         const toggle = page.getByRole("button", { name: text.navbar.menu });
         const menu = page.getByRole("dialog", { name: text.navbar.menu });
         const links = menu.getByRole("link");
+        await expect(toggle).toBeInViewport({ ratio: 1 });
         await toggle.click();
         await expect(links.first()).toBeFocused();
         await page.keyboard.press("Escape");
@@ -89,20 +93,30 @@ for (const entry of pages) {
       });
     }
 
-    test("scores 100 for accessibility in Lighthouse", async ({
-      page,
-      baseURL,
-      debuggingPort,
-    }) => {
-      // Lighthouse opens a tab of its own
-      await page.close();
-      const { score, failures } = await scoreAccessibility(
-        new URL(path, baseURL).href,
+    for (const theme of ["light", "dark"] as const) {
+      test(`scores 100 for accessibility in Lighthouse, in ${theme}`, async ({
+        page,
+        browser,
+        baseURL,
         debuggingPort,
-      );
+      }) => {
+        // Lighthouse opens a tab of its own
+        await page.close();
+        const url = new URL(path, baseURL).href;
+        await chooseThemeAt(debuggingPort, { ...entry, path: url }, theme);
 
-      expect(failures, "audits that failed").toEqual([]);
-      expect(score).toBe(100);
-    });
+        const { score, failures, picture } = await scoreAccessibility(
+          url,
+          debuggingPort,
+        );
+
+        expect(
+          await themePictured(await browser.newPage(), picture),
+          "the theme of the page it scored",
+        ).toBe(theme);
+        expect(failures, "audits that failed").toEqual([]);
+        expect(score).toBe(100);
+      });
+    }
   });
 }

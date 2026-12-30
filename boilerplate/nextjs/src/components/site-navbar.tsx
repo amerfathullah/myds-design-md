@@ -7,11 +7,11 @@ import {
   NavbarMenu,
   NavbarMenuItem,
 } from "@amerfathullah/myds-react/navbar";
-import NextLink from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
 import type { Dictionary } from "@/dictionaries";
 import { LanguageLinks, type LanguageOption } from "./language-links";
+import { SectionLink } from "./section-link";
 import { SiteThemeSwitch } from "./site-theme-switch";
 
 export type PageLink = { href: string; label: string };
@@ -69,7 +69,7 @@ export function SiteNavbar({
       <NavbarMenu aria-label={names.navigation}>
         {(isDashboard ? dashboardItems : items).map(({ href, label }) => (
           <NavbarMenuItem key={href} href={href} asChild>
-            <NextLink
+            <SectionLink
               href={href}
               onClick={closeMenu}
               aria-current={href === path ? "page" : undefined}
@@ -78,7 +78,7 @@ export function SiteNavbar({
               className="aria-[current=page]:decoration-txt-primary aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-4"
             >
               {label}
-            </NextLink>
+            </SectionLink>
           </NavbarMenuItem>
         ))}
       </NavbarMenu>

@@ -4,6 +4,10 @@ const nextConfig: NextConfig = {
   experimental: {
     // Sends the not-found page, `src/app/global-not-found.tsx`, complete
     globalNotFound: true,
+    // What the application form sends, with its file. The largest file it
+    // takes is `largestPlan`, in `src/application-form.ts`. Vercel takes no
+    // more than this.
+    serverActions: { bodySizeLimit: "4.5mb" },
   },
   turbopack: {
     // Next.js looks for lockfiles in parent folders to guess the project's

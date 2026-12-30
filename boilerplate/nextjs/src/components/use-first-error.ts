@@ -14,9 +14,13 @@ export function useFirstError<Result>(result: Result) {
   const [announcedResult, setAnnouncedResult] = useState<Result>();
   useEffect(() => {
     if (result === initialResult) return;
-    const field = form.current?.querySelector<HTMLElement>(
+    const invalid = form.current?.querySelector<HTMLElement>(
       "[aria-invalid=true]",
     );
+    // A group of radio buttons can't take focus itself, so its first one does
+    const field = invalid?.matches("[role=radiogroup]")
+      ? invalid.querySelector<HTMLElement>("button")
+      : invalid;
     if (field && field === document.activeElement) setAnnouncedResult(result);
     else field?.focus();
   }, [result, initialResult]);

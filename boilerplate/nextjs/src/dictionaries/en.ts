@@ -124,9 +124,129 @@ export const en = {
       },
     ],
   },
+  apply: {
+    title: "Apply for a permit",
+    description:
+      "Answer the questions about your permit, check your answers and send them.",
+    /** Warns that nothing is kept until the end */
+    memory:
+      "Answer everything in one go. If you reload or leave this page, your answers are lost.",
+    steps: {
+      /** Names the list of steps for screen readers */
+      name: "Steps of your application",
+      /** `{step}` is the current step's number, and `{steps}` how many there are */
+      progress: "Step {step} of {steps}",
+      completed: "Completed",
+      applicant: "About you",
+      activity: "The activity",
+      documents: "Documents",
+      review: "Check your answers",
+    },
+    fields: {
+      name: "Full name",
+      email: "Email address",
+      kind: "Who is the permit for?",
+      organisation: "Name of the organisation",
+      activity: "Type of activity",
+      place: "State or federal territory",
+      start: "First day",
+      end: "Last day",
+      description: "What will happen",
+      plan: "Plan of the place",
+      notes: "Anything else (optional)",
+    },
+    hints: {
+      email: "We send the decision to this address",
+      description: "Say what people will do there, and how many you expect",
+      plan: "Show the entrances, the stage or stalls, and where people will stand.",
+      planTypes: "PDF, JPG or PNG, up to 4 MB",
+      notes: "Don't include identity card numbers",
+    },
+    kinds: {
+      self: { label: "Myself", hint: "You organise the activity" },
+      organisation: {
+        label: "An organisation",
+        hint: "Such as a company, a school or an association",
+      },
+    },
+    activities: {
+      event: "Event",
+      filming: "Filming",
+      market: "Market or stalls",
+      exhibition: "Exhibition",
+    },
+    menus: {
+      choose: "Choose",
+      search: "Search",
+      noResults: "No results",
+    },
+    /** Under the description, as people type */
+    count: {
+      left: "Characters left: {count}",
+      over: "Characters over the limit: {count}",
+    },
+    files: { choose: "Choose a file", remove: "Remove file" },
+    errors: {
+      name: { missing: "Enter your full name" },
+      email: {
+        missing: "Enter your email address",
+        malformed:
+          "Enter an email address in the right format, such as name@example.com",
+      },
+      kind: { missing: "Choose who the permit is for" },
+      organisation: { missing: "Enter the organisation's name" },
+      activity: { missing: "Choose a type of activity" },
+      place: { missing: "Choose a state or federal territory" },
+      start: {
+        missing: "Enter the first day",
+        past: "Enter a first day that is today or later",
+      },
+      end: {
+        missing: "Enter the last day",
+        early: "Enter a last day that isn't before the first day",
+      },
+      description: {
+        missing: "Say what will happen",
+        long: "Shorten this to 200 characters or fewer",
+      },
+      plan: {
+        missing: "Choose a plan of the place",
+        type: "Choose a PDF, JPG or PNG file",
+        size: "Choose a file of 4 MB or less",
+      },
+    },
+    next: "Continue",
+    back: "Back",
+    /** Goes back to change a step's answers */
+    change: "Change",
+    /** Stands for an optional answer left empty */
+    notGiven: "Not given",
+    send: "Send application",
+    sending: "Sending…",
+    failed: {
+      title: "Your application wasn't sent",
+      text: "Check your connection, then send it again. Your answers are still here.",
+    },
+    /** What replaces the form once it's sent */
+    sent: {
+      title: "Application sent",
+      reference: "Your reference number:",
+      notice: {
+        title: "This is a sample, so nothing was sent or saved",
+        text: "Everyone gets this reference number, and no one reviews the application.",
+      },
+      next: {
+        title: "What happens next",
+        text: "An officer reviews your application. Sign in again to see the decision.",
+      },
+      dashboard: "Go to the dashboard",
+    },
+  },
   dashboard: {
     title: "Dashboard",
     description: "See the applications this service has received, by status.",
+    /** Leads to the application form */
+    apply: "New application",
     signOut: "Sign out",
     /** Heads the number of applications of each status */
     totals: "Totals by status",

@@ -26,6 +26,7 @@ export function PageFrame({ lang, isNotFound, children }: PageFrameProps) {
     footer,
     home,
     login,
+    apply,
     dashboard,
   } = getDictionary(lang);
   const homeHref = `/${lang}`;
@@ -33,6 +34,7 @@ export function PageFrame({ lang, isNotFound, children }: PageFrameProps) {
     { href: homeHref, label: navbar.home },
     // A section of the landing page. Remove this link if you remove that.
     { href: `${homeHref}#how-it-works`, label: home.howItWorks.title },
+    { href: `${homeHref}/apply`, label: apply.title },
     { href: `${homeHref}/login`, label: login.title },
   ];
 

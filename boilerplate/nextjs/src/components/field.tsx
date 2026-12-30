@@ -46,7 +46,9 @@ export function Field({
   const describedBy = [error && errorId, hint && hintId].filter(Boolean);
   return (
     <div className="flex flex-col gap-2">
-      <Label htmlFor={name}>{label}</Label>
+      <Label id={`${name}-label`} htmlFor={name}>
+        {label}
+      </Label>
       {children({
         id: name,
         name,

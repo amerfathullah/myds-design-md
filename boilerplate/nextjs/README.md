@@ -1,6 +1,6 @@
 # MYDS boilerplate for Next.js
 
-A Next.js app built with the Malaysian Government Design System (MYDS), for you to turn into your own service. It has a landing page, registration and login pages, and a dashboard inside the MYDS page frame, in English and Malay and in light and dark, a not-found page, and tests that check them.
+A Next.js app built with the Malaysian Government Design System (MYDS), for you to turn into your own service. It has a landing page, registration and login pages, an application form in steps, and a dashboard inside the MYDS page frame, in English and Malay and in light and dark, a not-found page, and tests that check them.
 
 It uses Next.js 16 with the App Router, React 19, Tailwind 4 and TypeScript.
 
@@ -35,7 +35,7 @@ Either way, it needs no environment variables, accounts or database.
 npm run dev
 ```
 
-Open <http://localhost:3000>. It takes you to `/en` or `/ms`, whichever your browser prefers. The registration page is at `/en/register`, the login page at `/en/login`, and the dashboard at `/en/dashboard`.
+Open <http://localhost:3000>. It takes you to `/en` or `/ms`, whichever your browser prefers. The registration page is at `/en/register`, the login page at `/en/login`, the application form at `/en/apply`, and the dashboard at `/en/dashboard`.
 
 To run it as visitors will get it:
 
@@ -72,6 +72,9 @@ Where to change what's there:
 | The registration page            | `src/app/[lang]/register/`             |
 | Registering, signing in and out  | `src/auth.ts`                          |
 | The terms of use                 | `terms` in `src/dictionaries/`         |
+| The application form             | `src/components/apply/`                |
+| Its questions and their checks   | `src/application-form.ts`              |
+| Where an application goes        | `src/send-application.ts`              |
 | The dashboard                    | `src/app/[lang]/dashboard/`            |
 | The dashboard's data             | `src/data/applications.ts`             |
 | The not-found page               | `src/components/not-found-message.tsx` |
@@ -224,6 +227,28 @@ The terms at `/en/terms` say only what to write there. Unlike the login page, th
 
 If your agency's identity provider has a registration page of its own, delete `src/app/[lang]/register/`, `register-form.tsx`, `register` in `src/auth.ts` and `tests/register.spec.ts`, and link to theirs from the login page.
 
+## The application form
+
+`/en/apply` asks for a permit in three steps, shows the answers, and sends them. **It sends and saves nothing yet**: everyone gets the reference number `SAMPLE-0000`, and the last page says so.
+
+| To change                             | Edit                                                                                    |
+| ------------------------------------- | --------------------------------------------------------------------------------------- |
+| Where an application goes             | `sendApplication` in `src/send-application.ts`, where its comment says                  |
+| The questions, and what's a valid one | `src/application-form.ts`, then its fields in `src/components/apply/apply-steps.tsx`    |
+| The words                             | `apply` in both dictionaries                                                            |
+| The sample notice on the last page    | `src/components/apply/sent.tsx`. Remove it, and `apply.sent.notice`, once you save them |
+
+The browser checks each step with `getErrors`, and `sendApplication` checks all of them again on the server, as anyone can send anything to it. Before you save a file, look at what's in it too, as only its name and size are checked.
+
+Know these limits before you build on it:
+
+- **The answers stay in the browser's memory until the end.** Reloading or leaving the page loses them, and so does switching the language, which the page says at the top. If your form takes more than a few minutes, save drafts on your server.
+- **It needs JavaScript**, unlike the login page.
+- **Anyone can open it and send it.** If people must sign in first, check the session in `src/app/[lang]/apply/page.tsx` and in `sendApplication`.
+- **The file can be 4 MB at most.** `largestPlan` in `src/application-form.ts` sets that, and `bodySizeLimit` in `next.config.ts` limits everything the form sends. Vercel takes no more than 4.5 MB. For larger files, have the browser upload them straight to your storage.
+
+It doesn't ask for an identity card number, and tells people not to write one in the notes. Add a question for one only if your service can't decide without it.
+
 ## The dashboard's data
 
 The dashboard shows made-up applications, and **anyone can open it until you add authentication**. Do that before it shows real ones: check the session in `getApplications`, and send anyone without one to the login page. `redirect("/login")` does that, in the language their browser prefers. Then remove the notice at the top of the page, in `src/app/[lang]/dashboard/page.tsx`, its text, `notice`, in both dictionaries, and the test that looks for it, in `tests/dashboard.spec.ts`. The build fails while the test is there without the text.
@@ -279,6 +304,7 @@ The other files check one part of the site each:
 | `tests/themes.spec.ts`    | The theme switch, and that the choice lasts                                                          |                                                               |
 | `tests/login.spec.ts`     | The login page's errors, signing in and out, and that the form works with JavaScript off             | Replace the sign-in                                           |
 | `tests/register.spec.ts`  | The registration page's errors, its two screens, and the link to the terms                           | Replace the registration                                      |
+| `tests/apply.spec.ts`     | The application form's errors, on the server too, its steps, the file, and that it fits a phone      | Change the questions, or send applications somewhere          |
 | `tests/dashboard.spec.ts` | The dashboard's totals, filter and pages, with the sample applications, and its Navbar               | Replace the data or the sign-in, or change the Navbar's links |
 
 The tests read the words they look for from the dictionary, so changing a text there doesn't break them.
@@ -340,7 +366,7 @@ It listens on port 3000. To choose another, run `npm start -- --port 8080`, or s
 
 If the server can't reach Google Fonts, or is too small to build on, build elsewhere. Copy `.next`, `public`, `package.json`, `package-lock.json` and `next.config.ts` to it, and run `npm ci --omit=dev` and `npm start` there.
 
-Put a reverse proxy, such as nginx, in front of it for HTTPS. **Have the proxy pass on the `Host` header it receives**, which in nginx takes `proxy_set_header Host $host;`. Without it, Next.js takes a posted form for one from another site and refuses it, so registering, and signing in and out, fail.
+Put a reverse proxy, such as nginx, in front of it for HTTPS. **Have the proxy pass on the `Host` header it receives**, which in nginx takes `proxy_set_header Host $host;`. Without it, Next.js takes a posted form for one from another site and refuses it, so registering, sending an application, and signing in and out fail.
 
 ## Before you launch
 
@@ -353,6 +379,7 @@ Put a reverse proxy, such as nginx, in front of it for HTTPS. **Have the proxy p
 - [ ] **Sign-in.** `signIn` in `src/auth.ts` checks who signs in, and `signOut` ends the session.
 - [ ] **Registration.** `register` in `src/auth.ts` creates accounts and checks the code it sent, and the notice on the code's screen is removed.
 - [ ] **Terms of use.** `terms` in both dictionaries has the terms your agency has approved.
+- [ ] **Applications.** `sendApplication` in `src/send-application.ts` saves them, and the notice on the form's last page is removed.
 - [ ] **The dashboard is closed.** Opening `/en/dashboard` without signing in doesn't show it.
 - [ ] **Sample data.** `getApplications` in `src/data/applications.ts` returns real data, and `sample-applications.ts` is deleted.
 - [ ] **The dashboard's notice** about sample data is removed.

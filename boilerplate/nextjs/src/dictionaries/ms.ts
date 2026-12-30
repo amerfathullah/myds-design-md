@@ -120,10 +120,123 @@ export const ms: Dictionary = {
       },
     ],
   },
+  apply: {
+    title: "Mohon permit",
+    description:
+      "Jawab soalan tentang permit anda, semak jawapan anda dan hantarkannya.",
+    memory:
+      "Jawab semua soalan sekali gus. Jika anda memuat semula atau meninggalkan halaman ini, jawapan anda akan hilang.",
+    steps: {
+      name: "Langkah permohonan anda",
+      progress: "Langkah {step} daripada {steps}",
+      completed: "Selesai",
+      applicant: "Tentang anda",
+      activity: "Aktiviti",
+      documents: "Dokumen",
+      review: "Semak jawapan anda",
+    },
+    fields: {
+      name: "Nama penuh",
+      email: "Alamat e-mel",
+      kind: "Permit ini untuk siapa?",
+      organisation: "Nama organisasi",
+      activity: "Jenis aktiviti",
+      place: "Negeri atau Wilayah Persekutuan",
+      start: "Hari pertama",
+      end: "Hari terakhir",
+      description: "Apa yang akan berlangsung",
+      plan: "Pelan tempat",
+      notes: "Maklumat lain (pilihan)",
+    },
+    hints: {
+      email: "Kami menghantar keputusan ke alamat ini",
+      description:
+        "Nyatakan perkara yang akan dilakukan di sana, dan jangkaan bilangan orang",
+      plan: "Tunjukkan pintu masuk, pentas atau gerai, dan tempat orang akan berdiri.",
+      planTypes: "PDF, JPG atau PNG, sehingga 4 MB",
+      notes: "Jangan sertakan nombor kad pengenalan",
+    },
+    kinds: {
+      self: { label: "Diri saya", hint: "Anda menganjurkan aktiviti ini" },
+      organisation: {
+        label: "Organisasi",
+        hint: "Seperti syarikat, sekolah atau persatuan",
+      },
+    },
+    activities: {
+      event: "Acara",
+      filming: "Penggambaran",
+      market: "Pasar atau gerai",
+      exhibition: "Pameran",
+    },
+    menus: {
+      choose: "Pilih",
+      search: "Cari",
+      noResults: "Tiada hasil",
+    },
+    count: {
+      left: "Baki aksara: {count}",
+      over: "Aksara melebihi had: {count}",
+    },
+    files: { choose: "Pilih fail", remove: "Buang fail" },
+    errors: {
+      name: { missing: "Masukkan nama penuh anda" },
+      email: {
+        missing: "Masukkan alamat e-mel anda",
+        malformed:
+          "Masukkan alamat e-mel dalam format yang betul, seperti nama@example.com",
+      },
+      kind: { missing: "Pilih permit ini untuk siapa" },
+      organisation: { missing: "Masukkan nama organisasi" },
+      activity: { missing: "Pilih jenis aktiviti" },
+      place: { missing: "Pilih negeri atau Wilayah Persekutuan" },
+      start: {
+        missing: "Masukkan hari pertama",
+        past: "Masukkan hari pertama yang bermula hari ini atau selepasnya",
+      },
+      end: {
+        missing: "Masukkan hari terakhir",
+        early: "Masukkan hari terakhir yang bukan sebelum hari pertama",
+      },
+      description: {
+        missing: "Nyatakan apa yang akan berlangsung",
+        long: "Pendekkan kepada 200 aksara atau kurang",
+      },
+      plan: {
+        missing: "Pilih pelan tempat",
+        type: "Pilih fail PDF, JPG atau PNG",
+        size: "Pilih fail bersaiz 4 MB atau kurang",
+      },
+    },
+    next: "Teruskan",
+    back: "Kembali",
+    change: "Ubah",
+    notGiven: "Tidak diberikan",
+    send: "Hantar permohonan",
+    sending: "Sedang menghantar…",
+    failed: {
+      title: "Permohonan anda tidak dihantar",
+      text: "Semak sambungan anda, kemudian hantar semula. Jawapan anda masih ada di sini.",
+    },
+    sent: {
+      title: "Permohonan dihantar",
+      reference: "Nombor rujukan anda:",
+      notice: {
+        title: "Ini hanya contoh, jadi tiada apa-apa dihantar atau disimpan",
+        text: "Semua orang mendapat nombor rujukan ini, dan tiada sesiapa menyemak permohonan itu.",
+      },
+      next: {
+        title: "Langkah seterusnya",
+        text: "Pegawai akan menyemak permohonan anda. Log masuk semula untuk melihat keputusannya.",
+      },
+      dashboard: "Pergi ke papan pemuka",
+    },
+  },
   dashboard: {
     title: "Papan pemuka",
     description:
       "Lihat permohonan yang diterima oleh perkhidmatan ini, mengikut status.",
+    apply: "Permohonan baharu",
     signOut: "Log keluar",
     totals: "Jumlah mengikut status",
     applications: "Permohonan",

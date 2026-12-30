@@ -1,4 +1,5 @@
 import { scoreAccessibility } from "./lighthouse";
+import { expectMarkOnlyOn, navbarLinks } from "./navbar";
 import { open } from "./open";
 import { documentTitle, languages, pages } from "./pages";
 import { expect, test } from "./test";
@@ -51,6 +52,11 @@ for (const entry of pages) {
       }
     });
 
+    test("marks only its own link in the Navbar", async ({ page }) => {
+      await open(page, entry);
+      await expectMarkOnlyOn(navbarLinks(page, text), path);
+    });
+
     test("declares its language, title and description", async ({ page }) => {
       await open(page, entry);
 
@@ -81,6 +87,7 @@ for (const entry of pages) {
         await expect(
           page.getByRole("navigation", { name: text.navbar.navigation }),
         ).toBeVisible();
+        await expectMarkOnlyOn(navbarLinks(page, text), path);
         const main = page.getByRole("main");
         await expect(main.getByRole("heading", { level: 1 })).toHaveText(
           content.title,
@@ -147,6 +154,7 @@ for (const entry of pages) {
         await expect(toggle).toBeInViewport({ ratio: 1 });
         await toggle.click();
         await expect(links.first()).toBeFocused();
+        await expectMarkOnlyOn(links, path);
         await page.keyboard.press("Escape");
         await expect(menu).toHaveCount(0);
 

@@ -248,6 +248,7 @@ It builds the site, serves it on port 3100, and checks each page listed in `test
 - its frame and text are in the HTML, before any script runs
 - once dark is chosen, it is dark from the first paint
 - its Navbar and Footer link only to pages and sections that exist
+- its Navbar marks the link to the page itself, if it has one, and no other, in the mobile menu too
 - the page frame is there, and the first Tab reaches a skip link that goes to the content
 - it fits screens 320px and 375px wide, and the mobile menu works there
 - it logs no errors in the browser's console
@@ -258,6 +259,7 @@ The other files check one part of the site each:
 | ------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
 | `tests/landing.spec.ts`   | The landing page's sections, the links to "How it works", and the way through login to the dashboard | Change the sections                                           |
 | `tests/languages.spec.ts` | The redirects, the language control, and the way back from the not-found page                        | Remove "How it works", or change the fallback language        |
+| `tests/navbar.spec.ts`    | That the Navbar's mark moves with the page, and stands out in light and dark                         | Replace the sign-in, remove a Navbar link, or change the mark |
 | `tests/themes.spec.ts`    | The theme switch, and that the choice lasts                                                          |                                                               |
 | `tests/login.spec.ts`     | The login page's errors, signing in and out, and that the form works with JavaScript off             | Replace the sign-in                                           |
 | `tests/dashboard.spec.ts` | The dashboard's totals, filter and pages, with the sample applications, and its Navbar               | Replace the data or the sign-in, or change the Navbar's links |
@@ -271,7 +273,7 @@ The tests read the words they look for from the dictionary, so changing a text t
 As shipped, the tests get in with any email and password, and open the dashboard without signing in. Once your sign-in checks who gets in, and the dashboard is closed:
 
 - Give the tests an account of their own, not a real person's. `fillIn` in `tests/login-form.ts` types its email and password.
-- Have the tests that open the dashboard sign in first: those in `tests/dashboard.spec.ts`, and those for signing out in `tests/login.spec.ts`.
+- Have the tests that open the dashboard sign in first: those in `tests/dashboard.spec.ts`, those in `tests/navbar.spec.ts` that start there, and those for signing out in `tests/login.spec.ts`.
 - Take `/dashboard` out of `tests/pages.ts`. Its checks don't sign in, so they would get the login page, and **some would pass without having seen the dashboard**. Check its accessibility yourself instead: sign in, then run Lighthouse from Chrome's developer tools, in light and in dark. Turn off its "Clear storage" setting, or it forgets the theme you chose.
 
 ### What the tests can't check

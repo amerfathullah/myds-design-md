@@ -42,8 +42,10 @@ export function SiteNavbar({
   isNotFound,
   names,
 }: SiteNavbarProps) {
+  // Without the query or the hash
+  const path = usePathname();
   // `/en/dashboard` is an empty part, the language, then the page
-  const isDashboard = usePathname().split("/")[2] === "dashboard";
+  const isDashboard = path.split("/")[2] === "dashboard";
   const menuToggle = useRef<HTMLButtonElement>(null);
 
   // Following a link doesn't reload the page, so the mobile menu would stay
@@ -67,7 +69,14 @@ export function SiteNavbar({
       <NavbarMenu aria-label={names.navigation}>
         {(isDashboard ? dashboardItems : items).map(({ href, label }) => (
           <NavbarMenuItem key={href} href={href} asChild>
-            <SectionLink href={href} onClick={closeMenu}>
+            <SectionLink
+              href={href}
+              onClick={closeMenu}
+              aria-current={href === path ? "page" : undefined}
+              // A line under the label of the link to the page people are on.
+              // An underline, as the link itself fills the row in the mobile menu
+              className="aria-[current=page]:decoration-txt-primary aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-4"
+            >
               {label}
             </SectionLink>
           </NavbarMenuItem>

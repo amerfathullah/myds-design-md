@@ -10,8 +10,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@amerfathullah/myds-react": "^2.0.1",
-    "@amerfathullah/myds-style": "^2.0.1",
+    "@amerfathullah/myds-react": "^3.0.0",
+    "@amerfathullah/myds-style": "^2.5.0",
     "@tailwindcss/vite": "^4.3.5",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

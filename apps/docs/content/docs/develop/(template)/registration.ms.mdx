@@ -1,6 +1,192 @@
 ---
-title: Registration
-description: Explore the integrated accessibility testing tools in our development environment that help identify and resolve accessibility issues during development. These tools work together to ensure our components meet WCAG standards and provide a better experience for all users.
+title: Pendaftaran
+description: Dua skrin untuk mencipta akaun, iaitu borang untuk butiran pengguna dan kod yang mengesahkan alamat e-melnya.
 ---
 
-## Work In Progress
+import RegistrationTemplate, { VerifyEmailTemplate } from "@/templates/registration.tsx";
+import { Tab, Tabs } from "fumadocs-ui/components/tabs";
+
+<Tabs items={["Preview", "Code"]}>
+  <Tab value="Preview" className="not-prose m-0 p-0">
+    <div className="relative isolate w-full overflow-hidden rounded-md border">
+      <RegistrationTemplate />
+    </div>
+  </Tab>
+  <Tab value="Code">
+
+```tsx
+"use client";
+
+import { Button } from "@amerfathullah/myds-react/button";
+import { Checkbox } from "@amerfathullah/myds-react/checkbox";
+import { Input } from "@amerfathullah/myds-react/input";
+import { InputOTP, InputOTPSlot } from "@amerfathullah/myds-react/input-otp";
+import { Label } from "@amerfathullah/myds-react/label";
+import { Link } from "@amerfathullah/myds-react/link";
+import { PasswordInput } from "@amerfathullah/myds-react/password-input";
+
+export default function RegistrationTemplate() {
+  return (
+    <div className="page-container flex flex-col items-center py-16">
+      <div className="flex w-full max-w-100 flex-col gap-8">
+        <div className="flex flex-col gap-4 text-center">
+          <h1 className="font-heading text-heading-md text-txt-black-900 font-semibold">
+            Create an account
+          </h1>
+          <p className="text-body-md text-txt-black-700">
+            Use your account to send applications and follow them.
+          </p>
+        </div>
+        <form className="flex flex-col gap-4">
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="register-name">Full name</Label>
+            <Input
+              id="register-name"
+              name="name"
+              size="medium"
+              autoComplete="name"
+              required
+            />
+          </div>
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="register-email">Email address</Label>
+            <Input
+              id="register-email"
+              name="email"
+              type="email"
+              size="medium"
+              autoComplete="username"
+              required
+            />
+          </div>
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="register-password">Password</Label>
+            <PasswordInput
+              id="register-password"
+              name="password"
+              size="medium"
+              autoComplete="new-password"
+              placeholder=""
+              aria-describedby="register-password-hint"
+              required
+            />
+            <p
+              id="register-password-hint"
+              className="text-body-sm text-txt-black-500"
+            >
+              At least 12 characters
+            </p>
+          </div>
+          <div className="flex items-start gap-2">
+            <Checkbox
+              id="register-terms"
+              name="terms"
+              className="mt-1"
+              required
+            />
+            <div className="flex flex-col gap-1">
+              <Label htmlFor="register-terms">
+                I agree to the terms of use
+              </Label>
+              <Link href="#" underline="always" className="text-body-sm w-fit">
+                Read the terms of use
+              </Link>
+            </div>
+          </div>
+          <Button
+            type="submit"
+            variant="primary-fill"
+            size="medium"
+            className="mt-4 w-full justify-center"
+          >
+            Create account
+          </Button>
+        </form>
+        <p className="text-body-sm text-txt-black-700 text-center">
+          Already have an account?{" "}
+          <Link href="#" underline="always" primary>
+            Sign in
+          </Link>
+        </p>
+      </div>
+    </div>
+  );
+}
+
+const slots = [0, 1, 2, 3, 4, 5];
+
+/** The second screen, once the account's email address has been sent a code. */
+export function VerifyEmailTemplate() {
+  return (
+    <div className="page-container flex flex-col items-center py-16">
+      <div className="flex w-full max-w-100 flex-col gap-8">
+        <div className="flex flex-col gap-4 text-center">
+          <h1 className="font-heading text-heading-md text-txt-black-900 font-semibold">
+            Check your email
+          </h1>
+          <p className="text-body-md text-txt-black-700">
+            Enter the 6-digit code we sent to name@example.com.
+          </p>
+        </div>
+        <form className="flex flex-col items-center gap-4">
+          <Label htmlFor="register-code">Code</Label>
+          <InputOTP
+            id="register-code"
+            name="code"
+            maxLength={slots.length}
+            autoComplete="one-time-code"
+            required
+          >
+            {slots.map((index) => (
+              <InputOTPSlot key={index} index={index} />
+            ))}
+          </InputOTP>
+          <Button
+            type="submit"
+            variant="primary-fill"
+            size="medium"
+            className="mt-4 w-full justify-center"
+          >
+            Confirm
+          </Button>
+        </form>
+      </div>
+    </div>
+  );
+}
+```
+
+  </Tab>
+</Tabs>
+
+## Sahkan alamat e-mel
+
+`VerifyEmailTemplate`, di hujung kod, ialah skrin selepas borang itu. Hantar kod ke alamat tersebut, dan paparkan skrin ini sehingga kod dimasukkan.
+
+<div className="not-prose relative isolate w-full overflow-hidden rounded-md border">
+  <VerifyEmailTemplate />
+</div>
+
+## Kandungannya
+
+1. **Nama, e-mel dan kata laluan**: Setiap satu mempunyai [Label](/docs/develop/label) dan nilai `autoComplete`, supaya pelayar dan pengurus kata laluan boleh mengisinya.
+2. **Syarat kata laluan**: Ia dipaparkan sebelum pengguna menaip, dan `aria-describedby` mengaitkannya dengan medan.
+3. **Terma**: [Checkbox](/docs/develop/checkbox) yang tidak bertanda pada mulanya. Pautan ke terma terletak di sebelah labelnya dan bukan di dalamnya, supaya mengikuti pautan itu tidak menandakan kotak.
+4. **Kod**: [Input OTP](/docs/develop/input-otp) dengan `autoComplete="one-time-code"`, yang membolehkan telefon mencadangkan kod daripada mesej.
+
+## Sebelum anda menggunakannya
+
+Ini hanya reka bentuk. Ia tidak menyemak, menghantar atau menyimpan apa-apa. Anda perlu menambah:
+
+- semakan, di pelayan, dengan ralat di bawah setiap medan yang memerlukannya. [Input](/docs/develop/input) menunjukkan cara mengaitkan ralat dengan medannya.
+- akaun itu, dan kod yang dihantar ke alamat e-melnya
+- cara untuk meminta kod lain, dan had bagi kod yang salah
+- halaman yang patut dituju oleh pautan `#`
+
+Minta hanya apa yang diperlukan untuk mencipta akaun. Tinggalkan yang lain, seperti nombor kad pengenalan, kepada borang yang memerlukannya.
+
+## Kerangka halaman
+
+Ini ialah kandungan sebuah halaman. Di sekelilingnya ialah kerangka halaman: pautan langkau, Masthead, Navbar dan Footer yang ada pada setiap halaman. Letakkan templat ini di dalam `<main>` halaman. [Page frame](https://github.com/amerfathullah/myds-design-md/blob/main/DESIGN.md#page-frame) (dalam bahasa Inggeris) menerangkan susunannya dan sebabnya.
+
+[Boilerplate Next.js](https://github.com/amerfathullah/myds-design-md/tree/main/boilerplate/nextjs) mempunyai kedua-dua skrin ini berserta semakan, ralat dan teksnya, dalam kerangka halaman, dalam bahasa Inggeris dan bahasa Melayu.

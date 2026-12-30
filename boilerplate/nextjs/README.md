@@ -149,10 +149,18 @@ This adds a page about the service, at `/en/about` and `/ms/about`.
    { href: `${homeHref}/about`, label: about.title },
    ```
 
+   The dashboard's Navbar has a list of its own, `dashboardLinks`.
+
 4. Have the tests check it: add this to the list in `tests/pages.ts`, beside `/login`:
 
    ```ts
    { address: "/about", status: 200, content: text.about },
+   ```
+
+   If you did step 3, `tests/dashboard.spec.ts` needs the link too. Add this to its list of the Navbar's links, after `text.login.title`:
+
+   ```ts
+   text.about.title,
    ```
 
 The page frame, the theme and the language control come with it. Give each page one `<h1>`, but no `<main>`, as the page frame has that.
@@ -192,7 +200,7 @@ Colour your pages with MYDS's semantic tokens, such as `bg-bg-white` and `text-t
 
 **The login page checks no password. It lets everyone through.** It only looks at whether the fields are filled in and the email is well formed, then goes to the dashboard. It sets no session, and doesn't store or log what was typed.
 
-`signIn` in `src/auth.ts` is the one place to change. It runs on the server. Call your agency's identity provider where its comment says, and start a session. End that session in `signOut`, in the same file, which the dashboard's "Sign out" button calls. **Neither closes the dashboard: it stays open to anyone who has its address** until you check the session there too, as the next section says.
+`signIn` in `src/auth.ts` is the one place to change. It runs on the server. Call your agency's identity provider where its comment says, and start a session. End that session in `signOut`, in the same file, which the dashboard's "Sign out" button calls. **Neither closes the dashboard: it stays open to anyone who has its address** until `getApplications` checks the session too, as the next section says.
 
 The form works before the page's scripts load, and without them. Keep two things so that it stays that way:
 
@@ -201,7 +209,7 @@ The form works before the page's scripts load, and without them. Keep two things
 
 ## The dashboard's data
 
-The dashboard shows made-up applications, and **anyone can open it until you add authentication**. Do that before it shows real ones: check the session in `getApplications`, and send anyone without one to the login page. Then remove the notice at the top of the page, in `src/app/[lang]/dashboard/page.tsx`.
+The dashboard shows made-up applications, and **anyone can open it until you add authentication**. Do that before it shows real ones: check the session in `getApplications`, and send anyone without one to the login page. `redirect("/login")` does that, in the language their browser prefers. Then remove the notice at the top of the page, in `src/app/[lang]/dashboard/page.tsx`, its text, `notice`, in both dictionaries, and the test that looks for it, in `tests/dashboard.spec.ts`. The build fails while the test is there without the text.
 
 `getApplications` in `src/data/applications.ts` is the one place its data comes from. It runs on the server, takes a status and a page number, and returns that page's applications, how many match, and the totals by status. Replace what it does with a call to your own API, return the same shape, and delete `sample-applications.ts`. No component has to change.
 
@@ -215,7 +223,7 @@ The boilerplate sets no cookies that need consent, so it has no cookie banner. I
 
 Put the banner first in the page frame, in `src/components/page-frame.tsx`, before `<SkipLink>`. Being first is how people who use a keyboard or a screen reader reach it when the page loads. It needs the browser, so make it a component of its own that starts with `"use client"`, and give it its text from the dictionaries, the close button's `closeLabel` included. [Cookies Banner](https://github.com/amerfathullah/myds-design-md/blob/main/apps/docs/content/docs/develop/%28components%29/cookies-banner.mdx) has its parts and an example.
 
-While the banner is shown, the first Tab reaches it and not the skip link, so the tests that press Tab first need to close it before.
+While the banner is shown, the first Tab reaches it and not the skip link. Tests that start by pressing Tab must close the banner first.
 
 ## Test it
 
@@ -242,11 +250,27 @@ It builds the site, serves it on port 3100, and checks each page listed in `test
 - it fits screens 320px and 375px wide, and the mobile menu works there
 - it logs no errors in the browser's console
 
-`tests/landing.spec.ts` checks the landing page's sections, and the way from there through login to the dashboard. Change it when you change the sections. If you remove "How it works", `tests/languages.spec.ts` and `tests/dashboard.spec.ts` need changing too, as they follow its link and expect it in the Navbar. `tests/languages.spec.ts` checks the redirects, the language control and the way back from the not-found page. `tests/themes.spec.ts` checks the theme switch, and that the choice lasts. `tests/login.spec.ts` checks the login page's errors, signing in and out, and that the form works with JavaScript off. It expects any email and password to get in, so change it when you replace the sign-in. `tests/dashboard.spec.ts` checks the dashboard's totals, filter and pages. It expects the sample applications, so change it when you replace them.
+The other files check one part of the site each:
 
-When you add a page, add it to `tests/pages.ts` too. The tests read the words they look for from the dictionary, so changing a text there doesn't break them.
+| File                      | What it checks                                                                           | Change it when you                                            |
+| ------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `tests/landing.spec.ts`   | The landing page's sections, and the way from there through login to the dashboard       | Change the sections                                           |
+| `tests/languages.spec.ts` | The redirects, the language control, and the way back from the not-found page            | Remove "How it works", or change the fallback language        |
+| `tests/themes.spec.ts`    | The theme switch, and that the choice lasts                                              |                                                               |
+| `tests/login.spec.ts`     | The login page's errors, signing in and out, and that the form works with JavaScript off | Replace the sign-in                                           |
+| `tests/dashboard.spec.ts` | The dashboard's totals, filter and pages, with the sample applications, and its Navbar   | Replace the data or the sign-in, or change the Navbar's links |
+
+The tests read the words they look for from the dictionary, so changing a text there doesn't break them.
 
 `npm run lint` checks the code with oxlint.
+
+### Once sign-in is real
+
+As shipped, the tests get in with any email and password, and open the dashboard without signing in. Once your sign-in checks who gets in, and the dashboard is closed:
+
+- Give the tests an account of their own, not a real person's. `fillIn` in `tests/login-form.ts` types its email and password.
+- Have the tests that open the dashboard sign in first: those in `tests/dashboard.spec.ts`, and those for signing out in `tests/login.spec.ts`.
+- Take `/dashboard` out of `tests/pages.ts`. Its checks don't sign in, so they would get the login page, and **some would pass without having seen the dashboard**. Check its accessibility yourself instead: sign in, then run Lighthouse from Chrome's developer tools, in light and in dark. Turn off its "Clear storage" setting, or it forgets the theme you chose.
 
 ### What the tests can't check
 
@@ -277,9 +301,9 @@ The Masthead also tells visitors that official sites end with .gov.my and use HT
 
 1. Push the project to a Git repository of your own, on GitHub, GitLab or Bitbucket.
 2. In Vercel, add a new project and import that repository. Vercel recognises Next.js, so leave its build settings as they are. There are no environment variables to add, unless your sign-in or data needs some.
-3. Deploy, then add your .gov.my domain in the project's settings.
+3. Deploy. This puts the site on a public address that ends in .vercel.app, so add your .gov.my domain in the project's settings right after.
 
-From then on, Vercel deploys each push to the main branch, and gives each other branch a preview address of its own.
+From then on, Vercel deploys each push to the main branch, and gives each other branch a preview address of its own. Keep those private with Deployment Protection, in the project's settings.
 
 ### To any Node.js server
 
@@ -300,7 +324,7 @@ Put a reverse proxy, such as nginx, in front of it for HTTPS. **Have the proxy p
 ## Before you launch
 
 - [ ] **The service is official.** A Malaysian government agency runs it, so it may show the Masthead and [national marks](https://github.com/amerfathullah/myds-design-md/blob/main/apps/docs/content/docs/design/%28foundation%29/national-marks.mdx).
-- [ ] **Logos.** Your agency's logo replaces `public/logo.svg`, which the Navbar, the Footer and the browser's tab show.
+- [ ] **Logos.** Your agency's logo replaces `public/logo.svg`, which the Navbar, the Footer and the browser's tab show. If your agency has to show the Jata Negara there, the tab has another icon, set in `siteMetadata` in `src/app/site-document.tsx`, as a national mark isn't an icon.
 - [ ] **Names.** `site` in both dictionaries has your service's and agency's names, and `name` in `package.json` is yours.
 - [ ] **Masthead wording.** You have read `masthead` in both dictionaries, and it's true of your site: its address ends with .gov.my, and it uses HTTPS.
 - [ ] **Text.** `home` in both dictionaries describes your service, not "Sample Permits", and someone fluent has read the Malay.
@@ -308,6 +332,6 @@ Put a reverse proxy, such as nginx, in front of it for HTTPS. **Have the proxy p
 - [ ] **Sign-in.** `signIn` in `src/auth.ts` checks who signs in, and `signOut` ends the session.
 - [ ] **The dashboard is closed.** Opening `/en/dashboard` without signing in doesn't show it.
 - [ ] **Sample data.** `getApplications` in `src/data/applications.ts` returns real data, and `sample-applications.ts` is deleted.
-- [ ] **The dashboard's notice** about sample data is removed, along with `notice` in both dictionaries.
+- [ ] **The dashboard's notice** about sample data is removed.
 - [ ] **Cookies.** If you added analytics, visitors are asked for consent first.
 - [ ] **Accessibility.** The tests pass, and someone has gone through every page with a keyboard and a screen reader.

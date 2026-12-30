@@ -85,6 +85,27 @@ test.describe("the language control", () => {
     await expect(page).toHaveURL("/ms");
   });
 
+  test("keeps keyboard focus when the page's scripts load late", async ({
+    page,
+  }) => {
+    const { promise: focused, resolve: letScriptsRun } =
+      Promise.withResolvers<void>();
+    await page.route(/\.js(\?|$)/, async (route) => {
+      await focused;
+      await route.continue();
+    });
+
+    await page.goto("/en?page=2", { waitUntil: "commit" });
+    const toMalay = page.getByRole("link", { name: "Bahasa Melayu" });
+    await toMalay.focus();
+    letScriptsRun();
+    // Only the scripts know the query, as the page is built ahead of time
+    await expect(toMalay).toHaveAttribute("href", "/ms?page=2");
+    await expect(toMalay).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL("/ms?page=2");
+  });
+
   test("keeps the place in the page that the address names", async ({
     page,
   }) => {

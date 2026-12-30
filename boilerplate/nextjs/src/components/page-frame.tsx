@@ -12,12 +12,17 @@ type PageFrameProps = { lang: string; children: ReactNode };
  * Masthead, Navbar, the content in the page's one `<main>`, and Footer.
  */
 export function PageFrame({ lang, children }: PageFrameProps) {
-  const { site, skipLink, masthead, navbar, theme, footer } =
+  const { site, skipLink, masthead, navbar, theme, footer, dashboard } =
     getDictionary(lang);
   const home = `/${lang}`;
   const links = [
     { href: home, label: navbar.home },
     { href: `${home}#included`, label: navbar.included },
+  ];
+
+  const dashboardLinks = [
+    { href: `${home}/dashboard`, label: dashboard.title },
+    { href: home, label: navbar.home },
   ];
 
   const otherLanguages = languages
@@ -32,6 +37,7 @@ export function PageFrame({ lang, children }: PageFrameProps) {
         siteName={site.name}
         homeHref={home}
         items={links}
+        dashboardItems={dashboardLinks}
         languages={otherLanguages}
         names={{ navigation: navbar.navigation, menu: navbar.menu, theme }}
       />

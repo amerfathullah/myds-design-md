@@ -20,10 +20,14 @@ type SiteNavbarProps = {
   siteName: string;
   homeHref: string;
   items: PageLink[];
+  /** The page's own language */
+  lang: string;
   /** What the dashboard shows in place of `items` */
   dashboardItems: PageLink[];
   /** The languages to offer, which leave out the page's own */
   languages: LanguageOption[];
+  /** Whether it's for an address that has no page */
+  isNotFound?: boolean;
   /** Names that only screen readers announce */
   names: { navigation: string; menu: string; theme: Dictionary["theme"] };
 };
@@ -32,8 +36,10 @@ export function SiteNavbar({
   siteName,
   homeHref,
   items,
+  lang,
   dashboardItems,
   languages,
+  isNotFound,
   names,
 }: SiteNavbarProps) {
   // `/en/dashboard` is an empty part, the language, then the page
@@ -68,7 +74,11 @@ export function SiteNavbar({
         ))}
       </NavbarMenu>
       <NavbarAction ref={menuToggle} aria-label={names.menu}>
-        <LanguageLinks options={languages} />
+        <LanguageLinks
+          lang={lang}
+          options={languages}
+          isNotFound={isNotFound}
+        />
         <SiteThemeSwitch names={names.theme} />
       </NavbarAction>
     </Navbar>

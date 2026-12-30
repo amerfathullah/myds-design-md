@@ -5,7 +5,7 @@
 @source "../../node_modules/@amerfathullah/myds-react/dist";
 
 /* MYDS names its fonts Inter and Poppins. Next.js loads them under names of
-   its own, which these variables hold (see the root layout). */
+   its own, which these variables hold (see site-document.tsx). */
 @theme inline {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;

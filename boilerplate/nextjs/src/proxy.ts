@@ -1,14 +1,24 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { isLanguage, type Language } from "@/dictionaries";
+import { languageHeader } from "@/language-header";
 import { fallbackLanguage } from "@/site-settings";
 
 /**
  * Sends an address with no language, such as `/` or `/foo`, to the same address
- * under the language the visitor's browser prefers.
+ * under the language the visitor's browser prefers, unless it looks like a file.
+ * Tells the not-found page the language of an address that has one.
  */
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
-  if (isLanguage(pathname.split("/")[1])) return NextResponse.next();
+  const addressLanguage = pathname.split("/")[1];
+  if (isLanguage(addressLanguage)) {
+    const headers = new Headers(request.headers);
+    headers.set(languageHeader, addressLanguage);
+    return NextResponse.next({ request: { headers } });
+  }
+
+  // A dot in the last part, as in `/logo.svg`, means a file in `public`
+  if (/\.[^/]*$/.test(pathname)) return NextResponse.next();
 
   const lang = preferredLanguage(request.headers.get("accept-language") ?? "");
   const rest = pathname === "/" ? "" : pathname;
@@ -43,6 +53,5 @@ function preferredLanguage(header: string): Language {
   return wanted.find(isLanguage) ?? fallbackLanguage;
 }
 
-// Leaves out Next.js's own files and any address with a dot in its last part,
-// such as `/logo.svg`, which is a file in `public`
-export const config = { matcher: "/((?!_next/|.*\\.[^/]*$).*)" };
+// Leaves out Next.js's own files
+export const config = { matcher: "/((?!_next/).*)" };

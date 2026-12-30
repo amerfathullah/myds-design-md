@@ -82,15 +82,19 @@ for (const { place, width, hasMenu } of screens) {
         await expect(current).toHaveText(text.navbar.home);
         const others = links.and(page.locator(":not([aria-current])"));
         await expect(others).not.toHaveCount(0);
-        for (const other of await others.all())
+        for (const other of await others.all()) {
           await expect(other).toHaveCSS("text-decoration-line", "none");
+          await other.hover();
+          await expect(other).toHaveCSS("text-decoration-line", "none");
+        }
 
         async function expectLine() {
           await expect(current).toHaveCSS("text-decoration-line", "underline");
           await expect(current).toHaveCSS("text-decoration-thickness", "2px");
           // Colours change over a moment
           await expect(async () => {
-            const { line, token, contrast } = await current.evaluate(lineShown);
+            const { line, token, contrast } =
+              await current.evaluate(coloursShown);
             expect(line, "the line's colour").toEqual(token);
             expect(contrast).toBeGreaterThanOrEqual(3);
           }).toPass({ timeout: 5000 });
@@ -109,13 +113,26 @@ for (const { place, width, hasMenu } of screens) {
   });
 }
 
+for (const [lang, text] of Object.entries(languages)) {
+  test.describe(`the mark in ${lang}, before any script runs`, () => {
+    test.use({ javaScriptEnabled: false });
+
+    for (const path of [`/${lang}`, `/${lang}/login`, `/${lang}/dashboard`]) {
+      test(`is on ${path}`, async ({ page }) => {
+        await page.goto(path);
+        expect(await markedAddresses(navbarLinks(page, text))).toEqual([path]);
+      });
+    }
+  });
+}
+
 /** The colour behind a link, as red, green and blue. */
 async function fillBehind(link: Locator) {
-  return (await link.evaluate(lineShown)).fill;
+  return (await link.evaluate(coloursShown)).fill;
 }
 
 /** Runs in the page. The colours of a link's underline and of what's behind. */
-function lineShown(link: Element) {
+function coloursShown(link: Element) {
   const canvas = new OffscreenCanvas(1, 1).getContext("2d")!;
   /** The colour that layers make, the first at the bottom. */
   function paint(layers: string[]) {

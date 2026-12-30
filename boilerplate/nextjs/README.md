@@ -257,7 +257,7 @@ The other files check one part of the site each:
 | ------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
 | `tests/landing.spec.ts`   | The landing page's sections, and the way from there through login to the dashboard       | Change the sections                                           |
 | `tests/languages.spec.ts` | The redirects, the language control, and the way back from the not-found page            | Remove "How it works", or change the fallback language        |
-| `tests/navbar.spec.ts`    | That the Navbar's mark moves with the page, and stands out in light and dark             | Remove one of the Navbar's links, or change the mark          |
+| `tests/navbar.spec.ts`    | That the Navbar's mark moves with the page, and stands out in light and dark             | Replace the sign-in, remove a Navbar link, or change the mark |
 | `tests/themes.spec.ts`    | The theme switch, and that the choice lasts                                              |                                                               |
 | `tests/login.spec.ts`     | The login page's errors, signing in and out, and that the form works with JavaScript off | Replace the sign-in                                           |
 | `tests/dashboard.spec.ts` | The dashboard's totals, filter and pages, with the sample applications, and its Navbar   | Replace the data or the sign-in, or change the Navbar's links |

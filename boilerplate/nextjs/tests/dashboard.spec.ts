@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import type { Dictionary } from "@/dictionaries";
+import { navbarLinks } from "./navbar";
 import { open } from "./open";
 import { languages } from "./pages";
 import { expect, test } from "./test";
@@ -239,10 +240,7 @@ for (const [lang, text] of Object.entries(languages)) {
 
     test("has links of its own in the Navbar", async ({ page }) => {
       await open(page, entry);
-      const links = page
-        .getByRole("banner")
-        .getByRole("navigation", { name: text.navbar.navigation })
-        .getByRole("link");
+      const links = navbarLinks(page, text);
       await expect(links).toHaveText([dashboard.title, text.navbar.home]);
 
       await links.last().click();

@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { PageFrame } from "@/components/page-frame";
 import { ThemeProvider } from "@/components/theme-provider";
 import { ThemeScript } from "@/components/theme-script";
+import { siteIcon } from "@/site-settings";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
@@ -14,7 +15,7 @@ const poppins = Poppins({
 });
 
 /** The metadata every page has, whatever its title and description */
-export const siteMetadata: Metadata = { icons: "/logo.svg" };
+export const siteMetadata: Metadata = { icons: siteIcon };
 
 type SiteDocumentProps = {
   lang: string;

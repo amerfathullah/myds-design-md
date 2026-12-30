@@ -1,12 +1,13 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { isLanguage, type Language } from "@/dictionaries";
 import { languageHeader } from "@/language-header";
-import { fallbackLanguage } from "@/site-settings";
+import { fallbackLanguage, siteIcon } from "@/site-settings";
 
 /**
  * Sends an address with no language, such as `/` or `/foo`, to the same address
  * under the language the visitor's browser prefers, unless it looks like a file.
- * Tells the not-found page the language of an address that has one.
+ * Tells the not-found page the language of an address that has one. Sends
+ * `/favicon.ico` to the site's icon.
  */
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
@@ -16,6 +17,11 @@ export function proxy(request: NextRequest) {
     headers.set(languageHeader, addressLanguage);
     return NextResponse.next({ request: { headers } });
   }
+
+  // Browsers can ask for this even though the page names its icon. The site's
+  // icon can also be this very file, which mustn't redirect to itself.
+  if (pathname === "/favicon.ico" && siteIcon !== pathname)
+    return NextResponse.redirect(new URL(siteIcon, request.url));
 
   // A dot in the last part, as in `/logo.svg`, means a file in `public`
   if (/\.[^/]*$/.test(pathname)) return NextResponse.next();

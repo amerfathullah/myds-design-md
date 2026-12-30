@@ -76,10 +76,11 @@ Where to change what's there:
 | What surrounds every page        | `src/components/page-frame.tsx`        |
 | The fonts                        | `src/app/site-document.tsx`            |
 | The logo, which is placeholder   | `public/logo.svg`                      |
+| The icon in the browser's tab    | `siteIcon` in `src/site-settings.ts`   |
 
 ## Languages
 
-The first part of an address is its language, and the only thing that decides what a page shows. An address without one, such as `/foo`, redirects to the same address in the language the visitor's browser prefers, or in the fallback language if the site has none they ask for. `src/proxy.ts` does this. It doesn't redirect addresses with a dot in their last part, such as `/logo.svg`, because those are files in `public`.
+The first part of an address is its language, and the only thing that decides what a page shows. An address without one, such as `/foo`, redirects to the same address in the language the visitor's browser prefers, or in the fallback language if the site has none they ask for. `src/proxy.ts` does this. It doesn't redirect addresses with a dot in their last part, such as `/logo.svg`, because those are files in `public`. The exception is `/favicon.ico`, which some browsers and tools ask for by themselves: it redirects to the site's icon, `siteIcon` in `src/site-settings.ts`.
 
 ### Add text
 
@@ -260,6 +261,7 @@ The other files check one part of the site each:
 | `tests/landing.spec.ts`   | The landing page's sections, the links to "How it works", and the way through login to the dashboard | Change the sections                                           |
 | `tests/languages.spec.ts` | The redirects, the language control, and the way back from the not-found page                        | Remove "How it works", or change the fallback language        |
 | `tests/navbar.spec.ts`    | That the Navbar's mark moves with the page, and stands out in light and dark                         | Replace the sign-in, remove a Navbar link, or change the mark |
+| `tests/icon.spec.ts`      | That `/favicon.ico` leads to the icon the page names                                                 |                                                               |
 | `tests/themes.spec.ts`    | The theme switch, and that the choice lasts                                                          |                                                               |
 | `tests/login.spec.ts`     | The login page's errors, signing in and out, and that the form works with JavaScript off             | Replace the sign-in                                           |
 | `tests/dashboard.spec.ts` | The dashboard's totals, filter and pages, with the sample applications, and its Navbar               | Replace the data or the sign-in, or change the Navbar's links |
@@ -328,7 +330,7 @@ Put a reverse proxy, such as nginx, in front of it for HTTPS. **Have the proxy p
 ## Before you launch
 
 - [ ] **The service is official.** A Malaysian government agency runs it, so it may show the Masthead and [national marks](https://github.com/amerfathullah/myds-design-md/blob/main/apps/docs/content/docs/design/%28foundation%29/national-marks.mdx).
-- [ ] **Logos.** Your agency's logo replaces `public/logo.svg`, which the Navbar, the Footer and the browser's tab show. If your agency has to show the Jata Negara there, the tab has another icon, set in `siteMetadata` in `src/app/site-document.tsx`, as a national mark isn't an icon.
+- [ ] **Logos.** Your agency's logo replaces `public/logo.svg`, which the Navbar, the Footer and the browser's tab show. If your agency has to show the Jata Negara there, the tab has another icon, set in `siteIcon` in `src/site-settings.ts`, as a national mark isn't an icon. `/favicon.ico` redirects to whichever icon that names.
 - [ ] **Names.** `site` in both dictionaries has your service's and agency's names, and `name` in `package.json` is yours.
 - [ ] **Masthead wording.** You have read `masthead` in both dictionaries, and it's true of your site: its address ends with .gov.my, and it uses HTTPS.
 - [ ] **Text.** `home` in both dictionaries describes your service, not "Sample Permits", and someone fluent has read the Malay.

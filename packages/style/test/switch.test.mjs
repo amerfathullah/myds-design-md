@@ -532,13 +532,12 @@ const mainSizes = {
 };
 
 // In each theme and state, the track's colour at rest and hovered, the
-// thumb's colour, and the cursor. They're the same in each size, and a
-// disabled Switch's are the same whether `disabled` or its fieldset disables
-// it. They're
-// main's Toggle's (4757821), measured in this harness, but for the enabled,
-// checked track. In both themes it is `primary-600`, where it was
-// `primary-400` in dark (#631), and `primary-700` while hovered, where it
-// didn't change (#643).
+// thumb's colour, and the cursor. They're the same in each size, and whether
+// `disabled` or a disabled fieldset disables the switch. They're main's
+// Toggle's (4757821), measured in this harness, but for the enabled, checked
+// track. In both themes it is `primary-600`, where it was `primary-400` in
+// dark (#631), and `primary-700` while hovered, where it didn't change
+// (#643).
 const lookColours = {
   light: {
     unchecked: {
@@ -594,8 +593,9 @@ const lookColours = {
   },
 };
 
-// The colours in lookColours that each state in the page's `#looks` has
-const lookStates = {
+// Each state in the page's `#looks`, and the one in lookColours whose colours
+// it has
+const coloursOfState = {
   unchecked: "unchecked",
   checked: "checked",
   disabled: "disabled",
@@ -641,15 +641,15 @@ test("each size's track is primary-600 checked and primary-700 while hovered too
         theme === "dark",
       );
       for (const [size, { track, thumb, slide }] of Object.entries(mainSizes))
-        for (const [state, look] of Object.entries(lookStates)) {
-          const colours = lookColours[theme][look];
+        for (const [state, coloursOf] of Object.entries(coloursOfState)) {
+          const colours = lookColours[theme][coloursOf];
           const id = `look-${size}-${state}`;
-          const checked = state.endsWith("checked") && state !== "unchecked";
+          const checked = ["checked", "disabled-checked"].includes(coloursOf);
           await page.mouse.move(away.x, away.y);
           const atRest = await page.evaluate(readLook, id);
           await hoverTrack(page, id);
           const hovered = await page.evaluate(readLook, id);
-          const lookIn = (colour) => ({
+          const expectedLook = (colour) => ({
             track,
             colour,
             cursor: colours.cursor,
@@ -659,11 +659,11 @@ test("each size's track is primary-600 checked and primary-700 while hovered too
             thumbColour: colours.thumb,
           });
           actual[`${size}, ${state}, at rest (${theme})`] = atRest;
-          expected[`${size}, ${state}, at rest (${theme})`] = lookIn(
+          expected[`${size}, ${state}, at rest (${theme})`] = expectedLook(
             colours.track,
           );
           actual[`${size}, ${state}, hovered (${theme})`] = hovered;
-          expected[`${size}, ${state}, hovered (${theme})`] = lookIn(
+          expected[`${size}, ${state}, hovered (${theme})`] = expectedLook(
             colours.hovered,
           );
         }

@@ -1,6 +1,6 @@
 # MYDS boilerplate for Next.js
 
-A Next.js app built with the Malaysian Government Design System (MYDS), for you to turn into your own service. It has one page inside the MYDS page frame, in English and Malay and in light and dark, a not-found page, and tests that check them.
+A Next.js app built with the Malaysian Government Design System (MYDS), for you to turn into your own service. It has a home page and a dashboard inside the MYDS page frame, in English and Malay and in light and dark, a not-found page, and tests that check them.
 
 It uses Next.js 16 with the App Router, React 19, Tailwind 4 and TypeScript.
 
@@ -23,7 +23,7 @@ It needs no environment variables, accounts or database.
 npm run dev
 ```
 
-Open <http://localhost:3000>. It takes you to `/en` or `/ms`, whichever your browser prefers.
+Open <http://localhost:3000>. It takes you to `/en` or `/ms`, whichever your browser prefers. The dashboard is at `/en/dashboard`.
 
 To run it as visitors will get it:
 
@@ -40,7 +40,9 @@ The build downloads the Inter and Poppins fonts from Google Fonts and serves the
 | ------------------------------ | ------------------------------- |
 | The words on the site          | `src/dictionaries/`             |
 | The fallback language          | `src/site-settings.ts`          |
-| The page                       | `src/app/[lang]/page.tsx`       |
+| The home page                  | `src/app/[lang]/page.tsx`       |
+| The dashboard                  | `src/app/[lang]/dashboard/`     |
+| The dashboard's data           | `src/data/applications.ts`      |
 | The not-found page             | `src/app/[lang]/not-found.tsx`  |
 | What surrounds every page      | `src/components/page-frame.tsx` |
 | The logo, which is placeholder | `public/logo.svg`               |
@@ -60,6 +62,16 @@ The button in the Navbar switches between light and dark, and the browser rememb
 The not-found page is the exception. Next.js sends it empty and draws it in the browser, so it stays blank, and white, until its scripts load. Its content is dark as soon as it appears.
 
 Colour your pages with MYDS's semantic tokens, such as `bg-bg-white` and `text-txt-black-900`, which change with the theme.
+
+## The dashboard's data
+
+The dashboard shows made-up applications, and **anyone can open it**. Add authentication before it shows real ones. Then remove the notice at the top of the page, in `src/app/[lang]/dashboard/page.tsx`.
+
+`getApplications` in `src/data/applications.ts` is the one place its data comes from. It runs on the server, takes a status and a page number, and returns that page's applications, how many match, and the totals by status. Replace what it does with a call to your own API, return the same shape, and delete `sample-applications.ts`. No component has to change.
+
+To change the statuses themselves, edit the list in the same file. The build then fails until each one has its name in both dictionaries and its colour in `src/components/application-list.tsx`.
+
+The address holds the filter and the page, such as `/en/dashboard?status=new&page=2`, so that a view can be reloaded and shared. An address that asks for a status or a page that doesn't exist shows a first page instead.
 
 ## Test it
 
@@ -84,7 +96,7 @@ It builds the site, serves it on port 3100, and checks each page listed in `test
 - it fits screens 320px and 375px wide, and the mobile menu works there
 - it logs no errors in the browser's console
 
-`tests/languages.spec.ts` checks the redirects, the language control and the way back from the not-found page. `tests/themes.spec.ts` checks the theme switch, and that the choice lasts.
+`tests/languages.spec.ts` checks the redirects, the language control and the way back from the not-found page. `tests/themes.spec.ts` checks the theme switch, and that the choice lasts. `tests/dashboard.spec.ts` checks the dashboard's totals, filter and pages. It expects the sample applications, so change it when you replace them.
 
 When you add a page, add it to `tests/pages.ts` too. The tests read the words they look for from the dictionary, so changing a text there doesn't break them.
 

@@ -39,6 +39,45 @@ export const en = {
       "There is no page at this address. It may have been mistyped, or the page may have moved.",
     action: "Go to the home page",
   },
+  dashboard: {
+    title: "Dashboard",
+    description: "See the applications this service has received, by status.",
+    /** Heads the number of applications of each status */
+    totals: "Totals by status",
+    /** Heads the table, and names it for screen readers */
+    applications: "Applications",
+    /** Announced when the filter or page changes */
+    found: "Applications found: {matches}. Page {page} of {pages}.",
+    noMatches: "No matching applications",
+    notice: {
+      title: "Warning: sample data, on a page open to anyone",
+      text: "These applications are made up. Anyone can open this page until you add authentication, so don't show real records here before then.",
+    },
+    all: "All",
+    pagination: {
+      /** Names the page buttons for screen readers */
+      name: "Pages of applications",
+      previous: "Previous page",
+      next: "Next page",
+      /** Names each page's button. `{page}` is its number. */
+      page: "Page {page}",
+      /** Stands for the pages that have no button */
+      more: "More pages",
+    },
+    statuses: {
+      new: "New",
+      "in-review": "In review",
+      approved: "Approved",
+      rejected: "Rejected",
+      withdrawn: "Withdrawn",
+    },
+    columns: {
+      reference: "Reference",
+      applicant: "Applicant",
+      submitted: "Date submitted",
+      status: "Status",
+    },
+  },
   home: {
     title: "Your new government service starts here",
     description:

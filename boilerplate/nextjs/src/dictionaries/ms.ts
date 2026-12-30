@@ -37,6 +37,41 @@ export const ms: Dictionary = {
       "Tiada halaman di alamat ini. Alamat itu mungkin tersalah taip, atau halaman itu mungkin telah dipindahkan.",
     action: "Pergi ke laman utama",
   },
+  dashboard: {
+    title: "Papan pemuka",
+    description:
+      "Lihat permohonan yang diterima oleh perkhidmatan ini, mengikut status.",
+    totals: "Jumlah mengikut status",
+    applications: "Permohonan",
+    found: "Permohonan ditemui: {matches}. Halaman {page} daripada {pages}.",
+    noMatches: "Tiada permohonan yang sepadan",
+    notice: {
+      title:
+        "Amaran: data contoh, pada halaman yang terbuka kepada sesiapa sahaja",
+      text: "Semua permohonan ini rekaan semata-mata. Sesiapa sahaja boleh membuka halaman ini sehingga anda menambah pengesahan pengguna, jadi jangan paparkan rekod sebenar di sini sebelum itu.",
+    },
+    all: "Semua",
+    pagination: {
+      name: "Halaman permohonan",
+      previous: "Halaman sebelumnya",
+      next: "Halaman seterusnya",
+      page: "Halaman {page}",
+      more: "Halaman lain",
+    },
+    statuses: {
+      new: "Baharu",
+      "in-review": "Dalam semakan",
+      approved: "Diluluskan",
+      rejected: "Ditolak",
+      withdrawn: "Ditarik balik",
+    },
+    columns: {
+      reference: "Rujukan",
+      applicant: "Pemohon",
+      submitted: "Tarikh dihantar",
+      status: "Status",
+    },
+  },
   home: {
     title: "Perkhidmatan kerajaan baharu anda bermula di sini",
     description:

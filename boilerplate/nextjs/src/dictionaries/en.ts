@@ -1,0 +1,53 @@
+/** Every word the site shows or a screen reader announces, in English. */
+export const en = {
+  site: {
+    name: "Service name",
+    agency: "Agency name",
+  },
+  skipLink: "Skip to main content",
+  masthead: {
+    title: "Official Malaysian Government Website",
+    trigger: "Here's how you know",
+    domain: {
+      title: "Official government websites end with .gov.my",
+      text: "If the link does not end with .gov.my, exit the website immediately even if it looks similar.",
+    },
+    https: {
+      title: "Secure websites use HTTPS",
+      text: "Look for a lock or https:// as an added precaution. If not present, do not share any sensitive information.",
+    },
+  },
+  navbar: {
+    /** Names the navigation for screen readers */
+    navigation: "Main",
+    /** Names the button that opens the mobile menu, and the menu */
+    menu: "Menu",
+    home: "Home",
+    included: "What's included",
+  },
+  footer: {
+    links: "Quick links",
+    copyright: "All rights reserved",
+  },
+  home: {
+    title: "Your new government service starts here",
+    description:
+      "This page stands in for your own. Change its text, then build your service around it.",
+    action: "See what's included",
+    included: {
+      title: "What's included",
+      frame: {
+        title: "The page frame",
+        text: "Every page opens with a skip link, the Masthead and the Navbar, and closes with the Footer.",
+      },
+      text: {
+        title: "Text in one place",
+        text: "All the words on the site come from one dictionary, and the address says which language a page is in.",
+      },
+      tests: {
+        title: "Tests that ship with it",
+        text: "One command checks every page for accessibility, keyboard use and small screens.",
+      },
+    },
+  },
+};

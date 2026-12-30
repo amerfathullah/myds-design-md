@@ -10,7 +10,7 @@ import { sharedContext } from "../utils/registry";
 // `<fieldset>` sets as well as the `disabled` prop.
 const thumbVariants = cva(
   [
-    "block bg-otl-gray-200 hover:bg-otl-gray-300 data-[state=checked]:bg-bg-primary-600 cursor-pointer rounded-full transition-colors duration-200 z-10",
+    "block bg-otl-gray-200 hover:bg-otl-gray-300 data-[state=checked]:bg-primary-600 cursor-pointer rounded-full transition-colors duration-200 z-10",
     // Under forced colours, which drop the ring, `outline-hidden` draws an
     // outline instead
     "peer-focus-visible:ring-3 peer-focus-visible:ring-fr-primary peer-focus-visible:outline-hidden",

@@ -59,20 +59,17 @@ const surfacePixel = ({ x, y }) => ({ x: x + 2, y: y + 2 });
 
 // The fills a focused filled control's ring touches, at rest and hovered. On
 // those controls the ring is 2px, outside a 2px `fr-gap` band that separates
-// it from the fill (#264). The fills are primitives, the same in both themes,
-// except the Switch's track.
+// it from the fill (#264). The fills are primitives, the same in both themes.
 const fills = [
   // primary-fill Buttons, checked and indeterminate Checkboxes, checked
-  // Radios and DataTable radios, and the Calendar's selected days, range
-  // ends, months and years
+  // Radios, DataTable radios and Switches, and the Calendar's selected days,
+  // range ends, months and years
   "primary-600",
   // Hovered primary-fill Buttons and checked or indeterminate Checkboxes
   "primary-700",
   // danger-fill Buttons, at rest and hovered
   "danger-600",
   "danger-700",
-  // The checked Switch's track: `primary-400` in dark
-  "bg-primary-600",
 ];
 // Each fill's cell: a 40px square of the page with a 16px box of the fill in
 // the middle, whose band runs from 10 to 12px in and its ring from 8 to 10px

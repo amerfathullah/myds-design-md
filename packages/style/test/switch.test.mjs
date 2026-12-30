@@ -10,7 +10,8 @@
 // with or without forced colours. Each holds in a Switch rendered on the
 // client and in one hydrated from server HTML.
 // Apart from focus, the track looks as it did before the checkbox became the
-// switch.
+// switch, but for a checked one in dark, which is the primitive `primary-600`
+// in both themes (#631).
 //
 // The page is switch.page.jsx: the React components themselves, bundled with
 // esbuild, on the stylesheet the Tailwind import compiles for full.css's
@@ -532,7 +533,8 @@ const mainSizes = {
 
 // main's Toggle (4757821), measured in this harness: in each theme and
 // state, the track's colour at rest and hovered, the thumb's colour, and the
-// cursor. They're the same in each size.
+// cursor. They're the same in each size. The one change since is the checked
+// track in dark, from `primary-400` to `primary-600`, as in light (#631).
 const mainColours = {
   light: {
     unchecked: {
@@ -568,8 +570,8 @@ const mainColours = {
       cursor: "pointer",
     },
     checked: {
-      track: "rgb(99, 148, 255)",
-      hovered: "rgb(99, 148, 255)",
+      track: "rgb(37, 99, 235)",
+      hovered: "rgb(37, 99, 235)",
       thumb: "rgb(255, 255, 255)",
       cursor: "pointer",
     },
@@ -607,7 +609,7 @@ function readLook(id) {
   };
 }
 
-test("apart from focus, each size's track looks as on main: at rest, hovered, checked, and with `disabled`", () =>
+test("apart from focus and the checked track in dark, each size's track looks as on main: at rest, hovered, checked, and with `disabled`", () =>
   withPage(async (page) => {
     const actual = {};
     const expected = {};
@@ -647,4 +649,50 @@ test("apart from focus, each size's track looks as on main: at rest, hovered, ch
         }
     }
     assert.deepEqual(actual, expected);
+  }));
+
+// WCAG 2.x relative luminance of a computed `rgb()` colour
+function luminance(colour) {
+  const [r, g, b] = colour
+    .match(/^rgb\((\d+), (\d+), (\d+)\)$/)
+    .slice(1)
+    .map((channel) => {
+      const value = channel / 255;
+      return value <= 0.04045
+        ? value / 12.92
+        : ((value + 0.055) / 1.055) ** 2.4;
+    });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+// WCAG 2.x contrast ratio between two computed colours
+function contrast(a, b) {
+  const [lighter, darker] = [luminance(a), luminance(b)].sort((p, q) => q - p);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+test("checked, each size's thumb is at 3:1 or more against its track, and the track against the page, in both themes", () =>
+  withPage(async (page) => {
+    const tooFaint = [];
+    for (const theme of themes) {
+      await page.evaluate(
+        (dark) => document.documentElement.classList.toggle("dark", dark),
+        theme === "dark",
+      );
+      const surface = await page.evaluate(
+        () => getComputedStyle(document.body).backgroundColor,
+      );
+      for (const size of Object.keys(mainSizes)) {
+        const { colour, thumbColour } = await page.evaluate(
+          readLook,
+          `look-${size}-checked`,
+        );
+        for (const [pair, ratio] of [
+          ["thumb on track", contrast(thumbColour, colour)],
+          ["track on page", contrast(colour, surface)],
+        ])
+          if (ratio < 3)
+            tooFaint.push(`${size}, ${pair} (${theme}): ${ratio.toFixed(2)}:1`);
+      }
+    }
+    assert.deepEqual(tooFaint, []);
   }));

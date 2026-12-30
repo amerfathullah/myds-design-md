@@ -48,14 +48,12 @@ const viewport = { width: 1200, height: 1900 };
 // An empty part of the page, where the pointer rests
 const away = { x: 1150, y: 20 };
 
-// The fills, as [r, g, b]: primitives, the same in both themes, except the
-// checked Switch's track, which is `primary-400` in dark
+// The fills, as [r, g, b]: primitives, the same in both themes
 const fillColours = {
   "primary-600": [37, 99, 235],
   "primary-700": [29, 78, 216],
   "danger-600": [220, 38, 38],
   "danger-700": [185, 28, 28],
-  "primary-400": [99, 148, 255],
 };
 
 const sizes = ["small", "medium", "large"];
@@ -71,7 +69,7 @@ const day = (calendar, date) =>
  * - `ring`: the element that draws the ring, if not the focused one
  * - `outline`: the element that draws the forced-colours outline, if not the
  *   focused one
- * - `fills`: its fill at rest and hovered, as `[rest, hover]`, or per theme
+ * - `fills`: its fill at rest and hovered, as `[rest, hover]`
  * - `from`: the control Tab reaches first, if not this one
  * - `reach`: how keyboard focus reaches it, after Tab reaches `from` (or
  *   `focus`): `keys` presses `keys` there, `select` presses Space to fill
@@ -120,10 +118,7 @@ const controls = [
     focus: `#switch-${size}`,
     ring: `#switch-${size} + span`,
     outline: `#switch-${size} + span`,
-    fills: {
-      light: ["primary-600", "primary-600"],
-      dark: ["primary-400", "primary-400"],
-    },
+    fills: ["primary-600", "primary-600"],
   })),
   {
     name: "DataTable's radio column",
@@ -482,8 +477,6 @@ function readSide(line, { theme, measured = 2 }) {
 }
 
 const themes = ["light", "dark"];
-const fillsOf = ({ fills }, theme) =>
-  Array.isArray(fills) ? fills : fills[theme];
 
 test("each filled control, focused by keyboard, draws a 2px fr-gap band between its fill and a 2px fr-primary ring, at rest and hovered, in both themes", async () => {
   const actual = {};
@@ -494,8 +487,8 @@ test("each filled control, focused by keyboard, draws a 2px fr-gap band between 
         const ring = control.ring ?? control.focus;
         await focusByKeyboard(page, control);
         for (const [state, fillName] of [
-          ["at rest", fillsOf(control, theme)[0]],
-          ["hovered", fillsOf(control, theme)[1]],
+          ["at rest", control.fills[0]],
+          ["hovered", control.fills[1]],
         ]) {
           if (state === "hovered") {
             const { x, y } = await middleOf(page, ring);

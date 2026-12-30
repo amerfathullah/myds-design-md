@@ -284,6 +284,55 @@ export const en = {
       status: "Status",
     },
   },
+  /** An application's own page */
+  application: {
+    /** `{reference}` is the application's reference */
+    title: "Application {reference}",
+    description: "See what this application says, and what is left to do.",
+    back: "Back to the dashboard",
+    details: "Details",
+    tasks: {
+      title: "Before the decision",
+      details: {
+        title: "Check the details",
+        hint: "They can't change once the review starts",
+      },
+      terms: { title: "Read the terms of use" },
+      decision: {
+        title: "Get the decision",
+        hint: "An officer decides once the review is over",
+      },
+      completed: "Completed",
+      incomplete: "Incomplete",
+      notYet: "Cannot start yet",
+    },
+    withdraw: {
+      action: "Withdraw application",
+      /** Asks first, in a dialog */
+      title: "Withdraw this application?",
+      description:
+        "No one will review {reference}. To get a permit, you would have to apply again.",
+      cancel: "Keep it",
+      confirm: "Withdraw",
+      /** Messages in the corner, once it's done */
+      done: {
+        title: "Request received",
+        description:
+          "This is a sample, so the application's status stays the same.",
+      },
+      failed: {
+        title: "The application wasn't withdrawn",
+        description: "Check your connection, then try again.",
+      },
+    },
+  },
+  /** Names for the messages in the corner, which only screen readers announce */
+  toasts: {
+    /** `{hotkey}` is the key that moves to them */
+    region: "Notifications ({hotkey})",
+    message: "Notification",
+    close: "Close",
+  },
   /** The landing page, by section */
   home: {
     hero: {

@@ -36,6 +36,14 @@ const pagesInEachLanguage = Object.entries(languages).flatMap(([lang, text]) =>
     { address: "/terms", status: 200, content: text.terms },
     { address: "/apply", status: 200, content: text.apply },
     { address: "/dashboard", status: 200, content: text.dashboard },
+    {
+      address: "/dashboard/SAMPLE-0028",
+      status: 200,
+      content: {
+        title: text.application.title.replace("{reference}", "SAMPLE-0028"),
+        description: text.application.description,
+      },
+    },
     { address: "/no-such-page", status: 404, content: text.notFound },
   ].map(({ address, ...page }) => ({
     path: `/${lang}${address}`,

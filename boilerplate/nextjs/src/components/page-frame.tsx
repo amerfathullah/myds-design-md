@@ -3,6 +3,7 @@ import { getDictionary, languages } from "@/dictionaries";
 import { SiteFooter } from "./site-footer";
 import { SiteMasthead } from "./site-masthead";
 import { SiteNavbar } from "./site-navbar";
+import { SiteToasts } from "./site-toasts";
 import { SkipLink } from "./skip-link";
 
 type PageFrameProps = {
@@ -28,6 +29,7 @@ export function PageFrame({ lang, isNotFound, children }: PageFrameProps) {
     login,
     apply,
     dashboard,
+    toasts,
   } = getDictionary(lang);
   const homeHref = `/${lang}`;
   const links = [
@@ -71,6 +73,7 @@ export function PageFrame({ lang, isNotFound, children }: PageFrameProps) {
         links={links}
         copyright={footer.copyright}
       />
+      <SiteToasts text={toasts} />
     </>
   );
 }

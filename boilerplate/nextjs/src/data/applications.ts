@@ -1,5 +1,6 @@
 import "server-only";
-import { sampleApplications } from "./sample-applications";
+import type { activityKinds } from "@/application-form";
+import { getSampleDetails, sampleApplications } from "./sample-applications";
 
 /** Every status an application can have, in the order the dashboard shows. */
 export const statuses = [
@@ -22,6 +23,15 @@ export type Application = {
   /** An ISO 8601 date, such as `2026-05-28`, with or without a time */
   submitted: string;
   status: Status;
+};
+
+/** An application with what its own page shows as well */
+export type ApplicationDetails = Application & {
+  activity: (typeof activityKinds)[number];
+  place: string;
+  /** ISO 8601 dates */
+  start: string;
+  end: string;
 };
 
 export type ApplicationPage = {
@@ -67,4 +77,20 @@ export async function getApplications({
     matches: matching.length,
     totals,
   };
+}
+
+/**
+ * REPLACE THIS: gets one application, for its own page, or nothing if there is
+ * none with that reference. As shipped, it makes up the details.
+ *
+ * Check here too that whoever asks may see this one. A reference is easy to
+ * guess, so knowing it isn't enough.
+ */
+export async function getApplication(
+  reference: string,
+): Promise<ApplicationDetails | undefined> {
+  const application = sampleApplications.find(
+    (each) => each.reference === reference,
+  );
+  return application && { ...application, ...getSampleDetails(application) };
 }

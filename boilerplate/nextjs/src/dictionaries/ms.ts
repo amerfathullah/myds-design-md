@@ -269,6 +269,49 @@ export const ms: Dictionary = {
       status: "Status",
     },
   },
+  application: {
+    title: "Permohonan {reference}",
+    description:
+      "Lihat maklumat permohonan ini, dan perkara yang masih perlu dilakukan.",
+    back: "Kembali ke papan pemuka",
+    details: "Butiran",
+    tasks: {
+      title: "Sebelum keputusan",
+      details: {
+        title: "Semak butiran",
+        hint: "Butiran tidak boleh diubah selepas semakan bermula",
+      },
+      terms: { title: "Baca terma penggunaan" },
+      decision: {
+        title: "Dapatkan keputusan",
+        hint: "Pegawai membuat keputusan selepas semakan tamat",
+      },
+      completed: "Selesai",
+      incomplete: "Belum selesai",
+      notYet: "Belum boleh dimulakan",
+    },
+    withdraw: {
+      action: "Tarik balik permohonan",
+      title: "Tarik balik permohonan ini?",
+      description:
+        "Tiada sesiapa akan menyemak {reference}. Untuk mendapatkan permit, anda perlu memohon semula.",
+      cancel: "Kekalkan",
+      confirm: "Tarik balik",
+      done: {
+        title: "Permintaan diterima",
+        description: "Ini hanya contoh, jadi status permohonan itu kekal sama.",
+      },
+      failed: {
+        title: "Permohonan itu tidak ditarik balik",
+        description: "Semak sambungan anda, kemudian cuba lagi.",
+      },
+    },
+  },
+  toasts: {
+    region: "Pemberitahuan ({hotkey})",
+    message: "Pemberitahuan",
+    close: "Tutup",
+  },
   home: {
     hero: {
       description:

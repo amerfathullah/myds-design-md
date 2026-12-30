@@ -3,14 +3,11 @@
 import { Button } from "@amerfathullah/myds-react/button";
 import {
   SummaryList,
-  SummaryListBody,
-  SummaryListDetail,
   SummaryListHeader,
-  SummaryListRow,
-  SummaryListTerm,
 } from "@amerfathullah/myds-react/summary-list";
 import { type Answers, type Step, steps } from "@/application-form";
 import type { Dictionary } from "@/dictionaries";
+import { FactList } from "../fact-list";
 
 type ReviewProps = {
   lang: string;
@@ -56,23 +53,18 @@ export function Review({ lang, text, answers, onChange }: ReviewProps) {
               {text.change}
             </Button>
           </div>
-          <SummaryListBody aria-labelledby={`review-${step}`}>
-            {fields
+          <FactList
+            labelledBy={`review-${step}`}
+            facts={fields
               .filter(
                 (field) =>
                   field !== "organisation" || answers.kind === "organisation",
               )
-              .map((field) => (
-                <SummaryListRow key={field}>
-                  <SummaryListTerm className="text-start max-sm:min-w-28">
-                    {text.fields[field]}
-                  </SummaryListTerm>
-                  <SummaryListDetail className="wrap-anywhere whitespace-pre-line">
-                    {show(field)}
-                  </SummaryListDetail>
-                </SummaryListRow>
-              ))}
-          </SummaryListBody>
+              .map((field) => ({
+                term: text.fields[field],
+                detail: show(field),
+              }))}
+          />
         </SummaryList>
       ))}
     </div>

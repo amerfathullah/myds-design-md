@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import type { Dictionary } from "@/dictionaries";
 import { fillIn } from "./login-form";
-import { open } from "./open";
+import { open, recordFullLoads } from "./open";
 import { languages } from "./pages";
 import { expect, test } from "./test";
 
@@ -73,11 +73,7 @@ for (const [lang, text] of Object.entries(languages)) {
 
     test("leads through login to the dashboard", async ({ page }) => {
       await open(page, entry);
-      const documents: string[] = [];
-      page.on("request", (request) => {
-        if (request.resourceType() === "document")
-          documents.push(request.url());
-      });
+      const fullLoads = recordFullLoads(page);
 
       await hero(page, text)
         .getByRole("link", { name: text.home.hero.action })
@@ -87,7 +83,7 @@ for (const [lang, text] of Object.entries(languages)) {
       await expect(main.getByRole("heading", { level: 1 })).toHaveText(
         text.login.title,
       );
-      expect(documents, "pages the browser loaded in full").toEqual([]);
+      expect(fullLoads, "pages the browser loaded in full").toEqual([]);
 
       await fillIn(page, text);
       await expect(page).toHaveURL(`/${lang}/dashboard`);

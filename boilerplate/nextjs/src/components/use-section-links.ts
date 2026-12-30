@@ -9,9 +9,10 @@ import { useEffect, useRef, useTransition } from "react";
  * the link and jump back. It doesn't scroll either when the address already ends
  * in the section's `id`, as when a link is followed again.
  *
- * Give what it returns to `onNavigate` of each Next.js link. The element with
- * the section's `id` needs `tabIndex={-1}`, so that it can take focus. Use it in
- * a component that stays on the page: the mobile menu's links go as it closes.
+ * Call what it returns in `onNavigate` of each Next.js link; it leaves links to a
+ * whole page to Next.js. The element with the section's `id` needs
+ * `tabIndex={-1}`, so that it can take focus. Use it in a component that stays on
+ * the page: the mobile menu's links go as it closes.
  */
 export function useSectionLinks() {
   const router = useRouter();

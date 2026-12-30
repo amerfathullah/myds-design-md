@@ -11,6 +11,15 @@ export async function open(page: Page, { path, text, status }: Entry) {
   await waitForScripts(page, text);
 }
 
+/** Lists the pages the browser loads in full from now on, as they come. */
+export function recordFullLoads(page: Page) {
+  const addresses: string[] = [];
+  page.on("request", (request) => {
+    if (request.resourceType() === "document") addresses.push(request.url());
+  });
+  return addresses;
+}
+
 /** Waits until React has taken over the page, so that its controls work. */
 export async function waitForScripts(page: Page, text: Dictionary) {
   // The Masthead becomes a region, named by its title, only then

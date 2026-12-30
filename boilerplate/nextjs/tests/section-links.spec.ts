@@ -1,19 +1,19 @@
 import type { Locator, Page } from "@playwright/test";
 import type { Dictionary } from "@/dictionaries";
-import { open } from "./open";
+import { open, recordFullLoads } from "./open";
 import { languages } from "./pages";
 import { expect, test } from "./test";
 
+/** A link in the Navbar, on a screen wide enough to show it there. */
+async function findInNavbar(page: Page, text: Dictionary, name: string) {
+  return page
+    .getByRole("navigation", { name: text.navbar.navigation })
+    .getByRole("link", { name });
+}
+
 /** The page frame's lists of links, and how to find a link in each. */
 const places = [
-  {
-    place: "the Navbar",
-    width: 1280,
-    find: async (page: Page, text: Dictionary, name: string) =>
-      page
-        .getByRole("navigation", { name: text.navbar.navigation })
-        .getByRole("link", { name }),
-  },
+  { place: "the Navbar", width: 1280, find: findInNavbar },
   {
     place: "the mobile menu",
     width: 375,
@@ -65,11 +65,7 @@ for (const [lang, text] of Object.entries(languages)) {
           // Too short to show the section from the top of the page
           await page.setViewportSize({ width, height: 500 });
           await open(page, { path, text, status: 200 });
-          const documents: string[] = [];
-          page.on("request", (request) => {
-            if (request.resourceType() === "document")
-              documents.push(request.url());
-          });
+          const fullLoads = recordFullLoads(page);
 
           for (const time of ["first", "second"]) {
             await follow(page, await find(page, text, name));
@@ -87,7 +83,7 @@ for (const [lang, text] of Object.entries(languages)) {
             await expect(nextControl(page, text)).toBeFocused();
             await expect(nextControl(page, text)).toBeInViewport({ ratio: 1 });
           }
-          expect(documents, "pages the browser loaded in full").toEqual([]);
+          expect(fullLoads, "pages the browser loaded in full").toEqual([]);
         });
       }
     }
@@ -96,7 +92,7 @@ for (const [lang, text] of Object.entries(languages)) {
       page,
     }) => {
       await open(page, { path: `/${lang}`, text, status: 200 });
-      await follow(page, await places[0].find(page, text, name));
+      await follow(page, await findInNavbar(page, text, name));
       await expect(sectionHeading(page, text)).toBeFocused();
 
       const other = lang === "en" ? "ms" : "en";
@@ -127,7 +123,7 @@ for (const [lang, text] of Object.entries(languages)) {
       for (const path of [`/${lang}`, `/${lang}/login`]) {
         test(`still leads there from ${path}`, async ({ page }) => {
           await page.goto(path);
-          await follow(page, await places[0].find(page, text, name));
+          await follow(page, await findInNavbar(page, text, name));
           await expect(page).toHaveURL(`/${lang}#how-it-works`);
           await expect(sectionHeading(page, text)).toBeInViewport({ ratio: 1 });
 

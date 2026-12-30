@@ -177,7 +177,7 @@ The landing page describes a made-up service, "Sample Permits". `src/app/[lang]/
 
 To remove or reorder a section, remove or move its line. The hero holds the page's `<h1>`, so a page without it needs another. The Navbar and Footer link to "How it works", so if you remove that, remove its link in `src/components/page-frame.tsx` too, and `tests/section-links.spec.ts`. The tests fail while a link there leads nowhere.
 
-To link to another section, add its address to `links` in the same file, such as `${homeHref}#highlights`. Give the section's heading that `id`, and `tabIndex={-1}` so that it can take keyboard focus. Next.js only scrolls to a section, so `src/components/use-section-links.ts` moves focus there for the Navbar's and Footer's links.
+To link to another section, add its address to `links` in the same file, such as `${homeHref}#highlights`. Give the section's heading that `id`, and `tabIndex={-1}` so that it can take keyboard focus. Next.js only scrolls to a section, so `src/components/use-section-links.ts` moves focus there for the Navbar's and Footer's links. Add the link's text to the list of the Navbar's links in `tests/dashboard.spec.ts` too.
 
 ## The not-found page
 

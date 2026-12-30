@@ -25,6 +25,9 @@
 // className="group">` stays enabled, its prefix `txt-black-500` as on any
 // enabled picker.
 //
+// On a screen too narrow for DateRangePicker's two triggers side by side, the
+// To trigger wraps under the From trigger, so the page doesn't scroll sideways.
+//
 // The page is date-pickers.page.jsx: the React components themselves,
 // bundled with esbuild, on the stylesheet the Tailwind import compiles for
 // full.css's sources.
@@ -536,3 +539,24 @@ for (const width of widths) {
       assert.deepEqual(actual, want);
     }));
 }
+
+test("at 320px, DateRangePicker's To trigger wraps under its From trigger, and neither is wider than the page", () =>
+  withPage(320, async (page) => {
+    for (const field of ["range-aria-label", "range-from-to"]) {
+      const [from, to] = await Promise.all(
+        shown[375].range.map((trigger) =>
+          page
+            .locator(`[data-test="csr-${field}"] button`)
+            .nth(trigger)
+            .boundingBox(),
+        ),
+      );
+      assert.ok(to.y >= from.y + from.height, `${field}: To is below From`);
+      for (const { x, width } of [from, to])
+        assert.ok(x >= 16 && x + width <= 304, `${field}: inside its field`);
+    }
+    assert.equal(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+      320,
+    );
+  }));

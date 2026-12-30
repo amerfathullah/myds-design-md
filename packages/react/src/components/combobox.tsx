@@ -110,6 +110,16 @@ const listOf = (value: string | string[] | undefined) =>
 const plain = (text: string) =>
   text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 
+// A label's text without what isn't its name: what it hides from assistive
+// technology, such as a required field's asterisk, and the trigger it may wrap
+const labelText = (label: HTMLLabelElement) => {
+  const copy = label.cloneNode(true) as HTMLLabelElement;
+  copy
+    .querySelectorAll('[aria-hidden="true"], button')
+    .forEach((node) => node.remove());
+  return copy.textContent?.trim() ?? "";
+};
+
 const field_size = {
   small: "min-h-8 px-2.5 py-1 text-body-sm",
   medium: "min-h-10 px-3 py-1.5 text-body-md",
@@ -205,11 +215,27 @@ const Combobox: ForwardRefExoticComponent<
   const namedByProps =
     rest["aria-label"] !== undefined || labelledBy !== undefined;
   const [hasLabels, setHasLabels] = useState(false);
+  // What the Label says, which names the panel and the list too. It names the
+  // trigger alone, and they would take the trigger's value for its name.
+  const [labelsText, setLabelsText] = useState("");
   // After every render, as a Label can come or go with any of them
-  useBeforePaint(() => setHasLabels(Boolean(trigger.current?.labels?.length)));
+  useBeforePaint(() => {
+    const labels = Array.from(trigger.current?.labels ?? []);
+    setHasLabels(labels.length > 0);
+    setLabelsText(labels.map(labelText).filter(Boolean).join(" "));
+  });
   const labelNames =
     typeof label === "string" && label !== "" && !namedByProps && !hasLabels;
   const triggerLabelledBy = labelNames ? labelId : labelledBy;
+  // The panel's and the list's name. The open panel hides the trigger from
+  // assistive technology, so they take its name, and don't point to it unless
+  // it has none.
+  const popupLabel =
+    labelledBy === undefined ? (rest["aria-label"] ?? labelsText) : "";
+  const popupName =
+    popupLabel !== ""
+      ? { "aria-label": popupLabel }
+      : { "aria-labelledby": triggerLabelledBy ?? id };
 
   const search = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
@@ -491,7 +517,7 @@ const Combobox: ForwardRefExoticComponent<
         ref={contentRef}
         align="start"
         sideOffset={6}
-        aria-labelledby={triggerLabelledBy ?? id}
+        {...popupName}
         className="flex max-h-(--radix-popover-content-available-height) w-80 max-w-[calc(100vw-1rem)] min-w-(--radix-popover-trigger-width) flex-col overflow-hidden rounded-xl p-0"
         onOpenAutoFocus={(event) => {
           event.preventDefault();
@@ -509,7 +535,7 @@ const Combobox: ForwardRefExoticComponent<
           ref={list}
           id={listId}
           role="listbox"
-          aria-labelledby={triggerLabelledBy ?? id}
+          {...popupName}
           aria-multiselectable={multiple || undefined}
           // The arrow keys scroll it, from the search field
           tabIndex={-1}

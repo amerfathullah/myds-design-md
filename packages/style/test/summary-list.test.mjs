@@ -9,8 +9,8 @@
 // its cell's left edge, on the same baseline as its row's first line, and an
 // action's buttons sit side by side, the last ending 12px (`pr-3`) from its
 // cell's right edge. A term's children sit side by side too, and a term that
-// wraps centres its lines, as a `<th>` centres its text by default. In a
-// right-to-left list the term's text still starts at its cell's right edge,
+// wraps starts each line there too, though a `<th>` centres its text by
+// default. In a right-to-left list the term's text still starts at its cell's right edge,
 // inside its padding, and the action's buttons at its left edge. An action
 // made a flex box, as `hidden sm:flex` makes it on wider screens, keeps its
 // buttons against its right edge, as before #208. Each list's
@@ -323,13 +323,12 @@ test("a term's children sit side by side on one line: an icon and its text, two 
     assert.deepEqual(actual, expected);
   }));
 
-test("a term that wraps centres each line in its cell, inside its 12px right padding, as a `<th>` centres its text by default", () =>
+test("a term that wraps starts each line at its cell's left edge, though a `<th>` centres its text by default", () =>
   withPage(async (page) => {
     const [[term]] = await rows(page, "wrapping-term");
-    const centre = (left, right) => Math.round((left + right) / 2);
     assert.deepEqual(
-      term.text.lines.map(({ left, right }) => centre(left, right)),
-      [term, term].map(({ left, right }) => centre(left, right - 12)),
+      term.text.lines.map(({ left }) => left),
+      [term.left, term.left],
     );
   }));
 

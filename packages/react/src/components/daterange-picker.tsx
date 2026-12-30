@@ -273,8 +273,8 @@ const DateRangePicker: FC<DateRangePickerProps> = ({
     <>
       {names.hiddenLabel}
 
-      {/* Mobile */}
-      <div className="text-txt-black-900 flex items-center gap-1.5 lg:hidden">
+      {/* Mobile. The two triggers can be wider than a phone, so they wrap. */}
+      <div className="text-txt-black-900 flex flex-wrap items-center gap-1.5 lg:hidden">
         <Dialog {...openProps("dialog-from")}>
           <DialogTrigger asChild>
             <Button
@@ -377,7 +377,7 @@ const DateRangePicker: FC<DateRangePickerProps> = ({
       </div>
 
       {/* Desktop */}
-      <div className="text-txt-black-900 hidden items-center gap-1.5 lg:flex">
+      <div className="text-txt-black-900 hidden flex-wrap items-center gap-1.5 lg:flex">
         <Popover {...openProps("popover-from")}>
           <PopoverTrigger asChild>
             <Button

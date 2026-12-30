@@ -39,9 +39,28 @@ export const en = {
       "There is no page at this address. It may have been mistyped, or the page may have moved.",
     action: "Go to the home page",
   },
+  login: {
+    title: "Sign in",
+    description: "Enter your email address and password to open the dashboard.",
+    email: {
+      label: "Email address",
+      /** Shown beside the field, when it's empty or isn't an email address */
+      errors: {
+        missing: "Enter your email address",
+        malformed:
+          "Enter an email address in the right format, such as name@example.com",
+      },
+    },
+    password: {
+      label: "Password",
+      errors: { missing: "Enter your password" },
+    },
+    action: "Sign in",
+  },
   dashboard: {
     title: "Dashboard",
     description: "See the applications this service has received, by status.",
+    signOut: "Sign out",
     /** Heads the number of applications of each status */
     totals: "Totals by status",
     /** Heads the table, and names it for screen readers */

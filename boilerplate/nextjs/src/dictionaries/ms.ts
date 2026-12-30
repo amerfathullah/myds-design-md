@@ -37,10 +37,29 @@ export const ms: Dictionary = {
       "Tiada halaman di alamat ini. Alamat itu mungkin tersalah taip, atau halaman itu mungkin telah dipindahkan.",
     action: "Pergi ke laman utama",
   },
+  login: {
+    title: "Log masuk",
+    description:
+      "Masukkan alamat e-mel dan kata laluan anda untuk membuka papan pemuka.",
+    email: {
+      label: "Alamat e-mel",
+      errors: {
+        missing: "Masukkan alamat e-mel anda",
+        malformed:
+          "Masukkan alamat e-mel dalam format yang betul, seperti nama@example.com",
+      },
+    },
+    password: {
+      label: "Kata laluan",
+      errors: { missing: "Masukkan kata laluan anda" },
+    },
+    action: "Log masuk",
+  },
   dashboard: {
     title: "Papan pemuka",
     description:
       "Lihat permohonan yang diterima oleh perkhidmatan ini, mengikut status.",
+    signOut: "Log keluar",
     totals: "Jumlah mengikut status",
     applications: "Permohonan",
     found: "Permohonan ditemui: {matches}. Halaman {page} daripada {pages}.",

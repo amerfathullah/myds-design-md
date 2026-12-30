@@ -14,6 +14,7 @@ export const languages = { en, ms } satisfies Record<Language, Dictionary>;
 const pagesInEachLanguage = Object.entries(languages).flatMap(([lang, text]) =>
   [
     { address: "", status: 200, content: text.home },
+    { address: "/login", status: 200, content: text.login },
     { address: "/dashboard", status: 200, content: text.dashboard },
     { address: "/no-such-page", status: 404, content: text.notFound },
   ].map(({ address, ...page }) => ({

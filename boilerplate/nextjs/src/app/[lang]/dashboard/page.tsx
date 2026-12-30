@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { signOut } from "@/auth";
 import { ApplicationList } from "@/components/application-list";
 import { ApplicationTotals } from "@/components/application-totals";
+import { Button } from "@/components/button";
 import { Callout, CalloutContent, CalloutTitle } from "@/components/callout";
 import {
   getApplications,
@@ -41,11 +43,19 @@ export default async function DashboardPage({
 
   return (
     <div className="page-container flex flex-col gap-8 py-12">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-heading-md text-txt-black-900 font-semibold">
-          {text.title}
-        </h1>
-        <p className="text-body-lg max-w-article">{text.description}</p>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex flex-col gap-2">
+          <h1 className="text-heading-md text-txt-black-900 font-semibold">
+            {text.title}
+          </h1>
+          <p className="text-body-lg max-w-article">{text.description}</p>
+        </div>
+        <form action={signOut}>
+          <input type="hidden" name="lang" value={lang} />
+          <Button type="submit" variant="default-outline" size="medium">
+            {text.signOut}
+          </Button>
+        </form>
       </div>
       <Callout variant="warning">
         <CalloutTitle>{text.notice.title}</CalloutTitle>

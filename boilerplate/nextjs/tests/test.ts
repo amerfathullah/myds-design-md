@@ -24,8 +24,15 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
 
       await use();
 
-      // An error can come after the test's own checks have passed
-      if (!page.isClosed()) await page.waitForLoadState("networkidle");
+      // An error can come after the test's own checks have passed. The network
+      // may never be idle: Next.js leaves some of what it loads ahead unread,
+      // as on the dashboard after signing in, and that counts as still loading.
+      if (!page.isClosed())
+        await page
+          .waitForLoadState("networkidle", { timeout: 3000 })
+          .catch((error: Error) => {
+            if (error.name !== "TimeoutError") throw error;
+          });
       base.expect(errors, "errors the page logged").toEqual([]);
     },
     { auto: true },

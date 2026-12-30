@@ -1,6 +1,6 @@
 // The Next.js guide offers the boilerplate before the steps to set MYDS up by
-// hand (#641). So this holds the command it gives, in each language, to the one
-// in the boilerplate's own README, and to a folder that this repository holds.
+// hand (#641). So this holds the command it gives, in each language, and the
+// one in each README, to the boilerplate's folder in this repository.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
@@ -8,10 +8,11 @@ import { test } from "node:test";
 import { contentDir } from "./docs-pages.mjs";
 
 const root = new URL("../../../", import.meta.url);
-const folders = "https://github.com/amerfathullah/myds-design-md/tree/main/";
+const folder = "boilerplate/nextjs";
+const boilerplateUrl = `https://github.com/amerfathullah/myds-design-md/tree/main/${folder}`;
 
-// Where each command that creates a project from an example is in `source`, and
-// the address of its example
+// Each command in `source` that creates a project from an example: where it is,
+// and the example's address
 const createCommands = (source) =>
   [
     ...source.matchAll(
@@ -19,15 +20,20 @@ const createCommands = (source) =>
     ),
   ].map(({ index, 1: example }) => ({ index, example }));
 
-const [{ example }] = createCommands(
-  fs.readFileSync(new URL("boilerplate/nextjs/README.md", root), "utf8"),
-);
-
-test("the boilerplate's command points to a project in this repository", () => {
-  assert.ok(example.startsWith(folders), example);
-  const folder = example.slice(folders.length);
-  assert.ok(fs.existsSync(new URL(`${folder}/package.json`, root)), folder);
+test("the boilerplate's folder holds a project", () => {
+  assert.ok(fs.existsSync(new URL(`${folder}/package.json`, root)));
 });
+
+for (const file of ["README.md", `${folder}/README.md`])
+  test(`${file} gives the command that creates a project from the boilerplate`, () => {
+    const commands = createCommands(
+      fs.readFileSync(new URL(file, root), "utf8"),
+    );
+    assert.deepEqual(
+      commands.map(({ example }) => example),
+      [boilerplateUrl],
+    );
+  });
 
 for (const file of ["nextjs.mdx", "nextjs.ms.mdx"])
   test(`${file} gives the boilerplate's command before the manual steps`, () => {
@@ -38,7 +44,7 @@ for (const file of ["nextjs.mdx", "nextjs.ms.mdx"])
     const commands = createCommands(source);
     assert.deepEqual(
       commands.map(({ example }) => example),
-      [example],
+      [boilerplateUrl],
     );
     assert.ok(commands[0].index < source.indexOf("<Steps>"));
   });

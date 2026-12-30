@@ -96,9 +96,30 @@ pnpm install
 
 A test of something React 18 doesn't do is skipped there, and says why.
 
-### Frontend templates
+### Boilerplate and templates
 
-[`template/fe-template-a`](./template/fe-template-a), [`-b`](./template/fe-template-b) and [`-c`](./template/fe-template-c) are standalone React + Vite starters. They aren't part of the pnpm workspace and use npm, so run them from their own folder:
+To start an app of your own, pick one of these. Each is a standalone npm project that uses the published MYDS packages, outside the pnpm workspace.
+
+|                | [Boilerplate](./boilerplate/nextjs)                                                     | Templates [A](./template/fe-template-a), [B](./template/fe-template-b) and [C](./template/fe-template-c) |
+| -------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Stack          | Next.js                                                                                 | React + Vite                                                                                             |
+| Pages          | Example landing, login and dashboard pages, in English and Malay, and in light and dark | No page design                                                                                           |
+| Tests          | Browser tests, accessibility included                                                   | None                                                                                                     |
+| Choose it when | You want a working site to turn into your service                                       | You want MYDS set up, and to design the pages yourself                                                   |
+
+#### Next.js boilerplate
+
+Create a project from it with Node.js 22.19 or later:
+
+```sh
+npx create-next-app@latest my-service --example https://github.com/amerfathullah/myds-design-md/tree/main/boilerplate/nextjs
+```
+
+It's for official government services only, as every page has the Masthead. [Its README](./boilerplate/nextjs/README.md) says how to run it, what to replace and what to check before you launch.
+
+#### React + Vite templates
+
+Run these from their own folder:
 
 ```sh
 cd template/fe-template-a

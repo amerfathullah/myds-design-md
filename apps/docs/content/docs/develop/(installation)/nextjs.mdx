@@ -7,7 +7,25 @@ import { Tab, Tabs } from "fumadocs-ui/components/tabs";
 import { Step, Steps } from "fumadocs-ui/components/steps";
 import { InfoIcon } from "@amerfathullah/myds-react/icon";
 
+### Start from the boilerplate
+
+If you're starting a new service, you may not need the steps below. The [MYDS boilerplate for Next.js](https://github.com/amerfathullah/myds-design-md/tree/main/boilerplate/nextjs) is a Next.js app that already has MYDS set up, with a landing page, a login page and a dashboard. It comes in English and Malay and in light and dark, with tests that check each page's accessibility.
+
+Create a project from it with Node.js 22.19 or later:
+
+```sh title="terminal"
+npx create-next-app@latest project-name --example https://github.com/amerfathullah/myds-design-md/tree/main/boilerplate/nextjs
+cd project-name
+npm run dev
+```
+
+Sign-in and the dashboard's data are placeholders. The project's README says how to replace them, and what to check before you launch.
+
+The boilerplate is for official government services only: every page has the Masthead, which shows the Malaysia flag. [National marks](/docs/design/national-marks) says who may show it.
+
 ### Steps to install
+
+To add MYDS to an app you already have, or to set it up by hand, follow these steps instead.
 
 <Steps>
   <Step>

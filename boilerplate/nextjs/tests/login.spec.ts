@@ -1,5 +1,5 @@
 import { controls, fillIn, madeUpPassword } from "./login-form";
-import { open } from "./open";
+import { open, waitForScripts } from "./open";
 import { languages } from "./pages";
 import { expect, test } from "./test";
 
@@ -146,6 +146,32 @@ for (const [lang, text] of Object.entries(languages)) {
       answer.resolve();
       await expect(announcement).toHaveText(emailText.errors.missing);
       await expect(email).toBeFocused();
+    });
+
+    test("announces nothing on a page that arrives with errors", async ({
+      page,
+    }) => {
+      const { promise: arrived, resolve: letScriptsRun } =
+        Promise.withResolvers<void>();
+      await page.route(/\.js(\?|$)/, async (route) => {
+        await arrived;
+        await route.continue();
+      });
+
+      // Sent before the scripts load, so the browser posts the form itself
+      await page.goto(entry.path, { waitUntil: "commit" });
+      const { email, submit, announcement } = controls(page, text);
+      await submit.click({ noWaitAfter: true });
+      await expect(email).toHaveAttribute("aria-invalid", "true");
+      await expect(email).toBeFocused();
+
+      letScriptsRun();
+      await waitForScripts(page, text);
+      await expect(announcement).toBeEmpty();
+      await expect(email).toBeFocused();
+
+      await email.press("Enter");
+      await expect(announcement).toHaveText(emailText.errors.missing);
     });
 
     test("leads to the dashboard once it's filled in", async ({ page }) => {

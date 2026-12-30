@@ -8,7 +8,7 @@ export function controls(page: Page, { login }: Dictionary) {
     email: main.getByLabel(login.email.label, { exact: true }),
     password: main.getByLabel(login.password.label, { exact: true }),
     submit: main.getByRole("button", { name: login.action }),
-    /** What a screen reader says at once. Empty until there's an error to say. */
+    /** The error, when focus is on its field already. Empty otherwise. */
     announcement: main.getByRole("alert"),
   };
 }

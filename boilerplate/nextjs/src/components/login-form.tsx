@@ -42,13 +42,13 @@ export function LoginForm({ lang, text }: LoginFormProps) {
   // announced instead. On a page that arrives with errors, the browser has
   // already moved, because of `autoFocus`.
   const [initialResult] = useState(result);
-  const [announced, setAnnounced] = useState<SignInResult>();
+  const [announcedResult, setAnnouncedResult] = useState<SignInResult>();
   useEffect(() => {
     if (result === initialResult) return;
     const field = form.current?.querySelector<HTMLElement>(
       "[aria-invalid=true]",
     );
-    if (field && field === document.activeElement) setAnnounced(result);
+    if (field && field === document.activeElement) setAnnouncedResult(result);
     else field?.focus();
   }, [result, initialResult]);
 
@@ -91,7 +91,9 @@ export function LoginForm({ lang, text }: LoginFormProps) {
       {/* Always here, as an alert that arrives with its text may go unheard.
           Emptied while sending, so that the same error again is a change. */}
       <p role="alert" className="sr-only">
-        {!isSending && announced === result && (emailError ?? passwordError)}
+        {!isSending &&
+          announcedResult === result &&
+          (emailError ?? passwordError)}
       </p>
     </form>
   );

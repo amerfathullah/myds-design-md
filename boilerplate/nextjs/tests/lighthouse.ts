@@ -6,7 +6,8 @@ type FailedElements = { items?: { node?: { snippet?: string } }[] };
 /**
  * Lighthouse's accessibility score for `url`, out of 100, and what lost it
  * points. Lighthouse opens the page in the browser at `port`, on its mobile
- * setting, which is its default.
+ * setting, which is its default. `picture` is an image of the page it scored,
+ * as a data URL.
  */
 export async function scoreAccessibility(url: string, port: number) {
   const result = await lighthouse(url, {
@@ -14,12 +15,16 @@ export async function scoreAccessibility(url: string, port: number) {
     onlyCategories: ["accessibility"],
     // Scores the not-found page too, which it otherwise refuses to
     ignoreStatusCode: true,
+    // Leaves the site's saved data alone, which holds the theme to score in
+    disableStorageReset: true,
     logLevel: "error",
   });
   if (!result) throw new Error(`Lighthouse gave no result for ${url}`);
 
-  const { audits, categories, runtimeError } = result.lhr;
+  const { audits, categories, fullPageScreenshot, runtimeError } = result.lhr;
   if (runtimeError) throw new Error(`Lighthouse: ${runtimeError.message}`);
+  if (!fullPageScreenshot)
+    throw new Error(`Lighthouse took no picture of ${url}`);
 
   const { score, auditRefs } = categories.accessibility;
   const failures = auditRefs
@@ -36,5 +41,9 @@ export async function scoreAccessibility(url: string, port: number) {
       const elements = items.map(({ node }) => node?.snippet);
       return [`${id}: ${title}`, ...elements].join("\n  ");
     });
-  return { score: Math.round((score ?? 0) * 100), failures };
+  return {
+    score: Math.round((score ?? 0) * 100),
+    failures,
+    picture: fullPageScreenshot.screenshot.data,
+  };
 }

@@ -1,22 +1,17 @@
-import type { Page } from "@playwright/test";
 import { scoreAccessibility } from "./lighthouse";
-import { pages } from "./pages";
+import { open } from "./open";
+import { languages, pages } from "./pages";
 import { expect, test } from "./test";
-
-/** Opens a page, finds its Masthead and waits until its scripts have run. */
-async function open(
-  page: Page,
-  { path, text, status }: (typeof pages)[number],
-) {
-  const response = await page.goto(path);
-  expect(response?.status(), "the status it returns").toBe(status);
-  // The Masthead becomes a region, named by its title, only then
-  const masthead = page.getByRole("region", { name: text.masthead.title });
-  await expect(masthead).toBeVisible();
-}
+import {
+  chooseTheme,
+  chooseThemeInBrowser,
+  themePictured,
+  openAndRecordThemes,
+} from "./themes";
 
 for (const entry of pages) {
   const { path, lang, text, content } = entry;
+  const otherLanguage = (lang === "en" ? languages.ms : languages.en).language;
 
   test.describe(path, () => {
     test("has the page frame around its content", async ({ page }) => {
@@ -57,6 +52,15 @@ for (const entry of pages) {
       await expect(page.getByRole("main")).toBeFocused();
     });
 
+    test("is dark from the first paint once dark is chosen", async ({
+      page,
+    }) => {
+      await open(page, entry);
+      await chooseTheme(page, text, "dark");
+
+      expect(await openAndRecordThemes(page, entry)).toEqual(["dark"]);
+    });
+
     for (const width of [320, 375]) {
       test(`fits a ${width}px screen`, async ({ page }) => {
         await page.setViewportSize({ width, height: 700 });
@@ -69,6 +73,20 @@ for (const entry of pages) {
         expect(scrolledBy, "pixels it scrolls sideways").toBe(0);
       });
 
+      test(`shows its name clear of the controls at ${width}px`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 700 });
+        await open(page, entry);
+
+        const banner = page.getByRole("banner");
+        const name = await banner.getByText(text.site.name).boundingBox();
+        const control = await banner
+          .getByRole("link", { name: otherLanguage.name })
+          .boundingBox();
+        expect(name!.x + name!.width).toBeLessThanOrEqual(control!.x);
+      });
+
       test(`has a working menu on a ${width}px screen`, async ({ page }) => {
         await page.setViewportSize({ width, height: 700 });
         await open(page, entry);
@@ -76,6 +94,7 @@ for (const entry of pages) {
         const toggle = page.getByRole("button", { name: text.navbar.menu });
         const menu = page.getByRole("dialog", { name: text.navbar.menu });
         const links = menu.getByRole("link");
+        await expect(toggle).toBeInViewport({ ratio: 1 });
         await toggle.click();
         await expect(links.first()).toBeFocused();
         await page.keyboard.press("Escape");
@@ -89,20 +108,34 @@ for (const entry of pages) {
       });
     }
 
-    test("scores 100 for accessibility in Lighthouse", async ({
-      page,
-      baseURL,
-      debuggingPort,
-    }) => {
-      // Lighthouse opens a tab of its own
-      await page.close();
-      const { score, failures } = await scoreAccessibility(
-        new URL(path, baseURL).href,
+    for (const theme of ["light", "dark"] as const) {
+      test(`scores 100 for accessibility in Lighthouse, in ${theme}`, async ({
+        page,
+        browser,
+        baseURL,
         debuggingPort,
-      );
+      }) => {
+        // Lighthouse opens a tab of its own
+        await page.close();
+        const url = new URL(path, baseURL).href;
+        await chooseThemeInBrowser(
+          debuggingPort,
+          { ...entry, path: url },
+          theme,
+        );
 
-      expect(failures, "audits that failed").toEqual([]);
-      expect(score).toBe(100);
-    });
+        const { score, failures, picture } = await scoreAccessibility(
+          url,
+          debuggingPort,
+        );
+
+        expect(
+          await themePictured(await browser.newPage(), picture),
+          "the theme of the page it scored",
+        ).toBe(theme);
+        expect(failures, "audits that failed").toEqual([]);
+        expect(score).toBe(100);
+      });
+    }
   });
 }

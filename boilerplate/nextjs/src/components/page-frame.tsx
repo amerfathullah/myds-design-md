@@ -12,7 +12,8 @@ type PageFrameProps = { lang: string; children: ReactNode };
  * Masthead, Navbar, the content in the page's one `<main>`, and Footer.
  */
 export function PageFrame({ lang, children }: PageFrameProps) {
-  const { site, skipLink, masthead, navbar, footer } = getDictionary(lang);
+  const { site, skipLink, masthead, navbar, theme, footer } =
+    getDictionary(lang);
   const home = `/${lang}`;
   const links = [
     { href: home, label: navbar.home },
@@ -32,7 +33,7 @@ export function PageFrame({ lang, children }: PageFrameProps) {
         homeHref={home}
         items={links}
         languages={otherLanguages}
-        names={{ navigation: navbar.navigation, menu: navbar.menu }}
+        names={{ navigation: navbar.navigation, menu: navbar.menu, theme }}
       />
       {/* Takes focus from the skip link, and isn't a Tab stop */}
       <main id="main" tabIndex={-1} className="grow">

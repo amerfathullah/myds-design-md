@@ -26,6 +26,7 @@ export const ms: Dictionary = {
     home: "Laman utama",
     included: "Apa yang disertakan",
   },
+  theme: { light: "Tema: terang", dark: "Tema: gelap" },
   footer: {
     links: "Pautan pantas",
     copyright: "Hak Cipta Terpelihara",

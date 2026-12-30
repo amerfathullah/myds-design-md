@@ -27,6 +27,8 @@ export const en = {
     home: "Home",
     included: "What's included",
   },
+  /** Names the theme switch for screen readers, by the theme the page is in */
+  theme: { light: "Theme: light", dark: "Theme: dark" },
   footer: {
     links: "Quick links",
     copyright: "All rights reserved",

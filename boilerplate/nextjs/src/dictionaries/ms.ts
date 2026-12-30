@@ -4,7 +4,7 @@ import type { Dictionary } from ".";
 export const ms: Dictionary = {
   language: { name: "Bahasa Melayu", code: "BM" },
   site: {
-    name: "Nama perkhidmatan",
+    name: "Permit Contoh",
     agency: "Nama agensi",
   },
   skipLink: "Langkau ke kandungan utama",
@@ -24,7 +24,6 @@ export const ms: Dictionary = {
     navigation: "Utama",
     menu: "Menu",
     home: "Laman utama",
-    included: "Apa yang disertakan",
   },
   theme: { light: "Tema: terang", dark: "Tema: gelap" },
   footer: {
@@ -92,23 +91,39 @@ export const ms: Dictionary = {
     },
   },
   home: {
-    title: "Perkhidmatan kerajaan baharu anda bermula di sini",
-    description:
-      "Halaman ini mengisi tempat halaman anda sendiri. Tukar teksnya, kemudian bina perkhidmatan anda di sekelilingnya.",
-    action: "Lihat apa yang disertakan",
-    included: {
-      title: "Apa yang disertakan",
-      frame: {
-        title: "Bingkai halaman",
-        text: "Setiap halaman bermula dengan pautan langkau, Masthead dan Navbar, dan berakhir dengan Footer.",
+    hero: {
+      description:
+        "Mohon permit dalam talian, dan ikuti permohonan anda sehingga ia diputuskan.",
+      action: "Mulakan permohonan anda",
+    },
+    highlights: {
+      title: "Apa yang boleh anda lakukan",
+      apply: {
+        title: "Mohon pada bila-bila masa",
+        text: "Hantar permohonan anda dalam talian, siang atau malam, tanpa perlu ke pejabat.",
       },
-      text: {
-        title: "Teks di satu tempat",
-        text: "Semua perkataan di laman ini datang daripada satu kamus bagi setiap bahasa, dan alamat menentukan bahasa sesuatu halaman.",
+      follow: {
+        title: "Ikuti permohonan anda",
+        text: "Lihat sama ada ia baharu, dalam semakan atau telah diputuskan.",
       },
-      tests: {
-        title: "Ujian yang disertakan",
-        text: "Satu arahan menyemak kebolehcapaian, penggunaan papan kekunci dan skrin kecil pada setiap halaman.",
+      language: {
+        title: "Guna bahasa anda",
+        text: "Tukar antara bahasa Inggeris dan bahasa Melayu di mana-mana halaman.",
+      },
+    },
+    howItWorks: {
+      title: "Cara memohon",
+      signIn: {
+        title: "Log masuk",
+        text: "Gunakan alamat e-mel dan kata laluan anda.",
+      },
+      send: {
+        title: "Hantar permohonan anda",
+        text: "Jawab soalan tentang permit anda, semak jawapan anda dan hantarkannya.",
+      },
+      decision: {
+        title: "Dapatkan keputusan",
+        text: "Pegawai akan menyemak permohonan anda. Log masuk semula untuk melihat keputusannya.",
       },
     },
   },

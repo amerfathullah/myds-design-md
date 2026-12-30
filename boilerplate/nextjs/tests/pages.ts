@@ -6,6 +6,16 @@ import { fallbackLanguage } from "@/site-settings";
 /** Every language the site has. One left out is a type error. */
 export const languages = { en, ms } satisfies Record<Language, Dictionary>;
 
+type Content = { title: string; description: string };
+
+/** A page's title in the browser's tab. */
+export function documentTitle(content: Content, { site }: Dictionary) {
+  // The landing page's heading is the site's name, which needn't come twice
+  return content.title === site.name
+    ? site.name
+    : `${content.title} | ${site.name}`;
+}
+
 /**
  * The pages the site has in every language. To check another page, add its
  * address after the language, and the part of the dictionary that holds its
@@ -13,7 +23,14 @@ export const languages = { en, ms } satisfies Record<Language, Dictionary>;
  */
 const pagesInEachLanguage = Object.entries(languages).flatMap(([lang, text]) =>
   [
-    { address: "", status: 200, content: text.home },
+    {
+      address: "",
+      status: 200,
+      content: {
+        title: text.site.name,
+        description: text.home.hero.description,
+      },
+    },
     { address: "/login", status: 200, content: text.login },
     { address: "/dashboard", status: 200, content: text.dashboard },
     { address: "/no-such-page", status: 404, content: text.notFound },

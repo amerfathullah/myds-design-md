@@ -247,7 +247,11 @@ for (const [lang, text] of Object.entries(languages)) {
 
       await links.last().click();
       await expect(page).toHaveURL(`/${lang}`);
-      await expect(links).toHaveText([text.navbar.home, text.navbar.included]);
+      await expect(links).toHaveText([
+        text.navbar.home,
+        text.home.howItWorks.title,
+        text.login.title,
+      ]);
     });
   });
 }

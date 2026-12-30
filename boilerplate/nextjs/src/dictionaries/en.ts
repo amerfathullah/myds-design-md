@@ -3,7 +3,7 @@ export const en = {
   /** This language's own name, and the short form shown on phones */
   language: { name: "English", code: "EN" },
   site: {
-    name: "Service name",
+    name: "Sample Permits",
     agency: "Agency name",
   },
   skipLink: "Skip to main content",
@@ -25,7 +25,6 @@ export const en = {
     /** Names the button that opens the mobile menu, and the menu */
     menu: "Menu",
     home: "Home",
-    included: "What's included",
   },
   /** Names the theme switch for screen readers, by the theme the page is in */
   theme: { light: "Theme: light", dark: "Theme: dark" },
@@ -97,24 +96,42 @@ export const en = {
       status: "Status",
     },
   },
+  /** The landing page, by section */
   home: {
-    title: "Your new government service starts here",
-    description:
-      "This page stands in for your own. Change its text, then build your service around it.",
-    action: "See what's included",
-    included: {
-      title: "What's included",
-      frame: {
-        title: "The page frame",
-        text: "Every page opens with a skip link, the Masthead and the Navbar, and closes with the Footer.",
+    hero: {
+      description:
+        "Apply for a permit online, and follow your application until it is decided.",
+      /** The main action, which leads to the login page */
+      action: "Start your application",
+    },
+    highlights: {
+      title: "What you can do",
+      apply: {
+        title: "Apply at any time",
+        text: "Send your application online, day or night, without visiting an office.",
       },
-      text: {
-        title: "Text in one place",
-        text: "All the words on the site come from one dictionary per language, and the address says which language a page is in.",
+      follow: {
+        title: "Follow your application",
+        text: "See whether it is new, in review or decided.",
       },
-      tests: {
-        title: "Tests that ship with it",
-        text: "One command checks every page for accessibility, keyboard use and small screens.",
+      language: {
+        title: "Use your language",
+        text: "Switch between English and Malay on any page.",
+      },
+    },
+    howItWorks: {
+      title: "How it works",
+      signIn: {
+        title: "Sign in",
+        text: "Use your email address and password.",
+      },
+      send: {
+        title: "Send your application",
+        text: "Answer the questions about your permit, check your answers and send them.",
+      },
+      decision: {
+        title: "Get a decision",
+        text: "An officer reviews your application. Sign in again to see the decision.",
       },
     },
   },

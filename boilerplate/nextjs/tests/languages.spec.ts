@@ -65,15 +65,15 @@ test.describe("the language control", () => {
       await expect(toMalay).toBeInViewport({ ratio: 1 });
       await toMalay.click();
       await expect(page).toHaveURL("/ms?status=new&page=2");
-      await expect(heading).toHaveText(ms.home.title);
+      await expect(heading).toHaveText(ms.site.name);
       await expect(page.locator("html")).toHaveAttribute("lang", "ms");
-      await expect(page).toHaveTitle(`${ms.home.title} | ${ms.site.name}`);
+      await expect(page).toHaveTitle(ms.site.name);
 
       const toEnglish = page.getByRole("link", { name: "English" });
       await expect(toEnglish).toBeInViewport({ ratio: 1 });
       await toEnglish.click();
       await expect(page).toHaveURL("/en?status=new&page=2");
-      await expect(heading).toHaveText(en.home.title);
+      await expect(heading).toHaveText(en.site.name);
       await expect(page.locator("html")).toHaveAttribute("lang", "en");
     });
   }
@@ -88,11 +88,14 @@ test.describe("the language control", () => {
   test("keeps the place in the page that the address names", async ({
     page,
   }) => {
-    await page.goto("/en?page=2#included");
+    await page.goto("/en?page=2#how-it-works");
     await page.getByRole("link", { name: "Bahasa Melayu" }).click();
-    await expect(page).toHaveURL("/ms?page=2#included");
+    await expect(page).toHaveURL("/ms?page=2#how-it-works");
     await expect(
-      page.getByRole("heading", { name: ms.home.included.title, exact: true }),
+      page.getByRole("heading", {
+        name: ms.home.howItWorks.title,
+        exact: true,
+      }),
     ).toBeInViewport();
   });
 
@@ -124,7 +127,7 @@ for (const [lang, text] of Object.entries(languages)) {
       .click();
     await expect(page).toHaveURL(`/${lang}`);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      text.home.title,
+      text.site.name,
     );
   });
 }

@@ -1423,10 +1423,6 @@ export const RadioRefs = () => {
           E-mel
         </RadioLabel>
         <RadioHintText ref={hint}>Kami akan menghantar e-mel.</RadioHintText>
-        {/* @ts-expect-error 3.0.0 removed `htmlFor`, which did nothing */}
-        <RadioHintText htmlFor="email">Percuma.</RadioHintText>
-        {/* @ts-expect-error 3.0.0 removed `form`, which did nothing */}
-        <RadioHintText form="borang">Percuma.</RadioHintText>
       </RadioItem>
       <RadioItem ref={(node: HTMLDivElement | null) => void node}>
         {/* @ts-expect-error The label's ref is its `<label>`, not a `<table>` */}
@@ -1683,10 +1679,10 @@ export const ToastUrgency = () => {
 };
 
 // RadioHintText renders a `<div>` that describes the RadioButton in its
-// RadioItem (#173). It takes a `<div>`'s attributes, an `id` among them, and
-// `htmlFor` and `form` still compile, deprecated and ignored. Code written for
-// the `<label>` it used to render still compiles: a ref typed for a
-// `<label>`, and an event handler typed for one.
+// RadioItem (#173). It takes a `<div>`'s attributes, an `id` among them, but
+// not a `<label>`'s `htmlFor` or `form`, which 3.0.0 removed. Other code
+// written for the `<label>` it used to render still compiles: a ref typed for
+// a `<label>`, and an event handler typed for one.
 export const RadioHint = () => {
   const label = useRef<HTMLLabelElement>(null);
   const element = useRef<HTMLElement>(null);
@@ -1697,9 +1693,11 @@ export const RadioHint = () => {
         <RadioButton value="email" id="email" aria-describedby="email-error" />
         <div className="grid">
           <RadioLabel htmlFor="email">E-mel</RadioLabel>
-          <RadioHintText htmlFor="email" form="notifications">
-            Kami akan menghantar e-mel.
-          </RadioHintText>
+          <RadioHintText>Kami akan menghantar e-mel.</RadioHintText>
+          {/* @ts-expect-error 3.0.0 removed `htmlFor`, which did nothing */}
+          <RadioHintText htmlFor="email">Tidak.</RadioHintText>
+          {/* @ts-expect-error 3.0.0 removed `form`, which did nothing */}
+          <RadioHintText form="notifications">Tidak.</RadioHintText>
           <RadioHintText
             ref={element}
             id="email-hint"

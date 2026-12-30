@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
     // root. Naming it makes the project build the same wherever it is.
     root: import.meta.dirname,
   },
+  // `next dev` would print what the login form sends to the terminal
+  logging: { serverFunctions: false },
 };
 
 export default nextConfig;

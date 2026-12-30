@@ -23,17 +23,23 @@ const untouched: SignInResult = { email: "", errors: {} };
  * browser then posts the form itself, and gets the page back with the errors.
  */
 export function LoginForm({ lang, text }: LoginFormProps) {
-  const [result, send] = useActionState(signIn, untouched);
+  const [result, send] = useActionState(
+    signIn,
+    untouched,
+    // Where a browser without scripts posts the form. Without it, an address
+    // that ends in `#main`, from the skip link, keeps focus from the errors.
+    `/${lang}/login`,
+  );
   const { email, errors } = result;
   const form = useRef<HTMLFormElement>(null);
 
   // Moves to the first field with an error. On a page that arrives with
   // errors, the browser already has, because of `autoFocus`.
-  const [arrivedWith] = useState(result);
+  const [initialResult] = useState(result);
   useEffect(() => {
-    if (result === arrivedWith) return;
+    if (result === initialResult) return;
     form.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
-  }, [result, arrivedWith]);
+  }, [result, initialResult]);
 
   return (
     <form
@@ -88,7 +94,7 @@ type FieldProps = Omit<ComponentProps<typeof Input>, "id" | "size"> & {
 function Field({ name, label, error, isFirstError, ...props }: FieldProps) {
   const errorId = `${name}-error`;
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-2">
       <Label htmlFor={name}>{label}</Label>
       <Input
         id={name}

@@ -151,6 +151,21 @@ for (const [lang, text] of Object.entries(languages)) {
         await expect(password).toBeFocused();
       });
 
+      test("moves to the first error after the skip link too", async ({
+        page,
+      }) => {
+        await page.goto(entry.path);
+        await page.keyboard.press("Tab");
+        // Leaves `#main` in the address, which would take the focus instead
+        await page.keyboard.press("Enter");
+        await expect(page).toHaveURL(`${entry.path}#main`);
+
+        const { email, submit } = controls(page, text);
+        await submit.click();
+        await expect(email).toHaveAttribute("aria-invalid", "true");
+        await expect(email).toBeFocused();
+      });
+
       test("leads to the dashboard, and signs out", async ({ page }) => {
         await page.goto(entry.path);
         await fillIn(page, text);

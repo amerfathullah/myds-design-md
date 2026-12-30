@@ -30,7 +30,9 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
       if (!page.isClosed())
         await page
           .waitForLoadState("networkidle", { timeout: 3000 })
-          .catch(() => {});
+          .catch((error: Error) => {
+            if (error.name !== "TimeoutError") throw error;
+          });
       base.expect(errors, "errors the page logged").toEqual([]);
     },
     { auto: true },

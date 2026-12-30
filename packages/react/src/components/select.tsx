@@ -594,7 +594,7 @@ const SelectGroupTitle = React.forwardRef<
     <SelectPrimitive.Label
       ref={ref}
       className={clx(
-        "text-body-xs px-2.5 py-1.5 font-semibold text-gray-400",
+        "text-body-xs text-txt-black-500 px-2.5 py-1.5 font-semibold",
         className,
       )}
       {...props}

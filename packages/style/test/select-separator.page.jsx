@@ -1,7 +1,8 @@
-// The page select-separator.test.mjs renders in Chromium: a Select open from
-// its first render, whose list holds two titled groups with a SelectSeparator
-// between them, then a SelectFooter. The test bundles this file with esbuild.
-// `data-test` names the list's panel, the separator and the footer.
+// The page select-separator.test.mjs and select-group-title.test.mjs render in
+// Chromium: a Select open from its first render, whose list holds two titled
+// groups with a SelectSeparator between them, then a SelectFooter. The tests
+// bundle this file with esbuild. `data-test` names the list's panel, the first
+// group's title, the separator and the footer.
 import { createRoot } from "react-dom/client";
 
 import {
@@ -24,7 +25,7 @@ function Page() {
       </SelectTrigger>
       <SelectContent data-test="panel">
         <SelectGroup>
-          <SelectGroupTitle>Fruits</SelectGroupTitle>
+          <SelectGroupTitle data-test="title">Fruits</SelectGroupTitle>
           <SelectItem value="apple">Apple</SelectItem>
           <SelectItem value="banana">Banana</SelectItem>
         </SelectGroup>

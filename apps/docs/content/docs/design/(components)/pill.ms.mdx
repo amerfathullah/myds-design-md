@@ -3,11 +3,24 @@ title: Pill
 description: Mewakili tag atau kategori dalam medan teks. Pil boleh mengandungi teks dan mungkin termasuk butang "x" untuk memudahkan penyingkiran.
 ---
 
+## Anatomi
+
+1. **Label**: Perkara yang diwakili oleh pil, seperti pilihan yang telah dibuat.
+2. **Butang buang** (pilihan): "x" selepas label yang mengeluarkan pil itu.
+
 ## Saiz
 
 ![pills-size.png](/design/pills-size.png)
 
 Sifat saiz membantu memastikan pil diukur dengan tepat dan konsisten secara visual dengan elemen UI lain.
+
+| Saiz   | Teks                | Kiri dan kanan | Atas dan bawah |
+| ------ | ------------------- | -------------- | -------------- |
+| Small  | `body-xs`, Medium   | 6px            | 2px            |
+| Medium | `body-sm`, Medium   | 8px            | 4px            |
+| Large  | `body-md`, Medium   | 10px           | 4px            |
+
+Gunakan saiz medium secara lalai. "x" berukuran 16px dalam setiap saiz.
 
 ## Dilumpuh
 
@@ -20,3 +33,30 @@ Apabila pil dalam keadaan lumpuh, sembunyikan ikon "x" atau ikon penyingkiran un
 ![pills-trailing-icon.png](/design/pills-trailing-icon.png)
 
 1. Butang pilihan dalam pil yang membolehkan pengguna mengeluarkan pil dari medan teks.
+
+Apabila pil dikeluarkan, fokus papan kekunci beralih ke kawalan seterusnya, seperti butang pil yang berikutnya, atau ke kawalan terakhir sebelumnya jika tiada.
+
+## Warna
+
+| Bahagian     | Lalai             | Dilumpuhkan             |
+| ------------ | ----------------- | ----------------------- |
+| Latar        | `bg-dialog`       | `bg-white-disabled`     |
+| Sempadan     | `otl-gray-300`    | `otl-gray-200`          |
+| Teks         | `txt-black-700`   | `txt-black-disabled`    |
+| "x"          | `txt-black-500`   | Disembunyikan           |
+
+Penjurunya `radius-s`, dan bayangnya `shadow-button`.
+
+## Pil atau tag
+
+- **Pil**: sesuatu yang dipilih atau ditaip oleh pengguna, dan boleh dikeluarkannya.
+- **[Tag](/docs/design/tag)**: status atau kategori yang ditetapkan oleh perkhidmatan, seperti "Diluluskan".
+
+## Lakukan
+
+- Berikan setiap butang buang nama yang menyatakan pil yang akan dikeluarkannya, seperti "Buang Johor". Pil sering terletak bersebelahan, dan tanpa nama itu pembaca skrin menyebut nama yang sama bagi setiap satu.
+- Tulis nama itu dalam bahasa halaman.
+
+## Jangan
+
+- Jangan paparkan butang buang pada pil yang tidak boleh dikeluarkan oleh pengguna.

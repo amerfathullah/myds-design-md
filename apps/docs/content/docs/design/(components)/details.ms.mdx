@@ -3,6 +3,8 @@ title: Butiran
 description: Memberikan maklumat tambahan atau penjelasan yang boleh didedahkan oleh pengguna dengan mengembangkan bahagian tersebut. Ia digunakan dalam borang, modals, halaman, atau artikel untuk memaparkan lebih banyak butiran tanpa mengganggu antara muka.
 ---
 
+## Anatomi
+
 ![details-anatomy.png](/design/details-anatomy.png)
 
 1. Teks Tajuk.
@@ -18,6 +20,34 @@ description: Memberikan maklumat tambahan atau penjelasan yang boleh didedahkan 
 2. **Keadaan Hover**: Gariskan teks tajuk apabila tetikus berada di atasnya untuk menunjukkan interaktiviti.
 3. **Keadaan Tertutup (Default)**: Menyembunyikan teks badan (Kebolehlihatan: 0%).
 4. **Keadaan Terbuka**: Klik pada kawasan tajuk untuk membuka dan memaparkan teks badan dalam butiran.
+
+Apabila menerima fokus papan kekunci, tajuk mempunyai cincin `fr-primary`. Enter atau Space membuka dan menutupnya.
+
+## Warna dan teks
+
+| Bahagian           | Teks              | Token           |
+| ------------------ | ----------------- | --------------- |
+| Tajuk, chevron     | `body-md`, Medium | `txt-primary`   |
+| Badan              | `body-md`, Medium | `txt-black-700` |
+| Palang di sisinya  | 4px lebar         | `otl-gray-300`  |
+
+## Pergerakan
+
+Chevron berpusing 90° dengan `easeoutback.medium` (400ms, lihat [Pergerakan](/docs/design/motion#token-pergerakan)). Bagi pengguna yang meminta kurang gerakan pada peranti mereka, ia berpusing serta-merta.
+
+## Butiran atau akordion
+
+- **Butiran**: satu penjelasan ringkas di sebelah perkara yang diterangkannya, seperti "Apakah nombor MyKad?" di bawah medan.
+- **[Akordion](/docs/design/accordion)**: senarai bahagian, seperti soalan lazim.
+
+## Lakukan
+
+- Tulis tajuk yang menyatakan kandungannya, supaya pengguna tahu sama ada mereka memerlukannya.
+- Ringkaskan teks badan.
+
+## Jangan
+
+- Jangan sembunyikan perkara yang perlu dibaca oleh semua orang.
 
 ## Demo
 

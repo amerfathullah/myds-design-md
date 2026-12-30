@@ -3,11 +3,24 @@ title: Pill
 description: Represent tags or categories in a textfield. Pills can contain text and may include an "x" button to allow for easy removal.
 ---
 
+## Anatomy
+
+1. **Label**: What the pill stands for, such as an option that was picked.
+2. **Remove button** (optional): An "x" after the label that takes the pill away.
+
 ## Size
 
 ![pills-size.png](/design/pills-size.png)
 
 Size properties help ensure that the pills are appropriately proportioned and visually consistent with other UI elements.
+
+| Size   | Text                | Left and right | Top and bottom |
+| ------ | ------------------- | -------------- | -------------- |
+| Small  | `body-xs`, Medium   | 6px            | 2px            |
+| Medium | `body-sm`, Medium   | 8px            | 4px            |
+| Large  | `body-md`, Medium   | 10px           | 4px            |
+
+Use medium by default. The "x" is 16px in every size.
 
 ## Disabled
 
@@ -20,3 +33,30 @@ When a pill is disabled, hide the "x" or remove icon to indicate it is not inter
 ![pills-trailing-icon.png](/design/pills-trailing-icon.png)
 
 1. An optional button within the pill that allows users to remove the pill from the textfield.
+
+When a pill is removed, keyboard focus moves to the next control, such as the next pill's button, or to the last control before it if there is none.
+
+## Colour
+
+| Part       | Default           | Disabled                |
+| ---------- | ----------------- | ----------------------- |
+| Background | `bg-dialog`       | `bg-white-disabled`     |
+| Border     | `otl-gray-300`    | `otl-gray-200`          |
+| Text       | `txt-black-700`   | `txt-black-disabled`    |
+| "x"        | `txt-black-500`   | Hidden                  |
+
+The corners are `radius-s`, and the shadow is `shadow-button`.
+
+## Pill or tag
+
+- **Pill**: something the user picked or typed, and can take away.
+- **[Tag](/docs/design/tag)**: a status or category that the service sets, such as "Approved".
+
+## Do
+
+- Give each remove button a name that says which pill it removes, such as "Remove Johor". Pills often sit side by side, and a screen reader would otherwise announce the same name for each.
+- Write that name in the language of the page.
+
+## Don't
+
+- Don't show a remove button on a pill the user can't remove.

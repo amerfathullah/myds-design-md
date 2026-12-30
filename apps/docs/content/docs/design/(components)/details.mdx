@@ -3,6 +3,8 @@ title: Details
 description: Provides additional information or explanations that users can reveal by expanding the section. It is used in forms, modals, pages, or articles to display more details without cluttering the interface.
 ---
 
+## Anatomy
+
 ![details-anatomy.png](/design/details-anatomy.png)
 
 1. Header text.
@@ -18,6 +20,34 @@ description: Provides additional information or explanations that users can reve
 2. **Hover state**: Underline the Header text
 3. **Closed state** (Default): Hide Body text (Opacity:0%)
 4. **Opened state**: Click on trigger area (Head) to open accordion showing Body text.
+
+With keyboard focus, the header has a `fr-primary` ring. Enter or Space opens and closes it.
+
+## Colour and type
+
+| Part             | Type              | Token           |
+| ---------------- | ----------------- | --------------- |
+| Header, chevron  | `body-md`, Medium | `txt-primary`   |
+| Body             | `body-md`, Medium | `txt-black-700` |
+| Bar beside it    | 4px wide          | `otl-gray-300`  |
+
+## Motion
+
+The chevron turns 90° with `easeoutback.medium` (400ms, see [Motion](/docs/design/motion#motion-tokens)). For people who asked their device for less motion, it turns at once.
+
+## Details or accordion
+
+- **Details**: one short explanation beside the thing it explains, such as "What is a MyKad number?" under a field.
+- **[Accordion](/docs/design/accordion)**: a list of sections, such as frequently asked questions.
+
+## Do
+
+- Write a header that says what's inside, so that people can tell whether they need it.
+- Keep the body short.
+
+## Don't
+
+- Don't hide what everyone needs to read.
 
 ## Demo
 

@@ -1,9 +1,11 @@
 ---
-title: Task list
+title: Senarai tugasan
 description: Membenarkan untuk memberi maklumat atau panggilan untuk bertindak dengan cara yang tersusun. Menunjukkan semua tugas pengguna, memudahkan untuk membezakan antara item yang telah diselesaikan dan yang belum selesai.
 ---
 
 Komponen senarai tugas menunjukkan semua tugas pengguna, memudahkan untuk membezakan antara item yang telah diselesaikan dan yang belum selesai.
+
+## Anatomi
 
 ![task-list-anatomy.png](/design/task-list-anatomy.png)
 
@@ -17,7 +19,20 @@ Komponen senarai tugas menunjukkan semua tugas pengguna, memudahkan untuk membez
 ![task-list-state.png](/design/task-list-state.png)
 
 1. **Asal**: Tiada isian latar secara lalai.
-2. **Hover**: Tambahkan **bg-gray-50** semasa hover dan gariskan tajuk untuk menunjukkan interaksi.
+2. **Hover**: Isikan baris dengan `bg-washed` dan gariskan tajuk untuk menunjukkan interaksi.
+
+Seluruh baris membuka tugas itu. Apabila menerima fokus papan kekunci, baris mempunyai cincin `fr-primary`.
+
+Tugas yang belum boleh dimulakan ialah teks biasa, bukan pautan, dan tidak berubah semasa hover. Nyatakan sebabnya dalam teks petunjuk, seperti "Selesaikan tugas lain dahulu".
+
+## Status
+
+| Status        | Rupa                                     | Gunakan apabila              |
+| ------------- | ---------------------------------------- | ---------------------------- |
+| Selesai       | Teks `body-sm` biasa, `txt-black-500`    | Tiada apa-apa lagi untuk dibuat |
+| Belum selesai | [Tag](/docs/design/tag) `warning`        | Pengguna perlu bertindak     |
+
+Tag menarik perhatian kepada tugas yang masih tinggal. Berikan status teks lain jika itu lebih jelas, seperti "Belum boleh dimulakan".
 
 ## Contoh Penggunaan
 
@@ -28,3 +43,17 @@ Jika terdapat banyak tugas untuk diselesaikan, mengelompokkan tugas dapat memban
 ![task-list-usage.png](/design/task-list-usage.png)
 
 1. Tajuk Kumpulan Tugas
+
+## Senarai tugasan atau multistep
+
+- **Senarai tugasan**: tugas yang boleh dibuat mengikut apa-apa urutan, atau dalam beberapa lawatan.
+- **[Multistep](/docs/design/multistep)**: langkah yang dilalui satu demi satu.
+
+## Lakukan
+
+- Mulakan setiap tajuk dengan kata kerja, seperti "Muat naik dokumen sokongan".
+- Letakkan perkara yang perlu diketahui sebelum bermula dalam teks petunjuk, seperti tarikh akhir atau jumlah bayaran.
+
+## Jangan
+
+- Jangan nyatakan status tugas dengan warna sahaja. Sentiasa tuliskannya.

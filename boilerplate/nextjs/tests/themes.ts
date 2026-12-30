@@ -73,8 +73,8 @@ function themeShown(): Theme {
  * paints until the page's scripts have run. It holds the script files back
  * until the page has been painted without them, as on a slow connection.
  *
- * It counts frames with no content too, so a page that is sent empty, and
- * stays white until its scripts draw it, shows light.
+ * It counts frames whose body is still empty too, so a page that is sent empty,
+ * and stays white until its scripts draw it, shows light.
  */
 export async function openAndRecordThemes(page: Page, entry: Entry) {
   const { promise: painted, resolve: letScriptsRun } =

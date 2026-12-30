@@ -23,6 +23,7 @@ type SiteNavbarProps = {
   lang: string;
   /** The languages to offer, which leave out the page's own */
   languages: LanguageOption[];
+  /** Whether it's for an address that has no page */
   isNotFound?: boolean;
   /** Names that only screen readers announce */
   names: { navigation: string; menu: string; theme: Dictionary["theme"] };

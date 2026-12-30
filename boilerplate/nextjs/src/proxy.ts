@@ -5,8 +5,8 @@ import { fallbackLanguage } from "@/site-settings";
 
 /**
  * Sends an address with no language, such as `/` or `/foo`, to the same address
- * under the language the visitor's browser prefers. Tells the not-found page
- * the language of an address that has one.
+ * under the language the visitor's browser prefers, unless it looks like a file.
+ * Tells the not-found page the language of an address that has one.
  */
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;

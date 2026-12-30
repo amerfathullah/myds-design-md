@@ -43,12 +43,18 @@ for (const entry of pages) {
     test.describe("before its scripts run", () => {
       test.use({ javaScriptEnabled: false });
 
-      test("has its frame, text, title and language", async ({ page }) => {
+      test("has its frame, text, title, description and language", async ({
+        page,
+      }) => {
         const response = await page.goto(path);
         expect(response?.status(), "the status it returns").toBe(status);
 
         await expect(page.locator("html")).toHaveAttribute("lang", lang);
         await expect(page).toHaveTitle(`${content.title} | ${text.site.name}`);
+        await expect(page.locator("meta[name=description]")).toHaveAttribute(
+          "content",
+          content.description,
+        );
         await expect(page.getByText(text.masthead.title)).toBeVisible();
         await expect(
           page.getByRole("navigation", { name: text.navbar.navigation }),

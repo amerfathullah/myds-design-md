@@ -7,6 +7,7 @@ import { SkipLink } from "./skip-link";
 
 type PageFrameProps = {
   lang: string;
+  /** Whether it's for an address that has no page */
   isNotFound?: boolean;
   children: ReactNode;
 };

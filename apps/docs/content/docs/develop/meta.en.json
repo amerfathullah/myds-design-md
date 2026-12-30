@@ -15,7 +15,7 @@
     "(installation)/vite",
     "(installation)/laravel",
 
-    "---Template ---",
+    "---Page templates---",
     "(template)/login",
     "(template)/registration",
     "(template)/forgot-password",

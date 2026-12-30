@@ -1,9 +1,25 @@
 import type { Page } from "@playwright/test";
 import type { Dictionary } from "@/dictionaries";
 import { fillIn } from "./login-form";
-import { open, recordFullLoads } from "./open";
+import { open, waitForScripts } from "./open";
 import { languages } from "./pages";
 import { expect, test } from "./test";
+
+/**
+ * Checks that the keyboard is at "How it works": it has focus, and Tab goes on
+ * from there, to the first link after it. That's in the Footer, as the section
+ * has no controls and nothing comes between them.
+ */
+async function expectKeyboardAtHowItWorks(page: Page, text: Dictionary) {
+  const { title } = text.home.howItWorks;
+  const heading = page.getByRole("heading", { name: title, exact: true });
+  await expect(heading).toBeInViewport({ ratio: 1 });
+  await expect(heading).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("contentinfo").getByRole("link").first(),
+  ).toBeFocused();
+}
 
 /** The section that opens the landing page, named by its heading. */
 function hero(page: Page, text: Dictionary) {
@@ -71,9 +87,60 @@ for (const [lang, text] of Object.entries(languages)) {
       ).toBeInViewport({ ratio: 1 });
     });
 
+    for (const from of [`/${lang}`, `/${lang}/login`]) {
+      for (const place of ["Navbar", "mobile menu", "Footer"] as const) {
+        test(`takes the keyboard to how it works, from the ${place} of ${from}`, async ({
+          page,
+        }) => {
+          if (place === "mobile menu")
+            await page.setViewportSize({ width: 375, height: 700 });
+          await open(page, { ...entry, path: from });
+
+          const menu = page.getByRole("dialog", { name: text.navbar.menu });
+          if (place === "mobile menu")
+            await page
+              .getByRole("button", { name: text.navbar.menu })
+              .press("Enter");
+          const links = {
+            Navbar: page.getByRole("banner"),
+            "mobile menu": menu,
+            Footer: page.getByRole("contentinfo"),
+          }[place];
+          const { title } = text.home.howItWorks;
+          await links.getByRole("link", { name: title }).press("Enter");
+
+          await expect(page).toHaveURL(`/${lang}#how-it-works`);
+          await expect(menu).toHaveCount(0);
+          await expectKeyboardAtHowItWorks(page, text);
+        });
+      }
+    }
+
+    test("leaves the keyboard where it is when its scripts load late", async ({
+      page,
+    }) => {
+      const { promise: movedOn, resolve: letScriptsRun } =
+        Promise.withResolvers<void>();
+      await page.route(/\.js(\?|$)/, async (route) => {
+        await movedOn;
+        await route.continue();
+      });
+
+      await page.goto(`/${lang}#how-it-works`, { waitUntil: "commit" });
+      const link = page.getByRole("contentinfo").getByRole("link").last();
+      await link.focus();
+      letScriptsRun();
+      await waitForScripts(page, text);
+      await expect(link).toBeFocused();
+    });
+
     test("leads through login to the dashboard", async ({ page }) => {
       await open(page, entry);
-      const fullLoads = recordFullLoads(page);
+      const documents: string[] = [];
+      page.on("request", (request) => {
+        if (request.resourceType() === "document")
+          documents.push(request.url());
+      });
 
       await hero(page, text)
         .getByRole("link", { name: text.home.hero.action })
@@ -83,7 +150,7 @@ for (const [lang, text] of Object.entries(languages)) {
       await expect(main.getByRole("heading", { level: 1 })).toHaveText(
         text.login.title,
       );
-      expect(fullLoads, "pages the browser loaded in full").toEqual([]);
+      expect(documents, "pages the browser loaded in full").toEqual([]);
 
       await fillIn(page, text);
       await expect(page).toHaveURL(`/${lang}/dashboard`);

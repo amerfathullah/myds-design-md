@@ -1,5 +1,3 @@
-"use client";
-
 import {
   Footer,
   FooterLogo,
@@ -9,9 +7,8 @@ import {
   SiteLinkGroup,
 } from "@amerfathullah/myds-react/footer";
 import Image from "next/image";
-import NextLink from "next/link";
+import { SectionLink } from "./section-link";
 import type { PageLink } from "./site-navbar";
-import { useSectionLinks } from "./use-section-links";
 
 type SiteFooterProps = {
   agency: string;
@@ -26,8 +23,6 @@ export function SiteFooter({
   links,
   copyright,
 }: SiteFooterProps) {
-  const followSection = useSectionLinks();
-
   return (
     <Footer>
       <FooterSection className="w-full">
@@ -40,12 +35,7 @@ export function SiteFooter({
         <SiteLinkGroup groupTitle={linksTitle}>
           {links.map(({ href, label }) => (
             <SiteLink key={href} asChild>
-              <NextLink
-                href={href}
-                onNavigate={(event) => followSection(event, href)}
-              >
-                {label}
-              </NextLink>
+              <SectionLink href={href}>{label}</SectionLink>
             </SiteLink>
           ))}
         </SiteLinkGroup>

@@ -175,9 +175,9 @@ The landing page describes a made-up service, "Sample Permits". `src/app/[lang]/
 | What a citizen can do there    | `src/components/landing-highlights.tsx`   | `home.highlights` |
 | How it works                   | `src/components/landing-how-it-works.tsx` | `home.howItWorks` |
 
-To remove or reorder a section, remove or move its line. The hero holds the page's `<h1>`, so a page without it needs another. The Navbar and Footer link to "How it works", so if you remove that, remove its link in `src/components/page-frame.tsx` too, and `tests/section-links.spec.ts`. The tests fail while a link there leads nowhere.
+To remove or reorder a section, remove or move its line. The hero holds the page's `<h1>`, so a page without it needs another. The Navbar and Footer link to "How it works", so if you remove that, remove its link in `src/components/page-frame.tsx` too. The tests fail while a link there leads nowhere.
 
-To link to another section, add its address to `links` in the same file, such as `${homeHref}#highlights`. Give the section's heading that `id`, and `tabIndex={-1}` so that it can take keyboard focus. Next.js only scrolls to a section, so `src/components/use-section-links.ts` moves focus there for the Navbar's and Footer's links. Add the link's text to the list of the Navbar's links in `tests/dashboard.spec.ts` too.
+To link to another section from the Navbar or Footer, make its heading a `SectionHeading` with an `id`, as in `landing-how-it-works.tsx`, and add the link to `links` in `page-frame.tsx`. Elsewhere, link to it with `SectionLink`. Both are in `src/components/section-link.tsx`. They move keyboard focus to the heading, which Next.js's own link doesn't.
 
 ## The not-found page
 
@@ -254,14 +254,13 @@ It builds the site, serves it on port 3100, and checks each page listed in `test
 
 The other files check one part of the site each:
 
-| File                          | What it checks                                                                               | Change it when you                                            |
-| ----------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `tests/landing.spec.ts`       | The landing page's sections, and the way from there through login to the dashboard           | Change the sections                                           |
-| `tests/section-links.spec.ts` | That the page frame's links to "How it works" scroll there and move keyboard focus with them | Remove "How it works", or give it a link or button            |
-| `tests/languages.spec.ts`     | The redirects, the language control, and the way back from the not-found page                | Remove "How it works", or change the fallback language        |
-| `tests/themes.spec.ts`        | The theme switch, and that the choice lasts                                                  |                                                               |
-| `tests/login.spec.ts`         | The login page's errors, signing in and out, and that the form works with JavaScript off     | Replace the sign-in                                           |
-| `tests/dashboard.spec.ts`     | The dashboard's totals, filter and pages, with the sample applications, and its Navbar       | Replace the data or the sign-in, or change the Navbar's links |
+| File                      | What it checks                                                                                       | Change it when you                                            |
+| ------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `tests/landing.spec.ts`   | The landing page's sections, the links to "How it works", and the way through login to the dashboard | Change the sections                                           |
+| `tests/languages.spec.ts` | The redirects, the language control, and the way back from the not-found page                        | Remove "How it works", or change the fallback language        |
+| `tests/themes.spec.ts`    | The theme switch, and that the choice lasts                                                          |                                                               |
+| `tests/login.spec.ts`     | The login page's errors, signing in and out, and that the form works with JavaScript off             | Replace the sign-in                                           |
+| `tests/dashboard.spec.ts` | The dashboard's totals, filter and pages, with the sample applications, and its Navbar               | Replace the data or the sign-in, or change the Navbar's links |
 
 The tests read the words they look for from the dictionary, so changing a text there doesn't break them.
 

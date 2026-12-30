@@ -7,13 +7,12 @@ import {
   NavbarMenu,
   NavbarMenuItem,
 } from "@amerfathullah/myds-react/navbar";
-import NextLink from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
 import type { Dictionary } from "@/dictionaries";
 import { LanguageLinks, type LanguageOption } from "./language-links";
+import { SectionLink } from "./section-link";
 import { SiteThemeSwitch } from "./site-theme-switch";
-import { useSectionLinks } from "./use-section-links";
 
 export type PageLink = { href: string; label: string };
 
@@ -45,7 +44,6 @@ export function SiteNavbar({
 }: SiteNavbarProps) {
   // `/en/dashboard` is an empty part, the language, then the page
   const isDashboard = usePathname().split("/")[2] === "dashboard";
-  const followSection = useSectionLinks();
   const menuToggle = useRef<HTMLButtonElement>(null);
 
   // Following a link doesn't reload the page, so the mobile menu would stay
@@ -69,13 +67,9 @@ export function SiteNavbar({
       <NavbarMenu aria-label={names.navigation}>
         {(isDashboard ? dashboardItems : items).map(({ href, label }) => (
           <NavbarMenuItem key={href} href={href} asChild>
-            <NextLink
-              href={href}
-              onClick={closeMenu}
-              onNavigate={(event) => followSection(event, href)}
-            >
+            <SectionLink href={href} onClick={closeMenu}>
               {label}
-            </NextLink>
+            </SectionLink>
           </NavbarMenuItem>
         ))}
       </NavbarMenu>

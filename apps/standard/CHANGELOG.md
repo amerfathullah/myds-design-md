@@ -1,5 +1,24 @@
 # @govtechmy/myds-standard
 
+## 1.0.12
+
+### Patch Changes
+
+- Updated dependencies [53b5173]
+- Updated dependencies [69e8523]
+- Updated dependencies [6d72776]
+- Updated dependencies [62679fa]
+- Updated dependencies [801c55c]
+- Updated dependencies [fb2c88d]
+- Updated dependencies [2ed8624]
+- Updated dependencies [119bc30]
+- Updated dependencies [435f708]
+- Updated dependencies [deb5c3a]
+- Updated dependencies [eb9e677]
+- Updated dependencies [fa9a85d]
+  - @amerfathullah/myds-react@3.0.0
+  - @amerfathullah/myds-style@2.5.0
+
 ## 1.0.11
 
 ### Patch Changes

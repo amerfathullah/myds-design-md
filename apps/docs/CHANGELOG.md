@@ -1,5 +1,136 @@
 # @govtechmy/myds-docs
 
+## 1.0.12
+
+### Patch Changes
+
+- deb5c3a: The design guideline's Colour page says that some components' filled parts, such as a primary button and a checked Checkbox, use primitive colours on purpose and look the same in both themes (EN/MS).
+- 69e8523: `@amerfathullah/myds-react/icon` no longer exports `MalaysiaFlagIcon` or `JataNegaraIcon`, which 2.x deprecated. Both are national marks, not icons: they tell citizens that the Government runs a site, so only an official service may show one. The entry's other 218 icons haven't changed. The Masthead still shows the flag, and renders as before. The Jata Negara is no longer in the package.
+
+  The docs' National marks page (EN/MS) says that version 3 removed them.
+
+  ### Migrating from 2.x
+  - **`MalaysiaFlagIcon`**: if your official service showed the flag with it, use the Masthead, which shows the flag itself.
+
+    ```tsx
+    import {
+      Masthead,
+      MastheadHeader,
+      MastheadTitle,
+    } from "@amerfathullah/myds-react/masthead";
+
+    <Masthead>
+      <MastheadHeader>
+        <MastheadTitle>Official Malaysian Government Website</MastheadTitle>
+      </MastheadHeader>
+    </Masthead>;
+    ```
+
+  - **`JataNegaraIcon`**: if your official service shows the Jata Negara, supply the image yourself, through the Navbar or Footer logo slot, as you supply an agency logo.
+
+    ```tsx
+    import { NavbarLogo } from "@amerfathullah/myds-react/navbar";
+    import { FooterLogo } from "@amerfathullah/myds-react/footer";
+
+    <NavbarLogo src="/jata-negara.svg" alt="">
+      Jabatan Digital Negara
+    </NavbarLogo>;
+
+    <FooterLogo
+      logo={<img src="/jata-negara.svg" alt="" width={28} height={28} />}
+      logoTitle="Jabatan Digital Negara"
+    />;
+    ```
+
+  - **Any other site**: remove both. Only an official service may show a national mark.
+
+- bb1fa2c: The design guideline has a Multistep page (EN/MS): its anatomy and states, going back, how it looks on a phone, how many steps to use, its colours, and when to use a Task list, Progress bar or Tabs instead.
+- 6d72776: Add `Multistep`, which shows the steps of a form or flow and how far through them the person is. Import it from `@amerfathullah/myds-react/multistep`.
+
+  - **`current`** is the number of the step the person is on, from 1. The steps before it are completed. Your app keeps the step and has the buttons that go on.
+  - **On small screens**, below 768px, it shows "Step 2 of 4" and the current step's title over a bar for each step.
+  - **Going back:** a title with an `href`, or a link or button through `asChild`, goes back to its step once the person is past it.
+  - **`invalid`** on `MultistepItem` marks a step that needs correcting.
+
+- 73dd271: The design guideline's Navbar page says that a site may mark the link to the page people are on, and how: `aria-current="page"` on the link, and a mark that isn't colour alone (EN/MS). The component still doesn't mark it by itself.
+- 5943937: The Next.js installation guide (EN/MS) now offers the MYDS boilerplate for Next.js before the manual steps, with the command to create a project from it.
+- 62679fa: Add `ProgressBar` (`@amerfathullah/myds-react/progress-bar`), which shows how far along a task is.
+
+  ```tsx
+  <p id="upload">Uploading documents</p>
+  <ProgressBar value={60} aria-labelledby="upload" />
+  ```
+
+  - **Amount:** `value` is out of `max`, which is 100 by default. Without a `value`, or with `null`, a segment slides along the bar, for a task whose amount isn't known yet.
+  - **Look:** `variant` is `primary` (default), `success`, `warning` or `danger`, and `size` is `small` (4px) or `medium` (default, 8px).
+  - **Name:** it draws the bar alone and has no default name. Name it with `aria-labelledby` or `aria-label`.
+  - **Motion:** the fill moves to a new value over 400ms. Under `prefers-reduced-motion` it jumps, and the segment stays still.
+
+  `@amerfathullah/myds-style` adds the `animate-progress` animation that the segment uses. The docs have a design page and a develop page for the component (EN/MS).
+
+- 801c55c: `CookieBanner` no longer takes `modal`, and `RadioHintText` no longer takes `htmlFor` or `form`. 2.x deprecated all three, and none did anything. Both components look and behave as before.
+
+  The CookieBanner and Radio develop pages (EN/MS) no longer list them.
+
+  ### Migrating from 2.x
+
+  Delete the props. TypeScript reports each one that's left:
+
+  ```diff
+  - <CookieBanner modal={false} defaultOpen>
+  + <CookieBanner defaultOpen>
+
+  - <RadioHintText htmlFor="email">We will email you.</RadioHintText>
+  + <RadioHintText>We will email you.</RadioHintText>
+  ```
+
+  Without TypeScript, search for them. One that's left now reaches the page's HTML as an attribute, and React logs a warning for `modal={true}` or `modal={false}`.
+
+- d76415b: The design guideline has pages for Masthead, Navbar, Footer, Input OTP, Theme switch, Spinner and Link (EN/MS), which it lacked. They describe the components as built, and when to use each one or something else.
+- 665499b: The docs' SPLaSK Compliance page (EN/MS) now says what SPLaSK is and how it checks a site, and shows which `splwpk-*` tag goes on which MYDS component. The site's menu no longer calls SPLaSK an accessibility testing tool.
+- fa9a85d: `useTheme` and `ThemeSwitch` now throw outside a `ThemeProvider`. In 2.x they fell back to a default that couldn't change the theme, so a missing provider left a switch that responded but did nothing. `ThemeContext` no longer has that default, so `useTheme`'s error reaches you. It begins:
+
+  > useTheme must be used within a ThemeProvider or a ThemeContext.Provider.
+  - **Every `useTheme()` outside a provider throws,** in server rendering too. A `ThemeSwitch` with no provider above it, which rendered in 2.x, now crashes, and so does your own component that calls `useTheme`. Put one `ThemeProvider` above them all.
+  - **`ThemeContext` is now a `React.Context<ThemeContextType | undefined>`.** Outside a provider, `useContext(ThemeContext)` returns `undefined` in place of the light default, and reading `.theme` straight from it no longer type-checks. Call `useTheme()`, which still returns every field, or check for `undefined` first.
+  - **Some providers don't count.** A switch inside one of these throws, even though a provider is there:
+    - A `ThemeProvider` or `ThemeContext.Provider` from another major of the library, such as 2.x. Bring every copy in the app to the same major.
+    - Where `globalThis` is frozen or not extensible, a provider that comes from another CommonJS entry, or from the other of `import` and `require`. There, each CommonJS entry makes its own `ThemeContext`. So under `require`, a `ThemeProvider` from `/hooks` never reaches a `ThemeSwitch` from `/theme-switch`, and every `ThemeSwitch` throws. Load the library through `import` alone.
+
+  This replaces what 2.x's notes say: that a toggle with no provider stays on Light, and that `setTheme` outside a provider logs one console warning per page. That warning is gone.
+
+  The ThemeSwitch and useTheme develop pages (EN/MS) say so in the callouts that tell you to wrap the app in ThemeProvider. The useTheme page's API table lists `defaultTheme`, and no longer gives `theme` a default.
+
+  ### Migrating from 2.x
+  1. Wrap your app in one `ThemeProvider`, at its root, above every `ThemeSwitch` and every component that calls `useTheme`. If it already is, go to step 3. Separate providers don't share the theme, so don't wrap each switch in its own.
+
+     ```tsx
+     import { ThemeProvider } from "@amerfathullah/myds-react/hooks";
+
+     <ThemeProvider>
+       <App />
+     </ThemeProvider>;
+     ```
+
+  2. If your app already runs another theme library, such as next-themes, feed `ThemeContext.Provider` from it instead, with `theme`, `setTheme` and `defaultTheme`. The docs' ThemeSwitch page has the code, as `ThemeBridge`.
+  3. Wrap the tests and stories that render a `ThemeSwitch`, or a component that calls `useTheme`, in a `ThemeProvider` too.
+  4. If you read `useContext(ThemeContext)` yourself, call `useTheme()` instead, or handle `undefined`.
+
+- Updated dependencies [53b5173]
+- Updated dependencies [69e8523]
+- Updated dependencies [6d72776]
+- Updated dependencies [62679fa]
+- Updated dependencies [801c55c]
+- Updated dependencies [fb2c88d]
+- Updated dependencies [2ed8624]
+- Updated dependencies [119bc30]
+- Updated dependencies [435f708]
+- Updated dependencies [deb5c3a]
+- Updated dependencies [eb9e677]
+- Updated dependencies [fa9a85d]
+  - @amerfathullah/myds-react@3.0.0
+  - @amerfathullah/myds-style@2.5.0
+
 ## 1.0.11
 
 ### Patch Changes

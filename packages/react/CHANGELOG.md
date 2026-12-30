@@ -1,5 +1,142 @@
 # @amerfathullah/myds-react
 
+## 3.0.0
+
+### Major Changes
+
+- 69e8523: `@amerfathullah/myds-react/icon` no longer exports `MalaysiaFlagIcon` or `JataNegaraIcon`, which 2.x deprecated. Both are national marks, not icons: they tell citizens that the Government runs a site, so only an official service may show one. The entry's other 218 icons haven't changed. The Masthead still shows the flag, and renders as before. The Jata Negara is no longer in the package.
+
+  The docs' National marks page (EN/MS) says that version 3 removed them.
+
+  ### Migrating from 2.x
+  - **`MalaysiaFlagIcon`**: if your official service showed the flag with it, use the Masthead, which shows the flag itself.
+
+    ```tsx
+    import {
+      Masthead,
+      MastheadHeader,
+      MastheadTitle,
+    } from "@amerfathullah/myds-react/masthead";
+
+    <Masthead>
+      <MastheadHeader>
+        <MastheadTitle>Official Malaysian Government Website</MastheadTitle>
+      </MastheadHeader>
+    </Masthead>;
+    ```
+
+  - **`JataNegaraIcon`**: if your official service shows the Jata Negara, supply the image yourself, through the Navbar or Footer logo slot, as you supply an agency logo.
+
+    ```tsx
+    import { NavbarLogo } from "@amerfathullah/myds-react/navbar";
+    import { FooterLogo } from "@amerfathullah/myds-react/footer";
+
+    <NavbarLogo src="/jata-negara.svg" alt="">
+      Jabatan Digital Negara
+    </NavbarLogo>;
+
+    <FooterLogo
+      logo={<img src="/jata-negara.svg" alt="" width={28} height={28} />}
+      logoTitle="Jabatan Digital Negara"
+    />;
+    ```
+
+  - **Any other site**: remove both. Only an official service may show a national mark.
+
+- 801c55c: `CookieBanner` no longer takes `modal`, and `RadioHintText` no longer takes `htmlFor` or `form`. 2.x deprecated all three, and none did anything. Both components look and behave as before.
+
+  The CookieBanner and Radio develop pages (EN/MS) no longer list them.
+
+  ### Migrating from 2.x
+
+  Delete the props. TypeScript reports each one that's left:
+
+  ```diff
+  - <CookieBanner modal={false} defaultOpen>
+  + <CookieBanner defaultOpen>
+
+  - <RadioHintText htmlFor="email">We will email you.</RadioHintText>
+  + <RadioHintText>We will email you.</RadioHintText>
+  ```
+
+  Without TypeScript, search for them. One that's left now reaches the page's HTML as an attribute, and React logs a warning for `modal={true}` or `modal={false}`.
+
+- fa9a85d: `useTheme` and `ThemeSwitch` now throw outside a `ThemeProvider`. In 2.x they fell back to a default that couldn't change the theme, so a missing provider left a switch that responded but did nothing. `ThemeContext` no longer has that default, so `useTheme`'s error reaches you. It begins:
+
+  > useTheme must be used within a ThemeProvider or a ThemeContext.Provider.
+  - **Every `useTheme()` outside a provider throws,** in server rendering too. A `ThemeSwitch` with no provider above it, which rendered in 2.x, now crashes, and so does your own component that calls `useTheme`. Put one `ThemeProvider` above them all.
+  - **`ThemeContext` is now a `React.Context<ThemeContextType | undefined>`.** Outside a provider, `useContext(ThemeContext)` returns `undefined` in place of the light default, and reading `.theme` straight from it no longer type-checks. Call `useTheme()`, which still returns every field, or check for `undefined` first.
+  - **Some providers don't count.** A switch inside one of these throws, even though a provider is there:
+    - A `ThemeProvider` or `ThemeContext.Provider` from another major of the library, such as 2.x. Bring every copy in the app to the same major.
+    - Where `globalThis` is frozen or not extensible, a provider that comes from another CommonJS entry, or from the other of `import` and `require`. There, each CommonJS entry makes its own `ThemeContext`. So under `require`, a `ThemeProvider` from `/hooks` never reaches a `ThemeSwitch` from `/theme-switch`, and every `ThemeSwitch` throws. Load the library through `import` alone.
+
+  This replaces what 2.x's notes say: that a toggle with no provider stays on Light, and that `setTheme` outside a provider logs one console warning per page. That warning is gone.
+
+  The ThemeSwitch and useTheme develop pages (EN/MS) say so in the callouts that tell you to wrap the app in ThemeProvider. The useTheme page's API table lists `defaultTheme`, and no longer gives `theme` a default.
+
+  ### Migrating from 2.x
+  1. Wrap your app in one `ThemeProvider`, at its root, above every `ThemeSwitch` and every component that calls `useTheme`. If it already is, go to step 3. Separate providers don't share the theme, so don't wrap each switch in its own.
+
+     ```tsx
+     import { ThemeProvider } from "@amerfathullah/myds-react/hooks";
+
+     <ThemeProvider>
+       <App />
+     </ThemeProvider>;
+     ```
+
+  2. If your app already runs another theme library, such as next-themes, feed `ThemeContext.Provider` from it instead, with `theme`, `setTheme` and `defaultTheme`. The docs' ThemeSwitch page has the code, as `ThemeBridge`.
+  3. Wrap the tests and stories that render a `ThemeSwitch`, or a component that calls `useTheme`, in a `ThemeProvider` too.
+  4. If you read `useContext(ThemeContext)` yourself, call `useTheme()` instead, or handle `undefined`.
+
+### Minor Changes
+
+- 6d72776: Add `Multistep`, which shows the steps of a form or flow and how far through them the person is. Import it from `@amerfathullah/myds-react/multistep`.
+
+  - **`current`** is the number of the step the person is on, from 1. The steps before it are completed. Your app keeps the step and has the buttons that go on.
+  - **On small screens**, below 768px, it shows "Step 2 of 4" and the current step's title over a bar for each step.
+  - **Going back:** a title with an `href`, or a link or button through `asChild`, goes back to its step once the person is past it.
+  - **`invalid`** on `MultistepItem` marks a step that needs correcting.
+
+- 62679fa: Add `ProgressBar` (`@amerfathullah/myds-react/progress-bar`), which shows how far along a task is.
+
+  ```tsx
+  <p id="upload">Uploading documents</p>
+  <ProgressBar value={60} aria-labelledby="upload" />
+  ```
+
+  - **Amount:** `value` is out of `max`, which is 100 by default. Without a `value`, or with `null`, a segment slides along the bar, for a task whose amount isn't known yet.
+  - **Look:** `variant` is `primary` (default), `success`, `warning` or `danger`, and `size` is `small` (4px) or `medium` (default, 8px).
+  - **Name:** it draws the bar alone and has no default name. Name it with `aria-labelledby` or `aria-label`.
+  - **Motion:** the fill moves to a new value over 400ms. Under `prefers-reduced-motion` it jumps, and the segment stays still.
+
+  `@amerfathullah/myds-style` adds the `animate-progress` animation that the segment uses. The docs have a design page and a develop page for the component (EN/MS).
+
+### Patch Changes
+
+- 53b5173: Update the Radix packages and TanStack Table. Radix brings these changes:
+
+  - **Select and Dropdown:** a touch outside an open list or menu closes it only once the tap is complete. A touch that the browser cancels, as when it becomes a scroll, leaves it open.
+  - **Select:** a mouse press outside an open list closes it when the button is released, not when it goes down. If your tests send only a `pointerdown`, send a `pointerup` too.
+  - **Popover:**
+    - Closing a popover that was reopened while it was still animating out returns focus to its trigger.
+    - Tab treats a group of native radio buttons as one stop, so focus can't leave a popover from the middle of one.
+    - `PopoverContent` takes Radix's new `loopFocus`. With `loopFocus={false}`, Tab leaves a popover that isn't modal, as if it came straight after its trigger. By default Tab still wraps around inside it.
+
+- fb2c88d: A `SelectGroupTitle` is darker in the light theme, so it can be read: `txt-black-500` instead of `gray-400`, 5.28:1 against the menu instead of 2.56:1. A Combobox's group titles already were. The dark theme looks the same.
+- 2ed8624: The count in a medium `multiple` Select or Combobox's badge is 14px (`body-sm`), not 16px, as the design guideline draws it. The badge and the trigger keep their sizes.
+- 119bc30: Select, Combobox and Summary list look as the design guideline draws them.
+
+  - **Tick:** the tick on the picked option of a single Select or Combobox is near-black (`txt-black-900`), not blue. In the dark theme it is white with a dark mark.
+  - **Count badge:** with `multiple`, the badge is a circle, 18, 20 or 24px by size, and widens for a longer count. It was an oval in Select. A Combobox's trigger no longer gets shorter when the first option is picked, and a large `multiple` Select's trigger is 48px tall, as other large triggers are, not 46px.
+  - **Summary list:** a `SummaryListTerm` is Medium, as the rest of the list is. The browser's own style made it bold. To keep it bold, give it `className="font-bold"`.
+
+- 435f708: A checked Switch (`Toggle`) now darkens while hovered, as the design guideline draws it and as a checked Checkbox does: its track goes from `primary-600` to `primary-700`, in both themes. It didn't change before. A disabled Switch still doesn't change. If you recolour the checked track through `ToggleThumb`'s `className`, set its hover colour too, with `data-[state=checked]:hover:`, and with `peer-disabled:data-[state=checked]:hover:` if you recolour it disabled.
+- deb5c3a: A checked Switch (`Toggle`) is a darker blue in the dark theme, as the design guideline draws it: its track is `primary-600` in both themes, where it was `primary-400` in dark. Its white thumb is now 5.17:1 against the track instead of 2.91:1. The light theme looks the same.
+- eb9e677: A `TabsTrigger` with keyboard focus now draws a 3px ring, as the design guideline shows and as the library's other controls do. It drew 2px. Its colour, and when it shows, haven't changed.
+- Updated dependencies [62679fa]
+  - @amerfathullah/myds-style@2.5.0
+
 ## 2.4.0
 
 ### Minor Changes

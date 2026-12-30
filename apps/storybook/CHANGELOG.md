@@ -1,5 +1,46 @@
 # @govtechmy/myds-storybook
 
+## 1.0.12
+
+### Patch Changes
+
+- 6d72776: Add `Multistep`, which shows the steps of a form or flow and how far through them the person is. Import it from `@amerfathullah/myds-react/multistep`.
+
+  - **`current`** is the number of the step the person is on, from 1. The steps before it are completed. Your app keeps the step and has the buttons that go on.
+  - **On small screens**, below 768px, it shows "Step 2 of 4" and the current step's title over a bar for each step.
+  - **Going back:** a title with an `href`, or a link or button through `asChild`, goes back to its step once the person is past it.
+  - **`invalid`** on `MultistepItem` marks a step that needs correcting.
+
+- 62679fa: Add `ProgressBar` (`@amerfathullah/myds-react/progress-bar`), which shows how far along a task is.
+
+  ```tsx
+  <p id="upload">Uploading documents</p>
+  <ProgressBar value={60} aria-labelledby="upload" />
+  ```
+
+  - **Amount:** `value` is out of `max`, which is 100 by default. Without a `value`, or with `null`, a segment slides along the bar, for a task whose amount isn't known yet.
+  - **Look:** `variant` is `primary` (default), `success`, `warning` or `danger`, and `size` is `small` (4px) or `medium` (default, 8px).
+  - **Name:** it draws the bar alone and has no default name. Name it with `aria-labelledby` or `aria-label`.
+  - **Motion:** the fill moves to a new value over 400ms. Under `prefers-reduced-motion` it jumps, and the segment stays still.
+
+  `@amerfathullah/myds-style` adds the `animate-progress` animation that the segment uses. The docs have a design page and a develop page for the component (EN/MS).
+
+- 9440310: Move Storybook to 11, and test the stories with `@storybook/addon-vitest` instead of `@storybook/test-runner`, which accepts only Storybook 10. Each story's test still fails on an accessibility violation, and stories tagged `skip` still aren't tested.
+- Updated dependencies [53b5173]
+- Updated dependencies [69e8523]
+- Updated dependencies [6d72776]
+- Updated dependencies [62679fa]
+- Updated dependencies [801c55c]
+- Updated dependencies [fb2c88d]
+- Updated dependencies [2ed8624]
+- Updated dependencies [119bc30]
+- Updated dependencies [435f708]
+- Updated dependencies [deb5c3a]
+- Updated dependencies [eb9e677]
+- Updated dependencies [fa9a85d]
+  - @amerfathullah/myds-react@3.0.0
+  - @amerfathullah/myds-style@2.5.0
+
 ## 1.0.11
 
 ### Patch Changes

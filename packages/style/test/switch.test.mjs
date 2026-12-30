@@ -10,8 +10,8 @@
 // with or without forced colours. Each holds in a Switch rendered on the
 // client and in one hydrated from server HTML.
 // Apart from focus, the track looks as it did before the checkbox became the
-// switch, but for a checked one in dark, which is the primitive `primary-600`
-// in both themes (#631).
+// switch, but for an enabled, checked one: in both themes it is the primitive
+// `primary-600` (#631), and `primary-700` while hovered (#643).
 //
 // The page is switch.page.jsx: the React components themselves, bundled with
 // esbuild, on the stylesheet the Tailwind import compiles for full.css's
@@ -532,10 +532,13 @@ const mainSizes = {
 };
 
 // In each theme and state, the track's colour at rest and hovered, the
-// thumb's colour, and the cursor. They're the same in each size. They're
-// main's Toggle's (4757821), measured in this harness, but for the checked
-// track in dark, which has gone from `primary-400` to `primary-600`, as in
-// light (#631).
+// thumb's colour, and the cursor. They're the same in each size, and a
+// disabled Switch's are the same whether `disabled` or its fieldset disables
+// it. They're
+// main's Toggle's (4757821), measured in this harness, but for the enabled,
+// checked track. In both themes it is `primary-600`, where it was
+// `primary-400` in dark (#631), and `primary-700` while hovered, where it
+// didn't change (#643).
 const lookColours = {
   light: {
     unchecked: {
@@ -546,7 +549,7 @@ const lookColours = {
     },
     checked: {
       track: "rgb(37, 99, 235)",
-      hovered: "rgb(37, 99, 235)",
+      hovered: "rgb(29, 78, 216)",
       thumb: "rgb(255, 255, 255)",
       cursor: "pointer",
     },
@@ -572,7 +575,7 @@ const lookColours = {
     },
     checked: {
       track: "rgb(37, 99, 235)",
-      hovered: "rgb(37, 99, 235)",
+      hovered: "rgb(29, 78, 216)",
       thumb: "rgb(255, 255, 255)",
       cursor: "pointer",
     },
@@ -589,6 +592,16 @@ const lookColours = {
       cursor: "not-allowed",
     },
   },
+};
+
+// The colours in lookColours that each state in the page's `#looks` has
+const lookStates = {
+  unchecked: "unchecked",
+  checked: "checked",
+  disabled: "disabled",
+  "disabled-checked": "disabled-checked",
+  "in-fieldset": "disabled",
+  "in-fieldset-checked": "disabled-checked",
 };
 
 // Runs in the page: the look of the track after the checkbox `id`, and of
@@ -610,7 +623,15 @@ function readLook(id) {
   };
 }
 
-test("apart from focus and the checked track in dark, each size's track looks as on main: at rest, hovered, checked, and with `disabled`", () =>
+// Moves the mouse onto the middle of the track after the checkbox `id`
+async function hoverTrack(page, id) {
+  const { x, y, width, height } = await page
+    .locator(`#${id} + span`)
+    .boundingBox();
+  await page.mouse.move(x + width / 2, y + height / 2);
+}
+
+test("each size's track is primary-600 checked and primary-700 while hovered too, in both themes, and otherwise looks as on main, at rest and hovered, enabled, with `disabled` and in a disabled fieldset", () =>
   withPage(async (page) => {
     const actual = {};
     const expected = {};
@@ -620,17 +641,15 @@ test("apart from focus and the checked track in dark, each size's track looks as
         theme === "dark",
       );
       for (const [size, { track, thumb, slide }] of Object.entries(mainSizes))
-        for (const [state, colours] of Object.entries(lookColours[theme])) {
+        for (const [state, look] of Object.entries(lookStates)) {
+          const colours = lookColours[theme][look];
           const id = `look-${size}-${state}`;
-          const checked = state === "checked" || state === "disabled-checked";
+          const checked = state.endsWith("checked") && state !== "unchecked";
           await page.mouse.move(away.x, away.y);
           const atRest = await page.evaluate(readLook, id);
-          const { x, y, width, height } = await page
-            .locator(`#${id} + span`)
-            .boundingBox();
-          await page.mouse.move(x + width / 2, y + height / 2);
+          await hoverTrack(page, id);
           const hovered = await page.evaluate(readLook, id);
-          const look = (colour) => ({
+          const lookIn = (colour) => ({
             track,
             colour,
             cursor: colours.cursor,
@@ -640,11 +659,11 @@ test("apart from focus and the checked track in dark, each size's track looks as
             thumbColour: colours.thumb,
           });
           actual[`${size}, ${state}, at rest (${theme})`] = atRest;
-          expected[`${size}, ${state}, at rest (${theme})`] = look(
+          expected[`${size}, ${state}, at rest (${theme})`] = lookIn(
             colours.track,
           );
           actual[`${size}, ${state}, hovered (${theme})`] = hovered;
-          expected[`${size}, ${state}, hovered (${theme})`] = look(
+          expected[`${size}, ${state}, hovered (${theme})`] = lookIn(
             colours.hovered,
           );
         }
@@ -671,7 +690,7 @@ function contrast(a, b) {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
-test("checked, each size's thumb is at 3:1 or more against its track, and the track against the page, in both themes", () =>
+test("checked, each size's thumb is at 3:1 or more against its track, at rest and hovered, and the track at rest against the page, in both themes", () =>
   withPage(async (page) => {
     const tooFaint = [];
     for (const theme of themes) {
@@ -683,13 +702,20 @@ test("checked, each size's thumb is at 3:1 or more against its track, and the tr
         () => getComputedStyle(document.body).backgroundColor,
       );
       for (const size of Object.keys(mainSizes)) {
-        const { colour, thumbColour } = await page.evaluate(
-          readLook,
-          `look-${size}-checked`,
-        );
+        const id = `look-${size}-checked`;
+        await page.mouse.move(away.x, away.y);
+        const atRest = await page.evaluate(readLook, id);
+        await hoverTrack(page, id);
+        const hovered = await page.evaluate(readLook, id);
+        // Hovered, the track is 2.64:1 on the dark page, as a checked
+        // Checkbox is. The thumb still shows that the switch is on (#643).
         for (const [pair, ratio] of [
-          ["thumb on track", contrast(thumbColour, colour)],
-          ["track on page", contrast(colour, surface)],
+          ["thumb on track", contrast(atRest.thumbColour, atRest.colour)],
+          [
+            "thumb on hovered track",
+            contrast(hovered.thumbColour, hovered.colour),
+          ],
+          ["track on page", contrast(atRest.colour, surface)],
         ])
           if (ratio < 3)
             tooFaint.push(`${size}, ${pair} (${theme}): ${ratio.toFixed(2)}:1`);

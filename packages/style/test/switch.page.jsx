@@ -109,12 +109,15 @@ function Fixtures({ mode }) {
   );
 }
 
-// The states of the Switches in `#looks`, and their props
+// The states of the Switches in `#looks`: each one's props, and whether it's
+// in a disabled fieldset
 const lookStates = {
   unchecked: {},
-  checked: { defaultChecked: true },
-  disabled: { disabled: true },
-  "disabled-checked": { disabled: true, defaultChecked: true },
+  checked: { props: { defaultChecked: true } },
+  disabled: { props: { disabled: true } },
+  "disabled-checked": { props: { disabled: true, defaultChecked: true } },
+  "in-fieldset": { inFieldset: true },
+  "in-fieldset-checked": { inFieldset: true, props: { defaultChecked: true } },
 };
 
 // A Switch `look-<size>-<state>` of each size and state, a row for each size
@@ -124,15 +127,12 @@ function Looks() {
     <section>
       {["small", "medium", "large"].map((size) => (
         <div key={size} style={{ display: "flex", gap: 32, margin: 16 }}>
-          {Object.entries(lookStates).map(([state, props]) => (
-            <Toggle
-              key={state}
-              id={`look-${size}-${state}`}
-              size={size}
-              {...props}
-            >
-              <ToggleThumb aria-label={`${size}, ${state}`} />
-            </Toggle>
+          {Object.entries(lookStates).map(([state, { inFieldset, props }]) => (
+            <fieldset key={state} disabled={inFieldset}>
+              <Toggle id={`look-${size}-${state}`} size={size} {...props}>
+                <ToggleThumb aria-label={`${size}, ${state}`} />
+              </Toggle>
+            </fieldset>
           ))}
         </div>
       ))}

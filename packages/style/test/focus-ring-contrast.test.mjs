@@ -65,7 +65,8 @@ const fills = [
   // Radios, DataTable radios and Switches, and the Calendar's selected days,
   // range ends, months and years
   "primary-600",
-  // Hovered primary-fill Buttons and checked or indeterminate Checkboxes
+  // Hovered primary-fill Buttons, checked or indeterminate Checkboxes, checked
+  // Switches, and the Calendar's selected months and years
   "primary-700",
   // danger-fill Buttons, at rest and hovered
   "danger-600",

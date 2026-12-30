@@ -1,4 +1,4 @@
-import { open, scriptsHaveRun } from "./open";
+import { open, waitForScripts } from "./open";
 import { languages } from "./pages";
 import { expect, test } from "./test";
 import { chooseTheme, expectTheme, themeSwitch } from "./themes";
@@ -41,7 +41,7 @@ for (const [lang, text] of Object.entries(languages)) {
     for (const theme of ["dark", "light"] as const) {
       await chooseTheme(page, text, theme);
       await page.reload();
-      await scriptsHaveRun(page, text);
+      await waitForScripts(page, text);
       await expectTheme(page, theme);
       await expect(themeSwitch(page, text, theme)).toBeVisible();
     }

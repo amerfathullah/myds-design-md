@@ -57,6 +57,8 @@ The button in the Navbar switches between light and dark, and the browser rememb
 
 `src/components/theme-script.tsx` applies the choice before the browser paints the page, so that a dark page never flashes light. `src/components/theme-provider.tsx` holds the theme for the MYDS components. Keep one of each, in the root layout, and give both the same options if you set any.
 
+The not-found page is the exception. Next.js sends it empty and draws it in the browser, so it stays blank, and white, until its scripts load. Its content is dark as soon as it appears.
+
 Colour your pages with MYDS's semantic tokens, such as `bg-bg-white` and `text-txt-black-900`, which change with the theme.
 
 ## Test it
@@ -77,7 +79,7 @@ It builds the site, serves it on port 3100, and checks each page listed in `test
 
 - it returns the right status, and its language, title and description match its address
 - it scores 100 for accessibility in Lighthouse, on its mobile setting, in light and in dark
-- once dark is chosen, it's dark from the first paint
+- once dark is chosen, its content is dark from the first paint
 - the page frame is there, and the first Tab reaches a skip link that goes to the content
 - it fits screens 320px and 375px wide, and the mobile menu works there
 - it logs no errors in the browser's console

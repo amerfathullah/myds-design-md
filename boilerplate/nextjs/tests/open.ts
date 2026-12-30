@@ -8,11 +8,11 @@ export type Entry = { path: string; text: Dictionary; status: number };
 export async function open(page: Page, { path, text, status }: Entry) {
   const response = await page.goto(path);
   expect(response?.status(), "the status it returns").toBe(status);
-  await scriptsHaveRun(page, text);
+  await waitForScripts(page, text);
 }
 
 /** Waits until React has taken over the page, so that its controls work. */
-export async function scriptsHaveRun(page: Page, text: Dictionary) {
+export async function waitForScripts(page: Page, text: Dictionary) {
   // The Masthead becomes a region, named by its title, only then
   const masthead = page.getByRole("region", { name: text.masthead.title });
   await expect(masthead).toBeVisible();

@@ -1,6 +1,6 @@
 import { chromium, type Page } from "@playwright/test";
 import type { Dictionary } from "@/dictionaries";
-import { type Entry, open, scriptsHaveRun } from "./open";
+import { type Entry, open, waitForScripts } from "./open";
 import { expect } from "./test";
 
 export type Theme = "light" | "dark";
@@ -28,7 +28,11 @@ export async function chooseTheme(page: Page, text: Dictionary, theme: Theme) {
  * Chooses a theme in the browser's own context, at `port`. Tests have contexts
  * apart from it, but Lighthouse opens its tab there.
  */
-export async function chooseThemeAt(port: number, entry: Entry, theme: Theme) {
+export async function chooseThemeInBrowser(
+  port: number,
+  entry: Entry,
+  theme: Theme,
+) {
   const browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`);
   const page = await browser.contexts()[0].newPage();
   await open(page, entry);
@@ -68,8 +72,11 @@ function themeShown(): Theme {
  * Opens a page and gives each theme it shows, from the first frame the browser
  * paints until the page's scripts have run. It holds the script files back
  * until the page has been painted without them, as on a slow connection.
+ *
+ * It leaves out frames with no content. The not-found page has some, because
+ * Next.js sends it empty, and the theme script can't darken those.
  */
-export async function themesPainted(page: Page, entry: Entry) {
+export async function openAndRecordThemes(page: Page, entry: Entry) {
   const { promise: painted, resolve: letScriptsRun } =
     Promise.withResolvers<void>();
   await page.route(/\.js(\?|$)/, async (route) => {
@@ -84,7 +91,6 @@ export async function themesPainted(page: Page, entry: Entry) {
     // The browser calls this right before it paints each frame
     requestAnimationFrame(function record() {
       if (document.readyState !== "loading") window.framesPainted++;
-      // Next.js sends the not-found page empty, for its scripts to fill in
       if (document.querySelector("main"))
         window.themesPainted.push((${themeShown})());
       requestAnimationFrame(record);
@@ -93,7 +99,7 @@ export async function themesPainted(page: Page, entry: Entry) {
   await page.goto(entry.path, { waitUntil: "commit" });
   await page.waitForFunction("window.framesPainted > 2");
   letScriptsRun();
-  await scriptsHaveRun(page, entry.text);
+  await waitForScripts(page, entry.text);
 
   const themes = await page.evaluate<Theme[]>("window.themesPainted");
   return [...new Set(themes)];

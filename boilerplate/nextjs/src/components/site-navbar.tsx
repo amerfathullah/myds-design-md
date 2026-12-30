@@ -46,8 +46,9 @@ export function SiteNavbar({
         src="/logo.svg"
         alt=""
         href={homeHref}
-        // On phones, lets the controls take some of the wide gap beside it
-        className="max-sm:-mr-5"
+        // Makes room for the controls on phones: smaller text for the name, and
+        // less of the wide gap beside it
+        className="max-sm:*:text-body-sm max-sm:-mr-5"
       >
         {siteName}
       </NavbarLogo>

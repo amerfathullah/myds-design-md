@@ -1,16 +1,17 @@
 import { scoreAccessibility } from "./lighthouse";
 import { open } from "./open";
-import { pages } from "./pages";
+import { languages, pages } from "./pages";
 import { expect, test } from "./test";
 import {
   chooseTheme,
-  chooseThemeAt,
+  chooseThemeInBrowser,
   themePictured,
-  themesPainted,
+  openAndRecordThemes,
 } from "./themes";
 
 for (const entry of pages) {
   const { path, lang, text, content } = entry;
+  const otherLanguage = (lang === "en" ? languages.ms : languages.en).language;
 
   test.describe(path, () => {
     test("has the page frame around its content", async ({ page }) => {
@@ -57,7 +58,7 @@ for (const entry of pages) {
       await open(page, entry);
       await chooseTheme(page, text, "dark");
 
-      expect(await themesPainted(page, entry)).toEqual(["dark"]);
+      expect(await openAndRecordThemes(page, entry)).toEqual(["dark"]);
     });
 
     for (const width of [320, 375]) {
@@ -70,6 +71,20 @@ for (const entry of pages) {
           return window.scrollX;
         });
         expect(scrolledBy, "pixels it scrolls sideways").toBe(0);
+      });
+
+      test(`shows its name clear of the controls at ${width}px`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 700 });
+        await open(page, entry);
+
+        const banner = page.getByRole("banner");
+        const name = await banner.getByText(text.site.name).boundingBox();
+        const control = await banner
+          .getByRole("link", { name: otherLanguage.name })
+          .boundingBox();
+        expect(name!.x + name!.width).toBeLessThanOrEqual(control!.x);
       });
 
       test(`has a working menu on a ${width}px screen`, async ({ page }) => {
@@ -103,7 +118,11 @@ for (const entry of pages) {
         // Lighthouse opens a tab of its own
         await page.close();
         const url = new URL(path, baseURL).href;
-        await chooseThemeAt(debuggingPort, { ...entry, path: url }, theme);
+        await chooseThemeInBrowser(
+          debuggingPort,
+          { ...entry, path: url },
+          theme,
+        );
 
         const { score, failures, picture } = await scoreAccessibility(
           url,

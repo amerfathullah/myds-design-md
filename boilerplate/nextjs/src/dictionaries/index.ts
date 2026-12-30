@@ -1,16 +1,18 @@
 import { notFound } from "next/navigation";
 import { en } from "./en";
+import { ms } from "./ms";
 
+/** The English text sets the shape. A key another language lacks is a type error. */
 export type Dictionary = typeof en;
 
 /** One dictionary per language. The key is the first part of the address. */
-const dictionaries = { en } satisfies Record<string, Dictionary>;
+const dictionaries = { en, ms } satisfies Record<string, Dictionary>;
 
-type Language = keyof typeof dictionaries;
+export type Language = keyof typeof dictionaries;
 
 export const languages = Object.keys(dictionaries) as Language[];
 
-function isLanguage(lang: string): lang is Language {
+export function isLanguage(lang: string): lang is Language {
   return Object.hasOwn(dictionaries, lang);
 }
 

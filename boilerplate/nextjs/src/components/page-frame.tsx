@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { getDictionary } from "@/dictionaries";
+import { getDictionary, languages } from "@/dictionaries";
 import { SiteFooter } from "./site-footer";
 import { SiteMasthead } from "./site-masthead";
 import { SiteNavbar } from "./site-navbar";
@@ -19,6 +19,10 @@ export function PageFrame({ lang, children }: PageFrameProps) {
     { href: `${home}#included`, label: navbar.included },
   ];
 
+  const otherLanguages = languages
+    .filter((other) => other !== lang)
+    .map((other) => ({ lang: other, ...getDictionary(other).language }));
+
   return (
     <>
       <SkipLink href="#main">{skipLink}</SkipLink>
@@ -27,6 +31,7 @@ export function PageFrame({ lang, children }: PageFrameProps) {
         siteName={site.name}
         homeHref={home}
         items={links}
+        languages={otherLanguages}
         names={{ navigation: navbar.navigation, menu: navbar.menu }}
       />
       {/* Takes focus from the skip link, and isn't a Tab stop */}

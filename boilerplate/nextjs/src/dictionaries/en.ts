@@ -1,5 +1,7 @@
 /** Every word the site shows or a screen reader announces, in English. */
 export const en = {
+  /** This language's own name, and the short form shown on phones */
+  language: { name: "English", code: "EN" },
   site: {
     name: "Service name",
     agency: "Agency name",
@@ -29,6 +31,12 @@ export const en = {
     links: "Quick links",
     copyright: "All rights reserved",
   },
+  notFound: {
+    title: "Page not found",
+    description:
+      "There is no page at this address. It may have been mistyped, or the page may have moved.",
+    action: "Go to the home page",
+  },
   home: {
     title: "Your new government service starts here",
     description:
@@ -42,7 +50,7 @@ export const en = {
       },
       text: {
         title: "Text in one place",
-        text: "All the words on the site come from one dictionary, and the address says which language a page is in.",
+        text: "All the words on the site come from one dictionary per language, and the address says which language a page is in.",
       },
       tests: {
         title: "Tests that ship with it",

@@ -1,7 +1,8 @@
 "use server";
 
-import { notFound, redirect } from "next/navigation";
-import { isLanguage } from "@/dictionaries";
+import { redirect } from "next/navigation";
+import { getLanguage, getText } from "@/form-data";
+import { isEmail } from "@/is-email";
 
 /** What the login form shows once it comes back. Never the password. */
 export type SignInResult = {
@@ -46,20 +47,74 @@ export async function signOut(form: FormData) {
   redirect(`/${getLanguage(form)}/login`);
 }
 
-/** The language of the page a form was on, which it sends as `lang`. */
-function getLanguage(form: FormData) {
-  const lang = getText(form, "lang");
-  // Anyone can send a form here, with anything in it
-  if (!isLanguage(lang)) notFound();
-  return lang;
-}
+/** What the registration form shows once it comes back. Never the password. */
+export type RegisterResult = {
+  /** The screen to show: the form, or the one that asks for the code */
+  screen: "details" | "code";
+  /** What was filled in, so that it needn't be filled in again */
+  name: string;
+  email: string;
+  hasAgreed: boolean;
+  /** What's wrong with each field, by the dictionary's name for it */
+  errors: {
+    name?: "missing";
+    email?: "missing" | "malformed";
+    password?: "missing" | "short";
+    terms?: "missing";
+    code?: "missing" | "malformed";
+  };
+};
 
-function getText(form: FormData, field: string) {
-  const value = form.get(field);
-  return typeof value === "string" ? value : "";
-}
+/**
+ * REPLACE THIS: creates no account, and SENDS NO CODE. As shipped, it looks at
+ * whether the fields are filled in and well formed, and TAKES ANY 6 DIGITS FOR
+ * THE CODE. It keeps nothing that was typed.
+ *
+ * Create the account with your agency's identity provider instead, where the
+ * comments below say.
+ */
+export async function register(
+  previous: RegisterResult,
+  form: FormData,
+): Promise<RegisterResult> {
+  const lang = getLanguage(form);
+  const step = getText(form, "step");
 
-/** Whether it looks like `name@example.com`. It may still not exist. */
-function isEmail(value: string) {
-  return /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(value);
+  if (step === "change-email")
+    return { ...previous, screen: "details", errors: {} };
+
+  if (step === "code") {
+    const code = getText(form, "code");
+    if (!code) return { ...previous, errors: { code: "missing" } };
+    if (!/^\d{6}$/.test(code))
+      return { ...previous, errors: { code: "malformed" } };
+
+    // NOTHING IS CHECKED HERE. Check that this is the code you sent, and limit
+    // how many times someone can get it wrong. Take the account it's for from
+    // your session, not from `previous`, which the browser sends.
+
+    redirect(`/${lang}/login`);
+  }
+
+  const name = getText(form, "name").trim();
+  const email = getText(form, "email");
+  const password = getText(form, "password");
+  const hasAgreed = form.has("terms");
+
+  const errors: RegisterResult["errors"] = {};
+  if (!name) errors.name = "missing";
+  if (!email) errors.email = "missing";
+  else if (!isEmail(email)) errors.email = "malformed";
+  if (!password) errors.password = "missing";
+  else if (password.length < 12) errors.password = "short";
+  if (!hasAgreed) errors.terms = "missing";
+  const isValid = Object.keys(errors).length === 0;
+
+  // NOTHING IS CREATED OR SENT HERE. Once the details are valid, create the
+  // account, unconfirmed, and send a code to `email`. Go to the code's screen
+  // even if the address has an account already, so that nobody can use this
+  // form to find out who has one.
+
+  const screen = isValid ? "code" : "details";
+  return { screen, name, email, hasAgreed, errors };
 }

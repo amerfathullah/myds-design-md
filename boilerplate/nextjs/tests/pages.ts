@@ -32,6 +32,8 @@ const pagesInEachLanguage = Object.entries(languages).flatMap(([lang, text]) =>
       },
     },
     { address: "/login", status: 200, content: text.login },
+    { address: "/register", status: 200, content: text.register },
+    { address: "/terms", status: 200, content: text.terms },
     { address: "/dashboard", status: 200, content: text.dashboard },
     { address: "/no-such-page", status: 404, content: text.notFound },
   ].map(({ address, ...page }) => ({

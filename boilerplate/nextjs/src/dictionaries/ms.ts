@@ -25,6 +25,7 @@ export const ms: Dictionary = {
     menu: "Menu",
     home: "Laman utama",
   },
+  breadcrumb: "Laluan halaman",
   theme: { light: "Tema: terang", dark: "Tema: gelap" },
   footer: {
     links: "Pautan pantas",
@@ -53,6 +54,71 @@ export const ms: Dictionary = {
       errors: { missing: "Masukkan kata laluan anda" },
     },
     action: "Log masuk",
+    noAccount: "Baru di sini?",
+    register: "Daftar akaun",
+  },
+  register: {
+    title: "Daftar akaun",
+    description:
+      "Gunakan akaun anda untuk menghantar permohonan dan mengikutinya.",
+    name: {
+      label: "Nama penuh",
+      errors: { missing: "Masukkan nama penuh anda" },
+    },
+    password: {
+      label: "Kata laluan",
+      hint: "Sekurang-kurangnya 12 aksara",
+      show: "Tunjukkan kata laluan",
+      hide: "Sembunyikan kata laluan",
+      errors: {
+        missing: "Masukkan kata laluan",
+        short: "Masukkan kata laluan dengan sekurang-kurangnya 12 aksara",
+      },
+    },
+    terms: {
+      label: "Saya bersetuju dengan terma penggunaan",
+      link: "Baca terma penggunaan (dibuka dalam tab baharu)",
+      errors: {
+        missing: "Anda perlu bersetuju dengan terma penggunaan untuk mendaftar",
+      },
+    },
+    action: "Daftar",
+    hasAccount: "Sudah mempunyai akaun?",
+    signIn: "Log masuk",
+    code: {
+      title: "Semak e-mel anda",
+      description: "Masukkan kod 6 digit yang kami hantar ke {email}.",
+      notice: {
+        title: "Ini hanya contoh, jadi tiada e-mel dihantar",
+        text: "Masukkan mana-mana 6 digit untuk meneruskan. Tiada akaun dicipta.",
+      },
+      label: "Kod",
+      errors: {
+        missing: "Masukkan kod daripada e-mel itu",
+        malformed: "Masukkan kesemua 6 digit kod itu",
+      },
+      action: "Sahkan",
+      changeEmail: "Guna alamat e-mel lain",
+    },
+  },
+  terms: {
+    title: "Terma penggunaan",
+    description:
+      "Terma ini hanya contoh. Gantikannya dengan terma yang diluluskan oleh agensi anda.",
+    sections: [
+      {
+        title: "Menggunakan perkhidmatan ini",
+        text: "Nyatakan siapa yang boleh menggunakan perkhidmatan ini, dan untuk tujuan apa.",
+      },
+      {
+        title: "Akaun anda",
+        text: "Nyatakan cara pengguna perlu menjaga keselamatan akaun mereka, dan bila anda boleh menutupnya.",
+      },
+      {
+        title: "Maklumat anda",
+        text: "Nyatakan maklumat yang dikumpul dan sebabnya, dan sertakan pautan ke notis privasi anda.",
+      },
+    ],
   },
   dashboard: {
     title: "Papan pemuka",

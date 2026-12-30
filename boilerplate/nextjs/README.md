@@ -1,6 +1,6 @@
 # MYDS boilerplate for Next.js
 
-A Next.js app built with the Malaysian Government Design System (MYDS), for you to turn into your own service. It has a landing page, a login page and a dashboard inside the MYDS page frame, in English and Malay and in light and dark, a not-found page, and tests that check them.
+A Next.js app built with the Malaysian Government Design System (MYDS), for you to turn into your own service. It has a landing page, registration and login pages, and a dashboard inside the MYDS page frame, in English and Malay and in light and dark, a not-found page, and tests that check them.
 
 It uses Next.js 16 with the App Router, React 19, Tailwind 4 and TypeScript.
 
@@ -35,7 +35,7 @@ Either way, it needs no environment variables, accounts or database.
 npm run dev
 ```
 
-Open <http://localhost:3000>. It takes you to `/en` or `/ms`, whichever your browser prefers. The login page is at `/en/login`, and the dashboard at `/en/dashboard`.
+Open <http://localhost:3000>. It takes you to `/en` or `/ms`, whichever your browser prefers. The registration page is at `/en/register`, the login page at `/en/login`, and the dashboard at `/en/dashboard`.
 
 To run it as visitors will get it:
 
@@ -69,7 +69,9 @@ Where to change what's there:
 | The service's and agency's names | `site` in `src/dictionaries/`          |
 | The landing page                 | `src/app/[lang]/page.tsx`              |
 | The login page                   | `src/app/[lang]/login/`                |
-| Signing in and out               | `src/auth.ts`                          |
+| The registration page            | `src/app/[lang]/register/`             |
+| Registering, signing in and out  | `src/auth.ts`                          |
+| The terms of use                 | `terms` in `src/dictionaries/`         |
 | The dashboard                    | `src/app/[lang]/dashboard/`            |
 | The dashboard's data             | `src/data/applications.ts`             |
 | The not-found page               | `src/components/not-found-message.tsx` |
@@ -210,6 +212,18 @@ The form works before the page's scripts load, and without them. Keep two things
 - Give `signIn` itself to `useActionState`, not `signIn.bind(…)`. Bound while the form renders, it hangs the server when a browser posts the form without scripts. Send anything more it needs in a hidden field, as the language is.
 - Return errors by name, such as `missing`, and add their text to both dictionaries. Never return the password.
 
+## Registering
+
+**The registration page creates no account and sends no code. It takes any 6 digits.** It only looks at whether the fields are filled in and well formed, then asks for the code, then goes to the login page. It doesn't store or log what was typed, and the code's screen says that it's a sample.
+
+`register` in `src/auth.ts` is the one place to change. It runs on the server and answers both screens. Its comments say where to create the account, where to send the code and where to check it. Once a code is sent, remove the notice from `CodeScreen` in `src/components/register-form.tsx`, and its text, `register.code.notice`, from both dictionaries.
+
+It asks for a name, an email address and a password, and nothing more. Ask only for what the account needs, and leave the rest, such as an identity card number, to the form that needs it.
+
+The terms at `/en/terms` say only what to write there. Unlike the login page, this form needs JavaScript, because MYDS's Checkbox does.
+
+If your agency's identity provider has a registration page of its own, delete `src/app/[lang]/register/`, `register-form.tsx`, `register` in `src/auth.ts` and `tests/register.spec.ts`, and link to theirs from the login page.
+
 ## The dashboard's data
 
 The dashboard shows made-up applications, and **anyone can open it until you add authentication**. Do that before it shows real ones: check the session in `getApplications`, and send anyone without one to the login page. `redirect("/login")` does that, in the language their browser prefers. Then remove the notice at the top of the page, in `src/app/[lang]/dashboard/page.tsx`, its text, `notice`, in both dictionaries, and the test that looks for it, in `tests/dashboard.spec.ts`. The build fails while the test is there without the text.
@@ -264,6 +278,7 @@ The other files check one part of the site each:
 | `tests/icon.spec.ts`      | That `/favicon.ico` leads to the icon the page names                                                 |                                                               |
 | `tests/themes.spec.ts`    | The theme switch, and that the choice lasts                                                          |                                                               |
 | `tests/login.spec.ts`     | The login page's errors, signing in and out, and that the form works with JavaScript off             | Replace the sign-in                                           |
+| `tests/register.spec.ts`  | The registration page's errors, its two screens, and the link to the terms                           | Replace the registration                                      |
 | `tests/dashboard.spec.ts` | The dashboard's totals, filter and pages, with the sample applications, and its Navbar               | Replace the data or the sign-in, or change the Navbar's links |
 
 The tests read the words they look for from the dictionary, so changing a text there doesn't break them.
@@ -325,7 +340,7 @@ It listens on port 3000. To choose another, run `npm start -- --port 8080`, or s
 
 If the server can't reach Google Fonts, or is too small to build on, build elsewhere. Copy `.next`, `public`, `package.json`, `package-lock.json` and `next.config.ts` to it, and run `npm ci --omit=dev` and `npm start` there.
 
-Put a reverse proxy, such as nginx, in front of it for HTTPS. **Have the proxy pass on the `Host` header it receives**, which in nginx takes `proxy_set_header Host $host;`. Without it, Next.js takes a posted form for one from another site and refuses it, so signing in and out fail.
+Put a reverse proxy, such as nginx, in front of it for HTTPS. **Have the proxy pass on the `Host` header it receives**, which in nginx takes `proxy_set_header Host $host;`. Without it, Next.js takes a posted form for one from another site and refuses it, so registering, and signing in and out, fail.
 
 ## Before you launch
 
@@ -336,6 +351,8 @@ Put a reverse proxy, such as nginx, in front of it for HTTPS. **Have the proxy p
 - [ ] **Text.** `home` in both dictionaries describes your service, not "Sample Permits", and someone fluent has read the Malay.
 - [ ] **Links.** The Navbar's and Footer's links, in `src/components/page-frame.tsx`, are the ones your service needs, and each one works.
 - [ ] **Sign-in.** `signIn` in `src/auth.ts` checks who signs in, and `signOut` ends the session.
+- [ ] **Registration.** `register` in `src/auth.ts` creates accounts and checks the code it sent, and the notice on the code's screen is removed.
+- [ ] **Terms of use.** `terms` in both dictionaries has the terms your agency has approved.
 - [ ] **The dashboard is closed.** Opening `/en/dashboard` without signing in doesn't show it.
 - [ ] **Sample data.** `getApplications` in `src/data/applications.ts` returns real data, and `sample-applications.ts` is deleted.
 - [ ] **The dashboard's notice** about sample data is removed.

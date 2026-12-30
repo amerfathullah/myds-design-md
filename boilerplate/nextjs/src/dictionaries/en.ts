@@ -26,6 +26,8 @@ export const en = {
     menu: "Menu",
     home: "Home",
   },
+  /** Names the links to the pages above a page, for screen readers */
+  breadcrumb: "Breadcrumb",
   /** Names the theme switch for screen readers, by the theme the page is in */
   theme: { light: "Theme: light", dark: "Theme: dark" },
   footer: {
@@ -55,6 +57,72 @@ export const en = {
       errors: { missing: "Enter your password" },
     },
     action: "Sign in",
+    noAccount: "New here?",
+    /** Leads to the registration page */
+    register: "Create an account",
+  },
+  register: {
+    title: "Create an account",
+    description: "Use your account to send applications and follow them.",
+    name: {
+      label: "Full name",
+      errors: { missing: "Enter your full name" },
+    },
+    password: {
+      label: "Password",
+      hint: "At least 12 characters",
+      /** Name the button that shows or hides what was typed */
+      show: "Show password",
+      hide: "Hide password",
+      errors: {
+        missing: "Enter a password",
+        short: "Enter a password with at least 12 characters",
+      },
+    },
+    terms: {
+      label: "I agree to the terms of use",
+      link: "Read the terms of use (opens in a new tab)",
+      errors: { missing: "Agree to the terms of use to create an account" },
+    },
+    action: "Create account",
+    hasAccount: "Already have an account?",
+    signIn: "Sign in",
+    /** The second screen, once the details are sent */
+    code: {
+      title: "Check your email",
+      /** `{email}` is the address that was typed */
+      description: "Enter the 6-digit code we sent to {email}.",
+      notice: {
+        title: "This is a sample, so no email was sent",
+        text: "Enter any 6 digits to go on. No account is created.",
+      },
+      label: "Code",
+      errors: {
+        missing: "Enter the code from the email",
+        malformed: "Enter all 6 digits of the code",
+      },
+      action: "Confirm",
+      changeEmail: "Use another email address",
+    },
+  },
+  terms: {
+    title: "Terms of use",
+    description:
+      "These terms are a sample. Replace them with the terms your agency has approved.",
+    sections: [
+      {
+        title: "Using this service",
+        text: "Say who may use the service, and what they may use it for.",
+      },
+      {
+        title: "Your account",
+        text: "Say what people must do to keep their account safe, and when you may close it.",
+      },
+      {
+        title: "Your information",
+        text: "Say what you collect and why, and link to your privacy notice.",
+      },
+    ],
   },
   dashboard: {
     title: "Dashboard",
